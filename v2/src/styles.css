@@ -526,3 +526,241 @@ td.fail {
   border-color: rgba(255, 244, 216, 0.85);
   background: linear-gradient(180deg, rgba(201, 162, 39, 0.82), rgba(150, 116, 22, 0.7));
 }
+
+/* ------------------------------ C-03 建造面板 ------------------------------ */
+
+.build-panel {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 286px;
+  z-index: 26;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 330px;
+  padding: 10px;
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(14, 17, 15, 0.94), rgba(10, 12, 11, 0.9));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.build-panel.on {
+  display: flex;
+}
+
+.bp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(242, 237, 228, 0.82);
+}
+
+.bp-title {
+  flex: 1;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.bp-env {
+  margin-left: 6px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.bp-res {
+  color: rgba(242, 237, 228, 0.5);
+  font-size: 16px;
+  transform: scale(0.72);
+  transform-origin: right center;
+  white-space: nowrap;
+}
+
+.bp-close,
+.bp-pack,
+.bp-stress {
+  border: 1px solid rgba(242, 237, 228, 0.18);
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(242, 237, 228, 0.72);
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.bp-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.bp-tabs [data-tab] {
+  border: 1px solid rgba(201, 162, 39, 0.26);
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: transparent;
+  color: rgba(242, 237, 228, 0.6);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.bp-tabs [data-tab].on {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.18);
+  color: #fff8e4;
+}
+
+.bp-catalog {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.bp-card {
+  flex: 0 0 auto;
+  min-width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 1px solid rgba(242, 237, 228, 0.14);
+  border-radius: 9px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(242, 237, 228, 0.78);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bp-card b {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.bp-card span {
+  color: rgba(242, 237, 228, 0.42);
+  font-size: 15px;
+  transform: scale(0.68);
+  transform-origin: left center;
+  white-space: nowrap;
+}
+
+.bp-card.on {
+  border-color: rgba(201, 162, 39, 0.78);
+  background: rgba(201, 162, 39, 0.2);
+}
+
+.bp-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.bp-actions button {
+  flex: 1;
+  border: 1px solid rgba(242, 237, 228, 0.16);
+  border-radius: 8px;
+  padding: 6px 4px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(242, 237, 228, 0.76);
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.bp-actions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bp-actions button.primary {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.66), rgba(150, 116, 22, 0.58));
+  color: #fff8e4;
+}
+
+.bp-feedback {
+  min-height: 12px;
+  color: rgba(143, 227, 161, 0.8);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.bp-status {
+  min-height: 16px;
+  color: rgba(242, 237, 228, 0.64);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.bp-status[data-tone='warn'] {
+  color: #ffc46a;
+}
+
+.bp-status[data-tone='bad'] {
+  color: #f07d6a;
+}
+
+.bp-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.bp-dialog.on {
+  display: grid;
+}
+
+.bp-dialog-card {
+  width: 260px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 14px;
+  padding: 14px;
+  background: rgba(16, 19, 17, 0.97);
+  color: rgba(242, 237, 228, 0.84);
+}
+
+.bp-dialog-title {
+  color: var(--gold);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.bp-dialog-body {
+  margin: 8px 0 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(242, 237, 228, 0.62);
+}
+
+.bp-dialog-row {
+  display: flex;
+  gap: 8px;
+}
+
+.bp-dialog-row button {
+  flex: 1;
+  border: 1px solid rgba(242, 237, 228, 0.16);
+  border-radius: 8px;
+  padding: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(242, 237, 228, 0.8);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.bp-dialog-row button.primary {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.3);
+  color: #fff8e4;
+}

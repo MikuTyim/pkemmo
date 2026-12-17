@@ -1,0 +1,109 @@
+# C-03 建造系统实现与验收
+
+> 范围：在现有 V2 工程上接入等距建造、幽灵预览、校验、景致环境分、施工计时与撤销。
+> 不改 A-02/A-04a 资产与共享盘；本轮美术仍为程序化占位。
+
+## 1. 数据与 manifest
+
+- 建筑清单：[`src/core/buildManifest.ts`](../src/core/buildManifest.ts) 的 `BUILDING_MANIFEST`，共 10 类：
+  - A-02：客栈 / 兽舍 / 田圃 / 灯台（默认可用 4 类）；
+  - A-04a：杂货铺 / 民居 / 谷仓 / 长摊 / 工坊 / 小祠（`setAssetPacks(['A-02','A-04a'])` 后出现）。
+- `BUILDING_MANIFEST` 不在 UI 内写死：`BuildPanel` 只调用 `availableBuildings(packs)`；换真图时替换同名 `build-<id>-a/b` 精灵即可。
+- 桥是基础设施，单独 `BRIDGE_DEF`（1×3 / 3×1），用于“两端接陆地”校验。
+- 每条建筑带 `fw/fh`（占地）、`w/h`（精灵，含外挑）、`overhangPx`、`buildMs`、`cost`、`production`、`entrance`、`rotateFootprint`。
+- 景致清单 `DECOR_MANIFEST` 5 套：夜竹听风 / 苔石听泉 / 晒秋 / 月下棋局 / 篱边花事。
+
+## 2. 网格、朝向与幽灵
+
+- 建造场景：[`src/core/buildScene.ts`](../src/core/buildScene.ts)
+  - 60×60 地砖，初始 30×30 解锁；锁区压暗；
+  - 预置 8 栋演示建筑、一条东西向道路（gy=14）、一条东西向河道（gy=22..24）；
+  - 初始可建空地足够完成“5 分钟建成”验收。
+- 朝向：`core/orientation.ts`
+  - 只有 `dir=0/1` × `mirror=on/off` 共 4 个视觉态，不做 8 向；
+  - 精灵镜像用 `scaleX=-1`；匾额 `plaqueTransform()` 恒 `flipX=1`，镜像/转向只重算锚点偏移，字不会被翻。
+- 幽灵预览：`BuildSession.ghostItems()` 输出
+  - 每个占地格的半透明绿色/红色菱形；
+  - 半透明建筑/景致（含外挑）；
+  - 入口箭头（入口未连路时黄色）；
+  - 永不翻转的匾额占位块。
+- 装饰半格吸附：`moveGhost()` 对景致按 0.5 格取整；`microRotate()` 循环 -15° / 0° / +15°。
+- 拖动：建造模式单指拖动移动幽灵；双指仍缩放；轻点地面直接落位预览。
+
+## 3. 校验顺序
+
+`BuildSession.validate()` 严格按以下顺序产出 `checks[]` 与 `failedAt`：
+
+| 顺序 | 检查 | 行为 |
+| --- | --- | --- |
+| 1 | 地图内且解锁（30×30） | 阻断 |
+| 2 | 不重叠（只按 footprint） | 阻断 |
+| 3 | 生产类不压水 | 阻断 |
+| 4 | 桥两端接陆地 | 阻断 |
+| 5 | 入口未连路 | **只警告**，仍可建造 |
+| 6 | 木材/石料不足 | 阻断 |
+| 6 | 稀有材料不足 | `needsConfirm=true`，弹确认框，`force` 后可建 |
+
+## 4. 外挑与深度
+
+- `PropData.w/h` 使用 manifest 的精灵尺寸（含 `overhangPx`），视锥裁剪按 `w/h`；碰撞与占用只按 `fw×fh`。
+- `FrameBuilder` 按 footprint 中心计算深度，外挑部分不参与裁切、不因越界报错。
+- 阴影宽度按 footprint 等距宽计算，不随外挑膨胀。
+
+## 5. 景致环境分
+
+- 正交连通簇：同套系的上下左右连通片；按放置序号，第 1/2/3/4+ 个系数 `1.0 / 0.6 / 0.36 / 0.2`。
+- 每套基础属性 `雅/趣/丰`，总分：
+  `E = 0.4×Σ雅 + 0.35×Σ趣 + 0.25×Σ丰`。
+- 增量判定：放置/撤销只重算受影响格 +2 邻域内的景致（`recomputeNear`）。
+- 面板与 `lastPlaceMs` 同步刷新；本轮浏览器实测放置判定 **0.20ms**，远低于 50ms。
+
+## 6. 施工与撤销
+
+- 确认后写入 `Placement`，`endsAt = now + buildMs`；施工中精灵 `alpha=0.55`。
+- `tick(now)` 按绝对时间完工，不依赖帧数；页面刷新后从 `localStorage` 恢复并 `tick`，即离线计时。
+- 撤销最多保留 5 步：
+  - 施工中：100%；
+  - 完工 15s 内：80%；
+  - 超时拆解：50%。
+
+## 7. 验收数据
+
+采集：`node scripts/build-cdp.mjs`（Chrome headless + SwiftShader，390×844 @DPR2）。原始数据 [`docs/shots/c03-acceptance.json`](shots/c03-acceptance.json)。
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 幽灵预览 | `ok=true`，12 个绘制项（9 占地格 + 建筑 + 箭头 + 匾额） | `c03-01-ghost-inn.png` |
+| 确认 → 施工 | 300ms 时 `constructing=1`；到点 `done=1` | `c03-02-constructing.png` |
+| 环境 +X | 4 个夜竹：雅 1.944 / 趣 0.864 / 丰 0.648 → **E=1.242**，UI `环境 +1.24` | `c03-03-env.png` |
+| 入口未连路 | `warning=入口未连路（仅提示，不阻止建造）`，仍确认成功 | `c03-04-entrance-warning.png` |
+| 撤销 100% | 施工中灯台撤销 `rate=1` | `c03-acceptance.json → undoConstructing` |
+| 撤销 80% | 完工客栈撤销 `rate=0.8` | `c03-acceptance.json → undoDone` |
+| 撤销 50% | 单测覆盖（完工后 >15s） | `tests/build.test.ts` |
+| 60 建筑场景 | 8 初始 + 52 建造 = **60 栋**（另 4 个景致），draw call **8**，items 2368 | `c03-05-stress60.png` |
+| 单测 | **49 pass / 0 fail**（含 9 项建造） | `pnpm test` |
+| 构建 | `tsc --noEmit` + Vite 成功 | `pnpm build` |
+
+> 60 栋场景的 headless SwiftShader 帧率约 15fps，**仅记录，不作结论**；真机 ≥30fps 待验。
+
+## 8. 未完成 / 待接
+
+1. A-02/A-04a 真图未接入：当前为 `build-*` 程序化占位，按 manifest 尺寸生成；真图替换同名精灵即可，无需改校验/UI。
+2. 契兽/居民“自由站位”只在数据层保留小数坐标能力，本轮未开放入住拖拽 UI。
+3. 匾额/建筑名仍是占位层，真实字形未接；但“永不翻转 + 锚点重算”的接口与测试已就位。
+4. 桥、田圃等为占位美术；桥两端校验已实现。
+5. 刷新后恢复建造结果与施工计时，但撤销历史不跨刷新保留。
+6. 真机 FPS/发热/触控手感待验；桌面软件光栅数据不作验收结论。
+
+## 9. 复现
+
+```bash
+cd v2
+pnpm test
+pnpm build
+pnpm dev          # http://localhost:5180/v2/
+node scripts/build-cdp.mjs
+```
+
+页面内点底部「建造」打开工坊；`window.__v2` 暴露
+`buildState / buildSelect / buildMove / buildConfirm / buildUndo / buildTick / buildStress / setAssetPacks`。

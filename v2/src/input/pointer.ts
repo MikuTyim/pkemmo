@@ -12,6 +12,10 @@ export interface PointerHandlers {
   onWheel(scale: number, anchorX: number, anchorY: number): void;
   /** 双击（300ms 内两次、位移 < 32 逻辑像素）；用于回中 */
   onDoubleTap?(x: number, y: number): void;
+  /** 单指轻点（未超过 TAP_SLOP）：建造模式选格 */
+  onTap?(x: number, y: number): void;
+  /** 单指拖动中的绝对位置：建造模式移动幽灵 */
+  onDrag?(x: number, y: number): void;
 }
 
 interface Tracked {
@@ -99,6 +103,7 @@ export class PointerInput {
 
     if (this.pointers.size === 1) {
       this.handlers.onPan(p.x - prev.x, p.y - prev.y);
+      this.handlers.onDrag?.(p.x, p.y);
     } else if (this.pointers.size >= 2) {
       const [a, b] = this.firstTwo();
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -129,6 +134,7 @@ export class PointerInput {
       return;
     }
     const now = performance.now();
+    this.handlers.onTap?.(prev.x, prev.y);
     const isDouble =
       now - this.lastTapAt <= DOUBLE_TAP_MS &&
       Math.hypot(prev.x - this.lastTapX, prev.y - this.lastTapY) <= DOUBLE_TAP_DIST;
