@@ -3,7 +3,8 @@
 
 import { BUILDING_VARIANTS, TILE_VARIANTS } from '../core/scene.ts';
 import { ACTOR_LAYERS, ACTOR_FRAME_H, ACTOR_FRAME_W, type ActorLayerSpec } from '../core/actorGeometry.ts';
-import { PALETTES } from '../core/palette.ts';
+import { PALETTES, lerpColor } from '../core/palette.ts';
+import type { TimeOfDay } from '../core/types.ts';
 import type { SkySet } from './types.ts';
 import type { SpriteDef } from './atlas.ts';
 
@@ -642,28 +643,340 @@ export function buildSprites(): SpriteDef[] {
 }
 
 /** 三态天空渐变 + 纯白贴图（背景与全屏滤镜用） */
-export function buildSkySet(): SkySet {
-  const make = (top: number, bottom: number): HTMLCanvasElement => {
-    const c = makeCanvas(64, 512);
-    const ctx = ctxOf(c);
-    const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, hex(top));
-    g.addColorStop(0.62, hex(top));
-    g.addColorStop(1, hex(bottom));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 512);
-    // 地平线附近的一点雾感
-    const fog = ctx.createLinearGradient(0, 340, 0, 512);
-    fog.addColorStop(0, 'rgba(255,255,255,0)');
-    fog.addColorStop(1, 'rgba(255,255,255,0.10)');
-    ctx.fillStyle = fog;
-    ctx.fillRect(0, 340, 64, 172);
-    return c;
-  };
+const SKY_W = 288;
+const SKY_H = 576;
+
+interface SkyTone {
+  far: number;
+  near: number;
+  tree: number;
+  water: number;
+  bank: number;
+  mist: number;
+  sun: number;
+}
+
+function skyTone(key: TimeOfDay): SkyTone {
+  if (key === 'dawn') {
+    return {
+      far: 0x6d5a63,
+      near: 0x493d46,
+      tree: 0x392f36,
+      water: 0xc59a80,
+      bank: 0x4a4038,
+      mist: 0xf3d2b4,
+      sun: 0xffc06a,
+    };
+  }
+  if (key === 'night') {
+    return {
+      far: 0x101b2e,
+      near: 0x0a1322,
+      tree: 0x060d18,
+      water: 0x1b2a44,
+      bank: 0x0b1518,
+      mist: 0x9fc2e6,
+      sun: 0xdfe9ff,
+    };
+  }
   return {
-    dawn: make(PALETTES.dawn.skyTop, PALETTES.dawn.skyBottom),
-    day: make(PALETTES.day.skyTop, PALETTES.day.skyBottom),
-    night: make(PALETTES.night.skyTop, PALETTES.night.skyBottom),
+    far: 0x7f9a88,
+    near: 0x5b7a67,
+    tree: 0x3f5a4a,
+    water: 0x9fbcb2,
+    bank: 0x4f6a4b,
+    mist: 0xe8f1e4,
+    sun: 0xfff3cf,
+  };
+}
+
+function rgbaCss(color: number, alpha: number): string {
+  const r = (color >> 16) & 0xff;
+  const g = (color >> 8) & 0xff;
+  const b = color & 0xff;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/** 柔边云 / 雾团：用径向渐变代替 blur，headless 下也稳定 */
+function softBlob(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  color: number,
+  alpha: number,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, rgbaCss(color, alpha));
+  g.addColorStop(0.62, rgbaCss(color, alpha * 0.45));
+  g.addColorStop(1, rgbaCss(color, 0));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * 三态天空/远景背景：不是单一渐变，而是「天空渐变 + 日/月 + 云/星 + 两层山脊 +
+ * 树线 + 地平线雾 + 水面波纹 + 前景河岸 + 暗角」的可读田园远景。
+ * 每个时态独立绘制，颜色全部来自 PALETTES 与 skyTone，随昼夜三态联动。
+ */
+function paintSky(key: TimeOfDay): HTMLCanvasElement {
+  const W = SKY_W;
+  const H = SKY_H;
+  const c = makeCanvas(W, H);
+  const ctx = ctxOf(c);
+  const p = PALETTES[key];
+  const tone = skyTone(key);
+  // 地平线偏高：z_min 时地图只占中段，远山/树线要能从地图上方露出来
+  const horizon = Math.round(H * 0.33);
+
+  // 1) 不透明底：保证任何设备/缩放下没有未绘制像素
+  const base = ctx.createLinearGradient(0, 0, 0, H);
+  base.addColorStop(0, hex(p.skyTop));
+  base.addColorStop(0.42, hex(lerpColor(p.skyTop, p.skyBottom, 0.72)));
+  base.addColorStop(0.57, hex(p.skyBottom));
+  base.addColorStop(0.6, hex(lerpColor(p.skyBottom, tone.water, 0.55)));
+  base.addColorStop(0.78, hex(tone.water));
+  base.addColorStop(1, hex(lerpColor(tone.water, tone.bank, 0.6)));
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2) 日 / 月与光晕
+  const celestialX = key === 'dawn' ? 92 : key === 'night' ? 238 : 226;
+  const celestialY = key === 'dawn' ? Math.round(H * 0.31) : key === 'night' ? 112 : 96;
+  const glowR = key === 'night' ? 72 : 118;
+  const glow = ctx.createRadialGradient(celestialX, celestialY, 2, celestialX, celestialY, glowR);
+  glow.addColorStop(0, rgbaCss(p.glowColor, key === 'night' ? 0.28 : 0.55));
+  glow.addColorStop(0.45, rgbaCss(p.glowColor, key === 'night' ? 0.1 : 0.16));
+  glow.addColorStop(1, rgbaCss(p.glowColor, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(celestialX, celestialY, glowR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = key === 'night' ? 'rgba(232,240,255,0.92)' : rgbaCss(p.glowColor, 0.88);
+  ctx.beginPath();
+  ctx.arc(celestialX, celestialY, key === 'night' ? 15 : 19, 0, Math.PI * 2);
+  ctx.fill();
+  if (key === 'night') {
+    // 月面暗斑，避免读成“白天的太阳”
+    ctx.fillStyle = 'rgba(150,170,205,0.28)';
+    ctx.beginPath();
+    ctx.arc(celestialX - 4, celestialY - 4, 4, 0, Math.PI * 2);
+    ctx.arc(celestialX + 6, celestialY + 3, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    // 星点（确定性分布，避开月亮）
+    for (let i = 0; i < 110; i += 1) {
+      const x = (i * 73 + 17) % W;
+      const y = (i * 47 + 11) % (horizon - 56);
+      if (Math.hypot(x - celestialX, y - celestialY) < 40) continue;
+      const a = 0.22 + ((i * 37) % 62) / 100;
+      ctx.fillStyle = `rgba(223,233,255,${a})`;
+      ctx.fillRect(x, y, i % 9 === 0 ? 2 : 1.2, i % 9 === 0 ? 2 : 1.2);
+    }
+  }
+
+  // 3) 云带：三种时态不同颜色与位置
+  const cloudColor = key === 'night' ? tone.mist : key === 'dawn' ? 0xffd9bd : 0xffffff;
+  softBlob(ctx, W * 0.18, H * 0.16, 84, 18, cloudColor, key === 'night' ? 0.08 : 0.24);
+  softBlob(ctx, W * 0.74, H * 0.24, 96, 22, cloudColor, key === 'night' ? 0.07 : 0.2);
+  softBlob(ctx, W * 0.46, H * 0.1, 70, 14, cloudColor, key === 'night' ? 0.06 : 0.18);
+  if (key === 'dawn') {
+    softBlob(ctx, W * 0.22, horizon - 52, 130, 20, 0xffcfa8, 0.2);
+  }
+
+  // 4) 两层山脊：远山偏亮、近山偏暗，底边压在地平线上
+  const ridge = (baseY: number, amp: number, phase: number, color: number): void => {
+    ctx.beginPath();
+    ctx.moveTo(0, baseY);
+    for (let x = 0; x <= W; x += 4) {
+      const n = 0.35 + 0.65 * Math.abs(Math.sin(x * 0.018 + phase));
+      const y = baseY - amp * n - amp * 0.16 * Math.sin(x * 0.07 + phase * 2);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, baseY + 6);
+    ctx.lineTo(0, baseY + 6);
+    ctx.closePath();
+    ctx.fillStyle = hex(color);
+    ctx.fill();
+    if (key === 'night') {
+      // 月光勾边：让夜景山脊从深色天空中分离出来
+      ctx.strokeStyle = 'rgba(170,200,240,0.16)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  };
+  ridge(horizon - 2, 64, 1.4, tone.far);
+  ridge(horizon + 12, 38, 3.1, tone.near);
+
+  // 5) 树线：近山脚下的三角树冠，打破山脊的平滑硬边
+  ctx.fillStyle = hex(tone.tree);
+  for (let x = -6; x < W + 6; x += 8) {
+    const h = 7 + ((x * 29) % 11) + Math.sin(x * 0.7) * 2;
+    const baseY = horizon + 22 + ((x * 13) % 4);
+    ctx.beginPath();
+    ctx.moveTo(x, baseY - h);
+    ctx.lineTo(x + 5, baseY);
+    ctx.lineTo(x - 5, baseY);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 6) 地平线雾带：山、树、水之间的软过渡
+  const mist = ctx.createLinearGradient(0, horizon - 44, 0, horizon + 40);
+  mist.addColorStop(0, rgbaCss(tone.mist, 0));
+  mist.addColorStop(0.55, rgbaCss(tone.mist, key === 'night' ? 0.16 : 0.2));
+  mist.addColorStop(1, rgbaCss(tone.mist, 0));
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, horizon - 44, W, 84);
+
+  // 7) 水面：波纹 + 日/月倒影，与远景区分
+  ctx.strokeStyle = rgbaCss(tone.mist, key === 'night' ? 0.16 : 0.22);
+  ctx.lineWidth = 1;
+  for (let y = horizon + 44; y < H * 0.82; y += 7) {
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 8) {
+      const yy = y + Math.sin(x * 0.04 + y * 0.2) * 1.3;
+      if (x === 0) ctx.moveTo(x, yy);
+      else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  const refl = ctx.createLinearGradient(0, horizon + 18, 0, horizon + 132);
+  refl.addColorStop(0, rgbaCss(tone.sun, key === 'night' ? 0.3 : 0.16));
+  refl.addColorStop(1, rgbaCss(tone.sun, 0));
+  ctx.fillStyle = refl;
+  ctx.fillRect(celestialX - 16, horizon + 18, 32, 114);
+  // 低处再给一段倒影，保证地图下沿之外仍能看到水面反光
+  const reflLow = ctx.createLinearGradient(0, H * 0.68, 0, H * 0.84);
+  reflLow.addColorStop(0, rgbaCss(tone.sun, key === 'night' ? 0.22 : 0.08));
+  reflLow.addColorStop(1, rgbaCss(tone.sun, 0));
+  ctx.fillStyle = reflLow;
+  ctx.fillRect(celestialX - 24, H * 0.68, 48, H * 0.16);
+
+  // 8) 前景河岸：底部深色缓坡 + 芦苇，作为地图下沿的视觉落点
+  const bankTop = Math.round(H * 0.82);
+  ctx.beginPath();
+  ctx.moveTo(0, bankTop);
+  for (let x = 0; x <= W; x += 6) {
+    const yy = bankTop + Math.sin(x * 0.035 + (key === 'night' ? 2.1 : 0.6)) * 7;
+    ctx.lineTo(x, yy);
+  }
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fillStyle = hex(tone.bank);
+  ctx.fill();
+  ctx.strokeStyle = rgbaCss(tone.tree, key === 'night' ? 0.5 : 0.62);
+  ctx.lineWidth = 1.4;
+  for (let x = 4; x < W; x += 9) {
+    const baseY = bankTop + Math.sin(x * 0.035 + 0.6) * 7;
+    const h = 6 + ((x * 17) % 9);
+    ctx.beginPath();
+    ctx.moveTo(x, baseY);
+    ctx.quadraticCurveTo(x - 3, baseY - h * 0.6, x - 5, baseY - h);
+    ctx.moveTo(x, baseY);
+    ctx.quadraticCurveTo(x + 3, baseY - h * 0.5, x + 4, baseY - h * 0.9);
+    ctx.stroke();
+  }
+
+  // 9) 暗角：有意压边，避免背景抢主体
+  const vig = ctx.createRadialGradient(W / 2, H * 0.44, W * 0.16, W / 2, H * 0.44, W * 0.76);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, key === 'night' ? 'rgba(0,0,0,0.34)' : 'rgba(0,0,0,0.18)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+
+  return c;
+}
+
+/** 地图外沿软雾环：白色 alpha，渲染时按昼夜 tint；覆盖半截瓦片与背景的硬边 */
+function paintEdgeFog(): HTMLCanvasElement {
+  const W = 384;
+  const H = 192;
+  const c = makeCanvas(W, H);
+  const ctx = ctxOf(c);
+  const halfW = W / 2;
+  const halfH = H / 2;
+  const diamond = (inset: number): void => {
+    ctx.beginPath();
+    ctx.moveTo(halfW, inset);
+    ctx.lineTo(W - inset, halfH);
+    ctx.lineTo(halfW, H - inset);
+    ctx.lineTo(inset, halfH);
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.shadowColor = 'rgba(255,255,255,0.65)';
+  ctx.shadowBlur = 16;
+  ctx.lineWidth = 26;
+  diamond(10);
+  ctx.stroke();
+  ctx.lineWidth = 12;
+  diamond(2);
+  ctx.stroke();
+  ctx.restore();
+  // 沿菱形边缘补几团不规则雾，避免出现“描边环”
+  for (let i = 0; i < 28; i += 1) {
+    const t = (i / 28) * 4;
+    const side = Math.floor(t);
+    const u = t - side;
+    let x = 0;
+    let y = 0;
+    if (side === 0) {
+      x = halfW + halfW * u;
+      y = halfH * u;
+    } else if (side === 1) {
+      x = W - halfW * u;
+      y = halfH + halfH * u;
+    } else if (side === 2) {
+      x = halfW - halfW * u;
+      y = H - halfH * u;
+    } else {
+      x = halfW * u;
+      y = halfH - halfH * u;
+    }
+    softBlob(ctx, x, y, 16 + ((i * 7) % 12), 9 + ((i * 5) % 7), 0xffffff, 0.12);
+  }
+  return c;
+}
+
+/** 地图下方的软汀线/水面光晕：让 60×60 地块坐在浅滩上，而不是浮在背景上 */
+function paintShore(): HTMLCanvasElement {
+  const W = 384;
+  const H = 192;
+  const c = makeCanvas(W, H);
+  const ctx = ctxOf(c);
+  const g = ctx.createRadialGradient(W / 2, H / 2, 16, W / 2, H / 2, W * 0.52);
+  g.addColorStop(0, 'rgba(255,255,255,0.34)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+  g.addColorStop(0.78, 'rgba(255,255,255,0.08)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 2;
+  for (let i = 1; i <= 2; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H / 2, W * 0.2 * i, H * 0.22 * i, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  return c;
+}
+
+export function buildSkySet(): SkySet {
+  return {
+    dawn: paintSky('dawn'),
+    day: paintSky('day'),
+    night: paintSky('night'),
+    edgeFog: paintEdgeFog(),
+    shore: paintShore(),
     white: paintWhite().canvas,
   };
 }

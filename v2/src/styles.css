@@ -453,8 +453,8 @@ td.fail {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 40%, rgba(10, 13, 11, 0.16) 0%, rgba(6, 8, 7, 0.74) 78%),
-    linear-gradient(180deg, rgba(9, 12, 10, 0.42), rgba(9, 12, 10, 0.62));
+    radial-gradient(circle at 50% 40%, rgba(10, 13, 11, 0.08) 0%, rgba(6, 8, 7, 0.52) 80%),
+    linear-gradient(180deg, rgba(9, 12, 10, 0.22), rgba(9, 12, 10, 0.38));
 }
 
 .scene-overview::after {

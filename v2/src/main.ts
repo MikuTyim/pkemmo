@@ -8,7 +8,7 @@ import {
 } from './core/scene.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
 import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
-import { LayerFade } from './core/layers.ts';
+import { LayerFade, type LayerFadeDebug } from './core/layers.ts';
 import {
   countDiscernibleInView,
   evaluateDiscern,
@@ -68,6 +68,10 @@ class BenchApp implements BenchHost {
   private drawMsEma = 0;
   private lastLiveAt = 0;
   private lastLabelAt = 0;
+  private lastFadeAt = 0;
+  private lastFadeDt = 0;
+  private rafFrames = 0;
+  private lastRafTs = 0;
   private lastOverview = false;
   private lastBuildMode = false;
   private pendingBuild = false;
@@ -256,19 +260,28 @@ class BenchApp implements BenchHost {
 
   private startLoop(): void {
     this.lastFrameAt = performance.now();
+    this.lastFadeAt = performance.now();
     const tick = (now: number): void => {
       requestAnimationFrame(tick);
+      this.rafFrames += 1;
+      this.lastRafTs = now;
       if (this.paused) return;
-      const moving = this.camera.advance(now);
+      // 相机与交叉淡入统一使用 performance.now 的真实 elapsed，避免 rAF 时间戳回退；
+      // 渲染动画仍使用 rAF 的 now，保证帧内采样一致。
+      const clock = performance.now();
+      const dt = Math.max(0, clock - this.lastFadeAt);
+      this.lastFadeAt = clock;
+      this.lastFadeDt = dt;
+      const moving = this.camera.advance(clock);
       if (!moving && this.pendingBuild) {
         this.pendingBuild = false;
         this.openBuild();
       }
-      this.advanceTime(now);
+      this.advanceTime(clock);
       const t0 = performance.now();
       this.renderOnce(now);
       this.lastRenderMs = performance.now() - t0;
-      this.updateSceneUi(now);
+      this.updateSceneUi(clock, dt);
       this.updateLiveStats(now);
     };
     requestAnimationFrame(tick);
@@ -283,9 +296,9 @@ class BenchApp implements BenchHost {
     }
   }
 
-  /** 每帧驱动总览交叉淡入；200ms 更新一次相机读数与建筑名占位墨块 */
-  private updateSceneUi(now: number): void {
-    this.layers.update(this.camera.zoom, now);
+  /** 每帧注入真实 dt 推进总览交叉淡入；200ms 更新一次相机读数与建筑名占位墨块 */
+  private updateSceneUi(now: number, dtMs: number): void {
+    this.layers.tick(this.camera.zoom, dtMs);
     this.sceneUi.setMix(this.layers.normalOpacity, this.layers.overviewOpacity);
 
     const overview = this.layers.overviewTarget;
@@ -372,14 +385,15 @@ class BenchApp implements BenchHost {
   setZoom(zoom: number): void {
     this.camera.setZoom(zoom);
     this.renderOnce(performance.now());
-    this.updateSceneUi(performance.now());
+    // dt=0：只登记是否跨阈值，不把调用前的时间算进过渡；后续帧注入真实 dt
+    this.updateSceneUi(performance.now(), 0);
   }
 
   setCamera(x: number, y: number, zoom: number): void {
     this.camera.setCenter(x, y);
     this.camera.setZoom(zoom);
     this.renderOnce(performance.now());
-    this.updateSceneUi(performance.now());
+    this.updateSceneUi(performance.now(), 0);
   }
 
   cameraState(): CameraSnapshot {
@@ -405,6 +419,50 @@ class BenchApp implements BenchHost {
       overview: this.layers.overviewOpacity,
       target: this.layers.overviewTarget ? 'overview' : 'operable',
     };
+  }
+
+  timeState(): { from: TimeOfDay; to: TimeOfDay; mix: number } {
+    return { from: this.time.from, to: this.time.to, mix: round4(this.time.mix) };
+  }
+
+  /** 供 __fadeDebug 读取：淡化内部状态 + rAF 帧计数（用于区分“没帧”与“算了没推进”） */
+  fadeDebug(): FadeDebugSnapshot {
+    return {
+      ...this.layers.debug(),
+      rafFrames: this.rafFrames,
+      lastRafTs: this.lastRafTs,
+      lastFadeDtMs: this.lastFadeDt,
+      clockNow: performance.now(),
+      normalOpacity: this.layers.normalOpacity,
+      overviewOpacity: this.layers.overviewOpacity,
+    };
+  }
+
+  /**
+   * 确定性回放：注入显式 dt 序列，不依赖 rAF。
+   * 默认 [0, 75, 150] → mix 0 / 0.5 / 1。
+   */
+  replayFade(times: readonly number[] = [0, 75, 150], targetZoom = OVERVIEW_ZOOM): FadeReplaySample[] {
+    const fade = new LayerFade(OVERVIEW_THRESHOLD);
+    fade.tick(DEFAULT_ZOOM, 0);
+    let prev = 0;
+    const out: FadeReplaySample[] = [];
+    for (const raw of times) {
+      const at = Math.max(prev, raw);
+      fade.tick(targetZoom, at - prev);
+      prev = at;
+      const d = fade.debug();
+      out.push({
+        atMs: at,
+        mix: round4(d.mix),
+        normal: round4(1 - d.mix),
+        overview: round4(d.mix),
+        elapsedMs: round2(d.elapsedMs),
+        target: d.target,
+        updates: d.updates,
+      });
+    }
+    return out;
   }
 
   /** 建筑可辨像素实测：图集 trim 后宽度 × 当前 zoom */
@@ -529,6 +587,7 @@ class BenchApp implements BenchHost {
       this.benchRunning = false;
       this.hud.setBusy(false);
       this.lastFrameAt = performance.now();
+      this.lastFadeAt = performance.now();
     }
   }
 }
@@ -551,6 +610,29 @@ function download(name: string, text: string, mime: string): void {
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+function round4(n: number): number {
+  return Math.round(n * 10000) / 10000;
+}
+
+interface FadeDebugSnapshot extends LayerFadeDebug {
+  rafFrames: number;
+  lastRafTs: number;
+  lastFadeDtMs: number;
+  clockNow: number;
+  normalOpacity: number;
+  overviewOpacity: number;
+}
+
+interface FadeReplaySample {
+  atMs: number;
+  mix: number;
+  normal: number;
+  overview: number;
+  elapsedMs: number;
+  target: string;
+  updates: number;
 }
 
 interface BuildingMeasure {
@@ -612,6 +694,9 @@ interface V2Api {
   setCamera(x: number, y: number, zoom: number): void;
   cameraState(): CameraSnapshot;
   overviewMix(): { value: number; normal: number; overview: number; target: string };
+  timeState(): { from: TimeOfDay; to: TimeOfDay; mix: number };
+  fadeDebug(): FadeDebugSnapshot;
+  replayFade(times?: readonly number[], targetZoom?: number): FadeReplaySample[];
   measure(zoom?: number): BuildingMeasure[];
   firstScreen(): FirstScreenReport;
   boundaryProbe(): BoundaryProbe[];
@@ -633,6 +718,7 @@ declare global {
   interface Window {
     __v2?: V2Api;
     __v2Result?: BenchResult;
+    readonly __fadeDebug?: FadeDebugSnapshot;
   }
 }
 
@@ -690,6 +776,9 @@ async function main(): Promise<void> {
     setCamera: (x, y, zoom) => app!.setCamera(x, y, zoom),
     cameraState: () => app!.cameraState(),
     overviewMix: () => app!.overviewMix(),
+    timeState: () => app!.timeState(),
+    fadeDebug: () => app!.fadeDebug(),
+    replayFade: (times, targetZoom) => app!.replayFade(times, targetZoom),
     measure: (zoom) => app!.measure(zoom),
     firstScreen: () => app!.firstScreen(),
     boundaryProbe: () => app!.boundaryProbe(),
@@ -706,6 +795,12 @@ async function main(): Promise<void> {
       info: app!.rendererInfo,
     }),
   };
+
+  // 可读的实时淡化状态：window.__fadeDebug.{target,mix,elapsedMs,updates,rafFrames,...}
+  Object.defineProperty(window, '__fadeDebug', {
+    configurable: true,
+    get: () => app!.fadeDebug(),
+  });
 
   // 自动化：?auto=1&dpr=2&seconds=60&stress=1
   if (params.get('auto') === '1') {

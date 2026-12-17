@@ -50,35 +50,48 @@ test('z=0.80 首屏可辨建筑 ≥ 8（390×844 竖屏、默认居中）', () =
   );
 });
 
-test('总览交叉淡入：跨 0.55 阈值 150ms 完成，不硬切', () => {
+test('总览交叉淡入：tick(0/75/75) → mix 0/0.5/1，150ms 完成且单调', () => {
   assert.equal(OVERVIEW_FADE_MS, 150);
   const fade = new LayerFade(0.55);
-  fade.update(0.8, 0);
+  fade.tick(0.8, 0);
   assert.equal(fade.value, 0);
   assert.equal(fade.normalOpacity, 1);
 
-  fade.update(0.5, 1000);
-  assert.ok(fade.value < 1e-9, '刚跨阈值时不应立刻切到总览');
-  fade.update(0.5, 1075);
+  fade.tick(0.5, 0);
+  assert.equal(fade.value, 0, '刚跨阈值时只登记目标，不立刻切到总览');
+  assert.equal(fade.debug().target, 'overview');
+
+  fade.tick(0.5, 75);
   assert.ok(Math.abs(fade.value - 0.5) < 1e-6, `75ms 应为 0.5，实际 ${fade.value}`);
-  fade.update(0.5, 1149);
-  assert.ok(fade.value > 0.9 && fade.value < 1);
-  fade.update(0.5, 1150);
+  const mid = fade.value;
+  fade.tick(0.5, 75);
   assert.equal(fade.value, 1);
+  assert.ok(fade.value >= mid, 'mix 必须单调不减');
   assert.equal(fade.normalOpacity, 0);
   assert.equal(fade.overviewTarget, true);
+  assert.ok(fade.debug().updates >= 4);
+
+  // 1fps：跨阈值后用一次 1000ms 的真实 dt 直接到终态，不依赖帧数
+  const slow = new LayerFade(0.55);
+  slow.tick(0.8, 0);
+  slow.tick(0.4, 0);
+  assert.equal(slow.value, 0);
+  slow.tick(0.4, 1000);
+  assert.equal(slow.value, 1, '1fps 下首个真实 elapsed 帧必须到终态');
+  assert.equal(slow.debug().elapsedMs, 1000);
+  assert.equal(slow.debug().updates, 3);
 });
 
 test('总览交叉淡入：中途反向跨越从当前值折返，不跳变', () => {
   const fade = new LayerFade(0.55);
-  fade.update(0.5, 0);
-  fade.update(0.5, 75);
+  fade.tick(0.5, 0);
+  fade.tick(0.5, 75);
   assert.ok(Math.abs(fade.value - 0.5) < 1e-6);
-  fade.update(0.8, 100);
+  fade.tick(0.8, 0);
   assert.ok(Math.abs(fade.value - 0.5) < 1e-6, '反向瞬间保持当前透明度');
-  fade.update(0.8, 175);
+  fade.tick(0.8, 75);
   assert.ok(Math.abs(fade.value - 0.25) < 1e-6, `反向 75ms 应为 0.25，实际 ${fade.value}`);
-  fade.update(0.8, 250);
+  fade.tick(0.8, 75);
   assert.equal(fade.value, 0);
   assert.equal(fade.overviewTarget, false);
 });
