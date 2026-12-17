@@ -98,7 +98,7 @@ tick(zoom: number, dtMs: number): void {
 
 全程单调：0 → 0.5 → 1，没有跳变或回退。
 
-现场实例使用同一 `tick`：主循环用 `performance.now()` 求真实帧间隔 `dt` 注入；`setZoom` 以 `dt=0` 只登记跨阈值。`measurements.json → liveFade` 显示 0/150ms 两次读取 `updates` 都是 29（这期间没有新帧），1201ms 时 `updates=30`、注入 `dt=1243ms`、`elapsedMs=1243`、`mix=1`——即**首个真实 elapsed 帧直接到终态**，不是因为帧间隔被 clamp 或跳过。`__fadeDebug` 可实时读取 `target / mix / elapsedMs / lastDtMs / updates / rafFrames`。
+现场实例使用同一 `tick`：主循环用 `performance.now()` 求真实帧间隔 `dt` 注入；`setZoom` 以 `dt=0` 只登记跨阈值。`measurements.json → liveFade` 显示 0ms 与 151ms 两次读取 `updates` 都是 **30**（`rafFrames=24`，这期间没有新帧），1202ms 时 `updates=31`（`rafFrames=25`）、注入 `dt=897.4ms`、`elapsedMs=897.4`、`mix=1`——即**首个真实 elapsed 帧直接到终态**，不是因为帧间隔被 clamp 或跳过。`__fadeDebug` 可实时读取 `target / mix / elapsedMs / lastDtMs / updates / rafFrames`。
 
 ### 4.2 只读总览
 
