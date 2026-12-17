@@ -17,6 +17,8 @@ export interface HomeCallbacks {
   onSettings(): void;
   onStatus(): void;
   onGoal(): void;
+  onWardrobe(): void;
+  onShop(): void;
 }
 
 interface ActionRefs {
@@ -49,6 +51,7 @@ export class HomeView {
   private statValues: Record<string, HTMLSpanElement> = {};
   private acts: Partial<Record<ActionId, ActionRefs>> = {};
   private clockBanner: HTMLDivElement;
+  private softValue: HTMLSpanElement;
 
   constructor(private store: Store, private cb: HomeCallbacks) {
     this.el = h('div', 'screen home');
@@ -84,14 +87,30 @@ export class HomeView {
     top.appendChild(idBlock);
 
     const topActions = h('div', 'top-actions');
+    const wallet = h('div', 'wallet-chip');
+    wallet.appendChild(h('span', 'wallet-icon', '✦'));
+    this.softValue = h('span', 'wallet-value', String(this.store.data.currency.soft));
+    wallet.appendChild(this.softValue);
+    wallet.appendChild(h('span', 'wallet-unit', HOME.soft));
+    topActions.appendChild(wallet);
+    const btnGrid = h('div', 'top-btn-grid');
+    const wardrobeBtn = h('button', 'round-btn', HOME.wardrobe);
+    wardrobeBtn.type = 'button';
+    wardrobeBtn.addEventListener('click', () => this.cb.onWardrobe());
+    const shopBtn = h('button', 'round-btn', HOME.shop);
+    shopBtn.type = 'button';
+    shopBtn.addEventListener('click', () => this.cb.onShop());
     const statusBtn = h('button', 'round-btn', HOME.status);
     statusBtn.type = 'button';
     statusBtn.addEventListener('click', () => this.cb.onStatus());
     const settingsBtn = h('button', 'round-btn', HOME.settings);
     settingsBtn.type = 'button';
     settingsBtn.addEventListener('click', () => this.cb.onSettings());
-    topActions.appendChild(statusBtn);
-    topActions.appendChild(settingsBtn);
+    btnGrid.appendChild(wardrobeBtn);
+    btnGrid.appendChild(shopBtn);
+    btnGrid.appendChild(statusBtn);
+    btnGrid.appendChild(settingsBtn);
+    topActions.appendChild(btnGrid);
     top.appendChild(topActions);
     this.el.appendChild(top);
 
@@ -152,6 +171,7 @@ export class HomeView {
         ['wit', HOME.stats.wit],
         ['bond', HOME.stats.bond],
         ['mood', HOME.stats.mood],
+        ['clean', HOME.stats.clean],
       ] as [string, string][]
     ).forEach(([key, label]) => {
       const chip = h('div', 'stat-chip');
@@ -164,7 +184,6 @@ export class HomeView {
     this.el.appendChild(chips);
 
     const tapZone = h('div', 'tap-zone');
-    tapZone.addEventListener('click', () => this.cb.onStatus());
     tapZone.appendChild(h('span', 'tap-hint', HOME.tapHint));
     this.el.appendChild(tapZone);
 
@@ -250,6 +269,8 @@ export class HomeView {
     this.statValues.wit.textContent = `${s.stats.wit}/${cap}`;
     this.statValues.bond.textContent = `${s.stats.bond}/${cap}`;
     this.statValues.mood.textContent = `${s.mood}/100`;
+    this.statValues.clean.textContent = `${s.clean}/100`;
+    this.softValue.textContent = String(s.currency.soft);
 
     this.clockBanner.classList.toggle('is-visible', this.store.locked);
 

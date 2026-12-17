@@ -1,5 +1,6 @@
 import { audio } from '../audio';
-import { APP_VERSION, COLORS, MOOD_MAX } from '../core/constants';
+import { APP_VERSION, COLORS, MOOD_MAX, SOFT_DAILY_GOAL } from '../core/constants';
+import { ITEM_BY_ID, SLOT_LABEL, SLOT_ORDER } from '../core/catalog';
 import { statCap, type ActionReward } from '../core/logic';
 import type { Store } from '../core/store';
 import {
@@ -13,14 +14,18 @@ import {
   RESULT,
   REWARDS,
   SETTINGS,
+  SHOP,
   SPECIES_TEXT,
   STATUS,
   TOAST,
   UNLOCKS,
+  WARDROBE,
 } from '../core/strings';
 import { drawCreature } from '../render/creature';
 import { h } from './dom';
 import { buildLook, displayName, formName } from './look';
+import { openShop } from './shop';
+import { openWardrobe } from './wardrobe';
 
 export interface OverlayCallbacks {
   getStore: () => Store;
@@ -38,6 +43,7 @@ interface ModalOptions {
 export class OverlayHost {
   readonly el: HTMLDivElement;
   private toastLayer: HTMLDivElement;
+  private activeModal: (() => void) | null = null;
 
   constructor(private root: HTMLElement, private cb: OverlayCallbacks) {
     this.el = h('div', 'overlay-host');
@@ -58,9 +64,15 @@ export class OverlayHost {
 
   closeAll(): void {
     this.el.querySelectorAll('.modal-layer').forEach((node) => node.remove());
+    this.activeModal = null;
+  }
+
+  openPanel(build: (close: () => void) => HTMLElement, opts: ModalOptions = {}): () => void {
+    return this.openModal(build, opts);
   }
 
   private openModal(build: (close: () => void) => HTMLElement, opts: ModalOptions = {}): () => void {
+    this.activeModal?.();
     const layer = h('div', 'modal-layer');
     if (opts.className) layer.classList.add(opts.className);
     const backdrop = h('div', 'modal-backdrop');
@@ -69,8 +81,10 @@ export class OverlayHost {
       if (!layer.isConnected) return;
       layer.classList.remove('is-in');
       window.setTimeout(() => layer.remove(), 180);
+      if (this.activeModal === close) this.activeModal = null;
       opts.onClose?.();
     };
+    this.activeModal = close;
     card.appendChild(build(close));
     layer.appendChild(backdrop);
     layer.appendChild(card);
@@ -80,7 +94,7 @@ export class OverlayHost {
     return close;
   }
 
-  private panelHeader(title: string, close: () => void, sub?: string): HTMLDivElement {
+  panelHeader(title: string, close: () => void, sub?: string): HTMLDivElement {
     const head = h('div', 'panel-head');
     const textWrap = h('div', 'panel-head-text');
     textWrap.appendChild(h('h2', 'panel-title', title));
@@ -120,6 +134,9 @@ export class OverlayHost {
         if (reward.capped) panel.appendChild(h('div', 'result-cap', RESULT.capped));
         const deltas = this.statDeltas(reward);
         if (deltas.childElementCount > 0) panel.appendChild(deltas);
+        if (reward.softGained > 0) {
+          panel.appendChild(h('div', 'result-soft', `✦ ${HOME.soft} +${reward.softGained}`));
+        }
         const ok = h('button', 'btn btn-primary', RESULT.more);
         ok.type = 'button';
         ok.addEventListener('click', () => {
@@ -212,7 +229,7 @@ export class OverlayHost {
             if (!ok) return;
             audio.goal();
             close();
-            this.toast(TOAST.rewardClaimed);
+            this.toast(`${TOAST.rewardClaimed} · ${HOME.soft} +${SOFT_DAILY_GOAL}`);
             onDone();
           });
           grid.appendChild(card);
@@ -225,8 +242,7 @@ export class OverlayHost {
     );
   }
 
-  showFeed(onPick: (id: string) => void): void {
-    this.openModal((close) => {
+  showFeed(onPick: (id: string) => void): void {    this.openModal((close) => {
       const panel = h('div', 'panel feed-panel');
       panel.appendChild(this.panelHeader(FEED.title, close, FEED.sub));
       const grid = h('div', 'feed-grid');
@@ -250,6 +266,14 @@ export class OverlayHost {
       panel.appendChild(grid);
       return panel;
     });
+  }
+
+  showWardrobe(): void {
+    openWardrobe(this, this.cb.getStore());
+  }
+
+  showShop(): void {
+    openShop(this, this.cb.getStore());
   }
 
   showSettings(): void {
@@ -385,7 +409,41 @@ export class OverlayHost {
       moodRow.appendChild(moodTrack);
       moodRow.appendChild(h('span', 'status-stat-val', `${s.mood}/${MOOD_MAX}`));
       statList.appendChild(moodRow);
+
+      const cleanRow = h('div', 'status-stat-row');
+      cleanRow.appendChild(h('span', 'status-stat-key', HOME.stats.clean));
+      const cleanTrack = h('div', 'status-stat-track');
+      const cleanFill = h('div', 'status-stat-fill clean-fill');
+      cleanFill.style.width = `${(s.clean / 100) * 100}%`;
+      cleanTrack.appendChild(cleanFill);
+      cleanRow.appendChild(cleanTrack);
+      cleanRow.appendChild(h('span', 'status-stat-val', `${s.clean}/100`));
+      statList.appendChild(cleanRow);
       panel.appendChild(statList);
+
+      if (s.inventory.soap > 0 && s.clean < 100) {
+        const soapBtn = h(
+          'button',
+          'btn btn-ghost btn-small soap-btn',
+          `${HOME.stats.clean} · ${SHOP.soapStock} ×${s.inventory.soap}`
+        );
+        soapBtn.type = 'button';
+        soapBtn.addEventListener('click', () => {
+          if (!store.useSoap()) {
+            audio.error();
+            this.toast(TOAST.noSoap);
+            return;
+          }
+          audio.tap();
+          this.toast(TOAST.soapUsed);
+          s.inventory.soap = store.data.inventory.soap;
+          s.clean = store.data.clean;
+          cleanFill.style.width = `${(store.data.clean / 100) * 100}%`;
+          cleanRow.lastElementChild!.textContent = `${store.data.clean}/100`;
+          if (store.data.inventory.soap <= 0) soapBtn.remove();
+        });
+        panel.appendChild(soapBtn);
+      }
 
       panel.appendChild(h('div', 'section-title', STATUS.appearance));
       const lookInfo = h('div', 'status-look');
@@ -395,6 +453,19 @@ export class OverlayHost {
       lookInfo.appendChild(h('span', 'status-look-text', COLOR_NAMES[s.colorIndex] ?? COLOR_NAMES[0]));
       lookInfo.appendChild(h('span', 'status-look-sub', `${STATUS.formTitle} · ${formName(s.level)}`));
       panel.appendChild(lookInfo);
+
+      const outfitList = h('div', 'outfit-summary');
+      SLOT_ORDER.forEach((slot) => {
+        const id = s.outfit[slot];
+        const item = id ? ITEM_BY_ID[id] : null;
+        const row = h('div', 'outfit-row');
+        row.appendChild(h('span', 'outfit-slot', SLOT_LABEL[slot]));
+        row.appendChild(
+          h('span', 'outfit-name', item ? item.name : WARDROBE.emptySlot)
+        );
+        outfitList.appendChild(row);
+      });
+      panel.appendChild(outfitList);
 
       const crownRow = h('div', 'choice-row');
       crownRow.appendChild(h('span', 'choice-label', CREATE.appearanceLabels.crown));
@@ -424,7 +495,7 @@ export class OverlayHost {
       const backRow = h('div', 'choice-row');
       backRow.appendChild(h('span', 'choice-label', CREATE.appearanceLabels.back));
       const backWrap = h('div', 'choice-chips');
-      APPEARANCE_TEXT.backs.forEach((name, i) => {
+      STATUS.backOptions.forEach((name, i) => {
         const chip = h('button', 'choice-chip', name);
         chip.type = 'button';
         if (i === s.appearance.back) chip.classList.add('is-selected');
@@ -498,14 +569,17 @@ export class OverlayHost {
           colorIndex: s.colorIndex,
           appearance: s.appearance,
           level: s.level,
+          outfit: s.outfit,
+          dyes: s.dyes,
+          clean: s.clean,
         });
         drawCreature(
           ctx,
           look,
           80,
-          90,
+          148,
           { t: 1200, happy: 0, entrance: 1, mood: s.mood },
-          50
+          40
         );
       });
       const locked = h('div', 'codex-locked-grid');

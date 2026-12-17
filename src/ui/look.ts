@@ -1,4 +1,5 @@
 import { COLORS, SPECIES_INIT, type SpeciesId } from '../core/constants';
+import { DEFAULT_OUTFIT, type Outfit } from '../core/catalog';
 import type { Appearance } from '../core/rng';
 import type { SaveData } from '../core/save';
 import { STATUS, TITLE_TEXT } from '../core/strings';
@@ -13,6 +14,9 @@ export function buildLook(input: {
   colorIndex: number;
   appearance: Appearance;
   level: number;
+  outfit?: Outfit;
+  dyes?: Record<string, number>;
+  clean?: number;
 }): CreatureLook {
   return {
     species: input.species,
@@ -21,6 +25,9 @@ export function buildLook(input: {
     showAccent: input.level >= 3,
     appearance: input.appearance,
     level: input.level,
+    outfit: input.outfit ?? DEFAULT_OUTFIT,
+    dyes: input.dyes ?? {},
+    clean: input.clean ?? 100,
   };
 }
 
@@ -30,6 +37,9 @@ export function lookFromSave(save: SaveData): CreatureLook {
     colorIndex: save.colorIndex,
     appearance: save.appearance,
     level: save.level,
+    outfit: save.outfit,
+    dyes: save.dyes,
+    clean: save.clean,
   });
 }
 

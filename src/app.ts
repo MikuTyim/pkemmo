@@ -11,7 +11,7 @@ import {
 } from './core/save';
 import type { ActionId, SaveData, Settings } from './core/save';
 import { Store, type BlockReason } from './core/store';
-import { CREATE, FEED, MEMORY, RHYTHM, TOAST } from './core/strings';
+import { CREATE, FEED, HOME, MEMORY, RHYTHM, TOAST } from './core/strings';
 import { MemoryGame } from './minigames/memory';
 import { RhythmGame } from './minigames/rhythm';
 import { Scene } from './render/scene';
@@ -87,6 +87,32 @@ export class App {
       const y = ((e.clientY - rect.top) / rect.height) * 1280;
       this.scene.pointerDown(x, y);
     });
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 720;
+      const y = ((e.clientY - rect.top) / rect.height) * 1280;
+      this.scene.pointerMove(x, y);
+    });
+    const endDrag = (): void => this.scene.pointerUp();
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('pointerleave', endDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    this.scene.onPet = (part) => {
+      if (part === 'head') this.overlays.toast(HOME.petHead);
+      else if (part === 'body') this.overlays.toast(HOME.petBody);
+      else this.overlays.toast(HOME.petTail);
+    };
+    this.scene.onScrubDone = () => {
+      if (!this.store) return;
+      const gain = this.store.addClean(60);
+      if (gain > 0) {
+        this.overlays.toast(HOME.cleanDone);
+        this.scene.setAction('shake', 1200);
+      }
+    };
 
     this.fit();
     window.addEventListener('resize', () => this.fit());
@@ -100,6 +126,9 @@ export class App {
 
     window.setInterval(() => {
       this.store?.tick();
+      if (this.store?.consumeStreakNotice()) {
+        this.overlays.toast(TOAST.streak);
+      }
       this.home?.update();
       this.updateGameHud();
     }, 200);
@@ -149,6 +178,9 @@ export class App {
     if (store.locked) {
       window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
     }
+    if (store.consumeStreakNotice()) {
+      window.setTimeout(() => this.overlays.toast(TOAST.streak), 900);
+    }
   }
 
   private onStoreChange(): void {
@@ -166,6 +198,8 @@ export class App {
     const look = lookFromSave(this.store.data);
     this.scene.setLook(look);
     this.scene.mood = this.store.data.mood;
+    this.scene.fullness = this.store.data.fullness;
+    this.scene.setDecor(this.store.data.inventory.decor);
     this.setAccent(look.color);
   }
 
@@ -179,6 +213,8 @@ export class App {
       onAction: (id) => this.handleAction(id),
       onSettings: () => this.overlays.showSettings(),
       onStatus: () => this.overlays.showStatus(),
+      onWardrobe: () => this.overlays.showWardrobe(),
+      onShop: () => this.overlays.showShop(),
       onGoal: () => {
         if (this.store && isGoalReady(this.store.data)) {
           this.overlays.showGoal(() => {
@@ -432,7 +468,8 @@ export class App {
     this.uiRoot.appendChild(stage);
     this.feedStage = stage;
     audio.feed();
-    this.scene.triggerHappy(2400);
+    this.scene.setExpression('happy', FEED_ANIM_MS);
+    this.scene.setAction('eat', FEED_ANIM_MS);
 
     window.setTimeout(() => {
       stage.remove();

@@ -32,6 +32,8 @@ export interface ActionReward {
   moodDelta: number;
   fullnessDelta: number;
   goalJustReached: boolean;
+  /** 本次结算获得的星砂 */
+  softGained: number;
 }
 
 export function statCap(level: number): number {
