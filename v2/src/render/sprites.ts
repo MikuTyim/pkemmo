@@ -2,7 +2,7 @@
 // 两条渲染路径共用同一份像素，保证基准对比只差渲染方式、不差资产。
 
 import { BUILDING_VARIANTS, TILE_VARIANTS } from '../core/scene.ts';
-import { BUILDING_MANIFEST, DECOR_MANIFEST, type BuildDef, type DecorDef } from '../core/buildManifest.ts';
+import { BRIDGE_DEF, BUILDING_MANIFEST, DECOR_MANIFEST, type BuildDef, type DecorDef } from '../core/buildManifest.ts';
 import { ACTOR_LAYERS, ACTOR_FRAME_H, ACTOR_FRAME_W, type ActorLayerSpec } from '../core/actorGeometry.ts';
 import { PALETTES, lerpColor } from '../core/palette.ts';
 import type { TimeOfDay } from '../core/types.ts';
@@ -933,6 +933,9 @@ export function buildSprites(): SpriteDef[] {
     out.push(paintManifestBuilding(def, 0));
     out.push(paintManifestBuilding(def, 1));
   }
+  // 桥单独一条 manifest：两面精灵同样要预出，否则建造后可引用到不存在的 key
+  out.push(paintManifestBuilding(BRIDGE_DEF, 0));
+  out.push(paintManifestBuilding(BRIDGE_DEF, 1));
   for (const def of DECOR_MANIFEST) out.push(paintDecorSprite(def));
   out.push(paintGhostTile());
   out.push(paintArrow());

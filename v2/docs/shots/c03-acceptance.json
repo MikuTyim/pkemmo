@@ -5,6 +5,12 @@
     "commit": ""
   },
   "panelOpened": true,
+  "manifestAssets": {
+    "total": 64,
+    "missing": [],
+    "usedPx": 186408,
+    "pagePx": 1048576
+  },
   "ghostInn": {
     "ghost": {
       "kind": "building",
@@ -134,8 +140,8 @@
         "stone": 10,
         "rare": 0
       },
-      "placedAt": 1797531597655,
-      "endsAt": 1797531600655,
+      "placedAt": 1797532373982,
+      "endsAt": 1797532376982,
       "completedAt": null,
       "state": "constructing"
     }
@@ -151,6 +157,29 @@
     },
     "text": "环境 +1.24",
     "placeMs": 0.09999999962747097
+  },
+  "actorFree": {
+    "actors": [
+      {
+        "id": 0,
+        "gx": 9.37,
+        "gy": 13.62,
+        "depth": 185.92
+      },
+      {
+        "id": 1,
+        "gx": 16,
+        "gy": 12,
+        "depth": 226.05
+      },
+      {
+        "id": 2,
+        "gx": 21,
+        "gy": 12,
+        "depth": 266.1
+      }
+    ],
+    "status": "角色自由站位：点/拖地面移动，不吸附格"
   },
   "entranceWarning": {
     "warning": "入口未连路（仅提示，不阻止建造）",
@@ -180,8 +209,8 @@
         "stone": 2,
         "rare": 0
       },
-      "placedAt": 1797531652516,
-      "endsAt": 1797531653416,
+      "placedAt": 1797532448173,
+      "endsAt": 1797532449073,
       "completedAt": null,
       "state": "constructing"
     }
@@ -243,9 +272,9 @@
             "stone": 10,
             "rare": 0
           },
-          "placedAt": 1797531597655,
-          "endsAt": 1797531600655,
-          "completedAt": 1797531600655,
+          "placedAt": 1797532373982,
+          "endsAt": 1797532376982,
+          "completedAt": 1797532376982,
           "state": "done"
         },
         {
@@ -267,9 +296,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531617032,
-          "endsAt": 1797531617032,
-          "completedAt": 1797531617032,
+          "placedAt": 1797532394924,
+          "endsAt": 1797532394924,
+          "completedAt": 1797532394924,
           "state": "done"
         },
         {
@@ -291,9 +320,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531617039,
-          "endsAt": 1797531617039,
-          "completedAt": 1797531617039,
+          "placedAt": 1797532394930,
+          "endsAt": 1797532394930,
+          "completedAt": 1797532394930,
           "state": "done"
         },
         {
@@ -315,9 +344,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531617045,
-          "endsAt": 1797531617045,
-          "completedAt": 1797531617045,
+          "placedAt": 1797532394934,
+          "endsAt": 1797532394934,
+          "completedAt": 1797532394934,
           "state": "done"
         },
         {
@@ -339,9 +368,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531617048,
-          "endsAt": 1797531617048,
-          "completedAt": 1797531617048,
+          "placedAt": 1797532394937,
+          "endsAt": 1797532394937,
+          "completedAt": 1797532394937,
           "state": "done"
         },
         {
@@ -363,9 +392,9 @@
             "stone": 2,
             "rare": 0
           },
-          "placedAt": 1797531652516,
-          "endsAt": 1797531653416,
-          "completedAt": 1797531653416,
+          "placedAt": 1797532448173,
+          "endsAt": 1797532449073,
+          "completedAt": 1797532449073,
           "state": "done"
         },
         {
@@ -387,9 +416,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -411,9 +440,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -435,9 +464,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -459,9 +488,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -483,9 +512,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -507,9 +536,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -531,9 +560,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -555,9 +584,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -579,9 +608,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -603,9 +632,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -627,9 +656,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -651,9 +680,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -675,9 +704,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -699,9 +728,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -723,9 +752,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -747,9 +776,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -771,9 +800,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -795,9 +824,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -819,9 +848,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -843,9 +872,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -867,9 +896,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -891,9 +920,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -915,9 +944,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -939,9 +968,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -963,9 +992,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -987,9 +1016,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1011,9 +1040,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1035,9 +1064,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1059,9 +1088,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1083,9 +1112,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1107,9 +1136,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1131,9 +1160,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1155,9 +1184,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1179,9 +1208,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1203,9 +1232,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1227,9 +1256,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1251,9 +1280,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1275,9 +1304,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1299,9 +1328,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1323,9 +1352,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1347,9 +1376,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1371,9 +1400,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1395,9 +1424,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1419,9 +1448,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1443,9 +1472,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1467,9 +1496,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1491,9 +1520,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1515,9 +1544,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1539,9 +1568,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         },
         {
@@ -1563,9 +1592,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797531657051,
-          "endsAt": 1797531657051,
-          "completedAt": 1797531657051,
+          "placedAt": 1797532452699,
+          "endsAt": 1797532452699,
+          "completedAt": 1797532452699,
           "state": "done"
         }
       ],
@@ -1593,9 +1622,9 @@
       "propsInView": 57
     },
     "diag": {
-      "fps": 15.440217243178235,
-      "buildMs": 0.862083491971539,
-      "drawMs": 1.7428929546344438,
+      "fps": 11.111677177688163,
+      "buildMs": 0.5706372455335668,
+      "drawMs": 1.1143805437211847,
       "drawCalls": 8,
       "items": 2368,
       "renderer": "pixi",

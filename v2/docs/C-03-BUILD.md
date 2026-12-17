@@ -13,6 +13,15 @@
 - 每条建筑带 `fw/fh`（占地）、`w/h`（精灵，含外挑）、`overhangPx`、`buildMs`、`cost`、`production`、`entrance`、`rotateFootprint`。
 - 景致清单 `DECOR_MANIFEST` 5 套：夜竹听风 / 苔石听泉 / 晒秋 / 月下棋局 / 篱边花事。
 
+### 1.1 资产引用校验（启动即失败）
+
+`loadBuildManifestAssets()` 是 manifest 的唯一加载入口，在 `boot()` 里早于图集打包执行：
+
+- 匾额底板 `plaque`、每栋建筑的 `build-<id>-a/b`（或条目里 `assets` 显式声明的 key）必须在启动资产中存在；
+- 未预出的变体必须显式标 `lazy: true`，否则抛错并列出缺失 key，页面直接显示「资源清单校验失败」；
+- 只校验 manifest 真正引用的 key，**不会隐式要求同名变体**。例：茶棚只引用 `build-tea-compact`，即使 `standard` 没预出也能通过；一旦引用未预出又没标 lazy 的 `build-tea-standard`，启动即失败并给出该 key（单测覆盖）；
+- 桥的 `build-bridge-a/b` 也已纳入预出与校验，避免建造后引用到不存在的精灵。
+
 ## 2. 网格、朝向与幽灵
 
 - 建造场景：[`src/core/buildScene.ts`](../src/core/buildScene.ts)
@@ -29,6 +38,9 @@
   - 永不翻转的匾额占位块。
 - 装饰半格吸附：`moveGhost()` 对景致按 0.5 格取整；`microRotate()` 循环 -15° / 0° / +15°。
 - 拖动：建造模式单指拖动移动幽灵；双指仍缩放；轻点地面直接落位预览。
+- 契兽/居民自由站位：面板「角色」页签选中后，点/拖地面调用 `moveActorFree()`，
+  保留小数格坐标（不做整格/半格吸附），只夹在 30×30 解锁区内；移动后按深度重排角色数组，
+  保证 `FrameBuilder` 三路归并仍有序；位置写入存档，刷新后保持。
 
 ## 3. 校验顺序
 
@@ -42,7 +54,7 @@
 | 4 | 桥两端接陆地 | 阻断 |
 | 5 | 入口未连路 | **只警告**，仍可建造 |
 | 6 | 木材/石料不足 | 阻断 |
-| 6 | 稀有材料不足 | `needsConfirm=true`，弹确认框，`force` 后可建 |
+| 7 | 稀有材料不足 | `needsConfirm=true`，弹确认框，`force` 后可建 |
 
 ## 4. 外挑与深度
 
@@ -56,7 +68,7 @@
 - 每套基础属性 `雅/趣/丰`，总分：
   `E = 0.4×Σ雅 + 0.35×Σ趣 + 0.25×Σ丰`。
 - 增量判定：放置/撤销只重算受影响格 +2 邻域内的景致（`recomputeNear`）。
-- 面板与 `lastPlaceMs` 同步刷新；本轮浏览器实测放置判定 **0.20ms**，远低于 50ms。
+- 面板与 `lastPlaceMs` 同步刷新；本轮浏览器实测放置判定 **0.10ms**，远低于 50ms。
 
 ## 6. 施工与撤销
 
@@ -77,11 +89,13 @@
 | 确认 → 施工 | 300ms 时 `constructing=1`；到点 `done=1` | `c03-02-constructing.png` |
 | 环境 +X | 4 个夜竹：雅 1.944 / 趣 0.864 / 丰 0.648 → **E=1.242**，UI `环境 +1.24` | `c03-03-env.png` |
 | 入口未连路 | `warning=入口未连路（仅提示，不阻止建造）`，仍确认成功 | `c03-04-entrance-warning.png` |
+| 角色自由站位 | 角色 0 移到 `(9.37, 13.62)`，小数坐标原样保留 | `c03-06-actor-free.png` |
+| manifest 资产 | 启动预出 **64** 帧，缺失 **0**；茶棚 compact/standard 规则单测覆盖 | `c03-acceptance.json → manifestAssets` |
 | 撤销 100% | 施工中灯台撤销 `rate=1` | `c03-acceptance.json → undoConstructing` |
 | 撤销 80% | 完工客栈撤销 `rate=0.8` | `c03-acceptance.json → undoDone` |
 | 撤销 50% | 单测覆盖（完工后 >15s） | `tests/build.test.ts` |
 | 60 建筑场景 | 8 初始 + 52 建造 = **60 栋**（另 4 个景致），draw call **8**，items 2368 | `c03-05-stress60.png` |
-| 单测 | **49 pass / 0 fail**（含 9 项建造） | `pnpm test` |
+| 单测 | **53 pass / 0 fail**（含 13 项建造/资产校验） | `pnpm test` |
 | 构建 | `tsc --noEmit` + Vite 成功 | `pnpm build` |
 
 > 60 栋场景的 headless SwiftShader 帧率约 15fps，**仅记录，不作结论**；真机 ≥30fps 待验。
@@ -89,10 +103,10 @@
 ## 8. 未完成 / 待接
 
 1. A-02/A-04a 真图未接入：当前为 `build-*` 程序化占位，按 manifest 尺寸生成；真图替换同名精灵即可，无需改校验/UI。
-2. 契兽/居民“自由站位”只在数据层保留小数坐标能力，本轮未开放入住拖拽 UI。
+2. 契兽/居民自由站位已开放（角色页签、小数坐标、随存档恢复）；入住/寻路等玩法逻辑未接。
 3. 匾额/建筑名仍是占位层，真实字形未接；但“永不翻转 + 锚点重算”的接口与测试已就位。
-4. 桥、田圃等为占位美术；桥两端校验已实现。
-5. 刷新后恢复建造结果与施工计时，但撤销历史不跨刷新保留。
+4. 桥、田圃等为占位美术；桥两端校验与桥精灵预出已完成。
+5. 刷新后恢复建造结果、施工计时与角色位置，但撤销历史不跨刷新保留。
 6. 真机 FPS/发热/触控手感待验；桌面软件光栅数据不作验收结论。
 
 ## 9. 复现
@@ -106,4 +120,5 @@ node scripts/build-cdp.mjs
 ```
 
 页面内点底部「建造」打开工坊；`window.__v2` 暴露
-`buildState / buildSelect / buildMove / buildConfirm / buildUndo / buildTick / buildStress / setAssetPacks`。
+`buildState / buildSelect / buildMove / buildConfirm / buildUndo / buildTick / buildStress / buildGhostItems /
+actorSelect / actorPlace / actorState / manifestAssets / setAssetPacks`。

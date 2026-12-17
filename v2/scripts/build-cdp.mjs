@@ -101,7 +101,20 @@ async function waitFor(send, expression, timeoutMs = 60000) {
     const ok = await evaluate(send, `Boolean(${expression})`).catch(() => false);
     if (ok) return;
     const title = await evaluate(send, 'document.title').catch(() => '');
-    if (title === 'BENCH_UNSUPPORTED') throw new Error('WebGL 能力门禁拦截');
+    if (title === 'BENCH_UNSUPPORTED') {
+      const reason = await evaluate(
+        send,
+        'document.querySelector(".unsupported-reason")?.textContent ?? document.body.innerText.slice(0, 300)',
+      ).catch(() => '');
+      throw new Error(`WebGL 能力门禁拦截：${reason}`);
+    }
+    if (title === 'MANIFEST_ASSET_MISSING') {
+      const reason = await evaluate(
+        send,
+        'document.querySelector(".unsupported-reason")?.textContent ?? ""',
+      ).catch(() => '');
+      throw new Error(`manifest 资产校验失败：${reason}`);
+    }
     await sleep(250);
   }
   throw new Error(`等待页面状态超时: ${expression}`);
@@ -151,6 +164,8 @@ async function main() {
     await evaluate(send, 'window.__v2.requestBuild(); true');
     await waitFor(send, 'document.querySelector(".build-panel.on")');
     result.panelOpened = true;
+    // manifest 资产校验：启动预出的 atlas 帧必须覆盖 manifest 全部非 lazy 引用
+    result.manifestAssets = await evaluateJson(send, 'window.__v2.manifestAssets()');
 
     // 幽灵：客栈，占地 + 入口箭头 + 匾额
     await evaluate(send, "window.__v2.buildSelect('inn'); true");
@@ -188,6 +203,19 @@ async function main() {
       `({ env: window.__v2.buildState().environment, text: document.querySelector('.bp-env')?.textContent, placeMs: window.__v2.buildState().lastPlaceMs })`,
     );
     await capture(send, path.join(outDir, 'c03-03-env.png'));
+
+    // 契兽/居民自由站位：小数坐标、不吸附格
+    await evaluate(
+      send,
+      'window.__v2.actorSelect(0); window.__v2.actorPlace(0, 9.37, 13.62); true',
+    );
+    await evaluate(send, 'document.querySelector(\'[data-tab="actor"]\').click(); true');
+    await sleep(300);
+    result.actorFree = await evaluateJson(
+      send,
+      `({ actors: window.__v2.actorState(), status: document.querySelector('.bp-status')?.textContent })`,
+    );
+    await capture(send, path.join(outDir, 'c03-06-actor-free.png'));
 
     // 入口未连路：只提示
     await evaluate(send, "window.__v2.buildSelect('lamp'); window.__v2.buildMove(5, 18); true");
@@ -229,7 +257,7 @@ async function main() {
       'utf8',
     );
     process.stdout.write(
-      `✓ C-03 验收：幽灵 ${result.ghostInn.ghost.validation.ok} · 环境 ${result.environment.env.e} · 入口提示 ${Boolean(result.entranceWarning.warning)} · 撤销 ${result.undoConstructing.rate}/${result.undoDone.rate}\n`,
+      `✓ C-03 验收：幽灵 ${result.ghostInn.ghost.validation.ok} · 环境 ${result.environment.env.e} · 入口提示 ${Boolean(result.entranceWarning.warning)} · 撤销 ${result.undoConstructing.rate}/${result.undoDone.rate} · manifest 缺失 ${result.manifestAssets.missing.length} · 角色自由站位 ${result.actorFree.actors.find((a) => a.id === 0)?.gx}\n`,
     );
     ws.close();
   } finally {

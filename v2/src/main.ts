@@ -6,7 +6,7 @@ import {
   type GhostItem,
   type SceneData,
 } from './core/scene.ts';
-import { createBuildScene } from './core/buildScene.ts';
+import { createBuildScene, moveActorFree } from './core/buildScene.ts';
 import {
   BuildSession,
   type BuildSnapshot,
@@ -14,6 +14,7 @@ import {
   type UndoResult,
 } from './core/buildState.ts';
 import type { AssetPack } from './core/buildManifest.ts';
+import { loadBuildManifestAssets, missingAssetKeys } from './core/buildManifest.ts';
 import { worldToTile } from './core/iso.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
 import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
@@ -89,6 +90,9 @@ class BenchApp implements BenchHost {
   private lastBuildMode = false;
   private pendingBuild = false;
   private buildMode = false;
+  /** 当前选中的契兽/居民；非 null 时点/拖地面为自由站位，不吸附格 */
+  private actorPick: number | null = null;
+  private lastActorSaveAt = 0;
   private lastSample: BenchSample = {
     drawCalls: 0,
     items: 0,
@@ -117,6 +121,7 @@ class BenchApp implements BenchHost {
     this.buildPanel = new BuildPanel(hudRoot, {
       onSelectBuilding: (id) => this.selectBuild(id, 'building'),
       onSelectDecor: (id) => this.selectBuild(id, 'decor'),
+      onSelectActor: (id) => this.selectActor(id),
       onRotate: () => this.rotateBuild(),
       onMirror: () => this.mirrorBuild(),
       onMicroRotate: () => this.microRotateBuild(),
@@ -167,6 +172,17 @@ class BenchApp implements BenchHost {
     }
 
     const sprites = buildSprites();
+    try {
+      // manifest 加载器的资产校验：匾额/建筑引用的 key 必须在启动资产里，否则启动即失败
+      loadBuildManifestAssets(sprites.map((s) => s.name));
+    } catch (err) {
+      document.title = 'MANIFEST_ASSET_MISSING';
+      this.hud.showFatal(
+        '资源清单校验失败',
+        err instanceof Error ? err.message : String(err),
+      );
+      return false;
+    }
     this.atlas = packAtlas(sprites, 1024);
     this.sky = buildSkySet();
     this.skyCanvases = { dawn: this.sky.dawn, day: this.sky.day, night: this.sky.night };
@@ -290,18 +306,23 @@ class BenchApp implements BenchHost {
     this.pointer?.dispose();
     this.host.style.touchAction = 'none';
     this.pointer = new PointerInput(this.host, {
-      // 建造模式且已有幽灵时，单指拖动移动幽灵；双指仍走缩放
+      // 建造模式且已选中建筑/景致/角色时，单指拖动移动对象；双指仍走缩放
       onPan: (dx, dy) => {
-        if (!this.buildMode || !this.build.ghostState) this.camera.panScreen(dx, dy);
+        const holding = this.buildMode && (this.actorPick !== null || this.build.ghostState);
+        if (!holding) this.camera.panScreen(dx, dy);
       },
       onPinch: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
       onWheel: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
       onDoubleTap: () => this.resetCamera(),
       onTap: (x, y) => {
-        if (this.buildMode) this.updateGhostFromScreen(x, y);
+        if (!this.buildMode) return;
+        if (this.actorPick !== null) this.updateActorFromScreen(x, y);
+        else this.updateGhostFromScreen(x, y);
       },
       onDrag: (x, y) => {
-        if (this.buildMode && this.build.ghostState) this.updateGhostFromScreen(x, y);
+        if (!this.buildMode) return;
+        if (this.actorPick !== null) this.updateActorFromScreen(x, y);
+        else if (this.build.ghostState) this.updateGhostFromScreen(x, y);
       },
     });
   }
@@ -372,7 +393,11 @@ class BenchApp implements BenchHost {
     } else if (this.pendingBuild) {
       this.sceneUi.showHint('返回操作视角…');
     } else if (this.buildMode) {
-      this.sceneUi.showHint('建造模式：点/拖地面移动幽灵 · 旋转/镜像后放置');
+      this.sceneUi.showHint(
+        this.actorPick !== null
+          ? '角色自由站位：点/拖地面，不吸附格'
+          : '建造模式：点/拖地面移动幽灵 · 旋转/镜像后放置',
+      );
     } else {
       this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
     }
@@ -415,6 +440,8 @@ class BenchApp implements BenchHost {
     this.sceneUi.setBuildMode(false);
     this.buildPanel.close();
     this.build.clearSelection();
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
     this.builder.setGhost([]);
     this.camera.moveZoomTo(OVERVIEW_ZOOM, performance.now(), 360);
     this.sceneUi.showHint('总览态：只读，建造 / 摆放已禁用');
@@ -458,7 +485,35 @@ class BenchApp implements BenchHost {
     if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
   }
 
+  /** 选中契兽/居民：清掉建筑幽灵，进入自由站位 */
+  selectActor(id: number): void {
+    if (!this.scene.actors.some((a) => a.id === id)) return;
+    this.build.clearSelection();
+    this.builder.setGhost([]);
+    this.actorPick = id;
+    this.buildPanel.setActorPick(id);
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+    this.sceneUi.showHint('角色自由站位：点/拖地面，不吸附格');
+  }
+
+  /** 世界坐标 → 小数格坐标，不做整格/半格吸附 */
+  private updateActorFromScreen(sx: number, sy: number): void {
+    if (this.actorPick === null) return;
+    const w = this.camera.screenToWorld(sx, sy);
+    const t = worldToTile(w.x, w.y);
+    if (!moveActorFree(this.scene.actors, this.actorPick, t.gx, t.gy)) return;
+    const now = Date.now();
+    if (now - this.lastActorSaveAt > 200) {
+      this.lastActorSaveAt = now;
+      this.saveBuild();
+    }
+    this.updateLabels();
+    this.renderOnce(performance.now());
+  }
+
   selectBuild(id: string, kind: 'building' | 'decor' = 'building'): void {
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
     const g = kind === 'decor' ? this.build.selectDecor(id) : this.build.selectDef(id);
     if (!g) {
       this.buildPanel.setStatus('该资产包尚未到位或清单中没有此项', 'bad');
@@ -520,6 +575,8 @@ class BenchApp implements BenchHost {
 
   cancelBuild(): void {
     this.build.clearSelection();
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
     this.builder.setGhost([]);
     this.buildPanel.showConfirm(false);
     if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
@@ -530,6 +587,8 @@ class BenchApp implements BenchHost {
     this.sceneUi.setBuildMode(false);
     this.buildPanel.close();
     this.build.clearSelection();
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
     this.builder.setGhost([]);
     this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
     this.renderOnce(performance.now());
@@ -571,6 +630,31 @@ class BenchApp implements BenchHost {
     if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
   }
 
+  /** 自动化：选中角色并直接设自由坐标（保留小数，不吸附） */
+  actorSelect(id: number): void {
+    this.selectActor(id);
+  }
+
+  actorPlace(id: number, gx: number, gy: number): void {
+    moveActorFree(this.scene.actors, id, gx, gy);
+    this.saveBuild();
+    this.renderOnce(performance.now());
+  }
+
+  actorState(): Array<{ id: number; gx: number; gy: number; depth: number }> {
+    return this.scene.actors.map((a) => ({ id: a.id, gx: a.gx, gy: a.gy, depth: a.depth }));
+  }
+
+  /** manifest 资产校验结果：atlas 帧即启动预出资产，缺失 key 会在启动时被拦截 */
+  manifestAssets(): { total: number; missing: string[]; usedPx: number; pagePx: number } {
+    const frames = this.atlas ? [...this.atlas.frames.keys()] : [];
+    const usedPx = this.atlas
+      ? [...this.atlas.frames.values()].reduce((n, f) => n + f.w * f.h, 0)
+      : 0;
+    const pagePx = this.atlas ? this.atlas.size * this.atlas.size : 0;
+    return { total: frames.length, missing: missingAssetKeys(frames), usedPx, pagePx };
+  }
+
   buildConfirm(force = false): ReturnType<BuildSession['confirm']> {
     const r = this.build.confirm(Date.now(), force);
     if (r.ok) {
@@ -604,7 +688,12 @@ class BenchApp implements BenchHost {
       const snap = this.build.snapshot();
       localStorage.setItem(
         BUILD_SAVE_KEY,
-        JSON.stringify({ resources: snap.resources, placements: snap.placements }),
+        JSON.stringify({
+          resources: snap.resources,
+          placements: snap.placements,
+          // 角色是自由站位（小数坐标），单独存档，刷新后保持位置
+          actors: this.scene.actors.map((a) => ({ id: a.id, gx: a.gx, gy: a.gy })),
+        }),
       );
     } catch {
       // 隐私模式 / 存储满：不影响本次会话
@@ -615,8 +704,17 @@ class BenchApp implements BenchHost {
     try {
       const raw = localStorage.getItem(BUILD_SAVE_KEY);
       if (!raw) return;
-      const data = JSON.parse(raw) as { placements?: Placement[]; resources?: BuildSnapshot['resources'] };
+      const data = JSON.parse(raw) as {
+        placements?: Placement[];
+        resources?: BuildSnapshot['resources'];
+        actors?: Array<{ id: number; gx: number; gy: number }>;
+      };
       if (Array.isArray(data.placements)) this.build.restore(data.placements, data.resources);
+      if (Array.isArray(data.actors)) {
+        for (const saved of data.actors) {
+          moveActorFree(this.scene.actors, saved.id, saved.gx, saved.gy);
+        }
+      }
     } catch {
       // 存档损坏时从空场景开始
     }
@@ -953,6 +1051,10 @@ interface V2Api {
   buildTick(now?: number): number;
   buildStress(total?: number): number;
   buildGhostItems(): GhostItem[];
+  actorSelect(id: number): void;
+  actorPlace(id: number, gx: number, gy: number): void;
+  actorState(): Array<{ id: number; gx: number; gy: number; depth: number }>;
+  manifestAssets(): { total: number; missing: string[]; usedPx: number; pagePx: number };
   setAssetPacks(packs: readonly AssetPack[]): void;
   diagnostics(): {
     fps: number;
@@ -1009,7 +1111,8 @@ async function main(): Promise<void> {
   app = new BenchApp(host, hud, hudRoot);
   const ready = await app.boot(initialDpr);
   if (!ready) {
-    document.title = 'BENCH_UNSUPPORTED';
+    // 保留 boot 阶段更具体的失败标记（如 MANIFEST_ASSET_MISSING），不要覆盖成设备不支持
+    if (document.title !== 'MANIFEST_ASSET_MISSING') document.title = 'BENCH_UNSUPPORTED';
     return;
   }
   hud.setDpr(initialDpr);
@@ -1044,6 +1147,10 @@ async function main(): Promise<void> {
     buildTick: (now) => app!.buildTick(now),
     buildStress: (total) => app!.stressFill(total),
     buildGhostItems: () => app!.buildGhostItems(),
+    actorSelect: (id) => app!.actorSelect(id),
+    actorPlace: (id, gx, gy) => app!.actorPlace(id, gx, gy),
+    actorState: () => app!.actorState(),
+    manifestAssets: () => app!.manifestAssets(),
     setAssetPacks: (packs) => {
       app!.buildPackSet(packs);
     },

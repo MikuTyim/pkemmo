@@ -15,6 +15,17 @@ export interface BuildCost {
   rare: number;
 }
 
+/**
+ * manifest 里显式声明的资产引用。
+ * 加载器只认这张表：未标 lazy 的 key 必须能在启动资产里找到，否则启动失败。
+ * 未声明 assets 的建筑默认引用两面精灵 build-<id>-a/b（都由渲染层预出）。
+ */
+export interface AssetRef {
+  key: string;
+  /** 显式声明「不预出、运行时按需加载」；加载器不要求它存在 */
+  lazy?: boolean;
+}
+
 /** 建筑/桥的定义。fw×fh 为占地格数；w×h 为精灵世界像素（含外挑）。 */
 export interface BuildDef {
   id: string;
@@ -41,6 +52,11 @@ export interface BuildDef {
   rotateFootprint?: boolean;
   /** 占位美术风格键；A-02/A-04a 真图接入后替换同名精灵即可 */
   art: 'inn' | 'barn' | 'farm' | 'lamp' | 'shop' | 'house' | 'tower' | 'stall' | 'bridge';
+  /**
+   * 显式资产引用；缺省时引用 build-<id>-a / build-<id>-b。
+   * 只引用真正预出的变体（例如茶棚仅引用 compact），不要引用未预出的 standard。
+   */
+  assets?: readonly AssetRef[];
 }
 
 export interface DecorDef {
@@ -322,4 +338,58 @@ export function findBuildDef(id: string): BuildDef | null {
 
 export function findDecorDef(id: string): DecorDef | null {
   return DECOR_MANIFEST.find((d) => d.id === id) ?? null;
+}
+
+/* ------------------------------------------------------- 资产引用校验 */
+
+/** 匾额/文字层共用底板资产；由渲染层预出，manifest 只引用这一个 key */
+export const PLAQUE_ASSET_KEY = 'plaque';
+
+/** 单个建筑的资产引用：显式声明优先，否则默认两面精灵 */
+export function buildAssetRefs(def: BuildDef): readonly AssetRef[] {
+  return (
+    def.assets ?? [
+      { key: `build-${def.id}-a` },
+      { key: `build-${def.id}-b` },
+    ]
+  );
+}
+
+/** 全部 manifest 资产引用（匾额层 + 建筑 + 桥） */
+export function collectManifestAssetRefs(
+  defs: readonly BuildDef[] = [...BUILDING_MANIFEST, BRIDGE_DEF],
+): AssetRef[] {
+  const out: AssetRef[] = [{ key: PLAQUE_ASSET_KEY }];
+  for (const def of defs) out.push(...buildAssetRefs(def));
+  return out;
+}
+
+/**
+ * 缺失且未显式标 lazy 的 key（去重、保持声明顺序）。
+ * 只校验 manifest 真正引用到的 key，不会因为「同名的 standard 变体没预出」而误报。
+ */
+export function missingAssetKeys(
+  available: Iterable<string>,
+  refs: readonly AssetRef[] = collectManifestAssetRefs(),
+): string[] {
+  const pool = new Set(available);
+  const missing: string[] = [];
+  const seen = new Set<string>();
+  for (const ref of refs) {
+    if (ref.lazy || pool.has(ref.key) || seen.has(ref.key)) continue;
+    seen.add(ref.key);
+    missing.push(ref.key);
+  }
+  return missing;
+}
+
+/** manifest 加载器：启动时调用；缺失资产直接抛错，错误信息带缺失 key */
+export function loadBuildManifestAssets(
+  available: Iterable<string>,
+  refs: readonly AssetRef[] = collectManifestAssetRefs(),
+): void {
+  const missing = missingAssetKeys(available, refs);
+  if (missing.length > 0) {
+    throw new Error(`manifest 资产缺失（未标 lazy）：${missing.join(', ')}`);
+  }
 }

@@ -1,12 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BuildSession, ENV_WEIGHTS, UNDO_HISTORY, cellKey } from '../src/core/buildState.ts';
-import { createBuildScene } from '../src/core/buildScene.ts';
+import { createBuildScene, moveActorFree } from '../src/core/buildScene.ts';
 import {
+  BRIDGE_DEF,
   BUILDING_MANIFEST,
   DECOR_MANIFEST,
+  PLAQUE_ASSET_KEY,
   availableBuildings,
+  buildAssetRefs,
+  collectManifestAssetRefs,
   findBuildDef,
+  loadBuildManifestAssets,
+  missingAssetKeys,
+  type AssetRef,
+  type BuildDef,
 } from '../src/core/buildManifest.ts';
 import { plaqueTransform, spriteKey, visualStates } from '../src/core/orientation.ts';
 
@@ -198,4 +206,105 @@ test('占用键按 footprint：桥跨水时水面格不被当作建筑占用', (
   assert.equal(bridge.fx, 10);
   assert.equal(bridge.fy, 22);
   assert.ok(!b.placementsState.some((p) => cellKey(p.fx, p.fy) === cellKey(24, 24)));
+});
+
+/* ------------------------------------------------- manifest 资产引用校验 */
+
+/** 渲染层启动时预出的资产 key：匾额底板 + 每个建筑两面 */
+function generatedKeys(): Set<string> {
+  const keys = new Set<string>([PLAQUE_ASSET_KEY]);
+  for (const def of [...BUILDING_MANIFEST, BRIDGE_DEF]) {
+    keys.add(`build-${def.id}-a`);
+    keys.add(`build-${def.id}-b`);
+  }
+  return keys;
+}
+
+test('manifest 资产校验：当前清单只引用预出资产，启动通过', () => {
+  const keys = generatedKeys();
+  assert.deepEqual(missingAssetKeys(keys), []);
+  assert.doesNotThrow(() => loadBuildManifestAssets(keys));
+  // 默认引用两面精灵；匾额底板是共享 key 且必须预出
+  assert.deepEqual(
+    buildAssetRefs(findBuildDef('inn')!).map((r) => r.key),
+    ['build-inn-a', 'build-inn-b'],
+  );
+  const plaque = collectManifestAssetRefs().find((r) => r.key === PLAQUE_ASSET_KEY);
+  assert.ok(plaque && !plaque.lazy, '匾额资产不能标 lazy');
+});
+
+test('manifest 资产校验：缺失且未标 lazy 即失败并给出缺失 key', () => {
+  const refs: AssetRef[] = [{ key: 'build-x-a' }, { key: 'build-x-b' }];
+  assert.deepEqual(missingAssetKeys(new Set(['build-x-a']), refs), ['build-x-b']);
+  assert.throws(
+    () => loadBuildManifestAssets(new Set(['build-x-a']), refs),
+    /build-x-b/,
+  );
+  // 显式 lazy 的不要求预出
+  assert.deepEqual(
+    missingAssetKeys(new Set<string>(), [{ key: 'build-y-standard', lazy: true }]),
+    [],
+  );
+  assert.doesNotThrow(() =>
+    loadBuildManifestAssets(new Set<string>(), [{ key: 'build-y-standard', lazy: true }]),
+  );
+});
+
+test('manifest 资产校验：茶棚只引用 compact，未预出的 standard 不得被引用', () => {
+  const tea: BuildDef = {
+    ...findBuildDef('stall')!,
+    id: 'tea',
+    label: '茶棚',
+    assets: [{ key: 'build-tea-compact' }],
+  };
+  const available = new Set(['build-tea-compact']);
+  // 只引用 compact：即使 standard 没预出也通过，加载器不会隐式要求同名变体
+  assert.deepEqual(missingAssetKeys(available, buildAssetRefs(tea)), []);
+  assert.doesNotThrow(() => loadBuildManifestAssets(available, buildAssetRefs(tea)));
+
+  // 一旦引用未预出又没标 lazy 的 standard，启动失败并列出该 key
+  const bad: BuildDef = {
+    ...tea,
+    assets: [{ key: 'build-tea-compact' }, { key: 'build-tea-standard' }],
+  };
+  assert.deepEqual(missingAssetKeys(available, buildAssetRefs(bad)), ['build-tea-standard']);
+  assert.throws(
+    () => loadBuildManifestAssets(available, buildAssetRefs(bad)),
+    /build-tea-standard/,
+  );
+
+  // 标 lazy 后放行
+  const lazy: BuildDef = {
+    ...tea,
+    assets: [{ key: 'build-tea-compact' }, { key: 'build-tea-standard', lazy: true }],
+  };
+  assert.deepEqual(missingAssetKeys(available, buildAssetRefs(lazy)), []);
+  assert.doesNotThrow(() => loadBuildManifestAssets(available, buildAssetRefs(lazy)));
+});
+
+test('契兽/居民自由站位：保留小数坐标、不吸附格，越界夹回解锁区且深度有序', () => {
+  const { scene } = createBuildScene();
+  const moved = moveActorFree(scene.actors, 0, 9.37, 13.62);
+  assert.ok(moved);
+  assert.equal(moved!.gx, 9.37);
+  assert.equal(moved!.gy, 13.62);
+  // 再移一次仍保留小数，说明没有整格/半格吸附
+  moveActorFree(scene.actors, 0, 10.11, 11.49);
+  assert.equal(scene.actors.find((a) => a.id === 0)!.gx, 10.11);
+  // 越界夹回 30×30 解锁区内
+  const clamped = moveActorFree(scene.actors, 1, -5, 99);
+  assert.equal(clamped!.gx, 0.25);
+  assert.equal(clamped!.gy, 29.75);
+  // 角色数组按深度升序，保证三路归并口径
+  for (let i = 1; i < scene.actors.length; i += 1) {
+    assert.ok(scene.actors[i].depth >= scene.actors[i - 1].depth);
+  }
+  // 反复移动不会让错位量累加：回到同一格时深度与首次一致
+  const back = moveActorFree(scene.actors, 0, 9.37, 13.62)!;
+  const depthFirst = back.depth;
+  for (let i = 0; i < 5; i += 1) {
+    moveActorFree(scene.actors, 0, 2.5 + i, 3.5 + i);
+  }
+  const again = moveActorFree(scene.actors, 0, 9.37, 13.62)!;
+  assert.equal(again.depth, depthFirst);
 });

@@ -211,6 +211,8 @@ export class BuildPanel {
       if (!v.ok) this.setStatus(v.reason, 'bad');
       else if (v.warning) this.setStatus(v.warning, 'warn');
       else this.setStatus('可放置 · 点击地面移动幽灵', 'ok');
+    } else if (this.actorPick !== null) {
+      this.setStatus('角色自由站位：点/拖地面移动，不吸附格', 'ok');
     } else if (snap.lastMessage) {
       this.setStatus(snap.lastMessage, 'ok');
     } else {
@@ -227,10 +229,20 @@ export class BuildPanel {
       this.catalog.innerHTML = list
         .map((d) => this.card(d.id, d.label, `${d.fw}×${d.fh} · ${costText(d)}`))
         .join('');
-    } else {
+    } else if (this.tab === 'decor') {
       this.catalog.innerHTML = DECOR_MANIFEST.map((d) =>
         this.card(d.id, d.label, `1×1 · ${costText(d)} · ±15°`),
       ).join('');
+    } else {
+      this.catalog.innerHTML = ACTOR_LABELS.map(
+        (label, i) => `<button type="button" class="bp-card" data-actor-id="${i}">
+          <b>${label}</b><span>自由站位 · 不吸附格</span>
+        </button>`,
+      ).join('');
+      const picked = this.actorPick;
+      this.catalog.querySelectorAll('[data-actor-id]').forEach((el) => {
+        el.classList.toggle('on', Number((el as HTMLElement).dataset.actorId) === picked);
+      });
     }
     // 桥是基础设施，始终在建筑页末尾
     if (this.tab === 'build') {
