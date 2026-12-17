@@ -1,0 +1,32 @@
+{
+  "renderer": "pixi",
+  "rendererInfo": "WebGL2 · SwiftShader 软件光栅",
+  "dpr": 2,
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "pixelWidth": 780,
+    "pixelHeight": 1688
+  },
+  "durationMs": 20225,
+  "frames": 35,
+  "fpsMean": 1.73053152039555,
+  "fpsMin1s": 1,
+  "fpsP1": 0.5901832459960489,
+  "frameP95Ms": 1390.6999999999991,
+  "jitter": 0.5954083746175164,
+  "drawCallsAvg": 8,
+  "drawCallsMax": 8,
+  "itemsAvg": 908,
+  "tilesVisibleAvg": 744,
+  "propsVisibleAvg": 52,
+  "heapStartMB": 10.148734092712402,
+  "heapPeakMB": 12.834643363952637,
+  "memoryMeasured": true,
+  "todSwitchCount": 0,
+  "todSwitchAvgMs": 0,
+  "todSwitchMaxMs": 0,
+  "firstInteractiveMs": 1731.3999999999069,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "timestamp": "2026-12-17T16:41:31.700Z"
+}

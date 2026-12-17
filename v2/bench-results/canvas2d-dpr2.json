@@ -1,0 +1,32 @@
+{
+  "renderer": "canvas2d",
+  "rendererInfo": "Canvas 2D (CPU 光栅)",
+  "dpr": 2,
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "pixelWidth": 780,
+    "pixelHeight": 1688
+  },
+  "durationMs": 60040,
+  "frames": 380,
+  "fpsMean": 6.3291560903137265,
+  "fpsMin1s": 5,
+  "fpsP1": 3.2541066826335006,
+  "frameP95Ms": 251.64999999999944,
+  "jitter": 0.3078641024278795,
+  "drawCallsAvg": 704.3947368421053,
+  "drawCallsMax": 947,
+  "itemsAvg": 701.8894736842105,
+  "tilesVisibleAvg": 573.6421052631579,
+  "propsVisibleAvg": 41.09736842105263,
+  "heapStartMB": 8.273574829101562,
+  "heapPeakMB": 8.696094512939453,
+  "memoryMeasured": true,
+  "todSwitchCount": 7,
+  "todSwitchAvgMs": 1.242857142817229,
+  "todSwitchMaxMs": 2.1999999997206032,
+  "firstInteractiveMs": 952.5,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "timestamp": "2026-12-17T16:39:34.475Z"
+}
