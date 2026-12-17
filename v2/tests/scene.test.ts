@@ -8,20 +8,23 @@ import { tileDepth } from '../src/core/iso.ts';
 import { LOGICAL_H, LOGICAL_W } from '../src/core/types.ts';
 
 function cameraAt(zoom: number, x = 0, y = 240): Camera {
-  const cam = new Camera(30);
+  const cam = new Camera();
   cam.setViewport(LOGICAL_W, LOGICAL_H, 2);
   cam.setCenter(x, y);
   cam.setZoom(zoom);
   return cam;
 }
 
-test('场景规模：900 块地砖 / 60 个建筑 / 3 只角色', () => {
+test('场景规模：60×60 全图地砖 / 30×30 解锁 / 60 建筑 / 3 角色', () => {
   const scene = createScene(1);
-  assert.equal(scene.tiles.length, 30 * 30);
+  assert.equal(scene.tiles.length, 60 * 60);
+  assert.equal(scene.tiles.filter((t) => !t.locked).length, 30 * 30);
+  assert.equal(scene.tiles.filter((t) => t.locked).length, 2700);
   assert.equal(scene.props.length, 60);
   assert.equal(scene.actors.length, 3);
   for (const p of scene.props) {
     assert.equal(p.w <= 320 && p.h <= 320, true);
+    assert.ok(p.fx + p.fw <= 30 && p.fy + p.fh <= 30, `建筑 ${p.id} 越出解锁区`);
   }
 });
 
@@ -50,7 +53,7 @@ test('绘制列表按深度非递减（画家算法前提）', () => {
     assert.ok(d >= prev - 1e-9, `第 ${i} 项深度回退: ${prev} → ${d}`);
     prev = d;
   }
-  assert.equal(frame.stats.tilesTotal, 900);
+  assert.equal(frame.stats.tilesTotal, 60 * 60);
   assert.equal(frame.stats.propsTotal, 60);
 });
 
@@ -72,31 +75,36 @@ test('遮挡淡化：挡住角色头部的建筑降到 0.35 α', () => {
     props: [
       {
         id: 0,
-        gx: 5,
-        gy: 5,
+        gx: 20,
+        gy: 20,
+        fx: 20,
+        fy: 20,
+        fw: 1,
+        fh: 1,
+        discern: null,
         variant: 0,
         sprite: 'bld-inn',
         w: 96,
         h: 124,
-        depth: tileDepth(5, 5) + 1,
+        depth: tileDepth(20, 20) + 1,
       },
     ],
     actors: [
       {
         id: 0,
-        gx: 4,
-        gy: 4,
+        gx: 19,
+        gy: 19,
         seed: 1,
         scale: 0.85,
         animator: new ActorAnimator(1, 0),
-        depth: tileDepth(4, 4) + 2,
+        depth: tileDepth(19, 19) + 2,
       },
     ],
     unlocked: 30,
     grid: 60,
   };
   const builder = new FrameBuilder(scene);
-  const frame = builder.build(cameraAt(1.6, 0, 80), 100, PALETTES.night, {
+  const frame = builder.build(cameraAt(1.4, 0, 312), 100, PALETTES.night, {
     width: LOGICAL_W,
     height: LOGICAL_H,
     dpr: 2,

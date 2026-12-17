@@ -10,12 +10,18 @@ export interface PointerHandlers {
   onPinch(scale: number, anchorX: number, anchorY: number): void;
   /** 滚轮 / 触摸板缩放 */
   onWheel(scale: number, anchorX: number, anchorY: number): void;
+  /** 双击（300ms 内两次、位移 < 32 逻辑像素）；用于回中 */
+  onDoubleTap?(x: number, y: number): void;
 }
 
 interface Tracked {
   x: number;
   y: number;
 }
+
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_DIST = 32;
+const TAP_SLOP = 8;
 
 export class PointerInput {
   private readonly el: HTMLElement;
@@ -25,6 +31,12 @@ export class PointerInput {
   private pinchMidX = 0;
   private pinchMidY = 0;
   private disposed = false;
+  private tapStartX = 0;
+  private tapStartY = 0;
+  private moved = false;
+  private lastTapAt = 0;
+  private lastTapX = 0;
+  private lastTapY = 0;
 
   constructor(el: HTMLElement, handlers: PointerHandlers) {
     this.el = el;
@@ -63,7 +75,13 @@ export class PointerInput {
     const p = this.toLogical(e);
     this.pointers.set(e.pointerId, p);
     if (this.pointers.size === 1) {
+      this.tapStartX = p.x;
+      this.tapStartY = p.y;
+      this.moved = false;
       this.el.setPointerCapture(e.pointerId);
+    } else {
+      // 多指操作一律不参与双击判定
+      this.moved = true;
     }
     if (this.pointers.size >= 2) this.resetPinchBaseline();
     e.preventDefault();
@@ -74,6 +92,10 @@ export class PointerInput {
     if (!prev) return;
     const p = this.toLogical(e);
     this.pointers.set(e.pointerId, p);
+
+    if (!this.moved) {
+      if (Math.hypot(p.x - this.tapStartX, p.y - this.tapStartY) > TAP_SLOP) this.moved = true;
+    }
 
     if (this.pointers.size === 1) {
       this.handlers.onPan(p.x - prev.x, p.y - prev.y);
@@ -94,10 +116,29 @@ export class PointerInput {
   };
 
   private onPointerUp = (e: PointerEvent): void => {
+    const wasSingle = this.pointers.size === 1;
+    const prev = this.pointers.get(e.pointerId);
     this.pointers.delete(e.pointerId);
     if (this.pointers.size < 2) this.pinchDistance = 0;
     if (this.pointers.size === 0 && this.el.hasPointerCapture(e.pointerId)) {
       this.el.releasePointerCapture(e.pointerId);
+    }
+
+    if (!wasSingle || this.moved || !prev) {
+      this.lastTapAt = 0;
+      return;
+    }
+    const now = performance.now();
+    const isDouble =
+      now - this.lastTapAt <= DOUBLE_TAP_MS &&
+      Math.hypot(prev.x - this.lastTapX, prev.y - this.lastTapY) <= DOUBLE_TAP_DIST;
+    if (isDouble) {
+      this.lastTapAt = 0;
+      this.handlers.onDoubleTap?.(prev.x, prev.y);
+    } else {
+      this.lastTapAt = now;
+      this.lastTapX = prev.x;
+      this.lastTapY = prev.y;
     }
   };
 

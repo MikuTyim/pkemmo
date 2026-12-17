@@ -7,10 +7,12 @@ import {
   HALF_TILE_H,
   UNLOCKED_SIZE,
   GRID_SIZE,
+  isUnlocked,
   tileBounds,
   tileDepth,
   tileToWorld,
 } from './iso.ts';
+import type { DiscernClass } from './discernibility.ts';
 import type { Camera } from './camera.ts';
 import type { Palette } from './palette.ts';
 import { mulberry32, hash2, shuffle, type Rng } from './rng.ts';
@@ -18,7 +20,10 @@ import { ACTOR_LAYERS, ACTOR_ANCHOR_X, ACTOR_ANCHOR_Y, ACTOR_SCALE } from './act
 import { ActorAnimator, type LayerSample } from './rig.ts';
 import { LIMITS, assertSceneLimits } from './limits.ts';
 
-/** 建筑占位精灵的数据契约：宽高与 render/sprites.ts 的作画范围一致 */
+/**
+ * 建筑占位精灵的数据契约：宽高与 render/sprites.ts 的作画范围一致。
+ * fw×fh 为占地格数，决定等距投影宽度（3×3 → 96，3×1 → 64 世界像素）。
+ */
 export interface BuildingVariant {
   key: string;
   label: string;
@@ -26,20 +31,26 @@ export interface BuildingVariant {
   w: number;
   /** 精灵高（世界像素） */
   h: number;
+  /** 占地宽（格） */
+  fw: number;
+  /** 占地高（格） */
+  fh: number;
+  /** 可辨等级；仅 3×3 / 3×1 参与阈值判定 */
+  discern: DiscernClass | null;
   floors: number;
   /** 1 = 木构暖色，0 = 白墙冷色 */
   warmth: number;
 }
 
 export const BUILDING_VARIANTS: readonly BuildingVariant[] = [
-  { key: 'inn', label: '客栈', w: 96, h: 124, floors: 2, warmth: 0.85 },
-  { key: 'shop', label: '杂货铺', w: 80, h: 96, floors: 1, warmth: 0.7 },
-  { key: 'stall', label: '摊位', w: 56, h: 62, floors: 1, warmth: 0.55 },
-  { key: 'houseA', label: '民居甲', w: 72, h: 84, floors: 1, warmth: 0.35 },
-  { key: 'houseB', label: '民居乙', w: 64, h: 76, floors: 1, warmth: 0.45 },
-  { key: 'barn', label: '谷仓', w: 84, h: 88, floors: 1, warmth: 0.75 },
-  { key: 'tower', label: '鼓楼', w: 64, h: 112, floors: 2, warmth: 0.4 },
-  { key: 'shed', label: '柴房', w: 52, h: 58, floors: 1, warmth: 0.6 },
+  { key: 'inn', label: '客栈', w: 96, h: 124, fw: 3, fh: 3, discern: '3x3', floors: 2, warmth: 0.85 },
+  { key: 'shop', label: '杂货铺', w: 64, h: 96, fw: 2, fh: 2, discern: null, floors: 1, warmth: 0.7 },
+  { key: 'stall', label: '长摊', w: 64, h: 62, fw: 3, fh: 1, discern: '3x1', floors: 1, warmth: 0.55 },
+  { key: 'houseA', label: '民居甲', w: 64, h: 84, fw: 2, fh: 2, discern: null, floors: 1, warmth: 0.35 },
+  { key: 'houseB', label: '民居乙', w: 64, h: 76, fw: 2, fh: 2, discern: null, floors: 1, warmth: 0.45 },
+  { key: 'barn', label: '谷仓', w: 80, h: 88, fw: 3, fh: 2, discern: null, floors: 1, warmth: 0.75 },
+  { key: 'tower', label: '鼓楼', w: 64, h: 112, fw: 2, fh: 2, discern: null, floors: 2, warmth: 0.4 },
+  { key: 'shed', label: '柴房', w: 48, h: 58, fw: 2, fh: 1, discern: null, floors: 1, warmth: 0.6 },
 ];
 
 /** 同屏建筑 / 契兽数量由 limits 锁定，禁止在此处上调 */
@@ -54,12 +65,22 @@ export interface TileData {
   gy: number;
   variant: number;
   depth: number;
+  /** 是否位于解锁区之外：渲染为暗色，仅可看不可建 */
+  locked: boolean;
 }
 
 export interface PropData {
   id: number;
+  /** 占地中心（格，可为 .5） */
   gx: number;
   gy: number;
+  /** 占地左上角（格，整数） */
+  fx: number;
+  fy: number;
+  /** 占地格数 */
+  fw: number;
+  fh: number;
+  discern: DiscernClass | null;
   variant: number;
   sprite: string;
   w: number;
@@ -89,13 +110,20 @@ export interface SceneData {
 export function createScene(seed = 20261218): SceneData {
   const rng = mulberry32(seed);
   const tiles: TileData[] = [];
-  for (let gy = 0; gy < UNLOCKED_SIZE; gy += 1) {
-    for (let gx = 0; gx < UNLOCKED_SIZE; gx += 1) {
+  // 60×60 全图都铺地砖：解锁区正常着色，锁区压暗，保证相机边界内不出现画布空白
+  for (let gy = 0; gy < GRID_SIZE; gy += 1) {
+    for (let gx = 0; gx < GRID_SIZE; gx += 1) {
       const n = hash2(gx, gy, seed);
       let variant = 0;
       if (n > 0.9) variant = 1;
       else if (n > 0.86) variant = 3;
-      tiles.push({ gx, gy, variant, depth: tileDepth(gx, gy) });
+      tiles.push({
+        gx,
+        gy,
+        variant,
+        depth: tileDepth(gx, gy),
+        locked: !isUnlocked(gx, gy),
+      });
     }
   }
   tiles.sort((a, b) => a.depth - b.depth || a.gx - b.gx);
@@ -105,33 +133,64 @@ export function createScene(seed = 20261218): SceneData {
     [10, 18],
     [18, 11],
   ];
-  const occupied = new Set<number>();
-  for (const [gx, gy] of actorCells) occupied.add(gy * UNLOCKED_SIZE + gx);
+  const blocked = new Set<number>();
+  for (const [gx, gy] of actorCells) blocked.add(gy * UNLOCKED_SIZE + gx);
 
-  // 60 个建筑位置：确定性打乱后取前 60 个未被角色占用的格子
+  // 60 个建筑位置：确定性打乱后逐个尝试放占地，放不下就跳过该格
   const cells: number[] = [];
   for (let i = 0; i < UNLOCKED_SIZE * UNLOCKED_SIZE; i += 1) {
-    if (!occupied.has(i)) cells.push(i);
+    if (!blocked.has(i)) cells.push(i);
   }
   shuffle(rng, cells);
 
+  const used = new Set<number>(blocked);
   const props: PropData[] = [];
-  for (let i = 0; i < BUILDING_COUNT; i += 1) {
-    const cell = cells[i];
-    const gx = cell % UNLOCKED_SIZE;
-    const gy = Math.floor(cell / UNLOCKED_SIZE);
-    const variant = pickVariant(rng);
+  for (const cell of cells) {
+    if (props.length >= BUILDING_COUNT) break;
+    const fx = cell % UNLOCKED_SIZE;
+    const fy = Math.floor(cell / UNLOCKED_SIZE);
+    // 前两栋固定为 3×3 客栈与 3×1 长摊，保证可辨阈值一定有实测样本
+    const variant = props.length === 0 ? 0 : props.length === 1 ? 2 : pickVariant(rng);
     const v = BUILDING_VARIANTS[variant];
+    if (fx + v.fw > UNLOCKED_SIZE || fy + v.fh > UNLOCKED_SIZE) continue;
+
+    let free = true;
+    for (let dy = 0; dy < v.fh && free; dy += 1) {
+      for (let dx = 0; dx < v.fw; dx += 1) {
+        if (used.has((fy + dy) * UNLOCKED_SIZE + fx + dx)) {
+          free = false;
+          break;
+        }
+      }
+    }
+    if (!free) continue;
+
+    for (let dy = 0; dy < v.fh; dy += 1) {
+      for (let dx = 0; dx < v.fw; dx += 1) {
+        used.add((fy + dy) * UNLOCKED_SIZE + fx + dx);
+      }
+    }
+
+    const ax = fx + (v.fw - 1) / 2;
+    const ay = fy + (v.fh - 1) / 2;
     props.push({
-      id: i,
-      gx,
-      gy,
+      id: props.length,
+      gx: ax,
+      gy: ay,
+      fx,
+      fy,
+      fw: v.fw,
+      fh: v.fh,
+      discern: v.discern,
       variant,
       sprite: `bld-${v.key}`,
       w: v.w,
       h: v.h,
-      depth: tileDepth(gx, gy) + 1,
+      depth: tileDepth(ax, ay) + 1,
     });
+  }
+  if (props.length < BUILDING_COUNT) {
+    throw new Error(`解锁区容纳不下 ${BUILDING_COUNT} 栋建筑（已放 ${props.length} 栋）`);
   }
   props.sort((a, b) => a.depth - b.depth || a.gx - b.gx);
 
@@ -166,8 +225,10 @@ function pickVariant(rng: Rng): number {
   return 7;
 }
 
-const MAX_ITEMS = 4096;
+const MAX_ITEMS = 8192;
 const CULL_PAD = 96;
+/** 未解锁地块的压暗 tint：保留地砖纹理，但明显区别于可建区，也不是画布空白 */
+const LOCKED_TINT = 0x9ba295;
 
 /**
  * 每帧构建绘制列表：
@@ -319,7 +380,8 @@ export class FrameBuilder {
     item.scaleY = 1;
     item.rotation = 0;
     item.alpha = 1;
-    item.hasTint = false;
+    item.hasTint = t.locked;
+    item.tint = t.locked ? LOCKED_TINT : 0xffffff;
     item.blend = 'normal';
     item.depth = t.depth;
     item.kind = 'tile';

@@ -1,0 +1,1224 @@
+{
+  "capturedAt": "2026-12-17T17:27:28.144Z",
+  "conditions": {
+    "viewport": "390×844 @DPR2",
+    "renderer": "WebGL2 · SwiftShader 软件光栅",
+    "url": "http://127.0.0.1:5180/v2/?dpr=2",
+    "note": "headless Chrome + SwiftShader 软件 WebGL；截图 780×1688 像素",
+    "framePacing": "headless 下 rAF 约 3fps，150ms 交叉淡入时序由 tests/discernibility.test.ts 断言；浏览器采样只验证目标切换与最终态"
+  },
+  "zooms": {
+    "0.55": {
+      "camera": {
+        "x": 0,
+        "y": 472,
+        "zoom": 0.55,
+        "readOnly": false,
+        "canPlace": true,
+        "animating": false,
+        "bounds": {
+          "x0": -960,
+          "y0": -8,
+          "x1": 960,
+          "y1": 952
+        },
+        "viewRect": {
+          "x0": -354.5454545454545,
+          "y0": -295.27272727272725,
+          "x1": 354.5454545454545,
+          "y1": 1239.2727272727273
+        },
+        "coverage": {
+          "horizontal": "inside",
+          "vertical": "centered",
+          "ok": true
+        },
+        "home": {
+          "x": 0,
+          "y": 472,
+          "zoom": 0.8
+        }
+      },
+      "mix": {
+        "value": 0,
+        "normal": 1,
+        "overview": 0,
+        "target": "operable"
+      },
+      "measure": [
+        {
+          "key": "inn",
+          "label": "客栈",
+          "footprint": "3×3",
+          "cls": "3x3",
+          "theoryPx": 52.8,
+          "atlasWorldW": 104,
+          "screenPx": 57.2,
+          "thresholdPx": 52.8,
+          "minPx": 50.19,
+          "pass": true,
+          "marginPct": 8.33
+        },
+        {
+          "key": "shop",
+          "label": "杂货铺",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 35.2,
+          "atlasWorldW": 69,
+          "screenPx": 37.95,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "stall",
+          "label": "长摊",
+          "footprint": "3×1",
+          "cls": "3x1",
+          "theoryPx": 35.2,
+          "atlasWorldW": 69,
+          "screenPx": 37.95,
+          "thresholdPx": 35.2,
+          "minPx": 33.41,
+          "pass": true,
+          "marginPct": 7.81
+        },
+        {
+          "key": "houseA",
+          "label": "民居甲",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 35.2,
+          "atlasWorldW": 69,
+          "screenPx": 37.95,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "houseB",
+          "label": "民居乙",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 35.2,
+          "atlasWorldW": 69,
+          "screenPx": 37.95,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "barn",
+          "label": "谷仓",
+          "footprint": "3×2",
+          "cls": null,
+          "theoryPx": 44,
+          "atlasWorldW": 87,
+          "screenPx": 47.85,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "tower",
+          "label": "鼓楼",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 35.2,
+          "atlasWorldW": 69,
+          "screenPx": 37.95,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "shed",
+          "label": "柴房",
+          "footprint": "2×1",
+          "cls": null,
+          "theoryPx": 26.4,
+          "atlasWorldW": 52,
+          "screenPx": 28.6,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        }
+      ],
+      "firstScreen": {
+        "zoom": 0.55,
+        "visible": 14,
+        "discernible": 14,
+        "required": 8,
+        "ok": true,
+        "buildings": [
+          {
+            "id": 19,
+            "cls": "3x3",
+            "screenPx": 57.2,
+            "pass": true
+          },
+          {
+            "id": 0,
+            "cls": "3x3",
+            "screenPx": 57.2,
+            "pass": true
+          },
+          {
+            "id": 22,
+            "cls": "3x3",
+            "screenPx": 57.2,
+            "pass": true
+          },
+          {
+            "id": 16,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          },
+          {
+            "id": 26,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          },
+          {
+            "id": 1,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          },
+          {
+            "id": 33,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          },
+          {
+            "id": 15,
+            "cls": "3x3",
+            "screenPx": 57.2,
+            "pass": true
+          },
+          {
+            "id": 44,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          },
+          {
+            "id": 7,
+            "cls": "3x3",
+            "screenPx": 57.2,
+            "pass": true
+          },
+          {
+            "id": 4,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          },
+          {
+            "id": 12,
+            "cls": "3x3",
+            "screenPx": 57.2,
+            "pass": true
+          },
+          {
+            "id": 30,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          },
+          {
+            "id": 49,
+            "cls": "3x1",
+            "screenPx": 37.95,
+            "pass": true
+          }
+        ]
+      },
+      "diag": {
+        "fps": 24.43791452944844,
+        "buildMs": 2.9393899249003135,
+        "drawMs": 7.60028974549916,
+        "drawCalls": 8,
+        "items": 2850,
+        "renderer": "pixi",
+        "info": "WebGL2 · SwiftShader 软件光栅"
+      }
+    },
+    "0.8": {
+      "camera": {
+        "x": 0,
+        "y": 472,
+        "zoom": 0.8,
+        "readOnly": false,
+        "canPlace": true,
+        "animating": false,
+        "bounds": {
+          "x0": -960,
+          "y0": -8,
+          "x1": 960,
+          "y1": 952
+        },
+        "viewRect": {
+          "x0": -243.75,
+          "y0": -55.5,
+          "x1": 243.75,
+          "y1": 999.5
+        },
+        "coverage": {
+          "horizontal": "inside",
+          "vertical": "centered",
+          "ok": true
+        },
+        "home": {
+          "x": 0,
+          "y": 472,
+          "zoom": 0.8
+        }
+      },
+      "mix": {
+        "value": 0,
+        "normal": 1,
+        "overview": 0,
+        "target": "operable"
+      },
+      "measure": [
+        {
+          "key": "inn",
+          "label": "客栈",
+          "footprint": "3×3",
+          "cls": "3x3",
+          "theoryPx": 76.8,
+          "atlasWorldW": 104,
+          "screenPx": 83.2,
+          "thresholdPx": 76.8,
+          "minPx": 73,
+          "pass": true,
+          "marginPct": 8.33
+        },
+        {
+          "key": "shop",
+          "label": "杂货铺",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 51.2,
+          "atlasWorldW": 69,
+          "screenPx": 55.2,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "stall",
+          "label": "长摊",
+          "footprint": "3×1",
+          "cls": "3x1",
+          "theoryPx": 51.2,
+          "atlasWorldW": 69,
+          "screenPx": 55.2,
+          "thresholdPx": 51.2,
+          "minPx": 48.6,
+          "pass": true,
+          "marginPct": 7.81
+        },
+        {
+          "key": "houseA",
+          "label": "民居甲",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 51.2,
+          "atlasWorldW": 69,
+          "screenPx": 55.2,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "houseB",
+          "label": "民居乙",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 51.2,
+          "atlasWorldW": 69,
+          "screenPx": 55.2,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "barn",
+          "label": "谷仓",
+          "footprint": "3×2",
+          "cls": null,
+          "theoryPx": 64,
+          "atlasWorldW": 87,
+          "screenPx": 69.6,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "tower",
+          "label": "鼓楼",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 51.2,
+          "atlasWorldW": 69,
+          "screenPx": 55.2,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "shed",
+          "label": "柴房",
+          "footprint": "2×1",
+          "cls": null,
+          "theoryPx": 38.4,
+          "atlasWorldW": 52,
+          "screenPx": 41.6,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        }
+      ],
+      "firstScreen": {
+        "zoom": 0.8,
+        "visible": 13,
+        "discernible": 13,
+        "required": 8,
+        "ok": true,
+        "buildings": [
+          {
+            "id": 19,
+            "cls": "3x3",
+            "screenPx": 83.2,
+            "pass": true
+          },
+          {
+            "id": 0,
+            "cls": "3x3",
+            "screenPx": 83.2,
+            "pass": true
+          },
+          {
+            "id": 22,
+            "cls": "3x3",
+            "screenPx": 83.2,
+            "pass": true
+          },
+          {
+            "id": 16,
+            "cls": "3x1",
+            "screenPx": 55.2,
+            "pass": true
+          },
+          {
+            "id": 26,
+            "cls": "3x1",
+            "screenPx": 55.2,
+            "pass": true
+          },
+          {
+            "id": 1,
+            "cls": "3x1",
+            "screenPx": 55.2,
+            "pass": true
+          },
+          {
+            "id": 33,
+            "cls": "3x1",
+            "screenPx": 55.2,
+            "pass": true
+          },
+          {
+            "id": 15,
+            "cls": "3x3",
+            "screenPx": 83.2,
+            "pass": true
+          },
+          {
+            "id": 7,
+            "cls": "3x3",
+            "screenPx": 83.2,
+            "pass": true
+          },
+          {
+            "id": 4,
+            "cls": "3x1",
+            "screenPx": 55.2,
+            "pass": true
+          },
+          {
+            "id": 12,
+            "cls": "3x3",
+            "screenPx": 83.2,
+            "pass": true
+          },
+          {
+            "id": 30,
+            "cls": "3x1",
+            "screenPx": 55.2,
+            "pass": true
+          },
+          {
+            "id": 49,
+            "cls": "3x1",
+            "screenPx": 55.2,
+            "pass": true
+          }
+        ]
+      },
+      "diag": {
+        "fps": 17.20476817155288,
+        "buildMs": 1.315529325346678,
+        "drawMs": 3.402133233752384,
+        "drawCalls": 8,
+        "items": 2372,
+        "renderer": "pixi",
+        "info": "WebGL2 · SwiftShader 软件光栅"
+      }
+    },
+    "0.4": {
+      "camera": {
+        "x": 0,
+        "y": 472,
+        "zoom": 0.4,
+        "readOnly": true,
+        "canPlace": false,
+        "animating": false,
+        "bounds": {
+          "x0": -960,
+          "y0": -8,
+          "x1": 960,
+          "y1": 952
+        },
+        "viewRect": {
+          "x0": -487.5,
+          "y0": -583,
+          "x1": 487.5,
+          "y1": 1527
+        },
+        "coverage": {
+          "horizontal": "inside",
+          "vertical": "centered",
+          "ok": true
+        },
+        "home": {
+          "x": 0,
+          "y": 472,
+          "zoom": 0.8
+        }
+      },
+      "mix": {
+        "value": 1,
+        "normal": 0,
+        "overview": 1,
+        "target": "overview"
+      },
+      "measure": [
+        {
+          "key": "inn",
+          "label": "客栈",
+          "footprint": "3×3",
+          "cls": "3x3",
+          "theoryPx": 38.4,
+          "atlasWorldW": 104,
+          "screenPx": 41.6,
+          "thresholdPx": 38.4,
+          "minPx": 36.5,
+          "pass": true,
+          "marginPct": 8.33
+        },
+        {
+          "key": "shop",
+          "label": "杂货铺",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 25.6,
+          "atlasWorldW": 69,
+          "screenPx": 27.6,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "stall",
+          "label": "长摊",
+          "footprint": "3×1",
+          "cls": "3x1",
+          "theoryPx": 25.6,
+          "atlasWorldW": 69,
+          "screenPx": 27.6,
+          "thresholdPx": 25.6,
+          "minPx": 24.3,
+          "pass": true,
+          "marginPct": 7.81
+        },
+        {
+          "key": "houseA",
+          "label": "民居甲",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 25.6,
+          "atlasWorldW": 69,
+          "screenPx": 27.6,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "houseB",
+          "label": "民居乙",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 25.6,
+          "atlasWorldW": 69,
+          "screenPx": 27.6,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "barn",
+          "label": "谷仓",
+          "footprint": "3×2",
+          "cls": null,
+          "theoryPx": 32,
+          "atlasWorldW": 87,
+          "screenPx": 34.8,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "tower",
+          "label": "鼓楼",
+          "footprint": "2×2",
+          "cls": null,
+          "theoryPx": 25.6,
+          "atlasWorldW": 69,
+          "screenPx": 27.6,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        },
+        {
+          "key": "shed",
+          "label": "柴房",
+          "footprint": "2×1",
+          "cls": null,
+          "theoryPx": 19.2,
+          "atlasWorldW": 52,
+          "screenPx": 20.8,
+          "thresholdPx": null,
+          "minPx": null,
+          "pass": null,
+          "marginPct": null
+        }
+      ],
+      "firstScreen": {
+        "zoom": 0.4,
+        "visible": 14,
+        "discernible": 14,
+        "required": 8,
+        "ok": true,
+        "buildings": [
+          {
+            "id": 19,
+            "cls": "3x3",
+            "screenPx": 41.6,
+            "pass": true
+          },
+          {
+            "id": 0,
+            "cls": "3x3",
+            "screenPx": 41.6,
+            "pass": true
+          },
+          {
+            "id": 22,
+            "cls": "3x3",
+            "screenPx": 41.6,
+            "pass": true
+          },
+          {
+            "id": 16,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          },
+          {
+            "id": 26,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          },
+          {
+            "id": 1,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          },
+          {
+            "id": 33,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          },
+          {
+            "id": 15,
+            "cls": "3x3",
+            "screenPx": 41.6,
+            "pass": true
+          },
+          {
+            "id": 44,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          },
+          {
+            "id": 7,
+            "cls": "3x3",
+            "screenPx": 41.6,
+            "pass": true
+          },
+          {
+            "id": 4,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          },
+          {
+            "id": 12,
+            "cls": "3x3",
+            "screenPx": 41.6,
+            "pass": true
+          },
+          {
+            "id": 30,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          },
+          {
+            "id": 49,
+            "cls": "3x1",
+            "screenPx": 27.6,
+            "pass": true
+          }
+        ]
+      },
+      "diag": {
+        "fps": 19.783029047695173,
+        "buildMs": 0.6252764377203529,
+        "drawMs": 1.81555192618297,
+        "drawCalls": 8,
+        "items": 3274,
+        "renderer": "pixi",
+        "info": "WebGL2 · SwiftShader 软件光栅"
+      }
+    }
+  },
+  "at080": {
+    "camera": {
+      "x": 0,
+      "y": 472,
+      "zoom": 0.8,
+      "readOnly": false,
+      "canPlace": true,
+      "animating": false,
+      "bounds": {
+        "x0": -960,
+        "y0": -8,
+        "x1": 960,
+        "y1": 952
+      },
+      "viewRect": {
+        "x0": -243.75,
+        "y0": -55.5,
+        "x1": 243.75,
+        "y1": 999.5
+      },
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      },
+      "home": {
+        "x": 0,
+        "y": 472,
+        "zoom": 0.8
+      }
+    },
+    "mix": {
+      "value": 1,
+      "normal": 0,
+      "overview": 1,
+      "target": "operable"
+    },
+    "measure": [
+      {
+        "key": "inn",
+        "label": "客栈",
+        "footprint": "3×3",
+        "cls": "3x3",
+        "theoryPx": 76.8,
+        "atlasWorldW": 104,
+        "screenPx": 83.2,
+        "thresholdPx": 76.8,
+        "minPx": 73,
+        "pass": true,
+        "marginPct": 8.33
+      },
+      {
+        "key": "shop",
+        "label": "杂货铺",
+        "footprint": "2×2",
+        "cls": null,
+        "theoryPx": 51.2,
+        "atlasWorldW": 69,
+        "screenPx": 55.2,
+        "thresholdPx": null,
+        "minPx": null,
+        "pass": null,
+        "marginPct": null
+      },
+      {
+        "key": "stall",
+        "label": "长摊",
+        "footprint": "3×1",
+        "cls": "3x1",
+        "theoryPx": 51.2,
+        "atlasWorldW": 69,
+        "screenPx": 55.2,
+        "thresholdPx": 51.2,
+        "minPx": 48.6,
+        "pass": true,
+        "marginPct": 7.81
+      },
+      {
+        "key": "houseA",
+        "label": "民居甲",
+        "footprint": "2×2",
+        "cls": null,
+        "theoryPx": 51.2,
+        "atlasWorldW": 69,
+        "screenPx": 55.2,
+        "thresholdPx": null,
+        "minPx": null,
+        "pass": null,
+        "marginPct": null
+      },
+      {
+        "key": "houseB",
+        "label": "民居乙",
+        "footprint": "2×2",
+        "cls": null,
+        "theoryPx": 51.2,
+        "atlasWorldW": 69,
+        "screenPx": 55.2,
+        "thresholdPx": null,
+        "minPx": null,
+        "pass": null,
+        "marginPct": null
+      },
+      {
+        "key": "barn",
+        "label": "谷仓",
+        "footprint": "3×2",
+        "cls": null,
+        "theoryPx": 64,
+        "atlasWorldW": 87,
+        "screenPx": 69.6,
+        "thresholdPx": null,
+        "minPx": null,
+        "pass": null,
+        "marginPct": null
+      },
+      {
+        "key": "tower",
+        "label": "鼓楼",
+        "footprint": "2×2",
+        "cls": null,
+        "theoryPx": 51.2,
+        "atlasWorldW": 69,
+        "screenPx": 55.2,
+        "thresholdPx": null,
+        "minPx": null,
+        "pass": null,
+        "marginPct": null
+      },
+      {
+        "key": "shed",
+        "label": "柴房",
+        "footprint": "2×1",
+        "cls": null,
+        "theoryPx": 38.4,
+        "atlasWorldW": 52,
+        "screenPx": 41.6,
+        "thresholdPx": null,
+        "minPx": null,
+        "pass": null,
+        "marginPct": null
+      }
+    ],
+    "firstScreen": {
+      "zoom": 0.8,
+      "visible": 13,
+      "discernible": 13,
+      "required": 8,
+      "ok": true,
+      "buildings": [
+        {
+          "id": 19,
+          "cls": "3x3",
+          "screenPx": 83.2,
+          "pass": true
+        },
+        {
+          "id": 0,
+          "cls": "3x3",
+          "screenPx": 83.2,
+          "pass": true
+        },
+        {
+          "id": 22,
+          "cls": "3x3",
+          "screenPx": 83.2,
+          "pass": true
+        },
+        {
+          "id": 16,
+          "cls": "3x1",
+          "screenPx": 55.2,
+          "pass": true
+        },
+        {
+          "id": 26,
+          "cls": "3x1",
+          "screenPx": 55.2,
+          "pass": true
+        },
+        {
+          "id": 1,
+          "cls": "3x1",
+          "screenPx": 55.2,
+          "pass": true
+        },
+        {
+          "id": 33,
+          "cls": "3x1",
+          "screenPx": 55.2,
+          "pass": true
+        },
+        {
+          "id": 15,
+          "cls": "3x3",
+          "screenPx": 83.2,
+          "pass": true
+        },
+        {
+          "id": 7,
+          "cls": "3x3",
+          "screenPx": 83.2,
+          "pass": true
+        },
+        {
+          "id": 4,
+          "cls": "3x1",
+          "screenPx": 55.2,
+          "pass": true
+        },
+        {
+          "id": 12,
+          "cls": "3x3",
+          "screenPx": 83.2,
+          "pass": true
+        },
+        {
+          "id": 30,
+          "cls": "3x1",
+          "screenPx": 55.2,
+          "pass": true
+        },
+        {
+          "id": 49,
+          "cls": "3x1",
+          "screenPx": 55.2,
+          "pass": true
+        }
+      ]
+    },
+    "scene": {
+      "grid": 60,
+      "unlocked": 30,
+      "tilesTotal": 3600,
+      "tilesUnlocked": 900,
+      "tilesLocked": 2700,
+      "props": 60,
+      "actors": 3,
+      "buildings3x3": 6,
+      "buildings3x1": 8,
+      "propsInView": 59
+    },
+    "diag": {
+      "fps": 19.783029047695173,
+      "buildMs": 0.5827487939436611,
+      "drawMs": 1.8439967335739862,
+      "drawCalls": 8,
+      "items": 2372,
+      "renderer": "pixi",
+      "info": "WebGL2 · SwiftShader 软件光栅"
+    }
+  },
+  "boundaryProbe": [
+    {
+      "zoom": 0.4,
+      "corner": "left",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.4,
+      "corner": "right",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.4,
+      "corner": "top",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.4,
+      "corner": "bottom",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.55,
+      "corner": "left",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.55,
+      "corner": "right",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.55,
+      "corner": "top",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.55,
+      "corner": "bottom",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.8,
+      "corner": "left",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.8,
+      "corner": "right",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.8,
+      "corner": "top",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 0.8,
+      "corner": "bottom",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 1.4,
+      "corner": "left",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "inside",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 1.4,
+      "corner": "right",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "inside",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 1.4,
+      "corner": "top",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "inside",
+        "ok": true
+      }
+    },
+    {
+      "zoom": 1.4,
+      "corner": "bottom",
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "inside",
+        "ok": true
+      }
+    }
+  ],
+  "crossfade": [
+    {
+      "atMs": 0,
+      "mix": {
+        "value": 0,
+        "normal": 1,
+        "overview": 0,
+        "target": "overview"
+      }
+    },
+    {
+      "atMs": 401,
+      "mix": {
+        "value": 0,
+        "normal": 1,
+        "overview": 0,
+        "target": "overview"
+      }
+    },
+    {
+      "atMs": 800,
+      "mix": {
+        "value": 0,
+        "normal": 1,
+        "overview": 0,
+        "target": "overview"
+      }
+    },
+    {
+      "atMs": 1201,
+      "mix": {
+        "value": 0,
+        "normal": 1,
+        "overview": 0,
+        "target": "overview"
+      }
+    }
+  ],
+  "buildEntry": [
+    {
+      "atMs": 0,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 402,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 804,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "operable"
+        }
+      }
+    }
+  ]
+}

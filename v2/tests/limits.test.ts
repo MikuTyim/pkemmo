@@ -30,7 +30,8 @@ test('默认场景恰好顶满上限且校验通过', () => {
   const scene = createScene(20261218);
   const report = checkSceneLimits(scene);
   assert.equal(report.ok, true, report.violations.join('；'));
-  assert.equal(report.tiles, 900);
+  assert.equal(report.tilesTotal, 60 * 60);
+  assert.equal(report.tilesUnlocked, 30 * 30);
   assert.equal(report.props, 60);
   assert.equal(report.actors, 3);
   assert.equal(report.layerItems, 57);

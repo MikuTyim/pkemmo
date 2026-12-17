@@ -1,9 +1,22 @@
 import './styles.css';
-import { Camera } from './core/camera.ts';
-import { FrameBuilder, createScene, type SceneData } from './core/scene.ts';
+import { Camera, DEFAULT_ZOOM, OVERVIEW_THRESHOLD, OVERVIEW_ZOOM } from './core/camera.ts';
+import {
+  BUILDING_VARIANTS,
+  FrameBuilder,
+  createScene,
+  type SceneData,
+} from './core/scene.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
 import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
-import { LIMITS } from './core/limits.ts';
+import { LayerFade } from './core/layers.ts';
+import {
+  countDiscernibleInView,
+  evaluateDiscern,
+  footprintScreenWidth,
+  type DiscernClass,
+  type FirstScreenReport,
+} from './core/discernibility.ts';
+import type { CameraCoverage } from './core/camera.ts';
 import { PointerInput } from './input/pointer.ts';
 import { buildSkySet, buildSprites } from './render/sprites.ts';
 import { packAtlas } from './render/atlas.ts';
@@ -17,6 +30,8 @@ import {
 } from './bench/runner.ts';
 import { resultsToCsv } from './bench/format.ts';
 import { Hud, type LiveStats } from './ui/hud.ts';
+import { SceneUi } from './ui/sceneUi.ts';
+import type { TextBlock } from './ui/textLayer.ts';
 
 /** 模块求值即视为「导航开始」之后的第一刻，用于统计首屏可交互时间 */
 const bootStart = performance.now();
@@ -24,9 +39,11 @@ const bootStart = performance.now();
 const TOD_TRANSITION_MS = 450;
 
 class BenchApp implements BenchHost {
-  readonly camera = new Camera(LIMITS.unlockedSize);
+  readonly camera = new Camera();
   private readonly host: HTMLElement;
   private readonly hud: Hud;
+  private readonly sceneUi: SceneUi;
+  private readonly layers = new LayerFade(OVERVIEW_THRESHOLD);
   private readonly scene: SceneData;
   private readonly builder: FrameBuilder;
   private atlas: SpriteAtlas | null = null;
@@ -50,6 +67,11 @@ class BenchApp implements BenchHost {
   private buildMsEma = 0;
   private drawMsEma = 0;
   private lastLiveAt = 0;
+  private lastLabelAt = 0;
+  private lastOverview = false;
+  private lastBuildMode = false;
+  private pendingBuild = false;
+  private buildMode = false;
   private lastSample: BenchSample = {
     drawCalls: 0,
     items: 0,
@@ -59,11 +81,16 @@ class BenchApp implements BenchHost {
   firstInteractiveMs = 0;
   lastResult: BenchResult | null = null;
 
-  constructor(host: HTMLElement, hud: Hud) {
+  constructor(host: HTMLElement, hud: Hud, hudRoot: HTMLElement) {
     this.host = host;
     this.hud = hud;
     this.scene = createScene(20261218);
     this.builder = new FrameBuilder(this.scene);
+    this.sceneUi = new SceneUi(hudRoot, {
+      onBuildEntry: () => this.requestBuild(),
+      onOverview: () => this.enterOverview(),
+    });
+    this.sceneUi.setVisible(false);
   }
 
   get rendererInfo(): string {
@@ -118,8 +145,15 @@ class BenchApp implements BenchHost {
     }
     this.hud.setRendererInfo(this.renderer.info);
 
+    this.sceneUi.setVisible(true);
+    this.sceneUi.setOverview(false);
+    this.sceneUi.setMix(1, 0);
+    this.sceneUi.setCameraInfo(this.camera.zoom, false);
+    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中');
+
     this.bindInput();
     this.renderOnce(performance.now());
+    this.updateLabels();
     this.firstInteractiveMs = performance.now() - bootStart;
     this.startLoop();
     return true;
@@ -146,7 +180,10 @@ class BenchApp implements BenchHost {
   }
 
   resetCamera(): void {
-    this.camera.reset();
+    this.buildMode = false;
+    this.sceneUi.setBuildMode(false);
+    this.camera.reset(performance.now());
+    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中');
   }
 
   /** 基准用：立即切到目标态并强制出一帧，返回耗时（含一帧渲染） */
@@ -164,7 +201,8 @@ class BenchApp implements BenchHost {
     const cx = (b.x0 + b.x1) / 2;
     const cy = (b.y0 + b.y1) / 2;
     this.camera.setCenter(cx + Math.sin(t * 0.62) * 230, cy + Math.sin(t * 0.41 + 1.3) * 90);
-    this.camera.setZoom(1.55 + Math.sin(t * 0.33) * 0.55);
+    // 0.62 ~ 1.38：全程停在可操作区间，避免压力测试反复穿越总览阈值
+    this.camera.setZoom(1.0 + Math.sin(t * 0.33) * 0.38);
   }
 
   meta(): { renderer: string; rendererInfo: string; dpr: number } {
@@ -212,6 +250,7 @@ class BenchApp implements BenchHost {
       onPan: (dx, dy) => this.camera.panScreen(dx, dy),
       onPinch: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
       onWheel: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
+      onDoubleTap: () => this.resetCamera(),
     });
   }
 
@@ -220,10 +259,16 @@ class BenchApp implements BenchHost {
     const tick = (now: number): void => {
       requestAnimationFrame(tick);
       if (this.paused) return;
+      const moving = this.camera.advance(now);
+      if (!moving && this.pendingBuild) {
+        this.pendingBuild = false;
+        this.openBuild();
+      }
       this.advanceTime(now);
       const t0 = performance.now();
       this.renderOnce(now);
       this.lastRenderMs = performance.now() - t0;
+      this.updateSceneUi(now);
       this.updateLiveStats(now);
     };
     requestAnimationFrame(tick);
@@ -236,6 +281,212 @@ class BenchApp implements BenchHost {
       this.time.from = this.time.to;
       this.time.mix = 1;
     }
+  }
+
+  /** 每帧驱动总览交叉淡入；200ms 更新一次相机读数与建筑名占位墨块 */
+  private updateSceneUi(now: number): void {
+    this.layers.update(this.camera.zoom, now);
+    this.sceneUi.setMix(this.layers.normalOpacity, this.layers.overviewOpacity);
+
+    const overview = this.layers.overviewTarget;
+    if (overview !== this.lastOverview) {
+      this.lastOverview = overview;
+      this.sceneUi.setOverview(overview);
+      if (overview && this.buildMode) {
+        this.buildMode = false;
+        this.sceneUi.setBuildMode(false);
+      }
+    }
+    if (this.buildMode !== this.lastBuildMode) {
+      this.lastBuildMode = this.buildMode;
+      this.sceneUi.setBuildMode(this.buildMode);
+    }
+    if (overview) {
+      this.sceneUi.showHint('总览态：只读，建造 / 摆放已禁用');
+    } else if (this.pendingBuild) {
+      this.sceneUi.showHint('返回操作视角…');
+    } else if (this.buildMode) {
+      this.sceneUi.showHint('建造模式（占位）：建造入口已开启 · 本轮不实现完整玩法');
+    } else {
+      this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中');
+    }
+
+    if (now - this.lastLabelAt < 200) return;
+    this.lastLabelAt = now;
+    this.sceneUi.setCameraInfo(this.camera.zoom, this.camera.isOverview);
+    this.updateLabels();
+  }
+
+  /** 建筑名占位墨块：取离屏幕中心最近的三栋，真实文字层接入后替换 setLabels 实现 */
+  private updateLabels(): void {
+    const cam = this.camera;
+    const candidates: Array<{ d: number; block: TextBlock }> = [];
+    for (const p of this.scene.props) {
+      const s = cam.worldToScreen(p.gx, p.gy);
+      if (s.x < 28 || s.x > LOGICAL_W - 28) continue;
+      const labelY = s.y - p.h * cam.zoom - 6;
+      if (labelY < 150 || labelY > LOGICAL_H - 250) continue;
+      const dx = s.x - LOGICAL_W / 2;
+      const dy = s.y - LOGICAL_H / 2;
+      candidates.push({
+        d: dx * dx + dy * dy,
+        block: {
+          id: `bld-${p.id}`,
+          text: BUILDING_VARIANTS[p.variant].label,
+          x: s.x,
+          y: labelY,
+          alpha: 0.72,
+        },
+      });
+    }
+    candidates.sort((a, b) => a.d - b.d);
+    this.sceneUi.setLabels(candidates.slice(0, 3).map((c) => c.block));
+  }
+
+  enterOverview(): void {
+    this.buildMode = false;
+    this.sceneUi.setBuildMode(false);
+    this.camera.moveZoomTo(OVERVIEW_ZOOM, performance.now(), 360);
+    this.sceneUi.showHint('总览态：只读，建造 / 摆放已禁用');
+  }
+
+  /** 建造入口：总览态先平滑 zoom 回 0.80，动画结束后再开启建造模式 */
+  requestBuild(): void {
+    const now = performance.now();
+    if (!this.camera.canPlace) {
+      this.pendingBuild = true;
+      this.sceneUi.showHint('返回操作视角…');
+      this.camera.moveZoomTo(DEFAULT_ZOOM, now, 300);
+      return;
+    }
+    this.openBuild();
+  }
+
+  private openBuild(): void {
+    this.buildMode = true;
+    this.lastBuildMode = true;
+    this.sceneUi.setBuildMode(true);
+    this.sceneUi.showHint('建造模式（占位）：建造入口已开启 · 本轮不实现完整玩法');
+  }
+
+  setZoom(zoom: number): void {
+    this.camera.setZoom(zoom);
+    this.renderOnce(performance.now());
+    this.updateSceneUi(performance.now());
+  }
+
+  setCamera(x: number, y: number, zoom: number): void {
+    this.camera.setCenter(x, y);
+    this.camera.setZoom(zoom);
+    this.renderOnce(performance.now());
+    this.updateSceneUi(performance.now());
+  }
+
+  cameraState(): CameraSnapshot {
+    const cam = this.camera;
+    return {
+      x: cam.x,
+      y: cam.y,
+      zoom: cam.zoom,
+      readOnly: cam.isOverview,
+      canPlace: cam.canPlace,
+      animating: cam.animating,
+      bounds: cam.bounds,
+      viewRect: cam.viewRect,
+      coverage: cam.coverage(),
+      home: cam.home,
+    };
+  }
+
+  overviewMix(): { value: number; normal: number; overview: number; target: string } {
+    return {
+      value: this.layers.value,
+      normal: this.layers.normalOpacity,
+      overview: this.layers.overviewOpacity,
+      target: this.layers.overviewTarget ? 'overview' : 'operable',
+    };
+  }
+
+  /** 建筑可辨像素实测：图集 trim 后宽度 × 当前 zoom */
+  measure(zoom = this.camera.zoom): BuildingMeasure[] {
+    const frames = this.atlas?.frames;
+    return BUILDING_VARIANTS.map((v) => {
+      const f = frames?.get(`bld-${v.key}`);
+      const atlasWorldW = f ? f.w : v.w;
+      const screenPx = atlasWorldW * zoom;
+      const theoryPx = footprintScreenWidth(v.fw, v.fh, zoom);
+      const ev = v.discern ? evaluateDiscern(v.discern, screenPx, zoom) : null;
+      return {
+        key: v.key,
+        label: v.label,
+        footprint: `${v.fw}×${v.fh}`,
+        cls: v.discern,
+        theoryPx: round2(theoryPx),
+        atlasWorldW,
+        screenPx: round2(screenPx),
+        thresholdPx: ev ? round2(ev.thresholdPx) : null,
+        minPx: ev ? round2(ev.minPx) : null,
+        pass: ev ? ev.pass : null,
+        marginPct: ev ? round2(ev.marginPct) : null,
+      };
+    });
+  }
+
+  /** z=0.80 首屏可辨建筑数（严格按视口中心点判定，不含 CULL_PAD） */
+  firstScreen(): FirstScreenReport {
+    const frames = this.atlas?.frames;
+    const placements = this.scene.props.map((p) => ({
+      id: p.id,
+      gx: p.gx,
+      gy: p.gy,
+      w: frames?.get(p.sprite)?.w ?? p.w,
+      discern: p.discern,
+    }));
+    return countDiscernibleInView(placements, this.camera.viewRect, this.camera.zoom);
+  }
+
+  /** 相机边界自测：四档 zoom × 四个方向推到极限，逐条返回覆盖状态 */
+  boundaryProbe(): BoundaryProbe[] {
+    const cam = this.camera;
+    const saved = { x: cam.x, y: cam.y, zoom: cam.zoom };
+    const b = cam.bounds;
+    const cx = (b.x0 + b.x1) / 2;
+    const cy = (b.y0 + b.y1) / 2;
+    const pushes: Array<[string, number, number]> = [
+      ['left', b.x0 - 1e6, cy],
+      ['right', b.x1 + 1e6, cy],
+      ['top', cx, b.y0 - 1e6],
+      ['bottom', cx, b.y1 + 1e6],
+    ];
+    const out: BoundaryProbe[] = [];
+    for (const zoom of [OVERVIEW_ZOOM, 0.55, DEFAULT_ZOOM, 1.4]) {
+      cam.setZoom(zoom);
+      for (const [corner, x, y] of pushes) {
+        cam.setCenter(x, y);
+        out.push({ zoom, corner, coverage: cam.coverage() });
+      }
+    }
+    cam.setCenter(saved.x, saved.y);
+    cam.setZoom(saved.zoom);
+    this.renderOnce(performance.now());
+    return out;
+  }
+
+  sceneSummary(): SceneSummary {
+    let tilesUnlocked = 0;
+    for (const t of this.scene.tiles) if (!t.locked) tilesUnlocked += 1;
+    return {
+      grid: this.scene.grid,
+      unlocked: this.scene.unlocked,
+      tilesTotal: this.scene.tiles.length,
+      tilesUnlocked,
+      tilesLocked: this.scene.tiles.length - tilesUnlocked,
+      props: this.scene.props.length,
+      actors: this.scene.actors.length,
+      buildings3x3: this.scene.props.filter((p) => p.discern === '3x3').length,
+      buildings3x1: this.scene.props.filter((p) => p.discern === '3x1').length,
+      propsInView: this.lastSample.propsVisible,
+    };
   }
 
   private updateLiveStats(now: number): void {
@@ -298,12 +549,75 @@ function download(name: string, text: string, mime: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+interface BuildingMeasure {
+  key: string;
+  label: string;
+  footprint: string;
+  cls: DiscernClass | null;
+  /** 占地投影宽 × zoom（阈值理论值） */
+  theoryPx: number;
+  /** 图集 trim 后宽度（世界像素） */
+  atlasWorldW: number;
+  /** 屏幕上实际像素宽 */
+  screenPx: number;
+  thresholdPx: number | null;
+  minPx: number | null;
+  pass: boolean | null;
+  marginPct: number | null;
+}
+
+interface CameraSnapshot {
+  x: number;
+  y: number;
+  zoom: number;
+  readOnly: boolean;
+  canPlace: boolean;
+  animating: boolean;
+  bounds: { x0: number; y0: number; x1: number; y1: number };
+  viewRect: { x0: number; y0: number; x1: number; y1: number };
+  coverage: CameraCoverage;
+  home: { x: number; y: number; zoom: number };
+}
+
+interface BoundaryProbe {
+  zoom: number;
+  corner: string;
+  coverage: CameraCoverage;
+}
+
+interface SceneSummary {
+  grid: number;
+  unlocked: number;
+  tilesTotal: number;
+  tilesUnlocked: number;
+  tilesLocked: number;
+  props: number;
+  actors: number;
+  buildings3x3: number;
+  buildings3x1: number;
+  propsInView: number;
+}
+
 interface V2Api {
   setTimeOfDay(tod: TimeOfDay): void;
   setDpr(dpr: number): void;
   runBench(seconds?: number, stress?: boolean): Promise<BenchResult | null>;
   results(): readonly BenchResult[];
   firstInteractiveMs(): number;
+  setZoom(zoom: number): void;
+  setCamera(x: number, y: number, zoom: number): void;
+  cameraState(): CameraSnapshot;
+  overviewMix(): { value: number; normal: number; overview: number; target: string };
+  measure(zoom?: number): BuildingMeasure[];
+  firstScreen(): FirstScreenReport;
+  boundaryProbe(): BoundaryProbe[];
+  sceneSummary(): SceneSummary;
+  requestBuild(): void;
+  enterOverview(): void;
   diagnostics(): {
     fps: number;
     buildMs: number;
@@ -355,7 +669,7 @@ async function main(): Promise<void> {
     onResetCamera: () => app?.resetCamera(),
   });
 
-  app = new BenchApp(host, hud);
+  app = new BenchApp(host, hud, hudRoot);
   const ready = await app.boot(initialDpr);
   if (!ready) {
     document.title = 'BENCH_UNSUPPORTED';
@@ -372,6 +686,16 @@ async function main(): Promise<void> {
     runBench: (seconds = 60, stress = true) => app!.runBenchNow(seconds, stress),
     results: () => hud.list(),
     firstInteractiveMs: () => app!.firstInteractiveMs,
+    setZoom: (zoom) => app!.setZoom(zoom),
+    setCamera: (x, y, zoom) => app!.setCamera(x, y, zoom),
+    cameraState: () => app!.cameraState(),
+    overviewMix: () => app!.overviewMix(),
+    measure: (zoom) => app!.measure(zoom),
+    firstScreen: () => app!.firstScreen(),
+    boundaryProbe: () => app!.boundaryProbe(),
+    sceneSummary: () => app!.sceneSummary(),
+    requestBuild: () => app!.requestBuild(),
+    enterOverview: () => app!.enterOverview(),
     diagnostics: () => ({
       fps: app!.fpsValue,
       buildMs: app!.buildMs,

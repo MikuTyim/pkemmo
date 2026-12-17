@@ -62,7 +62,7 @@ export function expandRect(r: Rect, pad: number): Rect {
   return { x0: r.x0 - pad, y0: r.y0 - pad, x1: r.x1 + pad, y1: r.y1 + pad };
 }
 
-/** 地图解锁区域的世界包围盒（用于相机边界） */
+/** 地图解锁区域的世界包围盒（逻辑区域，用于选点与测试） */
 export function mapWorldBounds(unlocked = UNLOCKED_SIZE): Rect {
   return {
     x0: -unlocked * HALF_TILE_W,
@@ -70,6 +70,29 @@ export function mapWorldBounds(unlocked = UNLOCKED_SIZE): Rect {
     x1: unlocked * HALF_TILE_W,
     y1: unlocked * TILE_H,
   };
+}
+
+/**
+ * 整张地图地面的世界包围盒，精确到瓦片外沿（用于相机边界）。
+ * 60×60：x ∈ [-960, 960]，y ∈ [-8, 952]。
+ * 与 mapWorldBounds 的区别：后者是格子中心的范围，前者不会让相机露出地块外的画布。
+ */
+export function fullMapWorldBounds(grid = GRID_SIZE): Rect {
+  const halfW = grid * HALF_TILE_W;
+  return {
+    x0: -halfW,
+    y0: -HALF_TILE_H,
+    x1: halfW,
+    y1: (grid - 1) * TILE_H + HALF_TILE_H,
+  };
+}
+
+/**
+ * fw×fh 格占地在等距投影下的屏幕宽度（世界像素，未乘相机 zoom）。
+ * 3×3 → 96，3×1 → 64；这是建筑可辨阈值的理论来源。
+ */
+export function footprintWidth(fw: number, fh: number): number {
+  return (fw + fh) * HALF_TILE_W;
 }
 
 /** 判断某格是否落在解锁区域内 */

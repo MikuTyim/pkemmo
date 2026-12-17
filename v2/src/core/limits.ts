@@ -20,7 +20,8 @@ export const LIMITS = {
 export const LIMIT_SUMMARY = `解锁 ${LIMITS.unlockedSize}×${LIMITS.unlockedSize} · 建筑 ≤ ${LIMITS.maxOnscreenBuildings} · 契兽 ≤ ${LIMITS.maxOnscreenActors}×${LIMITS.layersPerActor} 层`;
 
 export interface SceneLimitsReport {
-  tiles: number;
+  tilesTotal: number;
+  tilesUnlocked: number;
   props: number;
   actors: number;
   layerItems: number;
@@ -31,12 +32,20 @@ export interface SceneLimitsReport {
 /** 校验场景是否在锁定的规模内（单测与基准启动时都会调用） */
 export function checkSceneLimits(scene: SceneData): SceneLimitsReport {
   const violations: string[] = [];
-  const maxTiles = LIMITS.unlockedSize * LIMITS.unlockedSize;
+  const maxTiles = LIMITS.gridSize * LIMITS.gridSize;
+  const maxUnlockedTiles = LIMITS.unlockedSize * LIMITS.unlockedSize;
+  let tilesUnlocked = 0;
+  for (let i = 0; i < scene.tiles.length; i += 1) {
+    if (!scene.tiles[i].locked) tilesUnlocked += 1;
+  }
   if (scene.unlocked > LIMITS.unlockedSize) {
     violations.push(`解锁区域 ${scene.unlocked} > ${LIMITS.unlockedSize}`);
   }
   if (scene.grid > LIMITS.gridSize) {
     violations.push(`地图 ${scene.grid} > ${LIMITS.gridSize}`);
+  }
+  if (tilesUnlocked > maxUnlockedTiles) {
+    violations.push(`解锁区地砖 ${tilesUnlocked} > ${maxUnlockedTiles}`);
   }
   if (scene.tiles.length > maxTiles) {
     violations.push(`地砖 ${scene.tiles.length} > ${maxTiles}`);
@@ -48,7 +57,8 @@ export function checkSceneLimits(scene: SceneData): SceneLimitsReport {
     violations.push(`契兽 ${scene.actors.length} > ${LIMITS.maxOnscreenActors}`);
   }
   return {
-    tiles: scene.tiles.length,
+    tilesTotal: scene.tiles.length,
+    tilesUnlocked,
     props: scene.props.length,
     actors: scene.actors.length,
     layerItems: scene.actors.length * LIMITS.layersPerActor,

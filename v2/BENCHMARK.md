@@ -6,10 +6,10 @@
 
 | 项 | 上限 | 校验位置 |
 | --- | --- | --- |
-| 地图解锁 | 30×30（整图 60×60 仅作数据预留） | `checkSceneLimits` / `assertSceneLimits` |
+| 地图解锁 | 30×30（整图 60×60 全量渲染，锁定区压暗；C-02 起） | `checkSceneLimits` / `assertSceneLimits` |
 | 同屏建筑 | ≤ 60 | 同上，`createScene` 末尾强制断言 |
 | 同屏契兽 | ≤ 3（每只 19 层，共 57 层） | 同上 |
-| 单帧绘制条目 | 实测 713.6（均）/ 947（峰） | HUD 实时 + 基准采样 |
+| 单帧绘制条目 | 实测 1987.4（均）/ 3274（总览态峰值） | HUD 实时 + 基准采样 |
 
 单测 `tests/limits.test.ts` 覆盖：上限常量、默认场景顶满上限、建筑/契兽/解锁区域任一越界都会被断言拦下。
 
@@ -17,20 +17,20 @@
 
 - Chrome 157（headless + 一次 headful 交叉验证），**云沙箱无 GPU**：`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))`。
 - DPR 2（780×1688），逻辑分辨率 390×844，4 vCPU（Xeon 8582C）。
-- 压力脚本：相机 Lissajous 平移 + 缩放 1.0–2.1 + 每 8s 切换昼夜；2s 预热后连续 60s 采样。
+- 压力脚本：相机 Lissajous 平移 + 缩放 0.62–1.38（C-02 相机区间内，不穿越总览阈值）+ 每 8s 切换昼夜；2s 预热后连续 60s 采样。
 - 环境能力校准（同 Chrome 同分辨率）：空白页 rAF 54.2fps；**单个全屏纹理四边形 31.5fps**；900 次 32×16 `drawImage` 20.5fps。
 
 ## 3. 实测数据（60s，DPR 2，单路径）
 
 | 指标 | 实测值 | 备注 |
 | --- | --- | --- |
-| draw call | **7.1 均 / 9 峰** | 图集合并生效；对比 Canvas 2D 基准 704 均 / 947 峰 |
-| 绘制条目/帧 | 713.6 | 含 573 地砖 + 41 建筑 + 57 角色层 + 投影 |
-| 峰值 JS 堆 | **13.0 MB** | `performance.memory`，不含显存 |
-| 首屏可交互 | **1836 ms** | 模块求值 → 首帧 + 输入绑定 |
-| 昼夜切换 | 1.39 ms 均 / 2.7 ms 峰 | 调色板重算 + 一帧提交 |
-| 帧率 | 1.41 均 / 0 最低 | **作废**，见下 |
-| 帧间隔抖动 | 0.49 | — |
+| draw call | **7.8 均 / 9 峰** | 图集合并生效；对比 Canvas 2D 基准 704 均 / 947 峰 |
+| 绘制条目/帧 | 1987.4 | C-02 全图 60×60 后：1841 地砖 + 46.5 建筑 + 57 角色层 + 投影 |
+| 峰值 JS 堆 | **19.9 MB** | `performance.memory`，不含显存 |
+| 首屏可交互 | **1712 ms** | 模块求值 → 首帧 + 输入绑定 |
+| 昼夜切换 | 1.73 ms 均 / 3.1 ms 峰 | 调色板重算 + 一帧提交 |
+| 帧率 | 1.48 均 / 0 最低 | **作废**，见下 |
+| 帧间隔抖动 | 0.57 | — |
 
 原始数据：[pixi-dpr2.json](file:///workspace/pkemmo-rfdqyg5x/v2/bench-results/pixi-dpr2.json)、[summary-dpr2.json](file:///workspace/pkemmo-rfdqyg5x/v2/bench-results/summary-dpr2.json)
 
@@ -40,8 +40,8 @@
 | --- | --- | --- |
 | FPS ≥ 30 | **不计入**（数据作废） | 沙箱无 GPU，SwiftShader 单次全屏填充即需 32ms（封顶 31.5fps），测到的是软光栅能力而非渲染架构 |
 | draw call 数量级 | **通过** | 704–947 → 7–9，下降约两个数量级；按图集分组实装后预计 **20–50 次**，仍比 Canvas 2D 低一个数量级 |
-| 峰值内存 < 300MB | **通过** | 13.0MB JS 堆 + 约 16MB 显存估算（见纹理预算），余量 6 倍以上 |
-| 首屏可交互 < 5s | **通过** | 1836ms |
+| 峰值内存 < 300MB | **通过** | 19.9MB JS 堆 + 约 16MB 显存估算（见纹理预算），余量 6 倍以上 |
+| 首屏可交互 < 5s | **通过** | 1712ms |
 
 注：7 次是「全部精灵同图集、无滤镜打断批次」的理想值。正式资源按 world / actor / ui / fx 分组后，批次预计落在 20–50 次；该区间仍满足「低一个数量级」的结构性结论，真实数字以 C-02 接入正式图集后的实测为准。
 
@@ -68,9 +68,11 @@
 ```bash
 cd v2
 pnpm install
-pnpm test          # 29 项 core 单测（node --test，零渲染依赖）
+pnpm test          # 40 项 core 单测（node --test，零渲染依赖）
 pnpm dev           # http://localhost:5180/v2/
 pnpm bench -- --dpr 2 --seconds 60   # CDP 自动化，输出 bench-results/*.json
 ```
 
 页面内：切换昼夜 / DPR、拖拽与双指缩放、「运行 60s 基准」、「导出 JSON」。HUD 表格判定列直接给出 G1-b 结构性结论。
+
+C-02 的 60×60 网格、相机区间、总览态与建筑可辨实测见 [docs/C-02-ISO-CAMERA.md](file:///workspace/pkemmo-rfdqyg5x/v2/docs/C-02-ISO-CAMERA.md)。

@@ -5,6 +5,8 @@ import {
   TILE_H,
   TILE_W,
   UNLOCKED_SIZE,
+  footprintWidth,
+  fullMapWorldBounds,
   isUnlocked,
   mapWorldBounds,
   tileBounds,
@@ -61,4 +63,29 @@ test('解锁区域与整图规模', () => {
   assert.equal(bounds.x1, 480);
   assert.equal(bounds.y0, 0);
   assert.equal(bounds.y1, 480);
+});
+
+test('整图相机边界精确贴合 60×60 地面外沿', () => {
+  const b = fullMapWorldBounds();
+  assert.deepEqual(b, { x0: -960, y0: -8, x1: 960, y1: 952 });
+  for (const [gx, gy] of [
+    [0, 0],
+    [59, 0],
+    [0, 59],
+    [59, 59],
+  ]) {
+    const t = tileBounds(gx, gy);
+    assert.ok(
+      t.x0 >= b.x0 && t.x1 <= b.x1 && t.y0 >= b.y0 && t.y1 <= b.y1,
+      `角落地砖 ${gx},${gy} 越出相机边界`,
+    );
+  }
+});
+
+test('占地投影宽度：3×3 = 96、3×1 = 64 世界像素', () => {
+  assert.equal(footprintWidth(3, 3), 96);
+  assert.equal(footprintWidth(3, 1), 64);
+  assert.equal(footprintWidth(1, 1), 32);
+  assert.ok(Math.abs(footprintWidth(3, 3) * 0.8 - 76.8) < 1e-9);
+  assert.ok(Math.abs(footprintWidth(3, 1) * 0.8 - 51.2) < 1e-9);
 });

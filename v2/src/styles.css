@@ -110,13 +110,7 @@ body {
 }
 
 .hint {
-  align-self: center;
-  max-width: 92%;
-  text-align: center;
-  font-size: 10px;
-  opacity: 0.45;
-  letter-spacing: 0.06em;
-  line-height: 1.4;
+  display: none;
 }
 
 .unsupported {
@@ -370,4 +364,165 @@ td.fail {
   .hint {
     display: none;
   }
+
+  .scene-dock {
+    bottom: 150px;
+  }
+}
+
+/* ------------------------------------------------------- 场景 UI / 总览层 */
+
+.scene-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+
+.scene-normal {
+  opacity: 1;
+}
+
+.scene-overview {
+  opacity: 0;
+}
+
+.zoom-chip {
+  position: absolute;
+  top: 92px;
+  left: 12px;
+  padding: 2px 7px;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 6px;
+  background: rgba(8, 10, 9, 0.55);
+  color: rgba(242, 237, 228, 0.72);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.scene-hint {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
+  color: rgba(242, 237, 228, 0.62);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+.labels-host,
+.overview-labels {
+  position: absolute;
+  inset: 0;
+}
+
+.ink-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* 文字层占位墨块：只表达「这里会有一行字」，真实字形接入后整体替换 */
+.ink-block {
+  position: absolute;
+  height: 1.55%;
+  min-height: 9px;
+  border-radius: 2px;
+  background: rgba(13, 15, 14, 0.86);
+  border: 1px solid rgba(242, 237, 228, 0.22);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.ink-block[data-tone='paper'] {
+  background: rgba(242, 237, 228, 0.68);
+  border-color: rgba(13, 15, 14, 0.35);
+}
+
+.overview-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(10, 13, 11, 0.16) 0%, rgba(6, 8, 7, 0.74) 78%),
+    linear-gradient(180deg, rgba(9, 12, 10, 0.42), rgba(9, 12, 10, 0.62));
+}
+
+.scene-overview::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed rgba(242, 237, 228, 0.18);
+  border-radius: 10px;
+}
+
+.overview-card {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.overview-badge {
+  color: var(--gold);
+  font-size: 18px;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.overview-sub {
+  margin-top: 7px;
+  color: rgba(242, 237, 228, 0.62);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+
+.scene-dock {
+  position: absolute;
+  bottom: 232px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.scene-dock button {
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: rgba(10, 12, 11, 0.72);
+  color: rgba(242, 237, 228, 0.86);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.scene-dock button:hover {
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.scene-dock button.primary {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.62), rgba(150, 116, 22, 0.55));
+  color: #fff8e4;
+}
+
+.scene-dock button.on {
+  border-color: rgba(255, 244, 216, 0.85);
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.82), rgba(150, 116, 22, 0.7));
 }
