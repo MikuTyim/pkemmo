@@ -1,6 +1,7 @@
 // 渲染层对外契约。core/ 不依赖本文件；本文件也不依赖任何具体渲染库。
+// 只有一条运行时路径（PixiJS 8 / WebGL），但接口保持渲染器无关，便于后续替换。
 
-import type { Frame, RendererKind, TimeOfDay } from '../core/types.ts';
+import type { Frame, TimeOfDay } from '../core/types.ts';
 import type { Palette } from '../core/palette.ts';
 
 /** 图集内单帧：src 为图集像素矩形，ax/ay 为锚点相对帧左上角的偏移 */
@@ -39,10 +40,9 @@ export interface RenderView {
 }
 
 export interface Renderer {
-  readonly kind: RendererKind;
-  /** 运行时信息：WebGL 渲染器字符串 / Canvas2D 后端说明 */
+  /** 运行时信息：WebGL 版本与渲染器字符串 */
   readonly info: string;
-  /** 上一帧的绘制指令数（Canvas 2D: drawImage/fillRect 次数；WebGL: gl draw call 次数） */
+  /** 上一帧的 draw call 数（WebGL gl.draw* 调用次数） */
   readonly drawCalls: number;
   init(host: HTMLElement, atlas: SpriteAtlas, sky: SkySet): Promise<void>;
   resize(dpr: number): void;

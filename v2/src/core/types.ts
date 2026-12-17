@@ -4,15 +4,8 @@
 export const LOGICAL_W = 390;
 export const LOGICAL_H = 844;
 
-/** 渲染器种类，运行时可在两者间切换 */
-export type RendererKind = 'canvas2d' | 'pixi';
-
-export const RENDERER_KINDS: readonly RendererKind[] = ['canvas2d', 'pixi'];
-
-export const RENDERER_LABEL: Record<RendererKind, string> = {
-  canvas2d: 'Canvas 2D',
-  pixi: 'PixiJS 8 (WebGL)',
-};
+/** 唯一渲染路径（PixiJS 8 / WebGL）。Canvas 2D 不再作为运行时路径保留。 */
+export const RENDERER_NAME = 'PixiJS 8 / WebGL';
 
 /** 昼夜三态 */
 export type TimeOfDay = 'dawn' | 'day' | 'night';

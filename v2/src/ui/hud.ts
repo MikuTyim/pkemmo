@@ -1,18 +1,17 @@
-// HUD：DOM 覆盖层（不参与 canvas 渲染，避免污染两条渲染路径的绘制统计）。
+// HUD：DOM 覆盖层（不参与 canvas 渲染，避免污染 WebGL 的绘制统计）。
+// 只有一条渲染路径，因此不再提供渲染器切换；启动能力不足时展示「当前设备不支持」页。
 
 import {
-  RENDERER_KINDS,
-  RENDERER_LABEL,
   TIME_OF_DAY_ORDER,
   TIME_OF_DAY_LABEL,
-  type RendererKind,
+  RENDERER_NAME,
   type TimeOfDay,
 } from '../core/types.ts';
+import { LIMIT_SUMMARY } from '../core/limits.ts';
 import { judge, THRESHOLDS, type BenchResult } from '../bench/runner.ts';
 import { RESULT_HEADERS, fmt, resultRow } from '../bench/format.ts';
 
 export interface HudCallbacks {
-  onRenderer(kind: RendererKind): void;
   onTimeOfDay(tod: TimeOfDay): void;
   onDpr(dpr: number): void;
   onRunBench(): void;
@@ -40,7 +39,6 @@ export class Hud {
     draw: HTMLElement;
     items: HTMLElement;
     heap: HTMLElement;
-    segRenderer: HTMLElement;
     segTod: HTMLElement;
     selDpr: HTMLSelectElement;
     btnBench: HTMLButtonElement;
@@ -51,7 +49,6 @@ export class Hud {
     table: HTMLElement;
     note: HTMLElement;
     rendererInfo: HTMLElement;
-    hint: HTMLElement;
   };
   private busy = false;
 
@@ -62,7 +59,7 @@ export class Hud {
       <div class="hud-top">
         <div class="brand">
           <div class="brand-title">pkemmo V2 · 渲染基准</div>
-          <div class="brand-sub">30×30 地块 · 60 建筑 · 3×19 层角色</div>
+          <div class="brand-sub">${LIMIT_SUMMARY}</div>
         </div>
         <div class="live">
           <div class="live-item"><b id="live-fps">--</b><span>fps</span></div>
@@ -72,18 +69,17 @@ export class Hud {
           <div class="live-item"><b id="live-heap">--</b><span>MB</span></div>
         </div>
       </div>
-      <div class="hint" id="hud-hint">拖拽平移 · 双指 / 滚轮缩放 · 运行时切换渲染器</div>
+      <div class="hint" id="hud-hint">${RENDERER_NAME} · 拖拽平移 · 双指 / 滚轮缩放</div>
       <div class="hud-panel">
         <div class="row">
-          <div class="seg" id="seg-renderer"></div>
           <div class="seg" id="seg-tod"></div>
-        </div>
-        <div class="row row-actions">
           <label class="field">DPR
             <select id="sel-dpr">
               ${DPRS.map((d) => `<option value="${d}">${d}</option>`).join('')}
             </select>
           </label>
+        </div>
+        <div class="row row-actions">
           <button id="btn-bench" class="primary">运行 60s 基准</button>
           <button id="btn-json">导出 JSON</button>
           <button id="btn-reset">复位相机</button>
@@ -100,7 +96,6 @@ export class Hud {
       draw: this.q('#live-draw'),
       items: this.q('#live-items'),
       heap: this.q('#live-heap'),
-      segRenderer: this.q('#seg-renderer'),
       segTod: this.q('#seg-tod'),
       selDpr: this.q('#sel-dpr') as HTMLSelectElement,
       btnBench: this.q('#btn-bench') as HTMLButtonElement,
@@ -111,10 +106,9 @@ export class Hud {
       table: this.q('#table'),
       note: this.q('#note'),
       rendererInfo: this.q('.brand-sub'),
-      hint: this.q('#hud-hint'),
     };
 
-    this.buildSegments();
+    this.buildTodSegment();
     this.el.selDpr.addEventListener('change', () => {
       this.cb.onDpr(Number(this.el.selDpr.value));
     });
@@ -123,7 +117,7 @@ export class Hud {
     this.el.btnReset.addEventListener('click', () => this.cb.onResetCamera());
 
     this.renderTable();
-    this.el.note.textContent = `判定线：最低 1s ≥ ${THRESHOLDS.fpsMin1s} fps · 峰值堆 < ${THRESHOLDS.heapPeakMB} MB · 首屏 < ${THRESHOLDS.firstInteractiveMs} ms`;
+    this.el.note.textContent = `判定线：draw call ≤ ${THRESHOLDS.structuralDrawCalls} · 峰值堆 < ${THRESHOLDS.heapPeakMB} MB · 首屏 < ${THRESHOLDS.firstInteractiveMs} ms；FPS 项作废（软件光栅封顶）`;
   }
 
   private q<T extends HTMLElement = HTMLElement>(sel: string): T {
@@ -132,16 +126,7 @@ export class Hud {
     return el as T;
   }
 
-  private buildSegments(): void {
-    this.el.segRenderer.innerHTML = RENDERER_KINDS.map(
-      (k) => `<button data-kind="${k}">${RENDERER_LABEL[k]}</button>`,
-    ).join('');
-    this.el.segRenderer.querySelectorAll('button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.cb.onRenderer(btn.dataset.kind as RendererKind);
-      });
-    });
-
+  private buildTodSegment(): void {
     this.el.segTod.innerHTML = TIME_OF_DAY_ORDER.map(
       (t) => `<button data-tod="${t}">${TIME_OF_DAY_LABEL[t]}</button>`,
     ).join('');
@@ -149,12 +134,6 @@ export class Hud {
       btn.addEventListener('click', () => {
         this.cb.onTimeOfDay(btn.dataset.tod as TimeOfDay);
       });
-    });
-  }
-
-  setRendererKind(kind: RendererKind): void {
-    this.el.segRenderer.querySelectorAll('button').forEach((btn) => {
-      btn.classList.toggle('on', btn.dataset.kind === kind);
     });
   }
 
@@ -172,11 +151,6 @@ export class Hud {
     this.el.rendererInfo.textContent = info;
   }
 
-  setNotice(text: string): void {
-    this.el.hint.textContent = text || '拖拽平移 · 双指 / 滚轮缩放 · 运行时切换渲染器';
-    this.el.hint.classList.toggle('warn', text.length > 0);
-  }
-
   updateLive(stats: LiveStats): void {
     this.el.fps.textContent = fmt(stats.fps, 0);
     this.el.render.textContent = fmt(stats.renderMs, 1);
@@ -190,9 +164,7 @@ export class Hud {
     this.el.btnBench.disabled = busy;
     this.el.btnBench.textContent = busy ? '测量中…' : '运行 60s 基准';
     this.el.progress.classList.toggle('on', busy);
-    if (!busy) {
-      this.el.progressBar.style.width = '0%';
-    }
+    if (!busy) this.el.progressBar.style.width = '0%';
   }
 
   setProgress(ratio: number): void {
@@ -208,16 +180,32 @@ export class Hud {
     return this.results;
   }
 
+  /** 启动能力检测失败：整屏替换为「当前设备不支持」提示，不进入渲染循环 */
+  showUnsupported(reason: string): void {
+    this.root.innerHTML = `
+      <div class="unsupported">
+        <div class="unsupported-card">
+          <div class="unsupported-title">当前设备不支持</div>
+          <div class="unsupported-body">
+            本 Demo 使用 ${RENDERER_NAME} 渲染，需要可用的 WebGL2 上下文。<br />
+            请使用较新的 Chrome / Safari / 微信内置浏览器，并确认未关闭硬件加速。
+          </div>
+          <div class="unsupported-reason">${reason}</div>
+        </div>
+      </div>
+    `;
+  }
+
   private renderTable(): void {
     if (this.results.length === 0) {
-      this.el.table.innerHTML = '<div class="empty">尚无数据：选择渲染器后点「运行 60s 基准」</div>';
+      this.el.table.innerHTML = '<div class="empty">尚无数据：点「运行 60s 基准」（D7 前后各跑一次，两次达标才允许上调规模）</div>';
       return;
     }
     const rows = this.results
       .map((r) => {
         const v = judge(r);
         const cells = resultRow(r)
-          .map((c, i) => `<td${i === 8 ? ` class="${v.pass ? 'pass' : 'fail'}"` : ''}>${c}</td>`)
+          .map((c, i) => `<td${i === 7 ? ` class="${v.pass ? 'pass' : 'fail'}"` : ''}>${c}</td>`)
           .join('');
         return `<tr>${cells}</tr>`;
       })
@@ -235,7 +223,7 @@ export class Hud {
       cond.textContent = `${last.rendererInfo} · DPR ${last.dpr} · 采样 ${fmt(
         last.durationMs / 1000,
         0,
-      )}s · 首屏 ${fmt(last.firstInteractiveMs, 0)}ms · ${last.timestamp}`;
+      )}s · ${last.timestamp}`;
     }
     if (this.busy) this.el.btnBench.disabled = true;
   }

@@ -2,16 +2,12 @@ import './styles.css';
 import { Camera } from './core/camera.ts';
 import { FrameBuilder, createScene, type SceneData } from './core/scene.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
-import {
-  LOGICAL_H,
-  LOGICAL_W,
-  type RendererKind,
-  type TimeOfDay,
-} from './core/types.ts';
+import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
+import { LIMITS } from './core/limits.ts';
 import { PointerInput } from './input/pointer.ts';
 import { buildSkySet, buildSprites } from './render/sprites.ts';
 import { packAtlas } from './render/atlas.ts';
-import { createRenderer } from './render/factory.ts';
+import { createRenderer, detectWebGL } from './render/factory.ts';
 import type { Renderer, RenderView, SkySet, SpriteAtlas } from './render/types.ts';
 import {
   runBenchmark,
@@ -28,7 +24,7 @@ const bootStart = performance.now();
 const TOD_TRANSITION_MS = 450;
 
 class BenchApp implements BenchHost {
-  readonly camera = new Camera(30);
+  readonly camera = new Camera(LIMITS.unlockedSize);
   private readonly host: HTMLElement;
   private readonly hud: Hud;
   private readonly scene: SceneData;
@@ -37,7 +33,6 @@ class BenchApp implements BenchHost {
   private sky: SkySet | null = null;
   private skyCanvases: Record<TimeOfDay, HTMLCanvasElement> | null = null;
   private renderer: Renderer | null = null;
-  private kind: RendererKind = 'canvas2d';
   private dpr = 2;
   private time: TimeState = {
     from: 'day',
@@ -49,7 +44,6 @@ class BenchApp implements BenchHost {
   private pointer: PointerInput | null = null;
   private paused = false;
   private benchRunning = false;
-  private switching = false;
   private fpsEma = 0;
   private lastFrameAt = 0;
   private lastRenderMs = 0;
@@ -64,7 +58,6 @@ class BenchApp implements BenchHost {
   };
   firstInteractiveMs = 0;
   lastResult: BenchResult | null = null;
-  switchMs = 0;
 
   constructor(host: HTMLElement, hud: Hud) {
     this.host = host;
@@ -74,11 +67,7 @@ class BenchApp implements BenchHost {
   }
 
   get rendererInfo(): string {
-    return this.renderer ? this.renderer.info : '未初始化';
-  }
-
-  get rendererKind(): RendererKind {
-    return this.kind;
+    return this.renderer ? this.renderer.info : RENDERER_NAME;
   }
 
   get fpsValue(): number {
@@ -101,54 +90,39 @@ class BenchApp implements BenchHost {
     return this.lastSample.items;
   }
 
-  async boot(kind: RendererKind, dpr: number): Promise<void> {
+  /** @returns 是否成功进入渲染循环；false 表示设备不支持（已展示提示页） */
+  async boot(dpr: number): Promise<boolean> {
     this.dpr = dpr;
     this.camera.setViewport(LOGICAL_W, LOGICAL_H, dpr);
+
+    // 启动能力检测：失败直接展示「当前设备不支持」，不做降级
+    const support = detectWebGL();
+    if (!support.ok) {
+      this.hud.showUnsupported(support.reason);
+      return false;
+    }
+
     const sprites = buildSprites();
     this.atlas = packAtlas(sprites, 1024);
     this.sky = buildSkySet();
     this.skyCanvases = { dawn: this.sky.dawn, day: this.sky.day, night: this.sky.night };
-    await this.applyRenderer(kind);
+
+    try {
+      this.renderer = await createRenderer(this.host, this.atlas, this.sky, dpr);
+    } catch (err) {
+      this.host.replaceChildren();
+      this.hud.showUnsupported(
+        `WebGL 渲染器初始化失败：${err instanceof Error ? err.message : String(err)}`,
+      );
+      return false;
+    }
+    this.hud.setRendererInfo(this.renderer.info);
+
     this.bindInput();
-    // 首帧：完成首次绘制后才算可交互
     this.renderOnce(performance.now());
     this.firstInteractiveMs = performance.now() - bootStart;
     this.startLoop();
-  }
-
-  async setRenderer(kind: RendererKind): Promise<void> {
-    if (this.switching || kind === this.kind) return;
-    await this.applyRenderer(kind);
-    this.renderOnce(performance.now());
-  }
-
-  private async applyRenderer(kind: RendererKind): Promise<void> {
-    if (!this.atlas || !this.sky) throw new Error('资产尚未生成');
-    this.switching = true;
-    const t0 = performance.now();
-    if (this.renderer) {
-      this.renderer.dispose();
-      this.renderer = null;
-    }
-    this.host.replaceChildren();
-    try {
-      this.renderer = await createRenderer(kind, this.host, this.atlas, this.sky, this.dpr);
-      this.kind = kind;
-      this.hud.setNotice('');
-    } catch (err) {
-      // WebGL 不可用（如禁用 GPU 的桌面浏览器）时退回 Canvas 2D，并在 HUD 明确提示
-      if (kind !== 'pixi') throw err;
-      const reason = err instanceof Error ? err.message : String(err);
-      this.host.replaceChildren();
-      this.renderer = await createRenderer('canvas2d', this.host, this.atlas, this.sky, this.dpr);
-      this.kind = 'canvas2d';
-      this.hud.setNotice(`WebGL 不可用，已回退 Canvas 2D（${reason}）`);
-    }
-    this.renderer.resize(this.dpr);
-    this.switchMs = performance.now() - t0;
-    this.switching = false;
-    this.hud.setRendererKind(this.kind);
-    this.hud.setRendererInfo(`${this.renderer.info} · 切换 ${this.switchMs.toFixed(0)}ms`);
+    return true;
   }
 
   setDpr(dpr: number): void {
@@ -193,8 +167,8 @@ class BenchApp implements BenchHost {
     this.camera.setZoom(1.55 + Math.sin(t * 0.33) * 0.55);
   }
 
-  meta(): { renderer: RendererKind; rendererInfo: string; dpr: number } {
-    return { renderer: this.kind, rendererInfo: this.rendererInfo, dpr: this.dpr };
+  meta(): { renderer: string; rendererInfo: string; dpr: number } {
+    return { renderer: 'pixi', rendererInfo: this.rendererInfo, dpr: this.dpr };
   }
 
   renderFrame(nowMs: number): BenchSample {
@@ -245,7 +219,7 @@ class BenchApp implements BenchHost {
     this.lastFrameAt = performance.now();
     const tick = (now: number): void => {
       requestAnimationFrame(tick);
-      if (this.paused || this.switching) return;
+      if (this.paused) return;
       this.advanceTime(now);
       const t0 = performance.now();
       this.renderOnce(now);
@@ -325,7 +299,6 @@ function download(name: string, text: string, mime: string): void {
 }
 
 interface V2Api {
-  setRenderer(kind: RendererKind): Promise<void>;
   setTimeOfDay(tod: TimeOfDay): void;
   setDpr(dpr: number): void;
   runBench(seconds?: number, stress?: boolean): Promise<BenchResult | null>;
@@ -361,16 +334,12 @@ async function main(): Promise<void> {
   if (!host || !hudRoot) throw new Error('缺少挂载节点');
 
   const params = new URLSearchParams(location.search);
-  const initialKind: RendererKind = params.get('renderer') === 'pixi' ? 'pixi' : 'canvas2d';
   const initialDpr = parseDpr(params.get('dpr'));
   const initialTod: TimeOfDay =
     params.get('tod') === 'night' ? 'night' : params.get('tod') === 'dawn' ? 'dawn' : 'day';
 
   let app: BenchApp | null = null;
   const hud = new Hud(hudRoot, {
-    onRenderer: (kind) => {
-      void app?.setRenderer(kind);
-    },
     onTimeOfDay: (tod) => app?.setTimeOfDay(tod),
     onDpr: (dpr) => app?.setDpr(dpr),
     onRunBench: () => {
@@ -387,14 +356,17 @@ async function main(): Promise<void> {
   });
 
   app = new BenchApp(host, hud);
-  await app.boot(initialKind, initialDpr);
-  app.setTimeOfDay(initialTod === 'day' ? 'day' : initialTod);
+  const ready = await app.boot(initialDpr);
+  if (!ready) {
+    document.title = 'BENCH_UNSUPPORTED';
+    return;
+  }
   hud.setDpr(initialDpr);
   hud.setRendererInfo(app.rendererInfo);
   hud.setTimeOfDay(initialTod);
+  if (initialTod !== 'day') app.setTimeOfDay(initialTod);
 
   window.__v2 = {
-    setRenderer: (kind) => app!.setRenderer(kind),
     setTimeOfDay: (tod) => app!.setTimeOfDay(tod),
     setDpr: (dpr) => app!.setDpr(dpr),
     runBench: (seconds = 60, stress = true) => app!.runBenchNow(seconds, stress),
@@ -406,12 +378,12 @@ async function main(): Promise<void> {
       drawMs: app!.drawMs,
       drawCalls: app!.lastFrameDrawCalls,
       items: app!.lastFrameItems,
-      renderer: app!.rendererKind,
+      renderer: 'pixi',
       info: app!.rendererInfo,
     }),
   };
 
-  // 自动化：?auto=1&renderer=pixi&dpr=2&seconds=60
+  // 自动化：?auto=1&dpr=2&seconds=60&stress=1
   if (params.get('auto') === '1') {
     const seconds = Math.min(180, Math.max(5, Number(params.get('seconds') ?? '60')));
     const stress = params.get('stress') !== '0';

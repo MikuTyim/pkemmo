@@ -16,6 +16,7 @@ import type { Palette } from './palette.ts';
 import { mulberry32, hash2, shuffle, type Rng } from './rng.ts';
 import { ACTOR_LAYERS, ACTOR_ANCHOR_X, ACTOR_ANCHOR_Y, ACTOR_SCALE } from './actorGeometry.ts';
 import { ActorAnimator, type LayerSample } from './rig.ts';
+import { LIMITS, assertSceneLimits } from './limits.ts';
 
 /** 建筑占位精灵的数据契约：宽高与 render/sprites.ts 的作画范围一致 */
 export interface BuildingVariant {
@@ -41,8 +42,9 @@ export const BUILDING_VARIANTS: readonly BuildingVariant[] = [
   { key: 'shed', label: '柴房', w: 52, h: 58, floors: 1, warmth: 0.6 },
 ];
 
-export const BUILDING_COUNT = 60;
-export const ACTOR_COUNT = 3;
+/** 同屏建筑 / 契兽数量由 limits 锁定，禁止在此处上调 */
+export const BUILDING_COUNT = LIMITS.maxOnscreenBuildings;
+export const ACTOR_COUNT = LIMITS.maxOnscreenActors;
 
 /** 地砖变体：0 草、1 深草、2 土路、3 石板 */
 export const TILE_VARIANTS = 4;
@@ -146,7 +148,9 @@ export function createScene(seed = 20261218): SceneData {
   // 同深度的角色整体错开一个极小量，保证「深度列表单调不减」这一画家算法前提
   for (let i = 0; i < actors.length; i += 1) actors[i].depth += i * 0.05;
 
-  return { tiles, props, actors, unlocked: UNLOCKED_SIZE, grid: GRID_SIZE };
+  const scene = { tiles, props, actors, unlocked: UNLOCKED_SIZE, grid: GRID_SIZE };
+  assertSceneLimits(scene);
+  return scene;
 }
 
 function pickVariant(rng: Rng): number {

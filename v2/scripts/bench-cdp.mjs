@@ -33,7 +33,7 @@ const port = Number(args.port ?? 5180);
 const dpr = String(args.dpr ?? '2');
 const seconds = String(args.seconds ?? '60');
 const stress = args.stress === '0' ? '0' : '1';
-const renderers = String(args.renderers ?? 'canvas2d,pixi').split(',').filter(Boolean);
+const renderers = ['pixi']; // 运行时只有一条渲染路径
 const host = String(args.host ?? '127.0.0.1');
 const chromeBin = process.env.CHROME_BIN ?? '/opt/google/chrome/chrome';
 const debugPort = Number(args.debugPort ?? 9333);
@@ -100,7 +100,7 @@ function connect(wsUrl) {
 }
 
 async function runOne(kind) {
-  const url = `http://${host}:${port}/v2/?auto=1&renderer=${kind}&dpr=${dpr}&seconds=${seconds}&stress=${stress}`;
+  const url = `http://${host}:${port}/v2/?auto=1&dpr=${dpr}&seconds=${seconds}&stress=${stress}`;
   const userDataDir = `/tmp/pkemmo-bench-${kind}-${Date.now()}`;
   const child = spawn(chromeBin, [...CHROME_FLAGS, `--user-data-dir=${userDataDir}`, url], {
     stdio: ['ignore', 'pipe', 'pipe'],

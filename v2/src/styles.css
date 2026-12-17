@@ -119,9 +119,49 @@ body {
   line-height: 1.4;
 }
 
-.hint.warn {
-  opacity: 0.92;
-  color: #f0c989;
+.unsupported {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 22%, #1b201c 0%, #080a09 72%);
+  pointer-events: auto;
+}
+
+.unsupported-card {
+  width: min(100%, 420px);
+  padding: 22px 20px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 14px;
+  background: rgba(16, 19, 17, 0.9);
+  text-align: center;
+}
+
+.unsupported-title {
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.unsupported-body {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.75;
+  opacity: 0.8;
+}
+
+.unsupported-reason {
+  margin-top: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  opacity: 0.62;
+  word-break: break-word;
 }
 
 .hud-panel {

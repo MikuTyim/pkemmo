@@ -12,7 +12,6 @@ interface PixiGlInfo {
 }
 
 export class PixiRenderer implements Renderer {
-  readonly kind = 'pixi' as const;
   info = 'PixiJS 8 / WebGL';
   drawCalls = 0;
 

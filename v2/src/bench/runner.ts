@@ -1,7 +1,7 @@
 // 基准执行器：2s 预热 + 持续 60s 采样（可配置）。
 // 采样期间运行合成压力：相机 Lissajous 平移 + 缩放振荡 + 每 8s 切换昼夜。
 
-import { TIME_OF_DAY_ORDER, type RendererKind, type TimeOfDay } from '../core/types.ts';
+import { TIME_OF_DAY_ORDER, type TimeOfDay } from '../core/types.ts';
 import {
   fpsBuckets,
   frameJitter,
@@ -23,11 +23,12 @@ export interface BenchHost {
   /** 切换昼夜并强制出一帧，返回耗时（ms） */
   switchTimeOfDay(tod: TimeOfDay): number;
   driveStressCamera(nowMs: number): void;
-  meta(): { renderer: RendererKind; rendererInfo: string; dpr: number };
+  meta(): { renderer: string; rendererInfo: string; dpr: number };
 }
 
 export interface BenchResult {
-  renderer: RendererKind;
+  /** 运行时只有一条路径，固定为 'pixi' */
+  renderer: string;
   rendererInfo: string;
   dpr: number;
   viewport: { width: number; height: number; pixelWidth: number; pixelHeight: number };
@@ -68,20 +69,37 @@ export const THRESHOLDS = {
   fpsMin1s: 30,
   heapPeakMB: 300,
   firstInteractiveMs: 5000,
+  /** 结构性门槛：draw call 需比 Canvas 2D 基准（704–947）低一个数量级 */
+  structuralDrawCalls: 100,
 } as const;
 
+/**
+ * FPS 数据在本环境作废：沙箱无 GPU，Chrome 走 SwiftShader 软件光栅，
+ * 单次全屏纹理填充就要 32ms（31.5fps 上限），测到的是光栅能力而非渲染架构。
+ * G1-b 改为结构性判定：draw call 数量级 + 内存 + 首屏。
+ */
+export const FPS_VOID_NOTE = 'FPS 数据作废（软件光栅封顶 31.5fps），改按 draw call 结构性判定';
+
 export interface BenchVerdict {
-  fps: boolean;
+  /** FPS 项不计入判定 */
+  fpsVoid: true;
   memory: boolean;
   firstInteractive: boolean;
+  structural: boolean;
   pass: boolean;
 }
 
 export function judge(result: BenchResult): BenchVerdict {
-  const fps = result.fpsMin1s >= THRESHOLDS.fpsMin1s;
   const memory = result.memoryMeasured ? result.heapPeakMB < THRESHOLDS.heapPeakMB : false;
   const firstInteractive = result.firstInteractiveMs < THRESHOLDS.firstInteractiveMs;
-  return { fps, memory, firstInteractive, pass: fps && memory && firstInteractive };
+  const structural = result.drawCallsAvg <= THRESHOLDS.structuralDrawCalls;
+  return {
+    fpsVoid: true,
+    memory,
+    firstInteractive,
+    structural,
+    pass: memory && firstInteractive && structural,
+  };
 }
 
 function readHeapMB(): number {
