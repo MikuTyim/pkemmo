@@ -7,6 +7,9 @@
 // - w/h/overhangPx 与四态锚点来自 buildings.json 的实测值（见 core/buildArt.generated.ts），
 //   本表只做 UI/校验用的稳定拷贝，单测会核对两边一致。
 
+import { DECOR_A04B_ART } from './decorA04b.generated.ts';
+import { DECOR_ART } from './buildArt.generated.ts';
+
 export type AssetPack = 'A-02' | 'A-04a';
 
 export type BuildCategory = 'lodging' | 'production' | 'utility' | 'commerce' | 'culture' | 'infra';
@@ -76,7 +79,9 @@ export interface DecorDef {
   label: string;
   /** 套系 id，重复递减按套系统计 */
   set: DecorSetId;
-  /** 占地宽/高（格）：A-04a 景致套系均为 2×2 */
+  /** 所属美术包：A-04a 主景 5 件 / A-04b 增量 30 件 */
+  pack: 'A-04a' | 'A-04b';
+  /** 占地宽/高（格）：碰撞、阴影与深度只看 footprint */
   fw: number;
   fh: number;
   /** 基础环境属性，0..1 */
@@ -283,11 +288,12 @@ export const BRIDGE_DEF: BuildDef = {
   sign: null,
 };
 
-export const DECOR_MANIFEST: readonly DecorDef[] = [
+const DECOR_A04A: readonly DecorDef[] = [
   {
     id: 'bamboo',
     label: '夜竹听风',
     set: 'bamboo',
+    pack: 'A-04a',
     fw: 2,
     fh: 2,
     base: { ya: 0.9, qu: 0.4, feng: 0.3 },
@@ -300,6 +306,7 @@ export const DECOR_MANIFEST: readonly DecorDef[] = [
     id: 'moss',
     label: '苔石听泉',
     set: 'moss',
+    pack: 'A-04a',
     fw: 2,
     fh: 2,
     base: { ya: 0.72, qu: 0.46, feng: 0.36 },
@@ -312,6 +319,7 @@ export const DECOR_MANIFEST: readonly DecorDef[] = [
     id: 'autumn',
     label: '晒秋',
     set: 'autumn',
+    pack: 'A-04a',
     fw: 2,
     fh: 2,
     base: { ya: 0.28, qu: 0.58, feng: 0.92 },
@@ -324,6 +332,7 @@ export const DECOR_MANIFEST: readonly DecorDef[] = [
     id: 'chess',
     label: '月下棋局',
     set: 'chess',
+    pack: 'A-04a',
     fw: 2,
     fh: 2,
     base: { ya: 0.62, qu: 0.92, feng: 0.28 },
@@ -336,6 +345,7 @@ export const DECOR_MANIFEST: readonly DecorDef[] = [
     id: 'flowers',
     label: '篱边花事',
     set: 'flowers',
+    pack: 'A-04a',
     fw: 2,
     fh: 2,
     base: { ya: 0.52, qu: 0.58, feng: 0.72 },
@@ -345,6 +355,73 @@ export const DECOR_MANIFEST: readonly DecorDef[] = [
     cost: { ...COST_0, wood: 2 },
   },
 ];
+
+/**
+ * A-04b 三十件装饰的环境分与占位造价（来源：A-04b-DECOR.md §4 件表）。
+ * 占地、尺寸、支点、套系与名称全部从交付 JSON 生成的 DECOR_A04B_ART 读取，避免两处漂移。
+ */
+interface DecorA04bBase {
+  id: string;
+  ya: number;
+  qu: number;
+  feng: number;
+  wood: number;
+  stone: number;
+}
+
+const A04B_BASE: readonly DecorA04bBase[] = [
+  { id: 'bamboo-01', ya: 0.92, qu: 0.38, feng: 0.3, wood: 3, stone: 0 },
+  { id: 'bamboo-02', ya: 0.8, qu: 0.36, feng: 0.34, wood: 3, stone: 0 },
+  { id: 'bamboo-03', ya: 0.86, qu: 0.42, feng: 0.26, wood: 0, stone: 3 },
+  { id: 'bamboo-04', ya: 0.82, qu: 0.52, feng: 0.28, wood: 2, stone: 0 },
+  { id: 'bamboo-05', ya: 0.74, qu: 0.46, feng: 0.3, wood: 2, stone: 0 },
+  { id: 'bamboo-06', ya: 0.78, qu: 0.56, feng: 0.32, wood: 4, stone: 0 },
+  { id: 'moss-01', ya: 0.74, qu: 0.44, feng: 0.38, wood: 0, stone: 3 },
+  { id: 'moss-02', ya: 0.8, qu: 0.58, feng: 0.34, wood: 0, stone: 5 },
+  { id: 'moss-03', ya: 0.62, qu: 0.4, feng: 0.42, wood: 0, stone: 2 },
+  { id: 'moss-04', ya: 0.66, qu: 0.38, feng: 0.4, wood: 0, stone: 3 },
+  { id: 'moss-05', ya: 0.78, qu: 0.5, feng: 0.3, wood: 0, stone: 4 },
+  { id: 'moss-06', ya: 0.6, qu: 0.44, feng: 0.46, wood: 1, stone: 2 },
+  { id: 'autumn-01', ya: 0.3, qu: 0.62, feng: 0.94, wood: 4, stone: 0 },
+  { id: 'autumn-02', ya: 0.24, qu: 0.58, feng: 0.88, wood: 1, stone: 0 },
+  { id: 'autumn-03', ya: 0.26, qu: 0.52, feng: 0.96, wood: 2, stone: 0 },
+  { id: 'autumn-04', ya: 0.28, qu: 0.54, feng: 0.9, wood: 1, stone: 0 },
+  { id: 'autumn-05', ya: 0.24, qu: 0.5, feng: 0.92, wood: 2, stone: 0 },
+  { id: 'autumn-06', ya: 0.22, qu: 0.56, feng: 0.86, wood: 2, stone: 0 },
+  { id: 'chess-01', ya: 0.64, qu: 0.94, feng: 0.3, wood: 4, stone: 0 },
+  { id: 'chess-02', ya: 0.58, qu: 0.82, feng: 0.3, wood: 1, stone: 0 },
+  { id: 'chess-03', ya: 0.66, qu: 0.86, feng: 0.34, wood: 1, stone: 2 },
+  { id: 'chess-04', ya: 0.7, qu: 0.88, feng: 0.26, wood: 2, stone: 0 },
+  { id: 'chess-05', ya: 0.68, qu: 0.9, feng: 0.24, wood: 2, stone: 0 },
+  { id: 'chess-06', ya: 0.6, qu: 0.8, feng: 0.38, wood: 1, stone: 1 },
+  { id: 'flowers-01', ya: 0.58, qu: 0.64, feng: 0.78, wood: 4, stone: 0 },
+  { id: 'flowers-02', ya: 0.54, qu: 0.6, feng: 0.7, wood: 1, stone: 0 },
+  { id: 'flowers-03', ya: 0.56, qu: 0.54, feng: 0.76, wood: 2, stone: 0 },
+  { id: 'flowers-04', ya: 0.44, qu: 0.48, feng: 0.86, wood: 2, stone: 0 },
+  { id: 'flowers-05', ya: 0.5, qu: 0.56, feng: 0.74, wood: 1, stone: 0 },
+  { id: 'flowers-06', ya: 0.46, qu: 0.62, feng: 0.8, wood: 2, stone: 0 },
+];
+
+const DECOR_A04B: readonly DecorDef[] = A04B_BASE.map((spec) => {
+  const art = DECOR_A04B_ART[spec.id];
+  if (!art) throw new Error(`A-04b 装饰缺少图集元数据: ${spec.id}`);
+  return {
+    id: spec.id,
+    label: art.label,
+    set: art.set as DecorSetId,
+    pack: 'A-04b',
+    fw: art.fw,
+    fh: art.fh,
+    base: { ya: spec.ya, qu: spec.qu, feng: spec.feng },
+    w: art.w,
+    h: art.h,
+    overhangPx: 0,
+    cost: { ...COST_0, wood: spec.wood, stone: spec.stone },
+  };
+});
+
+/** 景致清单：A-04a 5 件主景 + A-04b 30 件增量，套系 id 仍只有现有 5 个 */
+export const DECOR_MANIFEST: readonly DecorDef[] = [...DECOR_A04A, ...DECOR_A04B];
 
 /** 景致重复递减：同一套系第 1/2/3/4+ 个的系数 */
 export const REPEAT_DECAY: readonly number[] = [1, 0.6, 0.36, 0.2];
@@ -364,6 +441,16 @@ export function findBuildDef(id: string): BuildDef | null {
 
 export function findDecorDef(id: string): DecorDef | null {
   return DECOR_MANIFEST.find((d) => d.id === id) ?? null;
+}
+
+/** 景致真图锚点：A-04a 与 A-04b 共用一套查询，渲染与校验不得各写一份 */
+export function decorArtOf(
+  id: string,
+): { w: number; h: number; ax: number; ay: number } | null {
+  const a04a = DECOR_ART[id];
+  if (a04a) return a04a;
+  const a04b = DECOR_A04B_ART[id];
+  return a04b ?? null;
 }
 
 /* ------------------------------------------------------- 资产引用校验 */

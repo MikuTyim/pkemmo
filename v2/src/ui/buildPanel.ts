@@ -231,7 +231,11 @@ export class BuildPanel {
         .join('');
     } else if (this.tab === 'decor') {
       this.catalog.innerHTML = DECOR_MANIFEST.map((d) =>
-        this.card(d.id, d.label, `1×1 · ${costText(d)} · ±15°`),
+        this.card(
+          d.id,
+          d.label,
+          `${d.fw}×${d.fh} · ${costText(d)} · ±15° · ${d.pack}`,
+        ),
       ).join('');
     } else {
       this.catalog.innerHTML = ACTOR_LABELS.map(
