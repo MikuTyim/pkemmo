@@ -1,556 +1,2165 @@
 {
-  "pack": "qishou-art-pack-v2.1",
-  "version": 2.1,
-  "status": "style-validation",
-  "date": "2026-12-18",
-  "spec": "../A-06-STYLE-GUIDE.md",
-  "layersContract": "puppet-layers.json",
-  "frame": {
-    "logical": {
-      "w": 256,
-      "h": 320
-    },
-    "export": {
-      "w": 512,
-      "h": 640
-    },
-    "scale": 2
+ "pack": "qishou-art-pack-v3",
+ "version": 3.0,
+ "status": "wear-six-slot",
+ "date": "2026-12-18",
+ "spec": "../A-06-STYLE-GUIDE.md",
+ "layersContract": "puppet-layers.json",
+ "frame": {
+  "logical": {
+   "w": 256,
+   "h": 320
   },
-  "anchor": {
-    "logical": {
-      "x": 128,
-      "y": 300
-    },
-    "export": {
-      "x": 256,
-      "y": 600
-    }
+  "export": {
+   "w": 512,
+   "h": 640
   },
-  "colorSpace": "sRGB",
-  "families": [
+  "scale": 2
+ },
+ "anchor": {
+  "logical": {
+   "x": 128,
+   "y": 300
+  },
+  "export": {
+   "x": 256,
+   "y": 600
+  }
+ },
+ "colorSpace": "sRGB",
+ "families": [
+  {
+   "id": "bud",
+   "name": "绒芽",
+   "color": {
+    "main": "#6F8F6A",
+    "sub": "#5E7F4A",
+    "accent": "#C9A227",
+    "paper": "#EDE4D3"
+   },
+   "stages": [
     {
-      "id": "bud",
-      "name": "绒芽",
-      "color": {
-        "main": "#6F8F6A",
-        "sub": "#5E7F4A",
-        "accent": "#C9A227",
-        "paper": "#EDE4D3"
+     "id": "s1",
+     "name": "幼体",
+     "lv": "Lv 1–4",
+     "heightPx": 450,
+     "headHeightPx": 199.7,
+     "headBodyRatio": 2.25,
+     "headHeightRatio": 0.444,
+     "sprite": "actor/bud/s1/actor-bud-s1-body@2x.png",
+     "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base@2x.png",
+     "faceDir": "actor/bud/s1/face",
+     "face": {
+      "brow": {
+       "calm": "actor/bud/s1/face/face-bud-s1-brow-calm@2x.png",
+       "happy": "actor/bud/s1/face/face-bud-s1-brow-happy@2x.png",
+       "sleepy": "actor/bud/s1/face/face-bud-s1-brow-sleepy@2x.png",
+       "hungry": "actor/bud/s1/face/face-bud-s1-brow-hungry@2x.png"
       },
-      "stages": [
-        {
-          "id": "s1",
-          "name": "幼体",
-          "lv": "Lv 1–4",
-          "heightPx": 450,
-          "headHeightPx": 199.7,
-          "headBodyRatio": 2.25,
-          "headHeightRatio": 0.444,
-          "sprite": "actor/bud/s1/actor-bud-s1-body@2x.png",
-          "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base@2x.png",
-          "faceDir": "actor/bud/s1/face",
-          "face": {
-            "brow": {
-              "calm": "actor/bud/s1/face/face-bud-s1-brow-calm@2x.png",
-              "happy": "actor/bud/s1/face/face-bud-s1-brow-happy@2x.png",
-              "sleepy": "actor/bud/s1/face/face-bud-s1-brow-sleepy@2x.png",
-              "hungry": "actor/bud/s1/face/face-bud-s1-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/bud/s1/face/face-bud-s1-eye-open@2x.png",
-              "half": "actor/bud/s1/face/face-bud-s1-eye-half@2x.png",
-              "closed": "actor/bud/s1/face/face-bud-s1-eye-closed@2x.png",
-              "happy": "actor/bud/s1/face/face-bud-s1-eye-happy@2x.png",
-              "sleepy": "actor/bud/s1/face/face-bud-s1-eye-sleepy@2x.png",
-              "hungry": "actor/bud/s1/face/face-bud-s1-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/bud/s1/face/face-bud-s1-mouth-calm@2x.png",
-              "happy": "actor/bud/s1/face/face-bud-s1-mouth-happy@2x.png",
-              "sleepy": "actor/bud/s1/face/face-bud-s1-mouth-sleepy@2x.png",
-              "hungry": "actor/bud/s1/face/face-bud-s1-mouth-hungry@2x.png"
-            }
-          }
-        },
-        {
-          "id": "s2",
-          "name": "成长体",
-          "lv": "Lv 5–9",
-          "heightPx": 516,
-          "headHeightPx": 207.1,
-          "headBodyRatio": 2.49,
-          "headHeightRatio": 0.401,
-          "sprite": "actor/bud/s2/actor-bud-s2-body@2x.png",
-          "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base@2x.png",
-          "faceDir": "actor/bud/s2/face",
-          "face": {
-            "brow": {
-              "calm": "actor/bud/s2/face/face-bud-s2-brow-calm@2x.png",
-              "happy": "actor/bud/s2/face/face-bud-s2-brow-happy@2x.png",
-              "sleepy": "actor/bud/s2/face/face-bud-s2-brow-sleepy@2x.png",
-              "hungry": "actor/bud/s2/face/face-bud-s2-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/bud/s2/face/face-bud-s2-eye-open@2x.png",
-              "half": "actor/bud/s2/face/face-bud-s2-eye-half@2x.png",
-              "closed": "actor/bud/s2/face/face-bud-s2-eye-closed@2x.png",
-              "happy": "actor/bud/s2/face/face-bud-s2-eye-happy@2x.png",
-              "sleepy": "actor/bud/s2/face/face-bud-s2-eye-sleepy@2x.png",
-              "hungry": "actor/bud/s2/face/face-bud-s2-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/bud/s2/face/face-bud-s2-mouth-calm@2x.png",
-              "happy": "actor/bud/s2/face/face-bud-s2-mouth-happy@2x.png",
-              "sleepy": "actor/bud/s2/face/face-bud-s2-mouth-sleepy@2x.png",
-              "hungry": "actor/bud/s2/face/face-bud-s2-mouth-hungry@2x.png"
-            }
-          }
-        },
-        {
-          "id": "s3",
-          "name": "成熟体",
-          "lv": "Lv 10",
-          "heightPx": 580,
-          "headHeightPx": 215.5,
-          "headBodyRatio": 2.69,
-          "headHeightRatio": 0.372,
-          "sprite": "actor/bud/s3/actor-bud-s3-body@2x.png",
-          "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base@2x.png",
-          "faceDir": "actor/bud/s3/face",
-          "face": {
-            "brow": {
-              "calm": "actor/bud/s3/face/face-bud-s3-brow-calm@2x.png",
-              "happy": "actor/bud/s3/face/face-bud-s3-brow-happy@2x.png",
-              "sleepy": "actor/bud/s3/face/face-bud-s3-brow-sleepy@2x.png",
-              "hungry": "actor/bud/s3/face/face-bud-s3-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/bud/s3/face/face-bud-s3-eye-open@2x.png",
-              "half": "actor/bud/s3/face/face-bud-s3-eye-half@2x.png",
-              "closed": "actor/bud/s3/face/face-bud-s3-eye-closed@2x.png",
-              "happy": "actor/bud/s3/face/face-bud-s3-eye-happy@2x.png",
-              "sleepy": "actor/bud/s3/face/face-bud-s3-eye-sleepy@2x.png",
-              "hungry": "actor/bud/s3/face/face-bud-s3-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/bud/s3/face/face-bud-s3-mouth-calm@2x.png",
-              "happy": "actor/bud/s3/face/face-bud-s3-mouth-happy@2x.png",
-              "sleepy": "actor/bud/s3/face/face-bud-s3-mouth-sleepy@2x.png",
-              "hungry": "actor/bud/s3/face/face-bud-s3-mouth-hungry@2x.png"
-            }
-          }
-        }
-      ],
-      "expressions": [
-        {
-          "id": "calm",
-          "name": "平静"
-        },
-        {
-          "id": "happy",
-          "name": "开心"
-        },
-        {
-          "id": "sleepy",
-          "name": "困"
-        },
-        {
-          "id": "hungry",
-          "name": "饿"
-        }
-      ],
-      "idle": {
-        "stage": "s2",
-        "frames": 30,
-        "fps": 10,
-        "durationMs": 3000,
-        "loop": true,
-        "blink": true,
-        "blinkFrames": [
-          17,
-          18
-        ],
-        "dir": "fx/idle/bud",
-        "pattern": "fx/idle/bud/fx-idle-bud-s2-%02d@2x.png",
-        "preview": "preview/idle-bud-s2-v2.gif"
+      "eye": {
+       "open": "actor/bud/s1/face/face-bud-s1-eye-open@2x.png",
+       "half": "actor/bud/s1/face/face-bud-s1-eye-half@2x.png",
+       "closed": "actor/bud/s1/face/face-bud-s1-eye-closed@2x.png",
+       "happy": "actor/bud/s1/face/face-bud-s1-eye-happy@2x.png",
+       "sleepy": "actor/bud/s1/face/face-bud-s1-eye-sleepy@2x.png",
+       "hungry": "actor/bud/s1/face/face-bud-s1-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/bud/s1/face/face-bud-s1-mouth-calm@2x.png",
+       "happy": "actor/bud/s1/face/face-bud-s1-mouth-happy@2x.png",
+       "sleepy": "actor/bud/s1/face/face-bud-s1-mouth-sleepy@2x.png",
+       "hungry": "actor/bud/s1/face/face-bud-s1-mouth-hungry@2x.png"
       }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/bud/s1/wear/body/wear-bud-s1-body-v1@2x.png",
+       "size": [
+        268,
+        171
+       ],
+       "box": [
+        122,
+        347,
+        390,
+        518
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 134,
+        "y": -27
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/bud/s1/wear/foot/wear-bud-s1-foot-v1@2x.png",
+       "size": [
+        176,
+        110
+       ],
+       "box": [
+        172,
+        501,
+        348,
+        611
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 84,
+        "y": 99
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/bud/s1/wear/hand/wear-bud-s1-hand-v1@2x.png",
+       "size": [
+        145,
+        191
+       ],
+       "box": [
+        309,
+        364,
+        454,
+        555
+       ],
+       "pivot": {
+        "x": 322,
+        "y": 470
+       },
+       "pivotLocal": {
+        "x": 13,
+        "y": 106
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/bud/s1/wear/head/wear-bud-s1-head-v1@2x.png",
+       "size": [
+        85,
+        76
+       ],
+       "box": [
+        190,
+        160,
+        275,
+        236
+       ],
+       "pivot": {
+        "x": 238,
+        "y": 196
+       },
+       "pivotLocal": {
+        "x": 48,
+        "y": 36
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/bud/s1/wear/back/wear-bud-s1-back-v1@2x.png",
+       "size": [
+        216,
+        153
+       ],
+       "box": [
+        148,
+        328,
+        364,
+        481
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 404
+       },
+       "pivotLocal": {
+        "x": 108,
+        "y": 76
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/bud/s1/wear/acc/wear-bud-s1-acc-v1@2x.png",
+       "size": [
+        57,
+        53
+       ],
+       "box": [
+        230,
+        342,
+        287,
+        395
+       ],
+       "pivot": {
+        "x": 258,
+        "y": 368
+       },
+       "pivotLocal": {
+        "x": 28,
+        "y": 26
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
     },
     {
-      "id": "crystal",
-      "name": "晶簇",
-      "color": {
-        "main": "#688290",
-        "sub": "#B06A86",
-        "accent": "#C9A227",
-        "paper": "#EDE4D3"
+     "id": "s2",
+     "name": "成长体",
+     "lv": "Lv 5–9",
+     "heightPx": 516,
+     "headHeightPx": 207.1,
+     "headBodyRatio": 2.49,
+     "headHeightRatio": 0.401,
+     "sprite": "actor/bud/s2/actor-bud-s2-body@2x.png",
+     "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base@2x.png",
+     "faceDir": "actor/bud/s2/face",
+     "face": {
+      "brow": {
+       "calm": "actor/bud/s2/face/face-bud-s2-brow-calm@2x.png",
+       "happy": "actor/bud/s2/face/face-bud-s2-brow-happy@2x.png",
+       "sleepy": "actor/bud/s2/face/face-bud-s2-brow-sleepy@2x.png",
+       "hungry": "actor/bud/s2/face/face-bud-s2-brow-hungry@2x.png"
       },
-      "stages": [
-        {
-          "id": "s1",
-          "name": "幼体",
-          "lv": "Lv 1–4",
-          "heightPx": 450,
-          "headHeightPx": 201.1,
-          "headBodyRatio": 2.24,
-          "headHeightRatio": 0.447,
-          "sprite": "actor/crystal/s1/actor-crystal-s1-body@2x.png",
-          "bodyBase": "actor/crystal/s1/body/actor-crystal-s1-body-base@2x.png",
-          "faceDir": "actor/crystal/s1/face",
-          "face": {
-            "brow": {
-              "calm": "actor/crystal/s1/face/face-crystal-s1-brow-calm@2x.png",
-              "happy": "actor/crystal/s1/face/face-crystal-s1-brow-happy@2x.png",
-              "sleepy": "actor/crystal/s1/face/face-crystal-s1-brow-sleepy@2x.png",
-              "hungry": "actor/crystal/s1/face/face-crystal-s1-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/crystal/s1/face/face-crystal-s1-eye-open@2x.png",
-              "half": "actor/crystal/s1/face/face-crystal-s1-eye-half@2x.png",
-              "closed": "actor/crystal/s1/face/face-crystal-s1-eye-closed@2x.png",
-              "happy": "actor/crystal/s1/face/face-crystal-s1-eye-happy@2x.png",
-              "sleepy": "actor/crystal/s1/face/face-crystal-s1-eye-sleepy@2x.png",
-              "hungry": "actor/crystal/s1/face/face-crystal-s1-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/crystal/s1/face/face-crystal-s1-mouth-calm@2x.png",
-              "happy": "actor/crystal/s1/face/face-crystal-s1-mouth-happy@2x.png",
-              "sleepy": "actor/crystal/s1/face/face-crystal-s1-mouth-sleepy@2x.png",
-              "hungry": "actor/crystal/s1/face/face-crystal-s1-mouth-hungry@2x.png"
-            }
-          }
-        },
-        {
-          "id": "s2",
-          "name": "成长体",
-          "lv": "Lv 5–9",
-          "heightPx": 516,
-          "headHeightPx": 206.9,
-          "headBodyRatio": 2.49,
-          "headHeightRatio": 0.401,
-          "sprite": "actor/crystal/s2/actor-crystal-s2-body@2x.png",
-          "bodyBase": "actor/crystal/s2/body/actor-crystal-s2-body-base@2x.png",
-          "faceDir": "actor/crystal/s2/face",
-          "face": {
-            "brow": {
-              "calm": "actor/crystal/s2/face/face-crystal-s2-brow-calm@2x.png",
-              "happy": "actor/crystal/s2/face/face-crystal-s2-brow-happy@2x.png",
-              "sleepy": "actor/crystal/s2/face/face-crystal-s2-brow-sleepy@2x.png",
-              "hungry": "actor/crystal/s2/face/face-crystal-s2-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/crystal/s2/face/face-crystal-s2-eye-open@2x.png",
-              "half": "actor/crystal/s2/face/face-crystal-s2-eye-half@2x.png",
-              "closed": "actor/crystal/s2/face/face-crystal-s2-eye-closed@2x.png",
-              "happy": "actor/crystal/s2/face/face-crystal-s2-eye-happy@2x.png",
-              "sleepy": "actor/crystal/s2/face/face-crystal-s2-eye-sleepy@2x.png",
-              "hungry": "actor/crystal/s2/face/face-crystal-s2-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/crystal/s2/face/face-crystal-s2-mouth-calm@2x.png",
-              "happy": "actor/crystal/s2/face/face-crystal-s2-mouth-happy@2x.png",
-              "sleepy": "actor/crystal/s2/face/face-crystal-s2-mouth-sleepy@2x.png",
-              "hungry": "actor/crystal/s2/face/face-crystal-s2-mouth-hungry@2x.png"
-            }
-          }
-        },
-        {
-          "id": "s3",
-          "name": "成熟体",
-          "lv": "Lv 10",
-          "heightPx": 580,
-          "headHeightPx": 215.3,
-          "headBodyRatio": 2.69,
-          "headHeightRatio": 0.371,
-          "sprite": "actor/crystal/s3/actor-crystal-s3-body@2x.png",
-          "bodyBase": "actor/crystal/s3/body/actor-crystal-s3-body-base@2x.png",
-          "faceDir": "actor/crystal/s3/face",
-          "face": {
-            "brow": {
-              "calm": "actor/crystal/s3/face/face-crystal-s3-brow-calm@2x.png",
-              "happy": "actor/crystal/s3/face/face-crystal-s3-brow-happy@2x.png",
-              "sleepy": "actor/crystal/s3/face/face-crystal-s3-brow-sleepy@2x.png",
-              "hungry": "actor/crystal/s3/face/face-crystal-s3-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/crystal/s3/face/face-crystal-s3-eye-open@2x.png",
-              "half": "actor/crystal/s3/face/face-crystal-s3-eye-half@2x.png",
-              "closed": "actor/crystal/s3/face/face-crystal-s3-eye-closed@2x.png",
-              "happy": "actor/crystal/s3/face/face-crystal-s3-eye-happy@2x.png",
-              "sleepy": "actor/crystal/s3/face/face-crystal-s3-eye-sleepy@2x.png",
-              "hungry": "actor/crystal/s3/face/face-crystal-s3-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/crystal/s3/face/face-crystal-s3-mouth-calm@2x.png",
-              "happy": "actor/crystal/s3/face/face-crystal-s3-mouth-happy@2x.png",
-              "sleepy": "actor/crystal/s3/face/face-crystal-s3-mouth-sleepy@2x.png",
-              "hungry": "actor/crystal/s3/face/face-crystal-s3-mouth-hungry@2x.png"
-            }
-          }
-        }
-      ],
-      "expressions": [
-        {
-          "id": "calm",
-          "name": "平静"
-        },
-        {
-          "id": "happy",
-          "name": "开心"
-        },
-        {
-          "id": "sleepy",
-          "name": "困"
-        },
-        {
-          "id": "hungry",
-          "name": "饿"
-        }
-      ],
-      "idle": {
-        "stage": "s2",
-        "frames": 30,
-        "fps": 10,
-        "durationMs": 3000,
-        "loop": true,
-        "blink": true,
-        "blinkFrames": [
-          17,
-          18
-        ],
-        "dir": "fx/idle/crystal",
-        "pattern": "fx/idle/crystal/fx-idle-crystal-s2-%02d@2x.png",
-        "preview": "preview/idle-crystal-s2-v2.gif"
+      "eye": {
+       "open": "actor/bud/s2/face/face-bud-s2-eye-open@2x.png",
+       "half": "actor/bud/s2/face/face-bud-s2-eye-half@2x.png",
+       "closed": "actor/bud/s2/face/face-bud-s2-eye-closed@2x.png",
+       "happy": "actor/bud/s2/face/face-bud-s2-eye-happy@2x.png",
+       "sleepy": "actor/bud/s2/face/face-bud-s2-eye-sleepy@2x.png",
+       "hungry": "actor/bud/s2/face/face-bud-s2-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/bud/s2/face/face-bud-s2-mouth-calm@2x.png",
+       "happy": "actor/bud/s2/face/face-bud-s2-mouth-happy@2x.png",
+       "sleepy": "actor/bud/s2/face/face-bud-s2-mouth-sleepy@2x.png",
+       "hungry": "actor/bud/s2/face/face-bud-s2-mouth-hungry@2x.png"
       }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/bud/s2/wear/body/wear-bud-s2-body-v1@2x.png",
+       "size": [
+        301,
+        211
+       ],
+       "box": [
+        120,
+        345,
+        421,
+        556
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 136,
+        "y": -25
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/bud/s2/wear/foot/wear-bud-s2-foot-v1@2x.png",
+       "size": [
+        155,
+        74
+       ],
+       "box": [
+        179,
+        539,
+        334,
+        613
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 77,
+        "y": 61
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/bud/s2/wear/hand/wear-bud-s2-hand-v1@2x.png",
+       "size": [
+        145,
+        191
+       ],
+       "box": [
+        297,
+        364,
+        442,
+        555
+       ],
+       "pivot": {
+        "x": 310,
+        "y": 470
+       },
+       "pivotLocal": {
+        "x": 13,
+        "y": 106
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/bud/s2/wear/head/wear-bud-s2-head-v1@2x.png",
+       "size": [
+        85,
+        76
+       ],
+       "box": [
+        184,
+        114,
+        269,
+        190
+       ],
+       "pivot": {
+        "x": 232,
+        "y": 150
+       },
+       "pivotLocal": {
+        "x": 48,
+        "y": 36
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/bud/s2/wear/back/wear-bud-s2-back-v1@2x.png",
+       "size": [
+        216,
+        153
+       ],
+       "box": [
+        148,
+        334,
+        364,
+        487
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 410
+       },
+       "pivotLocal": {
+        "x": 108,
+        "y": 76
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/bud/s2/wear/acc/wear-bud-s2-acc-v1@2x.png",
+       "size": [
+        55,
+        75
+       ],
+       "box": [
+        232,
+        372,
+        287,
+        447
+       ],
+       "pivot": {
+        "x": 259,
+        "y": 409
+       },
+       "pivotLocal": {
+        "x": 27,
+        "y": 37
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
     },
     {
-      "id": "tide",
-      "name": "潮涌",
-      "color": {
-        "main": "#374551",
-        "sub": "#4E7A80",
-        "accent": "#C9A227",
-        "paper": "#EDE4D3"
+     "id": "s3",
+     "name": "成熟体",
+     "lv": "Lv 10",
+     "heightPx": 580,
+     "headHeightPx": 215.5,
+     "headBodyRatio": 2.69,
+     "headHeightRatio": 0.372,
+     "sprite": "actor/bud/s3/actor-bud-s3-body@2x.png",
+     "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base@2x.png",
+     "faceDir": "actor/bud/s3/face",
+     "face": {
+      "brow": {
+       "calm": "actor/bud/s3/face/face-bud-s3-brow-calm@2x.png",
+       "happy": "actor/bud/s3/face/face-bud-s3-brow-happy@2x.png",
+       "sleepy": "actor/bud/s3/face/face-bud-s3-brow-sleepy@2x.png",
+       "hungry": "actor/bud/s3/face/face-bud-s3-brow-hungry@2x.png"
       },
-      "stages": [
-        {
-          "id": "s1",
-          "name": "幼体",
-          "lv": "Lv 1–4",
-          "heightPx": 450,
-          "headHeightPx": 200.5,
-          "headBodyRatio": 2.24,
-          "headHeightRatio": 0.446,
-          "sprite": "actor/tide/s1/actor-tide-s1-body@2x.png",
-          "bodyBase": "actor/tide/s1/body/actor-tide-s1-body-base@2x.png",
-          "faceDir": "actor/tide/s1/face",
-          "face": {
-            "brow": {
-              "calm": "actor/tide/s1/face/face-tide-s1-brow-calm@2x.png",
-              "happy": "actor/tide/s1/face/face-tide-s1-brow-happy@2x.png",
-              "sleepy": "actor/tide/s1/face/face-tide-s1-brow-sleepy@2x.png",
-              "hungry": "actor/tide/s1/face/face-tide-s1-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/tide/s1/face/face-tide-s1-eye-open@2x.png",
-              "half": "actor/tide/s1/face/face-tide-s1-eye-half@2x.png",
-              "closed": "actor/tide/s1/face/face-tide-s1-eye-closed@2x.png",
-              "happy": "actor/tide/s1/face/face-tide-s1-eye-happy@2x.png",
-              "sleepy": "actor/tide/s1/face/face-tide-s1-eye-sleepy@2x.png",
-              "hungry": "actor/tide/s1/face/face-tide-s1-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/tide/s1/face/face-tide-s1-mouth-calm@2x.png",
-              "happy": "actor/tide/s1/face/face-tide-s1-mouth-happy@2x.png",
-              "sleepy": "actor/tide/s1/face/face-tide-s1-mouth-sleepy@2x.png",
-              "hungry": "actor/tide/s1/face/face-tide-s1-mouth-hungry@2x.png"
-            }
-          }
-        },
-        {
-          "id": "s2",
-          "name": "成长体",
-          "lv": "Lv 5–9",
-          "heightPx": 516,
-          "headHeightPx": 207.4,
-          "headBodyRatio": 2.49,
-          "headHeightRatio": 0.402,
-          "sprite": "actor/tide/s2/actor-tide-s2-body@2x.png",
-          "bodyBase": "actor/tide/s2/body/actor-tide-s2-body-base@2x.png",
-          "faceDir": "actor/tide/s2/face",
-          "face": {
-            "brow": {
-              "calm": "actor/tide/s2/face/face-tide-s2-brow-calm@2x.png",
-              "happy": "actor/tide/s2/face/face-tide-s2-brow-happy@2x.png",
-              "sleepy": "actor/tide/s2/face/face-tide-s2-brow-sleepy@2x.png",
-              "hungry": "actor/tide/s2/face/face-tide-s2-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/tide/s2/face/face-tide-s2-eye-open@2x.png",
-              "half": "actor/tide/s2/face/face-tide-s2-eye-half@2x.png",
-              "closed": "actor/tide/s2/face/face-tide-s2-eye-closed@2x.png",
-              "happy": "actor/tide/s2/face/face-tide-s2-eye-happy@2x.png",
-              "sleepy": "actor/tide/s2/face/face-tide-s2-eye-sleepy@2x.png",
-              "hungry": "actor/tide/s2/face/face-tide-s2-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/tide/s2/face/face-tide-s2-mouth-calm@2x.png",
-              "happy": "actor/tide/s2/face/face-tide-s2-mouth-happy@2x.png",
-              "sleepy": "actor/tide/s2/face/face-tide-s2-mouth-sleepy@2x.png",
-              "hungry": "actor/tide/s2/face/face-tide-s2-mouth-hungry@2x.png"
-            }
-          }
-        },
-        {
-          "id": "s3",
-          "name": "成熟体",
-          "lv": "Lv 10",
-          "heightPx": 580,
-          "headHeightPx": 215.6,
-          "headBodyRatio": 2.69,
-          "headHeightRatio": 0.372,
-          "sprite": "actor/tide/s3/actor-tide-s3-body@2x.png",
-          "bodyBase": "actor/tide/s3/body/actor-tide-s3-body-base@2x.png",
-          "faceDir": "actor/tide/s3/face",
-          "face": {
-            "brow": {
-              "calm": "actor/tide/s3/face/face-tide-s3-brow-calm@2x.png",
-              "happy": "actor/tide/s3/face/face-tide-s3-brow-happy@2x.png",
-              "sleepy": "actor/tide/s3/face/face-tide-s3-brow-sleepy@2x.png",
-              "hungry": "actor/tide/s3/face/face-tide-s3-brow-hungry@2x.png"
-            },
-            "eye": {
-              "open": "actor/tide/s3/face/face-tide-s3-eye-open@2x.png",
-              "half": "actor/tide/s3/face/face-tide-s3-eye-half@2x.png",
-              "closed": "actor/tide/s3/face/face-tide-s3-eye-closed@2x.png",
-              "happy": "actor/tide/s3/face/face-tide-s3-eye-happy@2x.png",
-              "sleepy": "actor/tide/s3/face/face-tide-s3-eye-sleepy@2x.png",
-              "hungry": "actor/tide/s3/face/face-tide-s3-eye-hungry@2x.png"
-            },
-            "mouth": {
-              "calm": "actor/tide/s3/face/face-tide-s3-mouth-calm@2x.png",
-              "happy": "actor/tide/s3/face/face-tide-s3-mouth-happy@2x.png",
-              "sleepy": "actor/tide/s3/face/face-tide-s3-mouth-sleepy@2x.png",
-              "hungry": "actor/tide/s3/face/face-tide-s3-mouth-hungry@2x.png"
-            }
-          }
-        }
-      ],
-      "expressions": [
-        {
-          "id": "calm",
-          "name": "平静"
-        },
-        {
-          "id": "happy",
-          "name": "开心"
-        },
-        {
-          "id": "sleepy",
-          "name": "困"
-        },
-        {
-          "id": "hungry",
-          "name": "饿"
-        }
-      ],
-      "idle": {
-        "stage": "s2",
-        "frames": 30,
-        "fps": 10,
-        "durationMs": 3000,
-        "loop": true,
-        "blink": true,
-        "blinkFrames": [
-          17,
-          18
-        ],
-        "dir": "fx/idle/tide",
-        "pattern": "fx/idle/tide/fx-idle-tide-s2-%02d@2x.png",
-        "preview": "preview/idle-tide-s2-v2.gif"
+      "eye": {
+       "open": "actor/bud/s3/face/face-bud-s3-eye-open@2x.png",
+       "half": "actor/bud/s3/face/face-bud-s3-eye-half@2x.png",
+       "closed": "actor/bud/s3/face/face-bud-s3-eye-closed@2x.png",
+       "happy": "actor/bud/s3/face/face-bud-s3-eye-happy@2x.png",
+       "sleepy": "actor/bud/s3/face/face-bud-s3-eye-sleepy@2x.png",
+       "hungry": "actor/bud/s3/face/face-bud-s3-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/bud/s3/face/face-bud-s3-mouth-calm@2x.png",
+       "happy": "actor/bud/s3/face/face-bud-s3-mouth-happy@2x.png",
+       "sleepy": "actor/bud/s3/face/face-bud-s3-mouth-sleepy@2x.png",
+       "hungry": "actor/bud/s3/face/face-bud-s3-mouth-hungry@2x.png"
       }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/bud/s3/wear/body/wear-bud-s3-body-v1@2x.png",
+       "size": [
+        348,
+        347
+       ],
+       "box": [
+        87,
+        233,
+        435,
+        580
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 169,
+        "y": 87
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/bud/s3/wear/foot/wear-bud-s3-foot-v1@2x.png",
+       "size": [
+        131,
+        52
+       ],
+       "box": [
+        189,
+        559,
+        320,
+        611
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 67,
+        "y": 41
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/bud/s3/wear/hand/wear-bud-s3-hand-v1@2x.png",
+       "size": [
+        145,
+        191
+       ],
+       "box": [
+        339,
+        282,
+        484,
+        473
+       ],
+       "pivot": {
+        "x": 352,
+        "y": 388
+       },
+       "pivotLocal": {
+        "x": 13,
+        "y": 106
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/bud/s3/wear/head/wear-bud-s3-head-v1@2x.png",
+       "size": [
+        85,
+        76
+       ],
+       "box": [
+        178,
+        60,
+        263,
+        136
+       ],
+       "pivot": {
+        "x": 226,
+        "y": 96
+       },
+       "pivotLocal": {
+        "x": 48,
+        "y": 36
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/bud/s3/wear/back/wear-bud-s3-back-v1@2x.png",
+       "size": [
+        216,
+        153
+       ],
+       "box": [
+        148,
+        296,
+        364,
+        449
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 372
+       },
+       "pivotLocal": {
+        "x": 108,
+        "y": 76
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/bud/s3/wear/acc/wear-bud-s3-acc-v1@2x.png",
+       "size": [
+        67,
+        83
+       ],
+       "box": [
+        228,
+        274,
+        295,
+        357
+       ],
+       "pivot": {
+        "x": 261,
+        "y": 315
+       },
+       "pivotLocal": {
+        "x": 33,
+        "y": 41
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
     }
-  ],
-  "wear": {
-    "slots": [
-      "head",
-      "body",
-      "hand",
-      "foot",
-      "back",
-      "acc",
-      "pattern",
-      "palette"
+   ],
+   "expressions": [
+    {
+     "id": "calm",
+     "name": "平静"
+    },
+    {
+     "id": "happy",
+     "name": "开心"
+    },
+    {
+     "id": "sleepy",
+     "name": "困"
+    },
+    {
+     "id": "hungry",
+     "name": "饿"
+    }
+   ],
+   "idle": {
+    "stage": "s2",
+    "frames": 30,
+    "fps": 10,
+    "durationMs": 3000,
+    "loop": true,
+    "blink": true,
+    "blinkFrames": [
+     17,
+     18
     ],
-    "pattern": {
-      "bud": "wear/pattern/pattern-bud@2x.png",
-      "crystal": "wear/pattern/pattern-crystal@2x.png",
-      "tide": "wear/pattern/pattern-tide@2x.png"
-    },
-    "palette": "wear/palette.json",
-    "status": "槽位契约见 puppet-layers.json；v1 除 pattern 与 tint 外，其余服装仍烘焙在 body_base 内"
+    "dir": "fx/idle/bud",
+    "pattern": "fx/idle/bud/fx-idle-bud-s2-%02d@2x.png",
+    "preview": "preview/idle-bud-s2-v2.gif"
+   }
   },
-  "preview": {
-    "overview": "preview/overview-3fam-9stage-v2.png",
-    "expressions": "preview/expression-sheet-3fam-v2.png",
-    "layers": "preview/layer-breakdown-bud-s2-v2.png",
-    "idle": {
-      "bud": "preview/idle-bud-s2-v2.gif",
-      "crystal": "preview/idle-crystal-s2-v2.gif",
-      "tide": "preview/idle-tide-s2-v2.gif"
+  {
+   "id": "crystal",
+   "name": "晶簇",
+   "color": {
+    "main": "#688290",
+    "sub": "#B06A86",
+    "accent": "#C9A227",
+    "paper": "#EDE4D3"
+   },
+   "stages": [
+    {
+     "id": "s1",
+     "name": "幼体",
+     "lv": "Lv 1–4",
+     "heightPx": 450,
+     "headHeightPx": 201.1,
+     "headBodyRatio": 2.24,
+     "headHeightRatio": 0.447,
+     "sprite": "actor/crystal/s1/actor-crystal-s1-body@2x.png",
+     "bodyBase": "actor/crystal/s1/body/actor-crystal-s1-body-base@2x.png",
+     "faceDir": "actor/crystal/s1/face",
+     "face": {
+      "brow": {
+       "calm": "actor/crystal/s1/face/face-crystal-s1-brow-calm@2x.png",
+       "happy": "actor/crystal/s1/face/face-crystal-s1-brow-happy@2x.png",
+       "sleepy": "actor/crystal/s1/face/face-crystal-s1-brow-sleepy@2x.png",
+       "hungry": "actor/crystal/s1/face/face-crystal-s1-brow-hungry@2x.png"
+      },
+      "eye": {
+       "open": "actor/crystal/s1/face/face-crystal-s1-eye-open@2x.png",
+       "half": "actor/crystal/s1/face/face-crystal-s1-eye-half@2x.png",
+       "closed": "actor/crystal/s1/face/face-crystal-s1-eye-closed@2x.png",
+       "happy": "actor/crystal/s1/face/face-crystal-s1-eye-happy@2x.png",
+       "sleepy": "actor/crystal/s1/face/face-crystal-s1-eye-sleepy@2x.png",
+       "hungry": "actor/crystal/s1/face/face-crystal-s1-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/crystal/s1/face/face-crystal-s1-mouth-calm@2x.png",
+       "happy": "actor/crystal/s1/face/face-crystal-s1-mouth-happy@2x.png",
+       "sleepy": "actor/crystal/s1/face/face-crystal-s1-mouth-sleepy@2x.png",
+       "hungry": "actor/crystal/s1/face/face-crystal-s1-mouth-hungry@2x.png"
+      }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/crystal/s1/wear/body/wear-crystal-s1-body-v1@2x.png",
+       "size": [
+        191,
+        137
+       ],
+       "box": [
+        161,
+        393,
+        352,
+        530
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 95,
+        "y": -73
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/crystal/s1/wear/foot/wear-crystal-s1-foot-v1@2x.png",
+       "size": [
+        165,
+        103
+       ],
+       "box": [
+        177,
+        509,
+        342,
+        612
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 79,
+        "y": 91
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/crystal/s1/wear/hand/wear-crystal-s1-hand-v1@2x.png",
+       "size": [
+        109,
+        124
+       ],
+       "box": [
+        289,
+        466,
+        398,
+        590
+       ],
+       "pivot": {
+        "x": 322,
+        "y": 490
+       },
+       "pivotLocal": {
+        "x": 33,
+        "y": 24
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/crystal/s1/wear/head/wear-crystal-s1-head-v1@2x.png",
+       "size": [
+        91,
+        118
+       ],
+       "box": [
+        170,
+        131,
+        261,
+        249
+       ],
+       "pivot": {
+        "x": 214,
+        "y": 196
+       },
+       "pivotLocal": {
+        "x": 44,
+        "y": 65
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/crystal/s1/wear/back/wear-crystal-s1-back-v1@2x.png",
+       "size": [
+        189,
+        149
+       ],
+       "box": [
+        162,
+        356,
+        351,
+        505
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 430
+       },
+       "pivotLocal": {
+        "x": 94,
+        "y": 74
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/crystal/s1/wear/acc/wear-crystal-s1-acc-v1@2x.png",
+       "size": [
+        47,
+        47
+       ],
+       "box": [
+        234,
+        394,
+        281,
+        441
+       ],
+       "pivot": {
+        "x": 257,
+        "y": 417
+       },
+       "pivotLocal": {
+        "x": 23,
+        "y": 23
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
+    },
+    {
+     "id": "s2",
+     "name": "成长体",
+     "lv": "Lv 5–9",
+     "heightPx": 516,
+     "headHeightPx": 206.9,
+     "headBodyRatio": 2.49,
+     "headHeightRatio": 0.401,
+     "sprite": "actor/crystal/s2/actor-crystal-s2-body@2x.png",
+     "bodyBase": "actor/crystal/s2/body/actor-crystal-s2-body-base@2x.png",
+     "faceDir": "actor/crystal/s2/face",
+     "face": {
+      "brow": {
+       "calm": "actor/crystal/s2/face/face-crystal-s2-brow-calm@2x.png",
+       "happy": "actor/crystal/s2/face/face-crystal-s2-brow-happy@2x.png",
+       "sleepy": "actor/crystal/s2/face/face-crystal-s2-brow-sleepy@2x.png",
+       "hungry": "actor/crystal/s2/face/face-crystal-s2-brow-hungry@2x.png"
+      },
+      "eye": {
+       "open": "actor/crystal/s2/face/face-crystal-s2-eye-open@2x.png",
+       "half": "actor/crystal/s2/face/face-crystal-s2-eye-half@2x.png",
+       "closed": "actor/crystal/s2/face/face-crystal-s2-eye-closed@2x.png",
+       "happy": "actor/crystal/s2/face/face-crystal-s2-eye-happy@2x.png",
+       "sleepy": "actor/crystal/s2/face/face-crystal-s2-eye-sleepy@2x.png",
+       "hungry": "actor/crystal/s2/face/face-crystal-s2-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/crystal/s2/face/face-crystal-s2-mouth-calm@2x.png",
+       "happy": "actor/crystal/s2/face/face-crystal-s2-mouth-happy@2x.png",
+       "sleepy": "actor/crystal/s2/face/face-crystal-s2-mouth-sleepy@2x.png",
+       "hungry": "actor/crystal/s2/face/face-crystal-s2-mouth-hungry@2x.png"
+      }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/crystal/s2/wear/body/wear-crystal-s2-body-v1@2x.png",
+       "size": [
+        304,
+        183
+       ],
+       "box": [
+        106,
+        341,
+        410,
+        524
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 150,
+        "y": -21
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/crystal/s2/wear/foot/wear-crystal-s2-foot-v1@2x.png",
+       "size": [
+        148,
+        110
+       ],
+       "box": [
+        174,
+        503,
+        322,
+        613
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 82,
+        "y": 97
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/crystal/s2/wear/hand/wear-crystal-s2-hand-v1@2x.png",
+       "size": [
+        109,
+        124
+       ],
+       "box": [
+        283,
+        438,
+        392,
+        562
+       ],
+       "pivot": {
+        "x": 316,
+        "y": 462
+       },
+       "pivotLocal": {
+        "x": 33,
+        "y": 24
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/crystal/s2/wear/head/wear-crystal-s2-head-v1@2x.png",
+       "size": [
+        91,
+        118
+       ],
+       "box": [
+        162,
+        121,
+        253,
+        239
+       ],
+       "pivot": {
+        "x": 206,
+        "y": 186
+       },
+       "pivotLocal": {
+        "x": 44,
+        "y": 65
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/crystal/s2/wear/back/wear-crystal-s2-back-v1@2x.png",
+       "size": [
+        189,
+        149
+       ],
+       "box": [
+        162,
+        326,
+        351,
+        475
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 400
+       },
+       "pivotLocal": {
+        "x": 94,
+        "y": 74
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/crystal/s2/wear/acc/wear-crystal-s2-acc-v1@2x.png",
+       "size": [
+        49,
+        49
+       ],
+       "box": [
+        234,
+        342,
+        283,
+        391
+       ],
+       "pivot": {
+        "x": 258,
+        "y": 366
+       },
+       "pivotLocal": {
+        "x": 24,
+        "y": 24
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
+    },
+    {
+     "id": "s3",
+     "name": "成熟体",
+     "lv": "Lv 10",
+     "heightPx": 580,
+     "headHeightPx": 215.3,
+     "headBodyRatio": 2.69,
+     "headHeightRatio": 0.371,
+     "sprite": "actor/crystal/s3/actor-crystal-s3-body@2x.png",
+     "bodyBase": "actor/crystal/s3/body/actor-crystal-s3-body-base@2x.png",
+     "faceDir": "actor/crystal/s3/face",
+     "face": {
+      "brow": {
+       "calm": "actor/crystal/s3/face/face-crystal-s3-brow-calm@2x.png",
+       "happy": "actor/crystal/s3/face/face-crystal-s3-brow-happy@2x.png",
+       "sleepy": "actor/crystal/s3/face/face-crystal-s3-brow-sleepy@2x.png",
+       "hungry": "actor/crystal/s3/face/face-crystal-s3-brow-hungry@2x.png"
+      },
+      "eye": {
+       "open": "actor/crystal/s3/face/face-crystal-s3-eye-open@2x.png",
+       "half": "actor/crystal/s3/face/face-crystal-s3-eye-half@2x.png",
+       "closed": "actor/crystal/s3/face/face-crystal-s3-eye-closed@2x.png",
+       "happy": "actor/crystal/s3/face/face-crystal-s3-eye-happy@2x.png",
+       "sleepy": "actor/crystal/s3/face/face-crystal-s3-eye-sleepy@2x.png",
+       "hungry": "actor/crystal/s3/face/face-crystal-s3-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/crystal/s3/face/face-crystal-s3-mouth-calm@2x.png",
+       "happy": "actor/crystal/s3/face/face-crystal-s3-mouth-happy@2x.png",
+       "sleepy": "actor/crystal/s3/face/face-crystal-s3-mouth-sleepy@2x.png",
+       "hungry": "actor/crystal/s3/face/face-crystal-s3-mouth-hungry@2x.png"
+      }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/crystal/s3/wear/body/wear-crystal-s3-body-v1@2x.png",
+       "size": [
+        343,
+        365
+       ],
+       "box": [
+        85,
+        239,
+        428,
+        604
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 171,
+        "y": 81
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/crystal/s3/wear/foot/wear-crystal-s3-foot-v1@2x.png",
+       "size": [
+        111,
+        26
+       ],
+       "box": [
+        203,
+        585,
+        314,
+        611
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 53,
+        "y": 15
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-v1@2x.png",
+       "size": [
+        109,
+        124
+       ],
+       "box": [
+        305,
+        428,
+        414,
+        552
+       ],
+       "pivot": {
+        "x": 338,
+        "y": 452
+       },
+       "pivotLocal": {
+        "x": 33,
+        "y": 24
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/crystal/s3/wear/head/wear-crystal-s3-head-v1@2x.png",
+       "size": [
+        91,
+        118
+       ],
+       "box": [
+        168,
+        39,
+        259,
+        157
+       ],
+       "pivot": {
+        "x": 212,
+        "y": 104
+       },
+       "pivotLocal": {
+        "x": 44,
+        "y": 65
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/crystal/s3/wear/back/wear-crystal-s3-back-v1@2x.png",
+       "size": [
+        189,
+        149
+       ],
+       "box": [
+        162,
+        256,
+        351,
+        405
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 330
+       },
+       "pivotLocal": {
+        "x": 94,
+        "y": 74
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/crystal/s3/wear/acc/wear-crystal-s3-acc-v1@2x.png",
+       "size": [
+        61,
+        61
+       ],
+       "box": [
+        230,
+        278,
+        291,
+        339
+       ],
+       "pivot": {
+        "x": 260,
+        "y": 308
+       },
+       "pivotLocal": {
+        "x": 30,
+        "y": 30
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
     }
-  },
-  "measurement": {
-    "method": "头部高度 = 颅顶到下颌的可见皮肤高度；头身比 = 展示高度 / 头部高度；数值由 /tmp/proportion.py 实测",
-    "target": {
-      "s1": [
-        2.2,
-        2.3
-      ],
-      "s2": [
-        2.45,
-        2.55
-      ],
-      "s3": [
-        2.65,
-        2.75
-      ]
+   ],
+   "expressions": [
+    {
+     "id": "calm",
+     "name": "平静"
     },
-    "normalized": true,
-    "before": {
-      "bud": [
-        1.82,
-        2.61,
-        4.2
-      ],
-      "crystal": [
-        2.49,
-        4.16,
-        3.92
-      ],
-      "tide": [
-        2.32,
-        3.35,
-        4.14
-      ]
+    {
+     "id": "happy",
+     "name": "开心"
     },
-    "deviation": "已由 1.82–4.20 归一到 2.24–2.69，全部落在规范区间；做法为头部椭圆衰减平滑缩放 + 按展示高度重采样，未切图"
-  },
-  "assets": {
-    "count": {
-      "stageSprites": 9,
-      "bodyBases": 9,
-      "faceLayers": 126,
-      "idleFrames": 90,
-      "patternTiles": 3
+    {
+     "id": "sleepy",
+     "name": "困"
+    },
+    {
+     "id": "hungry",
+     "name": "饿"
     }
+   ],
+   "idle": {
+    "stage": "s2",
+    "frames": 30,
+    "fps": 10,
+    "durationMs": 3000,
+    "loop": true,
+    "blink": true,
+    "blinkFrames": [
+     17,
+     18
+    ],
+    "dir": "fx/idle/crystal",
+    "pattern": "fx/idle/crystal/fx-idle-crystal-s2-%02d@2x.png",
+    "preview": "preview/idle-crystal-s2-v2.gif"
+   }
   },
-  "notes": [
-    "v2.1：三族九阶段头身比归一到规范（s1 2.25 / s2 2.50 / s3 2.70），原始 AI 稿在 git 历史可追溯；总览图右侧标尺为头高。",
-    "v2 相对 v1：面部改为可拆的眉/眼/嘴分层（含半睑/闭眼），九阶段统一同一套面部系统；新增晶簇/潮涌两族与三族九阶段总览。",
-    "body-raw@2x.png 是 AI 原始稿（含旧五官），仅作溯源；body-base 为擦除旧五官后的无脸基底，立绘 body@2x 由 base + calm 面部层合成。",
-    "puppet.ts 不存在：13 层顺序以 puppet-layers.json 为准，与 v2 的 19 层 rig 不同，映射表已给出。",
-    "服装 v1 仍烘焙在 body_base 内；wear_pattern 与 wear_palette 已可独立换色，其余 5 个 wear 槽位待量产拆分。",
-    "本包为 AI 辅助风格验证稿，不是最终量产资源；量产需重绘并确认素材授权。"
+  {
+   "id": "tide",
+   "name": "潮涌",
+   "color": {
+    "main": "#374551",
+    "sub": "#4E7A80",
+    "accent": "#C9A227",
+    "paper": "#EDE4D3"
+   },
+   "stages": [
+    {
+     "id": "s1",
+     "name": "幼体",
+     "lv": "Lv 1–4",
+     "heightPx": 450,
+     "headHeightPx": 200.5,
+     "headBodyRatio": 2.24,
+     "headHeightRatio": 0.446,
+     "sprite": "actor/tide/s1/actor-tide-s1-body@2x.png",
+     "bodyBase": "actor/tide/s1/body/actor-tide-s1-body-base@2x.png",
+     "faceDir": "actor/tide/s1/face",
+     "face": {
+      "brow": {
+       "calm": "actor/tide/s1/face/face-tide-s1-brow-calm@2x.png",
+       "happy": "actor/tide/s1/face/face-tide-s1-brow-happy@2x.png",
+       "sleepy": "actor/tide/s1/face/face-tide-s1-brow-sleepy@2x.png",
+       "hungry": "actor/tide/s1/face/face-tide-s1-brow-hungry@2x.png"
+      },
+      "eye": {
+       "open": "actor/tide/s1/face/face-tide-s1-eye-open@2x.png",
+       "half": "actor/tide/s1/face/face-tide-s1-eye-half@2x.png",
+       "closed": "actor/tide/s1/face/face-tide-s1-eye-closed@2x.png",
+       "happy": "actor/tide/s1/face/face-tide-s1-eye-happy@2x.png",
+       "sleepy": "actor/tide/s1/face/face-tide-s1-eye-sleepy@2x.png",
+       "hungry": "actor/tide/s1/face/face-tide-s1-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/tide/s1/face/face-tide-s1-mouth-calm@2x.png",
+       "happy": "actor/tide/s1/face/face-tide-s1-mouth-happy@2x.png",
+       "sleepy": "actor/tide/s1/face/face-tide-s1-mouth-sleepy@2x.png",
+       "hungry": "actor/tide/s1/face/face-tide-s1-mouth-hungry@2x.png"
+      }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/tide/s1/wear/body/wear-tide-s1-body-v1@2x.png",
+       "size": [
+        208,
+        147
+       ],
+       "box": [
+        155,
+        383,
+        363,
+        530
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 101,
+        "y": -63
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/tide/s1/wear/foot/wear-tide-s1-foot-v1@2x.png",
+       "size": [
+        147,
+        102
+       ],
+       "box": [
+        185,
+        509,
+        332,
+        611
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 71,
+        "y": 91
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/tide/s1/wear/hand/wear-tide-s1-hand-v1@2x.png",
+       "size": [
+        113,
+        83
+       ],
+       "box": [
+        294,
+        464,
+        407,
+        547
+       ],
+       "pivot": {
+        "x": 330,
+        "y": 476
+       },
+       "pivotLocal": {
+        "x": 36,
+        "y": 12
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/tide/s1/wear/head/wear-tide-s1-head-v1@2x.png",
+       "size": [
+        115,
+        119
+       ],
+       "box": [
+        167,
+        144,
+        282,
+        263
+       ],
+       "pivot": {
+        "x": 232,
+        "y": 190
+       },
+       "pivotLocal": {
+        "x": 65,
+        "y": 46
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/tide/s1/wear/back/wear-tide-s1-back-v1@2x.png",
+       "size": [
+        224,
+        125
+       ],
+       "box": [
+        144,
+        390,
+        368,
+        515
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 452
+       },
+       "pivotLocal": {
+        "x": 112,
+        "y": 62
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/tide/s1/wear/acc/wear-tide-s1-acc-v1@2x.png",
+       "size": [
+        67,
+        52
+       ],
+       "box": [
+        222,
+        388,
+        289,
+        440
+       ],
+       "pivot": {
+        "x": 255.5,
+        "y": 426
+       },
+       "pivotLocal": {
+        "x": 33.5,
+        "y": 38
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
+    },
+    {
+     "id": "s2",
+     "name": "成长体",
+     "lv": "Lv 5–9",
+     "heightPx": 516,
+     "headHeightPx": 207.4,
+     "headBodyRatio": 2.49,
+     "headHeightRatio": 0.402,
+     "sprite": "actor/tide/s2/actor-tide-s2-body@2x.png",
+     "bodyBase": "actor/tide/s2/body/actor-tide-s2-body-base@2x.png",
+     "faceDir": "actor/tide/s2/face",
+     "face": {
+      "brow": {
+       "calm": "actor/tide/s2/face/face-tide-s2-brow-calm@2x.png",
+       "happy": "actor/tide/s2/face/face-tide-s2-brow-happy@2x.png",
+       "sleepy": "actor/tide/s2/face/face-tide-s2-brow-sleepy@2x.png",
+       "hungry": "actor/tide/s2/face/face-tide-s2-brow-hungry@2x.png"
+      },
+      "eye": {
+       "open": "actor/tide/s2/face/face-tide-s2-eye-open@2x.png",
+       "half": "actor/tide/s2/face/face-tide-s2-eye-half@2x.png",
+       "closed": "actor/tide/s2/face/face-tide-s2-eye-closed@2x.png",
+       "happy": "actor/tide/s2/face/face-tide-s2-eye-happy@2x.png",
+       "sleepy": "actor/tide/s2/face/face-tide-s2-eye-sleepy@2x.png",
+       "hungry": "actor/tide/s2/face/face-tide-s2-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/tide/s2/face/face-tide-s2-mouth-calm@2x.png",
+       "happy": "actor/tide/s2/face/face-tide-s2-mouth-happy@2x.png",
+       "sleepy": "actor/tide/s2/face/face-tide-s2-mouth-sleepy@2x.png",
+       "hungry": "actor/tide/s2/face/face-tide-s2-mouth-hungry@2x.png"
+      }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/tide/s2/wear/body/wear-tide-s2-body-v1@2x.png",
+       "size": [
+        362,
+        241
+       ],
+       "box": [
+        71,
+        323,
+        433,
+        564
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 185,
+        "y": -3
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/tide/s2/wear/foot/wear-tide-s2-foot-v1@2x.png",
+       "size": [
+        145,
+        69
+       ],
+       "box": [
+        185,
+        543,
+        330,
+        612
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 71,
+        "y": 57
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/tide/s2/wear/hand/wear-tide-s2-hand-v1@2x.png",
+       "size": [
+        113,
+        83
+       ],
+       "box": [
+        294,
+        458,
+        407,
+        541
+       ],
+       "pivot": {
+        "x": 330,
+        "y": 470
+       },
+       "pivotLocal": {
+        "x": 36,
+        "y": 12
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/tide/s2/wear/head/wear-tide-s2-head-v1@2x.png",
+       "size": [
+        115,
+        119
+       ],
+       "box": [
+        151,
+        110,
+        266,
+        229
+       ],
+       "pivot": {
+        "x": 216,
+        "y": 156
+       },
+       "pivotLocal": {
+        "x": 65,
+        "y": 46
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/tide/s2/wear/back/wear-tide-s2-back-v1@2x.png",
+       "size": [
+        224,
+        125
+       ],
+       "box": [
+        144,
+        356,
+        368,
+        481
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 418
+       },
+       "pivotLocal": {
+        "x": 112,
+        "y": 62
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/tide/s2/wear/acc/wear-tide-s2-acc-v1@2x.png",
+       "size": [
+        67,
+        59
+       ],
+       "box": [
+        224,
+        378,
+        291,
+        437
+       ],
+       "pivot": {
+        "x": 257,
+        "y": 407
+       },
+       "pivotLocal": {
+        "x": 33,
+        "y": 29
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
+    },
+    {
+     "id": "s3",
+     "name": "成熟体",
+     "lv": "Lv 10",
+     "heightPx": 580,
+     "headHeightPx": 215.6,
+     "headBodyRatio": 2.69,
+     "headHeightRatio": 0.372,
+     "sprite": "actor/tide/s3/actor-tide-s3-body@2x.png",
+     "bodyBase": "actor/tide/s3/body/actor-tide-s3-body-base@2x.png",
+     "faceDir": "actor/tide/s3/face",
+     "face": {
+      "brow": {
+       "calm": "actor/tide/s3/face/face-tide-s3-brow-calm@2x.png",
+       "happy": "actor/tide/s3/face/face-tide-s3-brow-happy@2x.png",
+       "sleepy": "actor/tide/s3/face/face-tide-s3-brow-sleepy@2x.png",
+       "hungry": "actor/tide/s3/face/face-tide-s3-brow-hungry@2x.png"
+      },
+      "eye": {
+       "open": "actor/tide/s3/face/face-tide-s3-eye-open@2x.png",
+       "half": "actor/tide/s3/face/face-tide-s3-eye-half@2x.png",
+       "closed": "actor/tide/s3/face/face-tide-s3-eye-closed@2x.png",
+       "happy": "actor/tide/s3/face/face-tide-s3-eye-happy@2x.png",
+       "sleepy": "actor/tide/s3/face/face-tide-s3-eye-sleepy@2x.png",
+       "hungry": "actor/tide/s3/face/face-tide-s3-eye-hungry@2x.png"
+      },
+      "mouth": {
+       "calm": "actor/tide/s3/face/face-tide-s3-mouth-calm@2x.png",
+       "happy": "actor/tide/s3/face/face-tide-s3-mouth-happy@2x.png",
+       "sleepy": "actor/tide/s3/face/face-tide-s3-mouth-sleepy@2x.png",
+       "hungry": "actor/tide/s3/face/face-tide-s3-mouth-hungry@2x.png"
+      }
+     },
+     "wear": {
+      "body": {
+       "file": "actor/tide/s3/wear/body/wear-tide-s3-body-v1@2x.png",
+       "size": [
+        427,
+        305
+       ],
+       "box": [
+        43,
+        293,
+        470,
+        598
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 320
+       },
+       "pivotLocal": {
+        "x": 213,
+        "y": 27
+       },
+       "anchor": {
+        "x": 256,
+        "y": 320
+       },
+       "slot": "body",
+       "layer": "wear_body",
+       "z": 4,
+       "source": "peel"
+      },
+      "foot": {
+       "file": "actor/tide/s3/wear/foot/wear-tide-s3-foot-v1@2x.png",
+       "size": [
+        102,
+        32
+       ],
+       "box": [
+        203,
+        578,
+        305,
+        610
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 600
+       },
+       "pivotLocal": {
+        "x": 53,
+        "y": 22
+       },
+       "anchor": {
+        "x": 256,
+        "y": 600
+       },
+       "slot": "foot",
+       "layer": "wear_foot",
+       "z": 3,
+       "source": "new-boot"
+      },
+      "hand": {
+       "file": "actor/tide/s3/wear/hand/wear-tide-s3-hand-v1@2x.png",
+       "size": [
+        113,
+        83
+       ],
+       "box": [
+        316,
+        434,
+        429,
+        517
+       ],
+       "pivot": {
+        "x": 352,
+        "y": 446
+       },
+       "pivotLocal": {
+        "x": 36,
+        "y": 12
+       },
+       "anchor": {
+        "x": 408,
+        "y": 392
+       },
+       "slot": "hand",
+       "layer": "wear_hand",
+       "z": 11,
+       "source": "new-prop"
+      },
+      "head": {
+       "file": "actor/tide/s3/wear/head/wear-tide-s3-head-v1@2x.png",
+       "size": [
+        115,
+        119
+       ],
+       "box": [
+        147,
+        82,
+        262,
+        201
+       ],
+       "pivot": {
+        "x": 212,
+        "y": 128
+       },
+       "pivotLocal": {
+        "x": 65,
+        "y": 46
+       },
+       "anchor": {
+        "x": 256,
+        "y": 60
+       },
+       "slot": "head",
+       "layer": "wear_head",
+       "z": 10,
+       "source": "new-accessory"
+      },
+      "back": {
+       "file": "actor/tide/s3/wear/back/wear-tide-s3-back-v1@2x.png",
+       "size": [
+        224,
+        125
+       ],
+       "box": [
+        144,
+        322,
+        368,
+        447
+       ],
+       "pivot": {
+        "x": 256,
+        "y": 384
+       },
+       "pivotLocal": {
+        "x": 112,
+        "y": 62
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "back",
+       "layer": "wear_back",
+       "z": 1,
+       "source": "new-accessory"
+      },
+      "acc": {
+       "file": "actor/tide/s3/wear/acc/wear-tide-s3-acc-v1@2x.png",
+       "size": [
+        54,
+        55
+       ],
+       "box": [
+        316,
+        318,
+        370,
+        373
+       ],
+       "pivot": {
+        "x": 347,
+        "y": 341
+       },
+       "pivotLocal": {
+        "x": 31,
+        "y": 23
+       },
+       "anchor": {
+        "x": 256,
+        "y": 344
+       },
+       "slot": "acc",
+       "layer": "wear_acc",
+       "z": 12,
+       "source": "peel"
+      }
+     }
+    }
+   ],
+   "expressions": [
+    {
+     "id": "calm",
+     "name": "平静"
+    },
+    {
+     "id": "happy",
+     "name": "开心"
+    },
+    {
+     "id": "sleepy",
+     "name": "困"
+    },
+    {
+     "id": "hungry",
+     "name": "饿"
+    }
+   ],
+   "idle": {
+    "stage": "s2",
+    "frames": 30,
+    "fps": 10,
+    "durationMs": 3000,
+    "loop": true,
+    "blink": true,
+    "blinkFrames": [
+     17,
+     18
+    ],
+    "dir": "fx/idle/tide",
+    "pattern": "fx/idle/tide/fx-idle-tide-s2-%02d@2x.png",
+    "preview": "preview/idle-tide-s2-v2.gif"
+   }
+  }
+ ],
+ "wear": {
+  "slots": [
+   "head",
+   "body",
+   "hand",
+   "foot",
+   "back",
+   "acc",
+   "pattern",
+   "palette"
   ],
-  "provenance": "AI-assisted style validation only; not final production art"
+  "delivered": [
+   "head",
+   "body",
+   "hand",
+   "foot",
+   "back",
+   "acc"
+  ],
+  "status": "三族九阶段各出 6 件独立件；body/acc 从原画剥离，foot/hand/head/back 为同色板补绘件",
+  "rule": "族征（叶冠/晶角/触手冠、藤尾、背晶簇）按 A-06 §2.1 留在 body 剪影内，不随换装移除；头饰/背饰槽出的是可叠加配饰件，避免剥离族征产生空洞。",
+  "mountTable": "A-06 §2.3",
+  "pivotUnit": "export@2x",
+  "pattern": {
+   "bud": "wear/pattern/pattern-bud@2x.png",
+   "crystal": "wear/pattern/pattern-crystal@2x.png",
+   "tide": "wear/pattern/pattern-tide@2x.png"
+  },
+  "palette": "wear/palette.json",
+  "sheets": {
+   "bud": "preview/wear-contrast-bud.png",
+   "crystal": "preview/wear-contrast-crystal.png",
+   "tide": "preview/wear-contrast-tide.png"
+  },
+  "overview": "preview/wear-overview-3fam.png"
+ },
+ "preview": {
+  "overview": "preview/overview-3fam-9stage-v2.png",
+  "expressions": "preview/expression-sheet-3fam-v2.png",
+  "layers": "preview/layer-breakdown-bud-s2-v2.png",
+  "idle": {
+   "bud": "preview/idle-bud-s2-v2.gif",
+   "crystal": "preview/idle-crystal-s2-v2.gif",
+   "tide": "preview/idle-tide-s2-v2.gif"
+  },
+  "wearOverview": "preview/wear-overview-3fam.png",
+  "wearContrast": {
+   "bud": "preview/wear-contrast-bud.png",
+   "crystal": "preview/wear-contrast-crystal.png",
+   "tide": "preview/wear-contrast-tide.png"
+  }
+ },
+ "measurement": {
+  "method": "头部高度 = 颅顶到下颌的可见皮肤高度；头身比 = 展示高度 / 头部高度；数值由 /tmp/proportion.py 实测",
+  "target": {
+   "s1": [
+    2.2,
+    2.3
+   ],
+   "s2": [
+    2.45,
+    2.55
+   ],
+   "s3": [
+    2.65,
+    2.75
+   ]
+  },
+  "normalized": true,
+  "before": {
+   "bud": [
+    1.82,
+    2.61,
+    4.2
+   ],
+   "crystal": [
+    2.49,
+    4.16,
+    3.92
+   ],
+   "tide": [
+    2.32,
+    3.35,
+    4.14
+   ]
+  },
+  "deviation": "已由 1.82–4.20 归一到 2.24–2.69，全部落在规范区间；做法为头部椭圆衰减平滑缩放 + 按展示高度重采样，未切图"
+ },
+ "assets": {
+  "count": {
+   "stageSprites": 9,
+   "bodyBases": 9,
+   "faceLayers": 126,
+   "idleFrames": 90,
+   "patternTiles": 3
+  }
+ },
+ "notes": [
+  "v2.1：三族九阶段头身比归一到规范（s1 2.25 / s2 2.50 / s3 2.70），原始 AI 稿在 git 历史可追溯；总览图右侧标尺为头高。",
+  "v2 相对 v1：面部改为可拆的眉/眼/嘴分层（含半睑/闭眼），九阶段统一同一套面部系统；新增晶簇/潮涌两族与三族九阶段总览。",
+  "body-raw@2x.png 是 AI 原始稿（含旧五官），仅作溯源；body-base 为擦除旧五官后的无脸基底，立绘 body@2x 由 base + calm 面部层合成。",
+  "puppet.ts 不存在：13 层顺序以 puppet-layers.json 为准，与 v2 的 19 层 rig 不同，映射表已给出。",
+  "服装 v1 仍烘焙在 body_base 内；wear_pattern 与 wear_palette 已可独立换色，其余 5 个 wear 槽位待量产拆分。",
+  "本包为 AI 辅助风格验证稿，不是最终量产资源；量产需重绘并确认素材授权。",
+  "v3：六槽位拆件完成；head/back 为新增配饰件，族征保留在 body；穿脱对照见 preview/wear-contrast-*.png。",
+  "立绘 actor-*-body@2x.png 保留原画不动；穿脱对照为「body_base + 六件套 + 面部层」的合成态，新增头饰/背饰只在穿戴态出现。"
+ ],
+ "provenance": "AI-assisted style validation only; not final production art"
 }

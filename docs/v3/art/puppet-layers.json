@@ -1,392 +1,463 @@
 {
-  "contract": "puppet-layers",
-  "version": 1,
-  "status": "draft-v1",
-  "since": "2026-12-18",
-  "spec": "../../A-06-STYLE-GUIDE.md",
-  "warning": "仓库内不存在 puppet.ts。本文件是客户端接入的唯一 13 层顺序来源；v2 的 19 层 rig（v2/src/core/actorGeometry.ts）与本契约不是同一套，映射见 v2RigMapping。",
-  "frame": {
-    "logical": {
-      "w": 256,
-      "h": 320
-    },
-    "export": {
-      "w": 512,
-      "h": 640
-    },
-    "scale": 2
+ "contract": "puppet-layers",
+ "version": 2,
+ "status": "wear-delivered",
+ "since": "2026-12-18",
+ "spec": "../../A-06-STYLE-GUIDE.md",
+ "warning": "仓库内不存在 puppet.ts。本文件是客户端接入的唯一 13 层顺序来源；v2 的 19 层 rig（v2/src/core/actorGeometry.ts）与本契约不是同一套，映射见 v2RigMapping。",
+ "frame": {
+  "logical": {
+   "w": 256,
+   "h": 320
   },
-  "anchor": {
-    "logical": {
-      "x": 128,
-      "y": 300
-    },
-    "export": {
-      "x": 256,
-      "y": 600
-    },
-    "note": "脚底接触点；所有层同帧注册，不需要 trim/pivot 对齐"
+  "export": {
+   "w": 512,
+   "h": 640
   },
-  "format": {
-    "type": "png",
-    "bitDepth": 8,
-    "channels": "RGBA",
-    "colorSpace": "sRGB",
-    "interlace": false,
-    "naming": "<group>-<family>-<stage>-<part>-<variant>@2x.png"
+  "scale": 2
+ },
+ "anchor": {
+  "logical": {
+   "x": 128,
+   "y": 300
   },
-  "layerOrder": [
-    "wear_back",
-    "body_base",
-    "wear_foot",
-    "wear_body",
-    "wear_pattern",
-    "head_base",
-    "face_brow",
-    "face_eye",
-    "face_mouth",
-    "wear_head",
-    "wear_hand",
-    "wear_acc",
-    "rim"
-  ],
-  "layers": [
-    {
-      "order": 1,
-      "id": "wear_back",
-      "group": "wear",
-      "slot": "back",
-      "label": "背饰",
-      "z": "最底",
-      "status": "baked-in-body-base",
-      "note": "翅膀/尾巴/背架；v1 仍烘焙在 body_base 内"
-    },
-    {
-      "order": 2,
-      "id": "body_base",
-      "group": "body",
-      "slot": null,
-      "label": "素体",
-      "z": "底层",
-      "status": "delivered",
-      "note": "含四肢与躯干，不含五官、不含可换装件"
-    },
-    {
-      "order": 3,
-      "id": "wear_foot",
-      "group": "wear",
-      "slot": "foot",
-      "label": "脚（靴/履）",
-      "z": "素体上",
-      "status": "baked-in-body-base",
-      "note": "v1 烘焙；拆分时按脚底锚点对齐"
-    },
-    {
-      "order": 4,
-      "id": "wear_body",
-      "group": "wear",
-      "slot": "body",
-      "label": "身（袍/上装）",
-      "z": "躯干上",
-      "status": "baked-in-body-base",
-      "note": "A-05 五部件（外层/腰带/领口带/领扣/袖口）并入此层"
-    },
-    {
-      "order": 5,
-      "id": "wear_pattern",
-      "group": "wear",
-      "slot": "pattern",
-      "label": "花纹",
-      "z": "衣上",
-      "status": "delivered",
-      "note": "可染色平铺贴图，multiply 叠加，不占独立素材位"
-    },
-    {
-      "order": 6,
-      "id": "head_base",
-      "group": "body",
-      "slot": null,
-      "label": "头（含耳/发/头冠底座）",
-      "z": "颈上",
-      "status": "delivered",
-      "note": "与 body_base 同帧，切头动效时只切这两层"
-    },
-    {
-      "order": 7,
-      "id": "face_brow",
-      "group": "face",
-      "slot": null,
-      "label": "眉",
-      "z": "脸上",
-      "status": "delivered",
-      "variants": [
-        "calm",
-        "happy",
-        "sleepy",
-        "hungry"
-      ]
-    },
-    {
-      "order": 8,
-      "id": "face_eye",
-      "group": "face",
-      "slot": null,
-      "label": "眼",
-      "z": "眉下",
-      "status": "delivered",
-      "variants": [
-        "open",
-        "half",
-        "closed",
-        "happy",
-        "sleepy",
-        "hungry"
-      ],
-      "note": "open/half/closed 用于眨眼；happy/sleepy/hungry 用于表情"
-    },
-    {
-      "order": 9,
-      "id": "face_mouth",
-      "group": "face",
-      "slot": null,
-      "label": "嘴",
-      "z": "眼下",
-      "status": "delivered",
-      "variants": [
-        "calm",
-        "happy",
-        "sleepy",
-        "hungry"
-      ]
-    },
-    {
-      "order": 10,
-      "id": "wear_head",
-      "group": "wear",
-      "slot": "head",
-      "label": "头饰",
-      "z": "发上",
-      "status": "baked-in-body-base",
-      "note": "不遮眼；换装只换此层"
-    },
-    {
-      "order": 11,
-      "id": "wear_hand",
-      "group": "wear",
-      "slot": "hand",
-      "label": "手持",
-      "z": "最前",
-      "status": "baked-in-body-base",
-      "note": "仅右手"
-    },
-    {
-      "order": 12,
-      "id": "wear_acc",
-      "group": "wear",
-      "slot": "acc",
-      "label": "饰品",
-      "z": "前",
-      "status": "baked-in-body-base",
-      "note": "腰间/颈部挂件；不改变脚底接触点"
-    },
-    {
-      "order": 13,
-      "id": "rim",
-      "group": "light",
-      "slot": null,
-      "label": "轮廓光",
-      "z": "最上",
-      "status": "runtime",
-      "note": "按 palette.rimLight 运行时叠加，不单独出图"
-    }
-  ],
-  "wearSlots": [
-    {
-      "slot": "head",
-      "cn": "头",
-      "layer": "wear_head",
-      "anchor": {
-        "x": 128,
-        "y": 30
-      }
-    },
-    {
-      "slot": "body",
-      "cn": "身",
-      "layer": "wear_body",
-      "anchor": {
-        "x": 128,
-        "y": 172
-      }
-    },
-    {
-      "slot": "hand",
-      "cn": "手",
-      "layer": "wear_hand",
-      "anchor": {
-        "x": 204,
-        "y": 196
-      }
-    },
-    {
-      "slot": "foot",
-      "cn": "脚",
-      "layer": "wear_foot",
-      "anchor": {
-        "x": 128,
-        "y": 300
-      }
-    },
-    {
-      "slot": "back",
-      "cn": "背",
-      "layer": "wear_back",
-      "anchor": {
-        "x": 128,
-        "y": 172
-      }
-    },
-    {
-      "slot": "acc",
-      "cn": "饰品",
-      "layer": "wear_acc",
-      "anchor": {
-        "x": 128,
-        "y": 196
-      }
-    },
-    {
-      "slot": "pattern",
-      "cn": "花纹",
-      "layer": "wear_pattern",
-      "anchor": {
-        "x": 128,
-        "y": 196
-      },
-      "tileable": true,
-      "blend": "multiply"
-    },
-    {
-      "slot": "palette",
-      "cn": "配色",
-      "layer": null,
-      "tintChannel": true,
-      "note": "不单独出图层；只对 wear_* 染色，body_base / face_* 不参与"
-    }
-  ],
-  "tint": {
-    "channel": "wear_palette",
-    "presets": "wear/palette.json",
-    "targets": [
-      "wear_back",
-      "wear_foot",
-      "wear_body",
-      "wear_pattern",
-      "wear_head",
-      "wear_hand",
-      "wear_acc"
-    ],
-    "exclude": [
-      "body_base",
-      "head_base",
-      "face_brow",
-      "face_eye",
-      "face_mouth",
-      "rim"
-    ]
+  "export": {
+   "x": 256,
+   "y": 600
   },
-  "expressions": {
-    "parts": {
-      "brow": [
-        "calm",
-        "happy",
-        "sleepy",
-        "hungry"
-      ],
-      "eye": [
-        "open",
-        "half",
-        "closed",
-        "happy",
-        "sleepy",
-        "hungry"
-      ],
-      "mouth": [
-        "calm",
-        "happy",
-        "sleepy",
-        "hungry"
-      ]
-    },
-    "combos": {
-      "calm": {
-        "brow": "calm",
-        "eye": "open",
-        "mouth": "calm"
-      },
-      "happy": {
-        "brow": "happy",
-        "eye": "happy",
-        "mouth": "happy"
-      },
-      "sleepy": {
-        "brow": "sleepy",
-        "eye": "sleepy",
-        "mouth": "sleepy"
-      },
-      "hungry": {
-        "brow": "hungry",
-        "eye": "hungry",
-        "mouth": "hungry"
-      },
-      "blinkHalf": {
-        "eye": "half"
-      },
-      "blinkClosed": {
-        "eye": "closed"
-      }
-    },
-    "blink": {
-      "durationMs": [
-        120,
-        160
-      ],
-      "sequence": [
-        "half",
-        "closed",
-        "half"
-      ],
-      "intervalMs": [
-        2800,
-        5200
-      ]
-    }
+  "note": "脚底接触点；所有层同帧注册，不需要 trim/pivot 对齐"
+ },
+ "format": {
+  "type": "png",
+  "bitDepth": 8,
+  "channels": "RGBA",
+  "colorSpace": "sRGB",
+  "interlace": false,
+  "naming": "<group>-<family>-<stage>-<part>-<variant>@2x.png"
+ },
+ "layerOrder": [
+  "wear_back",
+  "body_base",
+  "wear_foot",
+  "wear_body",
+  "wear_pattern",
+  "head_base",
+  "face_brow",
+  "face_eye",
+  "face_mouth",
+  "wear_head",
+  "wear_hand",
+  "wear_acc",
+  "rim"
+ ],
+ "layers": [
+  {
+   "order": 1,
+   "id": "wear_back",
+   "group": "wear",
+   "slot": "back",
+   "label": "背饰",
+   "z": "最底",
+   "status": "delivered",
+   "note": "族征冠/藤尾/背晶保留在 head_base/body_base；本层为可叠加配饰件，按实测附着点写入 pivot。",
+   "source": "new-accessory",
+   "mount": {
+    "x": 128,
+    "y": 172
+   },
+   "pivotExport": {
+    "x": 256,
+    "y": 344
+   }
   },
-  "v2RigMapping": {
-    "note": "v2 19 层 → 本契约 13 层；v2 rig 只覆盖素体与五官，服装是独立的 R-WEAR 5 槽",
-    "hairBack": "head_base",
-    "legB": "body_base",
-    "legF": "body_base",
-    "skirt": "wear_body",
-    "torso": "body_base",
-    "armB": "body_base",
-    "armF": "body_base",
-    "neck": "head_base",
-    "head": "head_base",
-    "earL": "head_base",
-    "earR": "head_base",
-    "hairFront": "head_base",
-    "browL": "face_brow",
-    "browR": "face_brow",
-    "eyeL": "face_eye",
-    "eyeR": "face_eye",
-    "mouth": "face_mouth",
-    "rimOuter": "rim",
-    "rimInner": "rim",
-    "wear_outer_coat": "wear_body",
-    "wear_belt": "wear_body",
-    "wear_collar_band": "wear_body",
-    "wear_collar_clasp": "wear_body",
-    "wear_sleeve_cuff": "wear_body"
+  {
+   "order": 2,
+   "id": "body_base",
+   "group": "body",
+   "slot": null,
+   "label": "素体",
+   "z": "底层",
+   "status": "delivered",
+   "note": "含四肢与躯干，不含五官、不含可换装件"
+  },
+  {
+   "order": 3,
+   "id": "wear_foot",
+   "group": "wear",
+   "slot": "foot",
+   "label": "脚（靴/履）",
+   "z": "素体上",
+   "status": "delivered",
+   "note": "靴件：保留原足部剪影做同色板补绘，pivot 取脚底接触点 (128,300)。",
+   "source": "new-boot",
+   "mount": {
+    "x": 128,
+    "y": 300
+   },
+   "pivotExport": {
+    "x": 256,
+    "y": 600
+   }
+  },
+  {
+   "order": 4,
+   "id": "wear_body",
+   "group": "wear",
+   "slot": "body",
+   "label": "身（袍/上装）",
+   "z": "躯干上",
+   "status": "delivered",
+   "note": "袍件：从原画剥离，饰品处补布面，pivot 取 A-06 §2.3 outer (128,160)。",
+   "source": "peel",
+   "mount": {
+    "x": 128,
+    "y": 160
+   },
+   "pivotExport": {
+    "x": 256,
+    "y": 320
+   }
+  },
+  {
+   "order": 5,
+   "id": "wear_pattern",
+   "group": "wear",
+   "slot": "pattern",
+   "label": "花纹",
+   "z": "衣上",
+   "status": "delivered",
+   "note": "可染色平铺贴图，multiply 叠加，不占独立素材位"
+  },
+  {
+   "order": 6,
+   "id": "head_base",
+   "group": "body",
+   "slot": null,
+   "label": "头（含耳/发/头冠底座）",
+   "z": "颈上",
+   "status": "delivered",
+   "note": "与 body_base 同帧，切头动效时只切这两层"
+  },
+  {
+   "order": 7,
+   "id": "face_brow",
+   "group": "face",
+   "slot": null,
+   "label": "眉",
+   "z": "脸上",
+   "status": "delivered",
+   "variants": [
+    "calm",
+    "happy",
+    "sleepy",
+    "hungry"
+   ]
+  },
+  {
+   "order": 8,
+   "id": "face_eye",
+   "group": "face",
+   "slot": null,
+   "label": "眼",
+   "z": "眉下",
+   "status": "delivered",
+   "variants": [
+    "open",
+    "half",
+    "closed",
+    "happy",
+    "sleepy",
+    "hungry"
+   ],
+   "note": "open/half/closed 用于眨眼；happy/sleepy/hungry 用于表情"
+  },
+  {
+   "order": 9,
+   "id": "face_mouth",
+   "group": "face",
+   "slot": null,
+   "label": "嘴",
+   "z": "眼下",
+   "status": "delivered",
+   "variants": [
+    "calm",
+    "happy",
+    "sleepy",
+    "hungry"
+   ]
+  },
+  {
+   "order": 10,
+   "id": "wear_head",
+   "group": "wear",
+   "slot": "head",
+   "label": "头饰",
+   "z": "发上",
+   "status": "delivered",
+   "note": "族征冠/藤尾/背晶保留在 head_base/body_base；本层为可叠加配饰件，按实测附着点写入 pivot。",
+   "source": "new-accessory",
+   "mount": {
+    "x": 128,
+    "y": 30
+   },
+   "pivotExport": {
+    "x": 256,
+    "y": 60
+   }
+  },
+  {
+   "order": 11,
+   "id": "wear_hand",
+   "group": "wear",
+   "slot": "hand",
+   "label": "手持",
+   "z": "最前",
+   "status": "delivered",
+   "note": "右手持物；A-06 §2.3 通用挂点 (204,196)，各阶段按实测握持点写 pivot 并记录 mount。",
+   "source": "new-prop",
+   "mount": {
+    "x": 204,
+    "y": 196
+   },
+   "pivotExport": {
+    "x": 408,
+    "y": 392
+   }
+  },
+  {
+   "order": 12,
+   "id": "wear_acc",
+   "group": "wear",
+   "slot": "acc",
+   "label": "饰品",
+   "z": "前",
+   "status": "delivered",
+   "note": "饰品：从原画剥离，袍面已补底，脱饰品不出洞。",
+   "source": "peel",
+   "mount": {
+    "x": 128,
+    "y": 172
+   },
+   "pivotExport": {
+    "x": 256,
+    "y": 344
+   }
+  },
+  {
+   "order": 13,
+   "id": "rim",
+   "group": "light",
+   "slot": null,
+   "label": "轮廓光",
+   "z": "最上",
+   "status": "runtime",
+   "note": "按 palette.rimLight 运行时叠加，不单独出图"
   }
+ ],
+ "wearSlots": [
+  {
+   "slot": "head",
+   "cn": "头",
+   "layer": "wear_head",
+   "anchor": {
+    "x": 128,
+    "y": 30
+   }
+  },
+  {
+   "slot": "body",
+   "cn": "身",
+   "layer": "wear_body",
+   "anchor": {
+    "x": 128,
+    "y": 160
+   },
+   "note": "袍含 A-05 领口/腰带/袖口子层；挂点取 A-06 §2.3 outer"
+  },
+  {
+   "slot": "hand",
+   "cn": "手",
+   "layer": "wear_hand",
+   "anchor": {
+    "x": 204,
+    "y": 196
+   }
+  },
+  {
+   "slot": "foot",
+   "cn": "脚",
+   "layer": "wear_foot",
+   "anchor": {
+    "x": 128,
+    "y": 300
+   }
+  },
+  {
+   "slot": "back",
+   "cn": "背",
+   "layer": "wear_back",
+   "anchor": {
+    "x": 128,
+    "y": 172
+   }
+  },
+  {
+   "slot": "acc",
+   "cn": "饰品",
+   "layer": "wear_acc",
+   "anchor": {
+    "x": 128,
+    "y": 172
+   }
+  },
+  {
+   "slot": "pattern",
+   "cn": "花纹",
+   "layer": "wear_pattern",
+   "anchor": {
+    "x": 128,
+    "y": 196
+   },
+   "tileable": true,
+   "blend": "multiply"
+  },
+  {
+   "slot": "palette",
+   "cn": "配色",
+   "layer": null,
+   "tintChannel": true,
+   "note": "不单独出图层；只对 wear_* 染色，body_base / face_* 不参与"
+  }
+ ],
+ "tint": {
+  "channel": "wear_palette",
+  "presets": "wear/palette.json",
+  "targets": [
+   "wear_back",
+   "wear_foot",
+   "wear_body",
+   "wear_pattern",
+   "wear_head",
+   "wear_hand",
+   "wear_acc"
+  ],
+  "exclude": [
+   "body_base",
+   "head_base",
+   "face_brow",
+   "face_eye",
+   "face_mouth",
+   "rim"
+  ]
+ },
+ "expressions": {
+  "parts": {
+   "brow": [
+    "calm",
+    "happy",
+    "sleepy",
+    "hungry"
+   ],
+   "eye": [
+    "open",
+    "half",
+    "closed",
+    "happy",
+    "sleepy",
+    "hungry"
+   ],
+   "mouth": [
+    "calm",
+    "happy",
+    "sleepy",
+    "hungry"
+   ]
+  },
+  "combos": {
+   "calm": {
+    "brow": "calm",
+    "eye": "open",
+    "mouth": "calm"
+   },
+   "happy": {
+    "brow": "happy",
+    "eye": "happy",
+    "mouth": "happy"
+   },
+   "sleepy": {
+    "brow": "sleepy",
+    "eye": "sleepy",
+    "mouth": "sleepy"
+   },
+   "hungry": {
+    "brow": "hungry",
+    "eye": "hungry",
+    "mouth": "hungry"
+   },
+   "blinkHalf": {
+    "eye": "half"
+   },
+   "blinkClosed": {
+    "eye": "closed"
+   }
+  },
+  "blink": {
+   "durationMs": [
+    120,
+    160
+   ],
+   "sequence": [
+    "half",
+    "closed",
+    "half"
+   ],
+   "intervalMs": [
+    2800,
+    5200
+   ]
+  }
+ },
+ "v2RigMapping": {
+  "note": "v2 19 层 → 本契约 13 层；v2 rig 只覆盖素体与五官，服装是独立的 R-WEAR 5 槽",
+  "hairBack": "head_base",
+  "legB": "body_base",
+  "legF": "body_base",
+  "skirt": "wear_body",
+  "torso": "body_base",
+  "armB": "body_base",
+  "armF": "body_base",
+  "neck": "head_base",
+  "head": "head_base",
+  "earL": "head_base",
+  "earR": "head_base",
+  "hairFront": "head_base",
+  "browL": "face_brow",
+  "browR": "face_brow",
+  "eyeL": "face_eye",
+  "eyeR": "face_eye",
+  "mouth": "face_mouth",
+  "rimOuter": "rim",
+  "rimInner": "rim",
+  "wear_outer_coat": "wear_body",
+  "wear_belt": "wear_body",
+  "wear_collar_band": "wear_body",
+  "wear_collar_clasp": "wear_body",
+  "wear_sleeve_cuff": "wear_body"
+ },
+ "wearDelivery": {
+  "version": 3,
+  "families": [
+   "bud",
+   "crystal",
+   "tide"
+  ],
+  "stages": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "piecesPerStage": 6,
+  "manifest": "manifest.json 的 families[].stages[].wear",
+  "note": "每件带 file/size/box/pivot/pivotLocal；画布 512×640 @2x，box 为该件在帧内的贴回矩形。"
+ }
 }
