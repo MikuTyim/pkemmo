@@ -1,0 +1,149 @@
+{
+  "schema": "pkemmo.qa.thresholds/1",
+  "scope": "A-05 服饰（R-WEAR）",
+  "task": "A-05",
+  "version": "1.0",
+  "date": "2026-12-18",
+  "sourceDoc": "v2/docs/THRESHOLDS-A05.md",
+  "baseline": {
+    "freezePackage": "v2-c02-evidence/FREEZE-PACKAGE-v1.0.md",
+    "textureBudget": "v2/docs/TEXTURE-BUDGET.md"
+  },
+  "units": "px @1x",
+  "alphaCut": 128,
+  "entries": [
+    {
+      "id": "THR-A05-01",
+      "key": "outerCoat.beltGap",
+      "name": "外披×腰带最小间距",
+      "metric": "minGap",
+      "op": ">=",
+      "value": 7.0,
+      "unit": "px",
+      "current": 8.0,
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-02",
+      "key": "collarClasp.C1.alphaOverflow",
+      "name": "C1 面 alpha 外溢",
+      "metric": "maxOverflow",
+      "op": "<=",
+      "value": 2.0,
+      "unit": "px",
+      "baselineOverTolerance": 10.04,
+      "current": 0.0,
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-03",
+      "key": "variantPalette.reachable",
+      "name": "变体色板可达",
+      "metric": "reachableCount",
+      "op": "==",
+      "value": 8,
+      "defined": 8,
+      "distinct": 8,
+      "fallbackHits": 0,
+      "current": 8,
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-10",
+      "key": "collarClasp.reference",
+      "name": "领扣层对标 VOID",
+      "metric": "reference",
+      "op": "==",
+      "value": "VOID",
+      "current": "VOID",
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-11",
+      "key": "collarClasp.support",
+      "name": "领扣承托方",
+      "metric": "supportSet",
+      "op": "==",
+      "value": ["body", "collarBand"],
+      "current": ["body", "collarBand"],
+      "changedFrom": ["外层服饰"],
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-12",
+      "key": "collarClasp.states",
+      "name": "领扣四档状态",
+      "metric": "opaquePx",
+      "states": [
+        {
+          "id": "S0",
+          "key": "void",
+          "name": "VOID",
+          "expect": { "min": 0, "max": 0 },
+          "current": 0,
+          "verdict": "PASS"
+        },
+        {
+          "id": "S1",
+          "key": "body",
+          "name": "素体",
+          "expect": { "min": 900, "max": 1300 },
+          "current": 1145,
+          "verdict": "PASS"
+        },
+        {
+          "id": "S2",
+          "key": "collarBand",
+          "name": "领口带",
+          "expect": { "min": 60, "max": 220 },
+          "current": 68,
+          "verdict": "PASS"
+        },
+        {
+          "id": "S3",
+          "key": "collarClasp",
+          "name": "领扣",
+          "expect": { "min": 12, "max": 96 },
+          "current": 27,
+          "verdict": "PASS"
+        }
+      ],
+      "rule": "每档独立在 VOID 全透明底上测 alpha，不累加前档",
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-13",
+      "key": "collarClasp.roi",
+      "name": "38px 测量口径",
+      "metric": "window",
+      "value": { "x": 13, "y": 13, "w": 38, "h": 38 },
+      "unit": "px @1x",
+      "anchor": { "x": 32, "y": 32 },
+      "face": "front",
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-14",
+      "key": "collarClasp.verdict",
+      "name": "领扣项总判定",
+      "metric": "allStates",
+      "op": "==",
+      "value": "PASS",
+      "dependsOn": ["THR-A05-10", "THR-A05-11", "THR-A05-12", "THR-A05-13"],
+      "current": "PASS",
+      "verdict": "PASS"
+    }
+  ],
+  "collarClasp": {
+    "reference": "VOID",
+    "support": ["body", "collarBand"],
+    "supportChangedFrom": ["外层服饰"],
+    "supportExcludes": ["outerCoat", "belt", "torsoRobe"],
+    "roi": { "x": 13, "y": 13, "w": 38, "h": 38, "unit": "px @1x" },
+    "anchor": { "x": 32, "y": 32 },
+    "face": "front",
+    "isolation": "每档独立在 VOID 全透明底上测 alpha，不得把承托层像素计入被测层",
+    "exclusions": ["alpha<128 的羽化像素", "窗口外像素", "背面与投影"]
+  },
+  "verdict": "PASS"
+}
