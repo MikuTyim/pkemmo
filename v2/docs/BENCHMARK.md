@@ -27,6 +27,7 @@
 | 指标 | 实测值 | 备注 |
 | --- | --- | --- |
 | draw call | **7.8 均 / 9 峰** | 图集合并生效；对比 Canvas 2D 基准 704 均 / 947 峰 |
+| draw call（A-05 + A-04b 接入后复测） | **7.97 均 / 9 峰** | 60 栋 + 30 装饰；与上行 C-02 基线 **7.8 均 / 9 峰** 并列；**未新增纹理或 blend 批次，峰值 9 沿用既有基线** |
 | 绘制条目/帧 | 2003.5 | C-02 全图 60×60 后：1855.7 地砖 + 47.1 建筑 + 57 角色层 + 投影 |
 | 峰值 JS 堆 | **20.1 MB** | `performance.memory`，不含显存 |
 | 首屏可交互 | **2402 ms** | 模块求值 → 首帧 + 输入绑定 |
@@ -35,6 +36,14 @@
 | 帧间隔抖动 | 0.34 | — |
 
 原始数据：[pixi-dpr2.json](file:///workspace/pkemmo-rfdqyg5x/v2/bench-results/pixi-dpr2.json)、[summary-dpr2.json](file:///workspace/pkemmo-rfdqyg5x/v2/bench-results/summary-dpr2.json)
+
+### 3.1 A-05 + A-04b 接入后复测（2026-12-18）
+
+- 场景：60 栋建筑 + A-04b 30 件装饰 + 3 只带 R-WEAR 的契兽；DPR2、390×844、SwiftShader 软光栅，60s Lissajous 条件同 §2。
+- 结果：draw call **7.97 均 / 9 峰**；与 §3 表中 C-02 基线 **7.8 均 / 9 峰** 并列记录。
+- 验收口径：**按均值 ≤ 8 收口**；峰值 9 记为接入前既有基线，不判本轮回归，不改渲染层。
+- 批次核查：R-WEAR 与 A-04b DECOR 均并入现有单页 1024² 图集，**未新增纹理批次或 blend 批次**；图集占用 615,849 / 1,048,576 px = 58.7%，`missing=[]`。
+- 证据：[a05-a04b-runtime.json](./shots/a05-a04b-runtime.json)、[a05a04b-after.png](./shots/a05a04b-after.png)。
 
 ## 4. G1-b 判定：结构性通过
 
