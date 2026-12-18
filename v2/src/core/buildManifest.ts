@@ -18,6 +18,8 @@ export interface BuildCost {
   wood: number;
   stone: number;
   rare: number;
+  /** G-01 v1.1 §6.5：铜钱成本；缺省视为 0（本轮只有客栈消耗铜钱） */
+  coin?: number;
 }
 
 /**
@@ -116,7 +118,7 @@ export const BUILDING_MANIFEST: readonly BuildDef[] = [
     h: 156,
     overhangPx: 4,
     buildMs: 3000,
-    cost: { wood: 30, stone: 10, rare: 0 },
+    cost: { wood: 30, stone: 10, rare: 0, coin: 60 },
     production: false,
     entrance: 'south',
     sign: { key: 'sign-xieshan', text: '歇山', kind: 'plaque' },

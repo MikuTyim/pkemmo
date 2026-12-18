@@ -58,8 +58,8 @@ export class BuildPanel {
         <button type="button" data-tab="build" class="on">建筑</button>
         <button type="button" data-tab="decor">景致</button>
         <button type="button" data-tab="actor">角色</button>
-        <button class="bp-pack" type="button">启用 A-04a</button>
-        <button class="bp-stress" type="button">60 栋压力</button>
+        <button class="bp-pack bp-dev" type="button">启用 A-04a</button>
+        <button class="bp-stress bp-dev" type="button">60 栋压力</button>
       </div>
       <div class="bp-catalog"></div>
       <div class="bp-actions">
@@ -150,6 +150,11 @@ export class BuildPanel {
     return this.root.classList.contains('on');
   }
 
+  /** 玩家模式：隐藏 60 栋压力 / 资产包等调试入口（QA v1.1 P1） */
+  setPlayerMode(player: boolean): void {
+    this.root.classList.toggle('is-player', player);
+  }
+
   setTab(tab: 'build' | 'decor' | 'actor'): void {
     this.tab = tab;
     this.tabBuild.classList.toggle('on', tab === 'build');
@@ -178,13 +183,14 @@ export class BuildPanel {
 
   refresh(snap: BuildSnapshot): void {
     this.env.textContent = `环境 +${snap.environment.e.toFixed(2)}`;
-    this.res.textContent = `木 ${snap.resources.wood} · 石 ${snap.resources.stone} · 稀有 ${snap.resources.rare}`;
+    this.res.textContent = `铜钱 ${snap.economy.coin} · 木 ${snap.resources.wood} · 石 ${snap.resources.stone} · 稀有 ${snap.resources.rare}`;
     this.btnUndo.textContent = `撤销 (${snap.undoSteps})`;
     this.btnUndo.disabled = snap.undoSteps === 0;
     this.btnRotate.disabled = !snap.ghost || snap.ghost.kind === 'decor';
     this.btnMirror.disabled = !snap.ghost || snap.ghost.kind === 'decor';
     this.btnMicro.disabled = !snap.ghost || snap.ghost.kind !== 'decor';
-    this.btnConfirm.disabled = !snap.ghost;
+    // 材料/铜钱不足时直接禁用，避免玩家点出失败；原因在状态行显示
+    this.btnConfirm.disabled = !snap.ghost || !snap.ghost.validation.ok;
     this.btnConfirm.textContent = snap.ghost ? '放置' : '先选一项';
     this.feedback.textContent = snap.lastPlaceMs > 0 ? `放置判定 ${snap.lastPlaceMs.toFixed(2)}ms` : '';
     const packKey = snap.packs.join('|');
@@ -264,8 +270,9 @@ export class BuildPanel {
   }
 }
 
-function costText(d: BuildDef | { cost: { wood: number; stone: number; rare: number } }): string {
+function costText(d: BuildDef | { cost: { wood: number; stone: number; rare: number; coin?: number } }): string {
   const c = d.cost;
   const rare = c.rare > 0 ? ` 稀有${c.rare}` : '';
-  return `木${c.wood} 石${c.stone}${rare}`;
+  const coin = (c.coin ?? 0) > 0 ? ` 铜钱${c.coin}` : '';
+  return `木${c.wood} 石${c.stone}${rare}${coin}`;
 }

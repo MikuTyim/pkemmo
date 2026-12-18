@@ -26,6 +26,8 @@ function session(opts: { packs?: Array<'A-02' | 'A-04a'>; rare?: number } = {}) 
     road: b.road,
     packs: opts.packs ?? ['A-02'],
     resources: { wood: 220, stone: 140, rare: opts.rare ?? 2 },
+    // C-03 用例覆盖建造流程；G-01 v1.1 起客栈另需铜钱，测试给足额度
+    economy: { coin: 600, reputation: 20 },
   });
 }
 

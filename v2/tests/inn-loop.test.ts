@@ -20,9 +20,11 @@ import {
   type WoodStore,
 } from '../src/core/innLoop.ts';
 import { findPath } from '../src/core/innPath.ts';
-import { BuildSession } from '../src/core/buildState.ts';
+import { BuildSession, decodeBuildSave } from '../src/core/buildState.ts';
 import { createBuildScene } from '../src/core/buildScene.ts';
 import { selectActorBudget, FrameBuilder, type ActorData } from '../src/core/scene.ts';
+import { roomSummaryText } from '../src/ui/innHud.ts';
+import type { InnState, RoomState } from '../src/core/innTypes.ts';
 
 /* ------------------------------------------------------------ 测试夹具 */
 
@@ -303,23 +305,32 @@ test('S10 活动位上限：MAX_ACTIVE_GUESTS=3 锁死，不溢出', () => {
 
 /* ------------------------------------------------------------ N1–N10 */
 
-test('N1 客房容量：2 栋完工客栈仍是 2 间，第 3 客 waiting 而不是分房', () => {
+test('N1 客房容量随客栈数增长：2 栋完工客栈 = 4 间可售，3 客全部分房', () => {
   const props = [
     prop('inn', 2, 2, 5, 5, true, 0, 'inn-a'),
     prop('inn', 8, 18, 5, 5, true, 1, 'inn-b'),
     prop('inn', 16, 18, 5, 5, true, 2, 'inn-c'),
   ];
   const s = mkSession(props, { params: { arrivalGapMs: 9_000_000 } });
-  assert.equal(s.state().capacity, 2);
-  const a = s.spawn(0);
-  const b = s.spawn(0);
-  const c = s.spawn(0);
-  assert.ok(a > 0 && b > 0 && c > 0);
-  runTo(s, a, 'staying', 0, { step: 100 });
-  runTo(s, b, 'staying', 0, { step: 100 });
-  runTo(s, c, 'waiting', 0, { step: 100 });
-  assert.equal(guestOf(s, c).reason, 'no_room');
-  assert.ok(s.roomStates.filter((r) => r.status === 'occupied').length === 2);
+  // §6.1：CAPACITY = 2 × 完工客栈数（3 栋 = 6 间），不再取全局 min(2, …)
+  assert.equal(s.state().capacity, 6);
+  assert.equal(s.state().blockedRooms, 0);
+  assert.ok(
+    s.roomStates.every((r) => r.status === 'free' && r.blockedReason === null),
+    '所有客房应为可售空房',
+  );
+  const ids = [s.spawn(0), s.spawn(0), s.spawn(0)];
+  assert.ok(ids.every((id) => id > 0));
+  let t = 0;
+  for (let i = 0; i < 120; i += 1) {
+    t += 100;
+    s.tick(t);
+  }
+  for (const id of ids) {
+    const g = guestOf(s, id);
+    assert.notEqual(g.phase, 'waiting', `客人 ${id} 不应因容量 waiting`);
+    assert.ok(g.roomId, `客人 ${id} 应分到房间`);
+  }
 });
 
 test('N2 到店节奏：基础 18000±25%，R=20 时实际 = 基础 × 1.12', () => {
@@ -511,7 +522,7 @@ test('X1 满房：waiting(no_room)，有人退房则改派；否则 15s 后离�
   assert.equal(f.reputation, rep - 1);
 });
 
-test('X2 路径重算：下一格被占 → replans+1，不穿墙', () => {
+test('X2 路径重算：下一格被占 → 重算或改派，不穿墙', () => {
   const s = mkSession();
   const id = s.spawn(0);
   const now = runTo(s, id, 'walking', 0, { step: 50 });
@@ -524,8 +535,15 @@ test('X2 路径重算：下一格被占 → replans+1，不穿墙', () => {
   ]);
   s.tick(now + 20, blockedWorld);
   const after = guestOf(s, id);
-  assert.ok(after.replans >= 1, `replans=${after.replans}`);
-  assert.ok(!(after.cellX === next.gx && after.cellY === next.gy));
+  // v1.1 §2.3：挡住房门属于 door_occupied → 该房 blocked，客人立即改派
+  assert.ok(
+    after.replans >= 1 ||
+      after.reassignCount >= 1 ||
+      after.phase === 'assigning' ||
+      after.phase === 'waiting',
+    `replans=${after.replans} reassign=${after.reassignCount} phase=${after.phase}`,
+  );
+  assert.ok(!(after.cellX === next.gx && after.cellY === next.gy), '不得穿墙走进被占格');
 });
 
 test('X3 无路超时：waiting(path_blocked) → leaving → gone，不永久卡住', () => {
@@ -901,4 +919,473 @@ test('世界推导：初始演示客栈按 init-<id> 登记且门房为 fx+1 / f
       ['init-inn#r2', 5, 7],
     ],
   );
+});
+
+/* ------------------------------------------------------------ v1.1 P0 新增 */
+
+test('N1b blocked 只来自结构性原因：多栋不因容量被 blocked，门被占/越界可读原因', () => {
+  const twoInns = [
+    prop('inn', 2, 2, 5, 5, true, 0, 'inn-a'),
+    prop('inn', 8, 18, 5, 5, true, 1, 'inn-b'),
+  ];
+  const s = mkSession(twoInns);
+  assert.equal(s.state().capacity, 4);
+  assert.equal(s.state().blockedRooms, 0);
+  assert.ok(s.roomStates.every((r) => r.blockedReason === null));
+
+  // 第二栋第一间房门被灯台占住 → door_occupied，只影响该间
+  s.syncWorld(world([...twoInns, prop('lamp', 9, 23, 1, 1, true, 9, 'door-block')]), 1000);
+  const blocked = s.state().rooms.filter((r) => r.status === 'blocked');
+  assert.equal(blocked.length, 1);
+  assert.equal(blocked[0].blockedReason, 'door_occupied');
+  assert.equal(blocked[0].innPlacementId, 'inn-b');
+  assert.equal(s.state().capacity, 3, 'blocked 不计入可售');
+
+  // 房门越出解锁区 → door_outside
+  const s2 = mkSession([
+    ...twoInns,
+    prop('inn', 26, 26, 5, 5, true, 3, 'inn-out'),
+  ]);
+  const outRoom = s2.state().rooms.find((r) => r.innPlacementId === 'inn-out');
+  assert.equal(outRoom?.blockedReason, 'door_outside');
+});
+
+test('N1c 新客栈有客人有收益：两栋各自分到客并完成结算', () => {
+  const props = [
+    prop('inn', 2, 2, 5, 5, true, 0, 'inn-a'),
+    prop('inn', 8, 18, 5, 5, true, 1, 'inn-b'),
+  ];
+  const s = mkSession(props, {
+    params: { stayMs: 5_000, registerMs: 400, arrivalGapMs: 9_000_000 },
+  });
+  const ids = [s.spawn(0), s.spawn(0), s.spawn(0)];
+  const guestInn = new Map<number, string>();
+  let t = 0;
+  for (let i = 0; i < 400; i += 1) {
+    t += 100;
+    s.tick(t);
+    for (const id of ids) {
+      const g = guestOf(s, id);
+      if (g.roomId && g.innPlacementId) guestInn.set(id, g.innPlacementId);
+    }
+    if (guestInn.size === 3) break;
+  }
+  assert.equal(guestInn.size, 3, '3 位客人都应分到房');
+  assert.ok(guestInn.has(1) && guestInn.has(2) && guestInn.has(3));
+  const innsUsed = new Set(guestInn.values());
+  assert.ok(innsUsed.has('inn-a'), '旧客栈应有客');
+  assert.ok(innsUsed.has('inn-b'), '新客栈必须有客（入住率优先）');
+
+  for (let i = 0; i < 2000; i += 1) {
+    t += 100;
+    s.tick(t);
+    if (s.debugGuests().every((g) => g.phase === 'gone')) break;
+  }
+  const coinByInn = new Map<string, number>();
+  for (const g of s.debugGuests()) {
+    const innId = guestInn.get(g.id);
+    if (!innId) continue;
+    coinByInn.set(innId, (coinByInn.get(innId) ?? 0) + g.coinPaid);
+  }
+  assert.ok((coinByInn.get('inn-a') ?? 0) > 0, '旧客栈应有收益');
+  assert.ok((coinByInn.get('inn-b') ?? 0) > 0, '新客栈应有收益');
+});
+
+test('N11 铜钱出口：建客栈扣 60，铜钱 59 阻断且 force 不能绕过', () => {
+  const scene = createBuildScene();
+  const mk = (coin: number): BuildSession =>
+    new BuildSession({
+      initialProps: scene.scene.props,
+      water: scene.water,
+      road: scene.road,
+      resources: { wood: 220, stone: 140, rare: 2 },
+      economy: { coin, reputation: 20 },
+    });
+
+  const a = mk(160);
+  a.selectDef('inn');
+  a.moveGhost(8, 18);
+  const r = a.confirm(0);
+  assert.equal(r.ok, true);
+  assert.equal(a.coin, 100, '160 − 60');
+  assert.equal(a.resourceState.wood, 190);
+  assert.equal(a.resourceState.stone, 130);
+
+  const b = mk(59);
+  b.selectDef('inn');
+  b.moveGhost(8, 18);
+  const r2 = b.confirm(0);
+  assert.equal(r2.ok, false);
+  assert.match(r2.reason, /铜钱不足/);
+  assert.equal(b.coin, 59, '阻断不扣铜钱');
+  const r3 = b.confirm(0, true);
+  assert.equal(r3.ok, false, 'force 不能绕过铜钱检查');
+  assert.equal(b.coin, 59);
+  assert.ok(b.coin >= 0);
+});
+
+test('N12 铜钱与木石一致性：确认/撤销四项资源按同一 rate 变动', () => {
+  const scene = createBuildScene();
+  const mk = (): BuildSession =>
+    new BuildSession({
+      initialProps: scene.scene.props,
+      water: scene.water,
+      road: scene.road,
+      resources: { wood: 220, stone: 140, rare: 2 },
+      economy: { coin: 160, reputation: 20 },
+    });
+
+  const a = mk();
+  a.selectDef('inn');
+  a.moveGhost(8, 18);
+  a.confirm(0);
+  assert.deepEqual(
+    { wood: a.resourceState.wood, stone: a.resourceState.stone, coin: a.coin },
+    { wood: 190, stone: 130, coin: 100 },
+  );
+  a.undo(1000); // 施工中 100%
+  assert.deepEqual(
+    { wood: a.resourceState.wood, stone: a.resourceState.stone, coin: a.coin },
+    { wood: 220, stone: 140, coin: 160 },
+  );
+
+  const c = mk();
+  c.selectDef('inn');
+  c.moveGhost(8, 18);
+  c.confirm(0);
+  c.tick(3000);
+  c.undo(4000); // 完工 15s 内 80%
+  assert.deepEqual(
+    { wood: c.resourceState.wood, stone: c.resourceState.stone, coin: c.coin },
+    { wood: 214, stone: 138, coin: 148 },
+  );
+});
+
+test('N13 自动时段轮转：dawn→day→night→dawn，段长误差 ≤1 帧，仅昼间到店', () => {
+  const s = new InnSession({
+    world: world(baseProps()),
+    now: 0,
+    seed: 11,
+    autoPeriod: true,
+    tod: 'dawn',
+    params: { arrivalGapMs: 4_000 },
+  });
+  const changes: Array<{ tod: string; at: number }> = [];
+  const spawnAt: Array<{ id: number; tod: string }> = [];
+  let last = s.period;
+  let seen = new Set<number>();
+  let t = 0;
+  for (let i = 0; i < 3000; i += 1) {
+    t += 50;
+    s.tick(t);
+    for (const g of s.debugGuests()) {
+      if (!seen.has(g.id)) {
+        seen.add(g.id);
+        spawnAt.push({ id: g.id, tod: s.period });
+      }
+    }
+    if (s.period !== last) {
+      changes.push({ tod: s.period, at: t });
+      last = s.period;
+    }
+    if (t >= 125_000) break;
+  }
+  assert.deepEqual(
+    changes.map((c) => c.tod),
+    ['day', 'night', 'dawn'],
+  );
+  const expect = [15_000, 60_000, 45_000];
+  let prev = 0;
+  changes.forEach((c, i) => {
+    assert.ok(Math.abs(c.at - prev - expect[i]) <= 50, `${c.tod} 段长 ${c.at - prev}`);
+    prev = c.at;
+  });
+  assert.ok(spawnAt.length > 0, '昼间应刷新客人');
+  assert.ok(
+    spawnAt.every((x) => x.tod === 'day'),
+    `客人只在昼间到店：${JSON.stringify(spawnAt)}`,
+  );
+});
+
+test('N14 跨夜判定：晨间退房 stayedNight=true，有灯 S +0.05、无灯不加', () => {
+  const run = (withLamp: boolean): { stayedNight: boolean; bonus: number; coin: number } => {
+    const props = withLamp ? baseProps() : baseProps().filter((p) => p.defId !== 'lamp');
+    const s = new InnSession({
+      world: world(props),
+      now: 0,
+      seed: 7,
+      autoPeriod: true,
+      tod: 'day',
+      params: {
+        arrivalGapMs: 9_000_000,
+        registerMs: 600,
+        stayMs: 200_000,
+      },
+    });
+    const id = s.spawn(0);
+    assert.ok(id > 0);
+    let t = 0;
+    for (let i = 0; i < 3000; i += 1) {
+      t += 50;
+      s.tick(t);
+      if (guestOf(s, id).phase === 'checkout') break;
+    }
+    const g = guestOf(s, id);
+    assert.equal(g.phase, 'checkout', '晨间应强制退房');
+    assert.equal(g.stayedNight, true);
+    return {
+      stayedNight: g.stayedNight,
+      bonus: s.lastSatisfaction - g.satisfactionBase,
+      coin: g.coinPaid,
+    };
+  };
+  const lit = run(true);
+  const dark = run(false);
+  // 灯同时影响 F（S_base）与跨夜加成；这里对比「结算 S − 入住 S_base」隔离加成项
+  assert.ok(Math.abs(lit.bonus - 0.05) < 1e-9, `有灯加成 bonus=${lit.bonus}`);
+  assert.ok(Math.abs(dark.bonus) < 1e-9, `无灯不加 bonus=${dark.bonus}`);
+  assert.ok(lit.coin > 0 && dark.coin > 0);
+});
+
+test('X13 经济持久化：刷新后 coin/reputation 与刷新前一致', () => {
+  const scene = createBuildScene();
+  const b = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+    economy: { coin: 37, reputation: 26 },
+  });
+  b.selectDef('lamp');
+  b.moveGhost(10, 18);
+  assert.equal(b.confirm(0).ok, true);
+  const raw = JSON.parse(
+    JSON.stringify({
+      saveVersion: 2,
+      resources: b.resourceState,
+      economy: b.economy,
+      placements: b.placementsState,
+      actors: [],
+    }),
+  );
+  const data = decodeBuildSave(raw);
+  assert.ok(data);
+  const b2 = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+  });
+  b2.restore(data!.placements, data!.resources ?? undefined, data!.economy);
+  assert.equal(b2.coin, 37);
+  assert.equal(b2.reputation, 26);
+  assert.equal(b2.placementsState.length, 1, '建造数据照常恢复');
+});
+
+test('X14 旧档迁移：无 economy 字段按 coin=0 / 口碑 20，建造与资源原样保留', () => {
+  const scene = createBuildScene();
+  const b = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+  });
+  b.selectDef('lamp');
+  b.moveGhost(10, 18);
+  b.confirm(0);
+  const oldSave = JSON.parse(
+    JSON.stringify({
+      resources: b.resourceState,
+      placements: b.placementsState,
+      actors: [],
+    }),
+  );
+  const data = decodeBuildSave(oldSave);
+  assert.ok(data);
+  assert.equal(data!.saveVersion, 1);
+  assert.equal(data!.economy.coin, 0);
+  assert.equal(data!.economy.reputation, 20);
+  assert.deepEqual(data!.resources, b.resourceState);
+  assert.equal(data!.placements.length, 1);
+
+  const b2 = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+    economy: data!.economy,
+  });
+  b2.restore(data!.placements, data!.resources ?? undefined, data!.economy);
+  assert.equal(b2.coin, 0);
+  assert.equal(b2.reputation, 20);
+  assert.equal(b2.placementsState.length, 1);
+});
+
+test('X15 刷新刷钱：staying 中刷新不补发未结算收益、不重复结算', () => {
+  const scene = createBuildScene();
+  const b = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+    economy: { coin: 12, reputation: 20 },
+  });
+  const inn = new InnSession({
+    world: world(baseProps()),
+    now: 0,
+    seed: 3,
+    params: { arrivalGapMs: 9_000_000 },
+    economy: {
+      getCoin: () => b.coin,
+      addCoin: (n) => b.addCoin(n),
+      getReputation: () => b.reputation,
+      setReputation: (v) => b.setReputation(v),
+    },
+  });
+  const id = inn.spawn(0);
+  const stayAt = runTo(inn, id, 'staying', 0, { step: 100 });
+  assert.ok(stayAt > 0);
+  // 刷新：只持久化经济与建造，不写客人
+  const data = decodeBuildSave({
+    saveVersion: 2,
+    resources: b.resourceState,
+    economy: b.economy,
+    placements: [],
+    actors: [],
+  })!;
+  const b2 = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+    economy: data.economy,
+  });
+  const inn2 = new InnSession({
+    world: world(baseProps()),
+    now: stayAt,
+    seed: 3,
+    params: { arrivalGapMs: 9_000_000 },
+    economy: {
+      getCoin: () => b2.coin,
+      addCoin: (n) => b2.addCoin(n),
+      getReputation: () => b2.reputation,
+      setReputation: (v) => b2.setReputation(v),
+    },
+  });
+  assert.equal(inn2.coin, 12, '刷新后铜钱保持');
+  assert.equal(inn2.debugGuests().length, 0, '客人与房间不持久化');
+  assert.ok(inn2.roomStates.every((r) => r.status === 'free'));
+  let t = stayAt;
+  for (let i = 0; i < 600; i += 1) {
+    t += 100;
+    inn2.tick(t);
+  }
+  assert.equal(inn2.coin, 12, '不补发未结算收益');
+  assert.equal(inn2.trace().filter((x) => x.to === 'checkout').length, 0);
+});
+
+test('I8 存档契约：经济与建造同档、客房/客人不写入、读档不覆盖已存经济', () => {
+  const scene = createBuildScene();
+  const b = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+    economy: { coin: 42, reputation: 31 },
+  });
+  const snap = b.snapshot();
+  assert.deepEqual(snap.economy, { coin: 42, reputation: 31 });
+  const save = {
+    saveVersion: 2,
+    resources: snap.resources,
+    economy: snap.economy,
+    placements: snap.placements,
+    actors: [],
+  };
+  assert.ok(!('guests' in save) && !('rooms' in save), '客房/客人不写入存档');
+
+  const data = decodeBuildSave(JSON.parse(JSON.stringify(save)))!;
+  assert.equal(data.saveVersion, 2);
+  assert.deepEqual(data.economy, { coin: 42, reputation: 31 });
+
+  // 读档后再存档，经济不被默认值覆盖
+  const b2 = new BuildSession({
+    initialProps: scene.scene.props,
+    water: scene.water,
+    road: scene.road,
+    economy: data.economy,
+  });
+  b2.restore(data.placements, data.resources ?? undefined, data.economy);
+  const again = decodeBuildSave({
+    saveVersion: 2,
+    resources: b2.resourceState,
+    economy: b2.economy,
+    placements: b2.placementsState,
+  })!;
+  assert.deepEqual(again.economy, { coin: 42, reputation: 31 });
+});
+
+test('I9 HUD 客房文案：五态按 §5.6，blocked 不显示为客满、不裸奔', () => {
+  const room = (
+    id: string,
+    status: RoomState['status'],
+    blockedReason: RoomState['blockedReason'] = null,
+  ): RoomState => ({
+    id,
+    innPlacementId: 'inn-a',
+    roomIndex: 0,
+    door: { gx: 3, gy: 7 },
+    guestId: status === 'free' || status === 'blocked' ? null : 1,
+    status,
+    blockedReason,
+  });
+  const base: InnState = {
+    coin: 10,
+    reputation: 20,
+    capacity: 0,
+    blockedRooms: 0,
+    inns: 1,
+    constructingInns: 0,
+    activeGuests: 0,
+    rooms: [],
+    guests: [],
+    period: 'day',
+    autoPeriod: false,
+    periodEndsAt: 0,
+    transitioning: false,
+    lastEvent: '',
+    wood: 100,
+    visibleGuests: 0,
+  };
+
+  const empty = roomSummaryText({
+    ...base,
+    capacity: 2,
+    rooms: [room('a#r1', 'free'), room('a#r2', 'free')],
+  });
+  assert.match(empty.line, /客房 2 间可售/);
+  assert.match(empty.line, /空房 2/);
+  assert.ok(!empty.sub.includes('客满'));
+
+  const full = roomSummaryText({
+    ...base,
+    capacity: 2,
+    rooms: [room('a#r1', 'occupied'), room('a#r2', 'occupied')],
+  });
+  assert.match(full.line, /空房 0/);
+  assert.match(full.sub, /客满/);
+
+  const broken = roomSummaryText({
+    ...base,
+    capacity: 1,
+    blockedRooms: 1,
+    rooms: [room('a#r1', 'free'), room('a#r2', 'blocked', 'door_occupied')],
+  });
+  assert.match(broken.line, /客房 1 间可售/);
+  assert.match(broken.line, /不可用 1/);
+  assert.match(broken.sub, /房门被挡住/);
+  assert.ok(!broken.sub.includes('客满'), 'blocked 不得说成客满');
+
+  const none = roomSummaryText({ ...base, inns: 0 });
+  assert.match(none.sub, /未营业/);
+
+  const building = roomSummaryText({ ...base, inns: 0, constructingInns: 1 });
+  assert.match(building.sub, /准备中/);
+
+  for (const s of [empty, full, broken, none, building]) {
+    assert.ok(!s.line.includes('blocked') && !s.sub.includes('blocked'), '不出现内部枚举');
+  }
 });

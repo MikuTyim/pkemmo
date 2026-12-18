@@ -9,6 +9,10 @@ export interface SceneUiCallbacks {
   onBuildEntry(): void;
   /** 手动进入总览（z → 0.40） */
   onOverview(): void;
+  /** 手动时段兜底（§5.3.3）：切到晨，排队退房并结算 */
+  onStayNight?(): void;
+  /** 手动时段兜底：晨结算后开门回到昼 */
+  onOpenDay?(): void;
 }
 
 export class SceneUi {
@@ -20,6 +24,10 @@ export class SceneUi {
   private readonly zoomChip: HTMLDivElement;
   private readonly hint: HTMLDivElement;
   private readonly buildBtn: HTMLButtonElement;
+  private readonly todManual: HTMLDivElement;
+  private readonly stayBtn: HTMLButtonElement;
+  private period: 'dawn' | 'day' | 'night' = 'day';
+  private player = false;
 
   constructor(root: HTMLElement, cb: SceneUiCallbacks) {
     this.root = document.createElement('div');
@@ -28,6 +36,10 @@ export class SceneUi {
       <div class="scene-layer scene-normal">
         <div class="zoom-chip">z 0.80</div>
         <div class="scene-hint"></div>
+        <div class="tod-manual">
+          <span class="tod-label">手动时段（测试）</span>
+          <button id="btn-stay" type="button" class="primary">住一晚</button>
+        </div>
         <div class="labels-host"></div>
       </div>
       <div class="scene-layer scene-overview">
@@ -50,6 +62,8 @@ export class SceneUi {
     this.zoomChip = this.q('.zoom-chip');
     this.hint = this.q('.scene-hint');
     this.buildBtn = this.q('#btn-build') as HTMLButtonElement;
+    this.todManual = this.q('.tod-manual');
+    this.stayBtn = this.q('#btn-stay') as HTMLButtonElement;
     const overviewBtn = this.q('#btn-overview') as HTMLButtonElement;
 
     this.labels = new InkTextLayer('ink-layer labels');
@@ -64,8 +78,19 @@ export class SceneUi {
 
     this.buildBtn.addEventListener('click', () => cb.onBuildEntry());
     overviewBtn.addEventListener('click', () => cb.onOverview());
+    this.stayBtn.addEventListener('click', () => {
+      if (this.period === 'dawn') {
+        this.period = 'day';
+        cb.onOpenDay?.();
+      } else {
+        this.period = 'dawn';
+        cb.onStayNight?.();
+      }
+      this.syncStayButton();
+    });
     this.setMix(1, 0);
     this.setCameraInfo(0.8, false);
+    this.setManualPeriod('day');
   }
 
   private q<T extends HTMLElement = HTMLElement>(sel: string): T {
@@ -90,10 +115,30 @@ export class SceneUi {
 
   setBuildMode(on: boolean): void {
     this.buildBtn.classList.toggle('on', on);
+    // 建造面板会盖住右下角，「住一晚」在建造时收起，避免叠在面板下方
+    if (this.player) this.todManual.style.visibility = on ? 'hidden' : 'visible';
   }
 
   setCameraInfo(zoom: number, overview: boolean): void {
     this.zoomChip.textContent = `z ${zoom.toFixed(2)}${overview ? ' · 总览只读' : ''}`;
+  }
+
+  /** 玩家模式：隐藏调试读数，只保留手动时段兜底入口（§5.3.3） */
+  setPlayerMode(player: boolean): void {
+    this.player = player;
+    this.root.classList.toggle('is-player', player);
+    this.todManual.classList.toggle('on', player);
+    if (player) this.zoomChip.style.display = 'none';
+  }
+
+  /** 主循环切时段后同步按钮文案：晨 → 开门迎客，昼/夜 → 住一晚 */
+  setManualPeriod(tod: 'dawn' | 'day' | 'night'): void {
+    this.period = tod;
+    this.syncStayButton();
+  }
+
+  private syncStayButton(): void {
+    this.stayBtn.textContent = this.period === 'dawn' ? '开门迎客' : '住一晚';
   }
 
   showHint(text: string): void {

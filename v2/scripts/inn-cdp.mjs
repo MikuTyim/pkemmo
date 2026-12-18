@@ -124,10 +124,9 @@ async function capture(send, file) {
   await writeFile(file, Buffer.from(shot.data, 'base64'), 'base64');
 }
 
-/** 相机对准客栈 + 到店点，连续两次调用让低缩放下的中心重新夹取 */
+/** 玩家模式相机：解锁区居中，客栈落在顶部 HUD 下方 */
 async function focusInn(send) {
-  // headless + DPR2 下相机纵向被物理视口夹到地图中心，只能靠 zoom 让入口进入画面
-  await evaluate(send, 'window.__v2.setCamera(-48, 472, 0.55); window.__v2.setCamera(-48, 472, 0.55); true');
+  await evaluate(send, 'window.__v2.setCamera(0, 240, 0.72); true');
   await sleep(350);
 }
 
@@ -148,7 +147,7 @@ async function main() {
     await ready;
     await send('Runtime.enable');
     await send('Page.enable');
-    await send('Page.addScriptToEvaluateOnNewDocument', {
+    const clearScript = await send('Page.addScriptToEvaluateOnNewDocument', {
       source: 'try{localStorage.clear()}catch(e){}',
     });
     await send('Emulation.setDeviceMetricsOverride', {
@@ -161,9 +160,44 @@ async function main() {
     await waitFor(send, 'window.__v2 && window.__v2.firstInteractiveMs() > 0');
     await focusInn(send);
 
+    // P1：390 宽建造面板布局证据（目录不横向裁切、面板不遮半屏、铜钱不足禁用放置）
+    await evaluate(send, "window.__v2.requestBuild(); window.__v2.buildSelect('inn'); true");
+    await sleep(350);
+    await capture(send, path.join(outDir, 'g01-build-390.png'));
+    const layout = await evaluateJson(
+      send,
+      `(() => {
+        const panel = document.querySelector('.build-panel');
+        const cat = document.querySelector('.bp-catalog');
+        const btn = document.querySelector('.bp-confirm');
+        const r = panel?.getBoundingClientRect();
+        return {
+          panelHeight: r ? Math.round(r.height) : 0,
+          viewportHeight: window.innerHeight,
+          catalogScrollWidth: cat?.scrollWidth ?? 0,
+          catalogClientWidth: cat?.clientWidth ?? 0,
+          confirmDisabled: btn?.disabled ?? null,
+          status: document.querySelector('.bp-status')?.textContent ?? '',
+        };
+      })()`,
+    );
+    await evaluate(send, "document.querySelector('.bp-close')?.click(); true");
+    await sleep(200);
+
     const result = {
       conditions: { viewport: '390×844 @DPR2', url, mode: 'headless SwiftShader（FPS 不作结论）' },
+      pmFallbacks: {
+        'PM-01': '沿用 pkemmo-c03-build-v1，saveVersion=2；key/迁移待 PM 确认',
+        'PM-02': 'autoPeriod=false（未排期），玩家走「手动时段（测试）+ 住一晚」兜底',
+        'PM-03': 'MAX_ACTIVE_GUESTS=3 不变',
+        'PM-04': '仅客栈消耗铜钱 60；升级/兑换未上线',
+        'PM-05': '暂无独立清档入口；经济随建造同一存档处理',
+      },
+      buildLayout: layout,
     };
+    // P0-1：容量口径与逐间 blockedReason
+    result.initial = await evaluateJson(send, 'window.__v2.innState()');
+    result.roomsInitial = await evaluateJson(send, 'window.__v2.innDebugRooms()');
 
     // 快参：单客全链路缩到 ~20s；自动到店关闭，用 innSpawn 控制节奏
     await evaluate(
@@ -268,14 +302,85 @@ async function main() {
     for (let i = 0; i < 4; i += 1) await evaluate(send, 'window.__v2.buildUndo(); true');
     await evaluate(send, 'window.__v2.buildCancel?.(); true').catch(() => {});
 
-    // I8：经营状态不写入建造存档
+    // P0-1 / N1c：先接客赚铜钱，再建第二栋；验证新客栈真的接客
+    await evaluate(send, 'window.__v2.buildCancel?.(); window.__v2.innReset(); true');
+    const t2 = await evaluate(send, 'performance.now()');
+    await evaluate(send, `window.__innT = ${t2}; true`);
+    for (let round = 0; round < 3; round += 1) {
+      await evaluate(
+        send,
+        `window.__v2.innSpawn(${401 + round * 10}); window.__v2.innSpawn(${402 + round * 10}); true`,
+      );
+      await evaluate(send, 'window.__innAdvance(window.__innT + 30000); true');
+      await evaluate(send, 'window.__v2.innReset(); true');
+    }
+    result.coinAfterEarn = await evaluateJson(send, 'window.__v2.innState().coin');
+    result.innBuild = await evaluateJson(
+      send,
+      `(() => {
+        window.__v2.buildSelect('inn'); window.__v2.buildMove(8, 15);
+        const r = window.__v2.buildConfirm(false);
+        return { ok: r.ok, reason: r.reason, coin: window.__v2.innState().coin };
+      })()`,
+    );
+    await evaluate(send, 'window.__v2.buildTick(Date.now() + 5000); true');
+    result.multiRooms = await evaluateJson(send, 'window.__v2.innDebugRooms()');
+    // 3 客分房：入住率优先 → 新客栈至少 1 客
+    await evaluate(
+      send,
+      'window.__v2.innSpawn(501); window.__v2.innSpawn(502); window.__v2.innSpawn(503); true',
+    );
+    await evaluate(send, 'window.__innAdvance(window.__innT + 4000); true');
+    await evaluate(send, 'window.__v2.setCamera(-80, 240, 0.6); true');
+    await sleep(300);
+    result.multi = await evaluateJson(send, 'window.__v2.innState()');
+    await capture(send, path.join(outDir, 'g01-multi-inn.png'));
+    result.multiInnUsed = [
+      ...new Set(
+        result.multi.rooms
+          .filter((r) => r.status === 'occupied' || r.status === 'reserved')
+          .map((r) => r.innPlacementId),
+      ),
+    ];
+    // 让多客栈这一轮至少结算 1 单，确保刷新前后铜钱非 0
+    await evaluate(send, 'window.__innAdvance(window.__innT + 25000); true');
+
+    // X13 / X15：刷新后 coin/reputation 保持；客人清空、房间 free、不补发未结算收益
+    result.beforeReload = await evaluateJson(send, 'window.__v2.innState()');
+    await send('Page.removeScriptToEvaluateOnNewDocument', {
+      identifier: clearScript.identifier,
+    });
+    await send('Page.reload');
+    await waitFor(send, 'window.__v2 && window.__v2.firstInteractiveMs() > 0');
+    await sleep(500);
+    result.afterReload = await evaluateJson(send, 'window.__v2.innState()');
+    result.persistence = {
+      coinBefore: result.beforeReload.coin,
+      coinAfter: result.afterReload.coin,
+      repBefore: result.beforeReload.reputation,
+      repAfter: result.afterReload.reputation,
+      guestsCleared: result.afterReload.guests.length === 0,
+      roomsFree: result.afterReload.rooms.every((r) => r.status === 'free'),
+      ok:
+        result.beforeReload.coin === result.afterReload.coin &&
+        result.beforeReload.reputation === result.afterReload.reputation,
+    };
+
+    // I8：经济与建造同档；客房/客人不写入；旧档字段完整
     result.save = await evaluateJson(
       send,
       `(() => {
         const raw = localStorage.getItem('pkemmo-c03-build-v1');
         if (!raw) return { exists: false };
         const data = JSON.parse(raw);
-        return { exists: true, keys: Object.keys(data), hasInnState: ['coin','reputation','guests','rooms'].some(k => k in data) };
+        return {
+          exists: true,
+          saveVersion: data.saveVersion,
+          keys: Object.keys(data),
+          coin: data.economy?.coin,
+          reputation: data.economy?.reputation,
+          hasGuestsOrRooms: ['guests','rooms'].some(k => k in data),
+        };
       })()`,
     );
 
@@ -311,7 +416,7 @@ async function main() {
     result.pageTitle = await evaluate(send, 'document.title').catch(() => '');
     await writeFile(path.join(outDir, 'g01-inn.json'), JSON.stringify(result, null, 2), 'utf8');
     process.stdout.write(
-      `✓ G-01 验收：spawn ${result.spawned.join('/')} · 满房 ${result.full.rooms.filter((r) => r.status === 'occupied').length} 住 · 终值 铜钱 ${result.leave.coin} / 口碑 ${result.leave.reputation} · 预算 ${result.budget3.total} · 挡路警告 ${Boolean(result.routeWarning.warning)} · draw 均值 ${result.drawCalls.mean}\n`,
+      `✓ G-01 v1.1 验收：容量 ${result.initial.capacity}→${result.multi.capacity} · 多客栈分房 ${result.multiInnUsed.join('/')} · 赚币 ${result.coinAfterEarn} · 建客栈 ${result.innBuild.ok ? '成功' : result.innBuild.reason} · 刷新持久化 ${result.persistence.ok ? '通过' : '失败'} · 终值 铜钱 ${result.leave.coin} · draw 均值 ${result.drawCalls.mean}\n`,
     );
     ws.close();
   } finally {

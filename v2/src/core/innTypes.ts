@@ -84,15 +84,26 @@ export interface GuestState {
   coinPaid: number;
 }
 
+/** §2.3：blocked 的唯一合法来源（v1.1 删除「超出全局 CAPACITY」） */
+export type RoomBlockedReason =
+  | 'door_occupied'
+  | 'door_outside'
+  | 'door_water'
+  | 'door_unreachable';
+
 export interface RoomState {
   /** `<innPlacementId>#r1` */
   id: string;
   innPlacementId: string;
+  /** 房间在该客栈内的序号，0 起；用于确定性 tie-break */
+  roomIndex: number;
   /** 房门格（客栈南侧外沿，可通行） */
   door: { gx: number; gy: number };
   /** null = 空闲；否则为在住/预定客人 id */
   guestId: number | null;
   status: 'free' | 'reserved' | 'occupied' | 'blocked';
+  /** 仅 status='blocked' 时非 null；HUD/验收必须能读出原因 */
+  blockedReason: RoomBlockedReason | null;
 }
 
 /** §6 参数表：全部走配置，不写死在状态机里 */
@@ -137,6 +148,11 @@ export interface InnParams {
   eRef: number;
   /** 夜间照明加成 */
   nightBonus: number;
+  /** 自动时段各段时长（含 450ms 过渡）；PM-02 未定，默认关闭自动流转 */
+  dawnMs: number;
+  dayMs: number;
+  nightMs: number;
+  transitionMs: number;
 }
 
 /** 锁死项：innSetParams 不接受这些字段的 patch */
@@ -167,6 +183,10 @@ export const DEFAULT_INN_PARAMS: Readonly<InnParams> = Object.freeze({
   repLossAbort: -1,
   eRef: 6,
   nightBonus: 0.05,
+  dawnMs: 15000,
+  dayMs: 60000,
+  nightMs: 45000,
+  transitionMs: 450,
 });
 
 /** §6.4 自动化快参：仅测试/演示，不写正式存档 */
@@ -213,6 +233,17 @@ export interface WoodStore {
   take(amount: number): number;
 }
 
+/**
+ * 经济适配器（§6.5）：默认内部记账；main 接到 BuildSession，
+ * 让 coin/reputation 与建造同档持久化，刷新后保留。
+ */
+export interface InnEconomy {
+  getCoin(): number;
+  addCoin(delta: number): void;
+  getReputation(): number;
+  setReputation(value: number): void;
+}
+
 export interface InnOptions {
   world: InnWorldView;
   now: number;
@@ -220,6 +251,9 @@ export interface InnOptions {
   tod?: TimeOfDay;
   seed?: number;
   wood?: WoodStore;
+  economy?: InnEconomy;
+  /** 自动时段轮转；PM-02 未排期，默认 false（手动兜底上线） */
+  autoPeriod?: boolean;
 }
 
 /** 客人快照（可序列化，去掉 path 等内部字段） */
@@ -245,14 +279,32 @@ export interface InnState {
   coin: number;
   reputation: number;
   capacity: number;
+  /** blocked 房间数；不并入 capacity */
+  blockedRooms: number;
+  /** 已完工客栈数 / 施工中客栈数（HUD 区分「未营业 / 准备中」） */
+  inns: number;
+  constructingInns: number;
   activeGuests: number;
   rooms: RoomState[];
   guests: GuestSnapshot[];
   period: TimeOfDay;
+  autoPeriod: boolean;
+  periodEndsAt: number;
   transitioning: boolean;
   lastEvent: string;
   wood: number;
   visibleGuests: number;
+}
+
+/** innDebugRooms()：P0-1 排查入口（§9.1） */
+export interface InnRoomDebug {
+  id: string;
+  innPlacementId: string;
+  status: string;
+  blockedReason: string | null;
+  door: { gx: number; gy: number };
+  reachable: boolean;
+  pathLen: number | null;
 }
 
 /** 每次状态转换的流水，用于 S9 与 g01-inn.json 证据 */

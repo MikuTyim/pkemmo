@@ -148,7 +148,22 @@ export class Hud {
   }
 
   setRendererInfo(info: string): void {
+    // 玩家模式保留目标提示，不把渲染器信息覆盖到首屏
+    if (this.root.classList.contains('is-player')) return;
     this.el.rendererInfo.textContent = info;
+  }
+
+  /**
+   * 玩家模式（QA v1.1 P1）：首屏不展示渲染基准面板 / 60 栋压力 / 实时统计，
+   * 只保留品牌与目标提示；?debug=1 时保持原基准界面。
+   */
+  setPlayerMode(player: boolean): void {
+    this.root.classList.toggle('is-player', player);
+    if (!player) return;
+    const title = this.root.querySelector('.brand-title');
+    const sub = this.root.querySelector('.brand-sub');
+    if (title) title.textContent = 'pkemmo · 客栈';
+    if (sub) sub.textContent = '接待客人赚铜钱 · 攒够 60 建新客栈';
   }
 
   updateLive(stats: LiveStats): void {

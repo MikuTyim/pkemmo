@@ -30,13 +30,14 @@ import { ACTOR_SCALE } from './core/actorGeometry.ts';
 import { LIMITS } from './core/limits.ts';
 import {
   BuildSession,
+  decodeBuildSave,
   type BuildSnapshot,
   type Placement,
   type UndoResult,
 } from './core/buildState.ts';
 import type { AssetPack } from './core/buildManifest.ts';
 import { loadBuildManifestAssets, missingAssetKeys } from './core/buildManifest.ts';
-import { worldToTile, GRID_SIZE, UNLOCKED_SIZE, tileDepth } from './core/iso.ts';
+import { worldToTile, GRID_SIZE, UNLOCKED_SIZE, mapWorldBounds, tileDepth } from './core/iso.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
 import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
 import { LayerFade, type LayerFadeDebug } from './core/layers.ts';
@@ -88,6 +89,9 @@ class BenchApp implements BenchHost {
   private readonly inn: InnSession;
   private readonly innHud: InnHud;
   private readonly guestActors = new Map<number, ActorData>();
+  /** 玩家模式：默认开启；?debug=1 才显示渲染基准/压力入口（QA v1.1 P1） */
+  private readonly playerMode =
+    new URLSearchParams(location.search).get('debug') !== '1';
   private innManual = false;
   private atlas: SpriteAtlas | null = null;
   private costume: CostumeAtlas | null = null;
@@ -151,12 +155,22 @@ class BenchApp implements BenchHost {
         get: () => this.build.resourceState.wood,
         take: (n) => this.build.takeWood(n),
       },
+      // §6.5.4：经济与建造同档持久化；经营侧只通过适配器读写
+      economy: {
+        getCoin: () => this.build.coin,
+        addCoin: (n) => this.build.addCoin(n),
+        getReputation: () => this.build.reputation,
+        setReputation: (v) => this.build.setReputation(v),
+      },
     });
     this.innHud = new InnHud(hudRoot);
     this.builder = new FrameBuilder(this.scene);
     this.sceneUi = new SceneUi(hudRoot, {
       onBuildEntry: () => this.requestBuild(),
       onOverview: () => this.enterOverview(),
+      // §5.3.3 手动兜底：住一晚 = 切晨结算；开门迎客 = 回到昼继续接客
+      onStayNight: () => this.setTimeOfDay('dawn'),
+      onOpenDay: () => this.setTimeOfDay('day'),
     });
     this.sceneUi.setVisible(false);
     this.buildPanel = new BuildPanel(hudRoot, {
@@ -174,6 +188,9 @@ class BenchApp implements BenchHost {
       onStress: () => this.stressFill(60),
     });
     this.buildPanel.close();
+    this.sceneUi.setPlayerMode(this.playerMode);
+    this.buildPanel.setPlayerMode(this.playerMode);
+    if (this.playerMode) document.body.classList.add('player');
   }
 
   get rendererInfo(): string {
@@ -204,6 +221,8 @@ class BenchApp implements BenchHost {
   async boot(dpr: number): Promise<boolean> {
     this.dpr = dpr;
     this.camera.setViewport(LOGICAL_W, LOGICAL_H, dpr);
+    // 玩家模式只用解锁区作为相机边界，避免 60×60 全图把初始客栈顶到屏幕最上沿被 HUD 遮住
+    if (this.playerMode) this.camera.bounds = mapWorldBounds(UNLOCKED_SIZE);
 
     // 启动能力检测：失败直接展示「当前设备不支持」，不做降级
     const support = detectWebGL();
@@ -258,16 +277,18 @@ class BenchApp implements BenchHost {
       return false;
     }
     this.hud.setRendererInfo(this.renderer.info);
+    this.hud.setPlayerMode(this.playerMode);
 
     this.sceneUi.setVisible(true);
     this.sceneUi.setOverview(false);
     this.sceneUi.setMix(1, 0);
     this.sceneUi.setCameraInfo(this.camera.zoom, false);
-    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
+    this.sceneUi.showHint(this.playerHint());
 
     this.loadBuild();
     this.build.tick(Date.now());
     this.syncBuildScene();
+    if (this.playerMode) this.focusPlayer(performance.now(), false);
     this.bindInput();
     this.renderOnce(performance.now());
     this.updateLabels();
@@ -296,6 +317,7 @@ class BenchApp implements BenchHost {
       durationMs: TOD_TRANSITION_MS,
     };
     this.hud.setTimeOfDay(tod);
+    this.sceneUi.setManualPeriod(tod);
   }
 
   resetCamera(): void {
@@ -304,8 +326,20 @@ class BenchApp implements BenchHost {
     this.buildPanel.close();
     this.build.clearSelection();
     this.builder.setGhost([]);
-    this.camera.reset(performance.now());
-    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
+    if (this.playerMode) this.focusPlayer(performance.now(), true);
+    else this.camera.reset(performance.now());
+    this.sceneUi.showHint(this.playerHint());
+  }
+
+  /** 玩家模式默认取景：解锁区居中，客栈落在 HUD 下方的安全区 */
+  private focusPlayer(now: number, animate: boolean): void {
+    this.camera.bounds = mapWorldBounds(UNLOCKED_SIZE);
+    this.camera.moveTo(0, 240, 0.72, now, animate ? 260 : 0);
+  }
+
+  private playerHint(): string {
+    if (!this.playerMode) return '拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊';
+    return '客人白天自动到店 · 「住一晚」结算退房 · 攒 60 铜钱可建新客栈';
   }
 
   /** 基准用：立即切到目标态并强制出一帧，返回耗时（含一帧渲染） */
@@ -371,10 +405,10 @@ class BenchApp implements BenchHost {
     this.pointer?.dispose();
     this.host.style.touchAction = 'none';
     this.pointer = new PointerInput(this.host, {
-      // 建造模式且已选中建筑/景致/角色时，单指拖动移动对象；双指仍走缩放
-      onPan: (dx, dy) => {
+      // 建造模式且已选中建筑/景致/角色时，单指拖动移动对象；双指仍可平移+缩放
+      onPan: (dx, dy, multi) => {
         const holding = this.buildMode && (this.actorPick !== null || this.build.ghostState);
-        if (!holding) this.camera.panScreen(dx, dy);
+        if (!holding || multi) this.camera.panScreen(dx, dy);
       },
       onPinch: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
       onWheel: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
@@ -468,7 +502,7 @@ class BenchApp implements BenchHost {
           : '建造模式：点/拖地面移动幽灵 · 旋转/镜像后放置',
       );
     } else {
-      this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
+      this.sceneUi.showHint(this.playerHint());
     }
 
     if (now - this.lastLabelAt < 200) return;
@@ -566,7 +600,8 @@ class BenchApp implements BenchHost {
         fw: p.fw,
         fh: p.fh,
         done: true,
-        seq: -1000 + i,
+        // §9.2：初始演示客栈按 seq=0 计入；其余初始建筑依次排后
+        seq: i,
       });
     });
     for (const p of this.build.placementsState) {
@@ -594,9 +629,17 @@ class BenchApp implements BenchHost {
   private pumpInn(now: number): void {
     if (this.innManual) return;
     const woodBefore = this.build.resourceState.wood;
+    const coinBefore = this.build.coin;
+    const repBefore = this.build.reputation;
     const r = this.inn.tick(now, this.innWorld());
-    // 经营木耗走建造资源：变了就落一次存档，刷新后木料口径不倒退
-    if (this.build.resourceState.wood !== woodBefore) this.saveBuild();
+    // 经营木耗/铜钱/口碑走建造资源：变了就同帧落盘（§6.5.4）
+    if (
+      this.build.resourceState.wood !== woodBefore ||
+      this.build.coin !== coinBefore ||
+      this.build.reputation !== repBefore
+    ) {
+      this.saveBuild();
+    }
     if (r.events.length > 0) this.innHud.flash(r.events);
     this.innHud.update(this.inn.state());
     this.syncGuestActors();
@@ -940,12 +983,25 @@ class BenchApp implements BenchHost {
     const now = nowMs ?? performance.now();
     if (nowMs !== undefined) this.innManual = true;
     const woodBefore = this.build.resourceState.wood;
+    const coinBefore = this.build.coin;
+    const repBefore = this.build.reputation;
     const r = this.inn.tick(now, this.innWorld());
-    if (this.build.resourceState.wood !== woodBefore) this.saveBuild();
+    if (
+      this.build.resourceState.wood !== woodBefore ||
+      this.build.coin !== coinBefore ||
+      this.build.reputation !== repBefore
+    ) {
+      this.saveBuild();
+    }
     if (r.events.length > 0) this.innHud.flash(r.events);
     this.innHud.update(this.inn.state());
     this.syncGuestActors();
     return r;
+  }
+
+  /** §9.1 排查入口：逐间房 blockedReason 与可达性 */
+  innDebugRooms(): ReturnType<InnSession['debugRooms']> {
+    return this.inn.debugRooms();
   }
 
   innSpawn(seed?: number): number {
@@ -959,6 +1015,11 @@ class BenchApp implements BenchHost {
   innSetParams(patch: Partial<InnParams>): void {
     this.inn.setParams(patch);
     this.innHud.update(this.inn.state());
+  }
+
+  /** §9.1 测试/手动兜底：切时段（含 450ms 过渡） */
+  innSetPeriod(tod: TimeOfDay): void {
+    this.setTimeOfDay(tod);
   }
 
   innReset(): void {
@@ -992,10 +1053,13 @@ class BenchApp implements BenchHost {
   private saveBuild(): void {
     try {
       const snap = this.build.snapshot();
+      // §6.5.4 存档信封：经济与建造同档；客人与房间不写入（D-05=A）
       localStorage.setItem(
         BUILD_SAVE_KEY,
         JSON.stringify({
+          saveVersion: 2,
           resources: snap.resources,
+          economy: snap.economy,
           placements: snap.placements,
           // 角色是自由站位（小数坐标），单独存档，刷新后保持位置
           actors: this.scene.actors.map((a) => ({ id: a.id, gx: a.gx, gy: a.gy })),
@@ -1010,16 +1074,12 @@ class BenchApp implements BenchHost {
     try {
       const raw = localStorage.getItem(BUILD_SAVE_KEY);
       if (!raw) return;
-      const data = JSON.parse(raw) as {
-        placements?: Placement[];
-        resources?: BuildSnapshot['resources'];
-        actors?: Array<{ id: number; gx: number; gy: number }>;
-      };
-      if (Array.isArray(data.placements)) this.build.restore(data.placements, data.resources);
-      if (Array.isArray(data.actors)) {
-        for (const saved of data.actors) {
-          moveActorFree(this.scene.actors, saved.id, saved.gx, saved.gy);
-        }
+      const data = decodeBuildSave(JSON.parse(raw) as unknown);
+      if (!data) return;
+      // 旧档（v1，无 economy）已按 coin=0 / reputation=20 兜底；不覆盖已有建造数据
+      this.build.restore(data.placements, data.resources ?? undefined, data.economy);
+      for (const saved of data.actors) {
+        moveActorFree(this.scene.actors, saved.id, saved.gx, saved.gy);
       }
     } catch {
       // 存档损坏时从空场景开始
@@ -1402,6 +1462,8 @@ interface V2Api {
   innTick(nowMs?: number): InnTickResult;
   innSpawn(seed?: number): number;
   innSetParams(patch: Partial<InnParams>): void;
+  innSetPeriod(tod: TimeOfDay): void;
+  innDebugRooms(): ReturnType<InnSession['debugRooms']>;
   innReset(): void;
   innTrace(): readonly InnTransitionRecord[];
   innBudget(): { guests: number; residentsVisible: number; total: number };
@@ -1518,6 +1580,8 @@ async function main(): Promise<void> {
     innTick: (nowMs) => app!.innTick(nowMs),
     innSpawn: (seed) => app!.innSpawn(seed),
     innSetParams: (patch) => app!.innSetParams(patch),
+    innSetPeriod: (tod) => app!.innSetPeriod(tod),
+    innDebugRooms: () => app!.innDebugRooms(),
     innReset: () => app!.innReset(),
     innTrace: () => app!.innTrace(),
     innBudget: () => app!.innBudget(),

@@ -21,11 +21,14 @@ import {
   type GuestReason,
   type GuestSnapshot,
   type GuestState,
+  type InnEconomy,
   type InnOptions,
   type InnParams,
+  type InnRoomDebug,
   type InnState,
   type InnTransitionRecord,
   type InnWorldView,
+  type RoomBlockedReason,
   type RoomState,
   type WoodStore,
 } from './innTypes.ts';
@@ -39,12 +42,15 @@ export {
   type GuestReason,
   type GuestSnapshot,
   type GuestState,
+  type InnEconomy,
   type InnEventId,
   type InnParams,
+  type InnRoomDebug,
   type InnState,
   type InnTransitionRecord,
   type InnWorldProp,
   type InnWorldView,
+  type RoomBlockedReason,
   type RoomState,
   type WoodStore,
 } from './innTypes.ts';
@@ -74,6 +80,27 @@ export function createWoodStore(initial = 220): WoodStore {
       const taken = Math.min(wood, want);
       wood -= taken;
       return taken;
+    },
+  };
+}
+
+/** 默认经济来源：经营侧独立记账，main 会换成 BuildSession 的持久化经济 */
+export function createEconomyStore(
+  coin = 0,
+  reputation = DEFAULT_INN_PARAMS.repStart,
+): InnEconomy {
+  let c = Math.max(0, Math.floor(coin));
+  let r = clamp(reputation, DEFAULT_INN_PARAMS.repMin, DEFAULT_INN_PARAMS.repMax);
+  return {
+    getCoin: () => c,
+    addCoin: (delta: number): void => {
+      if (!Number.isFinite(delta)) return;
+      c = Math.max(0, c + Math.floor(delta));
+    },
+    getReputation: () => r,
+    setReputation: (value: number): void => {
+      if (!Number.isFinite(value)) return;
+      r = clamp(value, DEFAULT_INN_PARAMS.repMin, DEFAULT_INN_PARAMS.repMax);
     },
   };
 }
@@ -176,12 +203,13 @@ const ARRIVAL_PHASES: ReadonlySet<GuestPhase> = new Set([
 
 export class InnSession {
   params: InnParams;
-  coin = 0;
-  reputation: number;
   /** 最近一次退房结算的满意度（验收 N8 对拍用，不参与存档） */
   lastSatisfaction = 0;
   readonly seed: number;
   period: TimeOfDay;
+  /** 自动时段：PM-02 未排期，默认关闭，玩家侧走 §5.3.3 手动兜底 */
+  readonly autoPeriod: boolean;
+  periodEndsAt = 0;
   transitioning = false;
   lastEvent = '';
 
@@ -190,13 +218,13 @@ export class InnSession {
   private inns: InnInfo[] = [];
   private rooms: RoomState[] = [];
   private guests: GuestState[] = [];
-  private capacity = 0;
   private nextGuestId = 1;
   private arrivalIndex = 0;
   private nextArrivalAt: number | null = null;
   private lastGap = 0;
   private prevInnCount = 0;
   private readonly wood: WoodStore;
+  private readonly economy: InnEconomy;
   private changeCount = 0;
   private pending: string[] = [];
   private transitioned = new Set<number>();
@@ -211,11 +239,14 @@ export class InnSession {
     this.params = { ...DEFAULT_INN_PARAMS, ...(opts.params ?? {}) };
     this.seed = opts.seed ?? 20261218;
     this.period = opts.tod ?? 'day';
+    this.autoPeriod = opts.autoPeriod ?? false;
     this.wood = opts.wood ?? createWoodStore();
-    this.reputation = clamp(this.params.repStart, this.params.repMin, this.params.repMax);
+    this.economy =
+      opts.economy ?? createEconomyStore(0, clamp(this.params.repStart, this.params.repMin, this.params.repMax));
     this.world = opts.world;
     this.walk = buildWalkGrid(opts.world);
     this.applyWorld(opts.world, opts.now);
+    this.periodEndsAt = this.autoPeriod ? opts.now + this.periodDuration(this.period) : 0;
     this.nextArrivalAt = this.period === 'day' ? opts.now + this.arrivalGap() : null;
     // 初始场景不播「客房开放」提示
     this.pending = [];
@@ -223,6 +254,15 @@ export class InnSession {
   }
 
   /* ------------------------------------------------------------ 对外查询 */
+
+  /** 铜钱/口碑读写走经济适配器：main 接到建造存档后刷新仍保留（§6.5.4） */
+  get coin(): number {
+    return this.economy.getCoin();
+  }
+
+  get reputation(): number {
+    return this.economy.getReputation();
+  }
 
   get worldView(): InnWorldView {
     return this.world;
@@ -259,19 +299,48 @@ export class InnSession {
   }
 
   state(): InnState {
+    const blocked = this.rooms.filter((r) => r.status === 'blocked');
     return {
       coin: this.coin,
       reputation: this.reputation,
-      capacity: this.capacity,
+      capacity: this.rooms.length - blocked.length,
+      blockedRooms: blocked.length,
+      inns: this.inns.length,
+      constructingInns: this.world.props.filter((p) => p.defId === 'inn' && !p.done).length,
       activeGuests: this.activeGuests,
-      rooms: this.rooms.map((r) => ({ ...r, door: { ...r.door } })),
+      rooms: this.rooms.map((r) => ({
+        ...r,
+        door: { ...r.door },
+        blockedReason: r.blockedReason,
+      })),
       guests: this.guests.filter((g) => g.phase !== 'gone').map(snapshotOf),
       period: this.period,
+      autoPeriod: this.autoPeriod,
+      periodEndsAt: Math.round(this.periodEndsAt),
       transitioning: this.transitioning,
       lastEvent: this.lastEvent,
       wood: this.wood.get(),
       visibleGuests: this.visibleGuests().length,
     };
+  }
+
+  /** §9.1 P0-1 排查入口：逐间输出 blockedReason 与入口→房门可达性/路径长度 */
+  debugRooms(): InnRoomDebug[] {
+    const from = this.inns[0]?.entrance ?? null;
+    return this.rooms.map((r) => {
+      const inn = this.inns.find((i) => i.id === r.innPlacementId);
+      const start = inn?.entrance ?? from;
+      const path = start ? findPath(this.walk, start, r.door) : null;
+      return {
+        id: r.id,
+        innPlacementId: r.innPlacementId,
+        status: r.status,
+        blockedReason: r.blockedReason,
+        door: { ...r.door },
+        reachable: path !== null,
+        pathLen: path === null ? null : path.length,
+      };
+    });
   }
 
   drainEvents(): string[] {
@@ -288,17 +357,17 @@ export class InnSession {
       const value = patch[key];
       if (typeof value === 'number' && Number.isFinite(value)) this.params[key] = value;
     }
-    this.reputation = clamp(this.reputation, this.params.repMin, this.params.repMax);
+    this.economy.setReputation(
+      clamp(this.economy.getReputation(), this.params.repMin, this.params.repMax),
+    );
   }
 
-  /** 刷新页面口径（D-05=A）：清空活动客人，房间恢复 free */
+  /** 刷新页面口径（D-05=A）：清空活动客人，房间恢复 free；经济保持刷新前值 */
   reset(now: number, world?: InnWorldView): void {
     if (world) this.world = world;
     this.walk = buildWalkGrid(this.world);
     this.guests = [];
     this.rooms = [];
-    this.coin = 0;
-    this.reputation = clamp(this.params.repStart, this.params.repMin, this.params.repMax);
     this.nextGuestId = 1;
     this.arrivalIndex = 0;
     this.prevInnCount = 0;
@@ -308,7 +377,9 @@ export class InnSession {
     this.settleBudget = 0;
     this.settleLock = false;
     this.settleCount = 0;
+    this.transitioning = false;
     this.applyWorld(this.world, now);
+    this.periodEndsAt = this.autoPeriod ? now + this.periodDuration(this.period) : 0;
     this.nextArrivalAt = this.period === 'day' ? now + this.arrivalGap() : null;
   }
 
@@ -329,37 +400,39 @@ export class InnSession {
     this.walk = buildWalkGrid(world);
     const inns = deriveInns(world);
     this.inns = inns;
-    this.capacity = Math.min(this.params.roomsPerInn, this.params.roomsPerInn * inns.length);
+
+    // 占格表：房门格是否被其它 prop（含初始演示建筑/装饰）占用
+    const occupied = new Set<string>();
+    for (const p of world.props) {
+      for (let dy = 0; dy < p.fh; dy += 1) {
+        for (let dx = 0; dx < p.fw; dx += 1) {
+          occupied.add(cellKey(p.fx + dx, p.fy + dy));
+        }
+      }
+    }
 
     const prevRooms = this.rooms;
-    const prevById = new Map(prevRooms.map((r) => [r.id, r]));
     const rooms: RoomState[] = [];
+    // §6.1 / §9.2：每栋完工客栈登记 roomsPerInn 间房；不再按全局 CAPACITY 切片
     for (const inn of inns) {
       for (let i = 0; i < this.params.roomsPerInn; i += 1) {
-        const doorGx = inn.fx + 1 + 2 * i;
-        if (doorGx >= inn.fx + inn.fw) continue;
         const id = `${inn.id}#r${i + 1}`;
-        const old = prevById.get(id);
+        const door = { gx: inn.fx + 1 + 2 * i, gy: inn.fy + inn.fh };
+        const blockedReason = this.roomBlockedReason(inn, door, occupied);
         rooms.push({
           id,
           innPlacementId: inn.id,
-          door: { gx: doorGx, gy: inn.fy + inn.fh },
-          guestId: old?.guestId ?? null,
-          status: old?.status ?? 'free',
+          roomIndex: i,
+          door,
+          guestId: null,
+          status: blockedReason ? 'blocked' : 'free',
+          blockedReason,
         });
       }
     }
-    rooms.forEach((r, idx) => {
-      if (idx >= this.capacity || !isWalkable(this.walk, r.door.gx, r.door.gy)) {
-        r.status = 'blocked';
-      } else {
-        r.status = 'free';
-        r.guestId = null;
-      }
-    });
     this.rooms = rooms;
 
-    // 绑定仍在房内/在途的客人（同 id 房间）
+    // 绑定仍在房内/在途的客人（同 id 且未被结构性 blocked）
     for (const r of rooms) {
       if (r.status === 'blocked') continue;
       const g = this.guests.find((x) => x.roomId === r.id && x.phase !== 'gone');
@@ -368,10 +441,10 @@ export class InnSession {
       r.status = g.phase === 'staying' ? 'occupied' : 'reserved';
     }
 
-    // 房间消失：立刻改派 / 折半离店（§4.3）
-    const nextIds = new Set(rooms.map((r) => r.id));
+    // 房间消失或变为 blocked：立刻改派 / 折半离店（§4.3）
+    const liveIds = new Set(rooms.filter((r) => r.status !== 'blocked').map((r) => r.id));
     for (const old of prevRooms) {
-      if (nextIds.has(old.id)) continue;
+      if (liveIds.has(old.id)) continue;
       const g = this.guests.find((x) => x.roomId === old.id && x.phase !== 'gone');
       if (g) this.handleRoomRemoved(g, old, now);
     }
@@ -380,7 +453,36 @@ export class InnSession {
     this.prevInnCount = inns.length;
   }
 
+  /**
+   * 单间房结构性不可用判定（§2.3）：越界 → 水 → 被占 → 入口不可达。
+   * 「超出全局 CAPACITY」不再是 blocked 理由。
+   */
+  private roomBlockedReason(
+    inn: InnInfo,
+    door: { gx: number; gy: number },
+    occupied: ReadonlySet<string>,
+  ): RoomBlockedReason | null {
+    const u = this.walk.unlocked;
+    if (door.gx < 0 || door.gy < 0 || door.gx >= u || door.gy >= u) return 'door_outside';
+    const key = cellKey(door.gx, door.gy);
+    if (this.walk.water.has(key)) return 'door_water';
+    if (occupied.has(key)) return 'door_occupied';
+    if (findPath(this.walk, inn.entrance, door) === null) return 'door_unreachable';
+    return null;
+  }
+
   /* ------------------------------------------------------------ 时段事件 */
+
+  /** 各段总时长（含 450ms 过渡，§5.3.1） */
+  private periodDuration(tod: TimeOfDay): number {
+    if (tod === 'dawn') return this.params.dawnMs;
+    if (tod === 'night') return this.params.nightMs;
+    return this.params.dayMs;
+  }
+
+  private nextPeriod(tod: TimeOfDay): TimeOfDay {
+    return tod === 'dawn' ? 'day' : tod === 'day' ? 'night' : 'dawn';
+  }
 
   /** 450ms 过渡开始：关闭到店；到点事件由 tick/enterPeriod 延后处理 */
   beginTransition(): void {
@@ -399,8 +501,9 @@ export class InnSession {
     this.transitioned.clear();
     const settledBefore = this.settleCount;
 
-    // 1) 应用过渡期间到点的排队事件
+    // 1) 应用过渡期间到点的排队事件（同一 tick 已转换过的客人不再重复处理）
     for (const g of [...this.guests]) {
+      if (this.transitioned.has(g.id)) continue;
       if (g.phase === 'staying' && g.stayUntil !== null && now >= g.stayUntil) {
         this.beginCheckout(g, now);
       } else if (g.phase === 'waiting' && g.waitUntil !== null && now >= g.waitUntil) {
@@ -411,6 +514,7 @@ export class InnSession {
     // 2) 新时段规则
     if (tod === 'dawn') {
       for (const g of [...this.guests]) {
+        if (this.transitioned.has(g.id)) continue;
         if (g.phase === 'staying') {
           this.beginCheckout(g, now);
         } else if (ARRIVAL_PHASES.has(g.phase)) {
@@ -428,6 +532,9 @@ export class InnSession {
       this.nextArrivalAt = now + this.arrivalGap();
     }
 
+    // 自动模式：下一段从当前时刻重新计时（过渡计入段内）
+    if (this.autoPeriod) this.periodEndsAt = now + this.periodDuration(tod);
+
     // 过渡结束已落账：紧随其后的 tick 不再结算，保证同一帧最多 1 次
     if (this.settleCount > settledBefore) this.settleLock = true;
   }
@@ -444,10 +551,28 @@ export class InnSession {
     // 1) 推进现有客人（房间/时段异常已在 applyWorld 内即时处理）
     for (const g of [...this.guests]) this.advance(g, now);
 
-    // 2) 到店刷新（先释放活动位再生成新客；过渡/暂停最多补 1 客）
+    // 2) 时段事件：自动轮转（N13/N14）；PM-02 未排期时由玩家「住一晚」手动触发
+    this.advanceAutoPeriod(now);
+
+    // 3) 到店刷新（先释放活动位再生成新客；过渡/暂停最多补 1 客）
     this.refreshArrival(now);
 
     return { changed: this.changeCount, events: this.drainEvents() };
+  }
+
+  /** 自动时段：段尾前 transitionMs 开始过渡，段尾切下一段（暂停后最多补 1 次） */
+  private advanceAutoPeriod(now: number): void {
+    if (!this.autoPeriod) return;
+    if (this.periodEndsAt <= 0) {
+      this.periodEndsAt = now + this.periodDuration(this.period);
+      return;
+    }
+    if (!this.transitioning && now >= this.periodEndsAt - this.params.transitionMs) {
+      this.beginTransition();
+    }
+    if (this.transitioning && now >= this.periodEndsAt) {
+      this.enterPeriod(this.nextPeriod(this.period), now);
+    }
   }
 
   /**
@@ -457,10 +582,12 @@ export class InnSession {
   spawn(now: number, seedOverride?: number, force = true): number {
     if (!force && (this.transitioning || this.period !== 'day')) return -1;
     if (this.activeGuests >= this.params.maxActiveGuests) return -1;
-    const inn = this.inns[0];
-    if (!inn) return -1;
+    if (this.inns.length === 0) return -1;
     const start = this.arrivalPoint();
     if (!start) return -1;
+    // §9.2.9：登记入口格 = 距到店点最近的已完成客栈入口；分房随后可跨客栈
+    const inn = this.nearestInn(start);
+    if (!inn) return -1;
 
     const id = this.nextGuestId;
     this.nextGuestId += 1;
@@ -477,7 +604,7 @@ export class InnSession {
       replans: 0,
       reassignCount: 0,
       roomId: null,
-      innPlacementId: null,
+      innPlacementId: inn.id,
       enteredAt: now,
       stayUntil: null,
       waitUntil: null,
@@ -535,7 +662,7 @@ export class InnSession {
     switch (g.phase) {
       case 'arriving': {
         if (this.moveAlong(g, now)) {
-          const entrance = this.inns[0]?.entrance ?? { gx: g.cellX, gy: g.cellY };
+          const entrance = this.entranceOf(g.innPlacementId) ?? { gx: g.cellX, gy: g.cellY };
           g.cellX = entrance.gx;
           g.cellY = entrance.gy;
           g.gx = entrance.gx;
@@ -683,7 +810,7 @@ export class InnSession {
   private destinationFor(g: GuestState): Cell | null {
     switch (g.phase) {
       case 'arriving':
-        return this.inns[0]?.entrance ?? null;
+        return this.entranceOf(g.innPlacementId);
       case 'walking': {
         const room = this.rooms.find((r) => r.id === g.roomId);
         return room ? room.door : null;
@@ -725,14 +852,66 @@ export class InnSession {
     this.setPhase(g, 'walking', now, 'none', 'guest_checkin');
   }
 
-  /** 分房顺序：客栈 seq 升序、房间序号升序；不随机，保证复现 */
+  /**
+   * §4.1.2 多客栈分房（确定性）：全客栈候选，不按全局 CAPACITY 截断。
+   * 排序键：入住率升序 → 空闲可售房数降序 → 路径长度升序 → 客栈 seq 升序 → 房间 roomIndex 升序。
+   */
   private pickRoom(g: GuestState): { room: RoomState; path: Cell[] } | null {
+    const start: Cell = { gx: g.cellX, gy: g.cellY };
+    const candidates: Array<{
+      room: RoomState;
+      path: Cell[];
+      occ: number;
+      free: number;
+      seq: number;
+    }> = [];
     for (const room of this.rooms) {
-      if (room.status !== 'free' || room.guestId !== null) continue;
-      const path = findPath(this.walk, { gx: g.cellX, gy: g.cellY }, room.door);
-      if (path !== null) return { room, path };
+      if (room.status !== 'free' || room.guestId !== null || room.blockedReason !== null) continue;
+      const path = findPath(this.walk, start, room.door);
+      if (path === null) continue;
+      const stats = this.innStats(room.innPlacementId);
+      candidates.push({ room, path, occ: stats.occ, free: stats.free, seq: stats.seq });
     }
-    return null;
+    candidates.sort(
+      (a, b) =>
+        a.occ - b.occ ||
+        b.free - a.free ||
+        a.path.length - b.path.length ||
+        a.seq - b.seq ||
+        a.room.roomIndex - b.room.roomIndex,
+    );
+    const best = candidates[0];
+    return best ? { room: best.room, path: best.path } : null;
+  }
+
+  /** 某栋客栈的入住率与空闲可售房数；每分出一间立即反映（同 tick 顺序分房） */
+  private innStats(innId: string): { occ: number; free: number; seq: number } {
+    const inn = this.inns.find((i) => i.id === innId);
+    let sellable = 0;
+    let busy = 0;
+    let free = 0;
+    for (const r of this.rooms) {
+      if (r.innPlacementId !== innId || r.status === 'blocked') continue;
+      sellable += 1;
+      if (r.status === 'free' && r.guestId === null) free += 1;
+      else busy += 1;
+    }
+    return { occ: sellable === 0 ? 0 : busy / sellable, free, seq: inn?.seq ?? 0 };
+  }
+
+  /** 距到店点最近的已完成客栈（登记入口格）；A* 不可达时退回切比雪夫距离 */
+  private nearestInn(from: Cell): InnInfo | null {
+    let best: InnInfo | null = null;
+    let bestCost = Number.POSITIVE_INFINITY;
+    for (const inn of this.inns) {
+      const path = findPath(this.walk, from, inn.entrance);
+      const cost = path === null ? 1000 + cheb(from, inn.entrance) : path.length;
+      if (cost < bestCost || (cost === bestCost && best !== null && inn.seq < best.seq)) {
+        best = inn;
+        bestCost = cost;
+      }
+    }
+    return best;
   }
 
   /* ------------------------------------------------------------ 结算 */
@@ -812,7 +991,7 @@ export class InnSession {
     const bonus = g.stayedNight && entrance && this.lampsNear(entrance) > 0 ? this.params.nightBonus : 0;
     const s = clamp(g.satisfactionBase + bonus, 0, 1);
     const coin = this.params.roomRate + Math.round(this.params.roomRate * this.params.tipRate * s);
-    this.coin += coin;
+    this.economy.addCoin(coin);
     this.wood.take(this.params.woodPerGuest);
     if (s >= 0.6) this.addRep(this.params.repGainHigh);
     else if (s >= 0.4) this.addRep(this.params.repGainLow);
@@ -827,7 +1006,9 @@ export class InnSession {
   }
 
   private addRep(delta: number): void {
-    this.reputation = clamp(this.reputation + delta, this.params.repMin, this.params.repMax);
+    this.economy.setReputation(
+      clamp(this.economy.getReputation() + delta, this.params.repMin, this.params.repMax),
+    );
   }
 
   /* ------------------------------------------------------------ 异常 */
@@ -943,7 +1124,7 @@ export class InnSession {
       if (g.phase === 'staying' && g.stayUntil !== null) {
         const stayed = clamp(now - (g.stayUntil - this.params.stayMs), 0, this.params.stayMs);
         const coin = Math.floor(this.params.roomRate * Math.min(1, stayed / this.params.stayMs) * 0.5);
-        if (coin > 0) this.coin += coin;
+        if (coin > 0) this.economy.addCoin(coin);
         g.coinPaid = coin;
       }
       if (!g.settled) {

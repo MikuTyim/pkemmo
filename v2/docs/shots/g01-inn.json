@@ -4,37 +4,128 @@
     "url": "http://127.0.0.1:5180/v2/?dpr=2",
     "mode": "headless SwiftShader（FPS 不作结论）"
   },
-  "spawned": [
-    1,
-    2,
-    3
-  ],
-  "arriveAt": 7530.100000000559,
-  "arrive": {
+  "pmFallbacks": {
+    "PM-01": "沿用 pkemmo-c03-build-v1，saveVersion=2；key/迁移待 PM 确认",
+    "PM-02": "autoPeriod=false（未排期），玩家走「手动时段（测试）+ 住一晚」兜底",
+    "PM-03": "MAX_ACTIVE_GUESTS=3 不变",
+    "PM-04": "仅客栈消耗铜钱 60；升级/兑换未上线",
+    "PM-05": "暂无独立清档入口；经济随建造同一存档处理"
+  },
+  "buildLayout": {
+    "panelHeight": 369,
+    "viewportHeight": 844,
+    "catalogScrollWidth": 356,
+    "catalogClientWidth": 356,
+    "confirmDisabled": true,
+    "status": "铜钱不足（需 60）"
+  },
+  "initial": {
     "coin": 0,
     "reputation": 20,
     "capacity": 2,
-    "activeGuests": 3,
+    "blockedRooms": 0,
+    "inns": 1,
+    "constructingInns": 0,
+    "activeGuests": 0,
     "rooms": [
       {
         "id": "init-0#r1",
         "innPlacementId": "init-0",
+        "roomIndex": 0,
         "door": {
           "gx": 3,
           "gy": 7
         },
         "guestId": null,
-        "status": "free"
+        "status": "free",
+        "blockedReason": null
       },
       {
         "id": "init-0#r2",
         "innPlacementId": "init-0",
+        "roomIndex": 1,
         "door": {
           "gx": 5,
           "gy": 7
         },
         "guestId": null,
-        "status": "free"
+        "status": "free",
+        "blockedReason": null
+      }
+    ],
+    "guests": [],
+    "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
+    "transitioning": false,
+    "lastEvent": "",
+    "wood": 220,
+    "visibleGuests": 0
+  },
+  "roomsInitial": [
+    {
+      "id": "init-0#r1",
+      "innPlacementId": "init-0",
+      "status": "free",
+      "blockedReason": null,
+      "door": {
+        "gx": 3,
+        "gy": 7
+      },
+      "reachable": true,
+      "pathLen": 1
+    },
+    {
+      "id": "init-0#r2",
+      "innPlacementId": "init-0",
+      "status": "free",
+      "blockedReason": null,
+      "door": {
+        "gx": 5,
+        "gy": 7
+      },
+      "reachable": true,
+      "pathLen": 1
+    }
+  ],
+  "spawned": [
+    1,
+    2,
+    3
+  ],
+  "arriveAt": 14922.700000000186,
+  "arrive": {
+    "coin": 0,
+    "reputation": 20,
+    "capacity": 2,
+    "blockedRooms": 0,
+    "inns": 1,
+    "constructingInns": 0,
+    "activeGuests": 3,
+    "rooms": [
+      {
+        "id": "init-0#r1",
+        "innPlacementId": "init-0",
+        "roomIndex": 0,
+        "door": {
+          "gx": 3,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "init-0#r2",
+        "innPlacementId": "init-0",
+        "roomIndex": 1,
+        "door": {
+          "gx": 5,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
       }
     ],
     "guests": [
@@ -45,7 +136,7 @@
         "gx": 4,
         "gy": 7,
         "roomId": null,
-        "innPlacementId": null,
+        "innPlacementId": "init-0",
         "replans": 0,
         "reassignCount": 0,
         "satisfactionBase": 0,
@@ -61,7 +152,7 @@
         "gx": 4,
         "gy": 7,
         "roomId": null,
-        "innPlacementId": null,
+        "innPlacementId": "init-0",
         "replans": 0,
         "reassignCount": 0,
         "satisfactionBase": 0,
@@ -77,7 +168,7 @@
         "gx": 4,
         "gy": 7,
         "roomId": null,
-        "innPlacementId": null,
+        "innPlacementId": "init-0",
         "replans": 0,
         "reassignCount": 0,
         "satisfactionBase": 0,
@@ -88,6 +179,8 @@
       }
     ],
     "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
     "transitioning": false,
     "lastEvent": "guest_arrive",
     "wood": 220,
@@ -95,7 +188,7 @@
   },
   "arriveTrace": [
     {
-      "at": 7530.100000000559,
+      "at": 14922.700000000186,
       "guestId": 1,
       "from": "arriving",
       "to": "registering",
@@ -105,7 +198,7 @@
       "event": "guest_arrive"
     },
     {
-      "at": 7530.100000000559,
+      "at": 14922.700000000186,
       "guestId": 2,
       "from": "arriving",
       "to": "registering",
@@ -115,7 +208,7 @@
       "event": "guest_arrive"
     },
     {
-      "at": 7530.100000000559,
+      "at": 14922.700000000186,
       "guestId": 3,
       "from": "arriving",
       "to": "registering",
@@ -128,34 +221,41 @@
   "renderArrive": {
     "guests": 3,
     "emitted": 3,
-    "items": 2757
+    "items": 2361
   },
-  "fullAt": 9380.100000000559,
+  "fullAt": 16772.700000000186,
   "full": {
     "coin": 0,
     "reputation": 20,
     "capacity": 2,
+    "blockedRooms": 0,
+    "inns": 1,
+    "constructingInns": 0,
     "activeGuests": 3,
     "rooms": [
       {
         "id": "init-0#r1",
         "innPlacementId": "init-0",
+        "roomIndex": 0,
         "door": {
           "gx": 3,
           "gy": 7
         },
         "guestId": 1,
-        "status": "occupied"
+        "status": "occupied",
+        "blockedReason": null
       },
       {
         "id": "init-0#r2",
         "innPlacementId": "init-0",
+        "roomIndex": 1,
         "door": {
           "gx": 5,
           "gy": 7
         },
         "guestId": 2,
-        "status": "occupied"
+        "status": "occupied",
+        "blockedReason": null
       }
     ],
     "guests": [
@@ -171,7 +271,7 @@
         "reassignCount": 0,
         "satisfactionBase": 0.5188,
         "stayedNight": false,
-        "stayUntil": 16680,
+        "stayUntil": 24073,
         "waitUntil": null,
         "variant": "v1"
       },
@@ -187,7 +287,7 @@
         "reassignCount": 0,
         "satisfactionBase": 0.5188,
         "stayedNight": false,
-        "stayUntil": 16680,
+        "stayUntil": 24073,
         "waitUntil": null,
         "variant": "v7"
       },
@@ -198,55 +298,64 @@
         "gx": 4,
         "gy": 7,
         "roomId": null,
-        "innPlacementId": null,
+        "innPlacementId": "init-0",
         "replans": 0,
         "reassignCount": 0,
         "satisfactionBase": 0,
         "stayedNight": false,
         "stayUntil": null,
-        "waitUntil": 23180,
+        "waitUntil": 30573,
         "variant": "v8"
       }
     ],
     "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
     "transitioning": false,
     "lastEvent": "guest_blocked:no_room",
     "wood": 220,
     "visibleGuests": 1
   },
-  "hudFull": "铜钱 0 · 口碑 20 · 客房 0/2（住 2） · 客 3",
+  "hudFull": "铜钱 0 · 口碑 20 · 客房 2 间可售 · 在住 2 · 空房 0 · 不可用 0 · 客 3",
   "toastFull": "客满 · 等候中",
   "renderFull": {
     "guests": 1,
     "emitted": 1,
-    "items": 2757
+    "items": 2361
   },
-  "checkoutAt": 16680.10000000056,
+  "checkoutAt": 24072.700000000186,
   "checkout": {
     "coin": 10,
     "reputation": 21,
     "capacity": 2,
+    "blockedRooms": 0,
+    "inns": 1,
+    "constructingInns": 0,
     "activeGuests": 3,
     "rooms": [
       {
         "id": "init-0#r1",
         "innPlacementId": "init-0",
+        "roomIndex": 0,
         "door": {
           "gx": 3,
           "gy": 7
         },
         "guestId": null,
-        "status": "free"
+        "status": "free",
+        "blockedReason": null
       },
       {
         "id": "init-0#r2",
         "innPlacementId": "init-0",
+        "roomIndex": 1,
         "door": {
           "gx": 5,
           "gy": 7
         },
         "guestId": 2,
-        "status": "occupied"
+        "status": "occupied",
+        "blockedReason": null
       }
     ],
     "guests": [
@@ -262,7 +371,7 @@
         "reassignCount": 0,
         "satisfactionBase": 0.5188,
         "stayedNight": false,
-        "stayUntil": 16680,
+        "stayUntil": 24073,
         "waitUntil": null,
         "variant": "v1"
       },
@@ -278,7 +387,7 @@
         "reassignCount": 0,
         "satisfactionBase": 0.5188,
         "stayedNight": false,
-        "stayUntil": 16680,
+        "stayUntil": 24073,
         "waitUntil": null,
         "variant": "v7"
       },
@@ -289,7 +398,7 @@
         "gx": 4,
         "gy": 7,
         "roomId": null,
-        "innPlacementId": null,
+        "innPlacementId": "init-0",
         "replans": 0,
         "reassignCount": 0,
         "satisfactionBase": 0,
@@ -300,41 +409,52 @@
       }
     ],
     "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
     "transitioning": false,
     "lastEvent": "stay_done",
     "wood": 219,
     "visibleGuests": 2
   },
-  "leaveAt": 30780.10000000056,
+  "leaveAt": 38172.700000000186,
   "leave": {
     "coin": 30,
     "reputation": 23,
     "capacity": 2,
+    "blockedRooms": 0,
+    "inns": 1,
+    "constructingInns": 0,
     "activeGuests": 0,
     "rooms": [
       {
         "id": "init-0#r1",
         "innPlacementId": "init-0",
+        "roomIndex": 0,
         "door": {
           "gx": 3,
           "gy": 7
         },
         "guestId": null,
-        "status": "free"
+        "status": "free",
+        "blockedReason": null
       },
       {
         "id": "init-0#r2",
         "innPlacementId": "init-0",
+        "roomIndex": 1,
         "door": {
           "gx": 5,
           "gy": 7
         },
         "guestId": null,
-        "status": "free"
+        "status": "free",
+        "blockedReason": null
       }
     ],
     "guests": [],
     "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
     "transitioning": false,
     "lastEvent": "guest_leave",
     "wood": 217,
@@ -342,7 +462,7 @@
   },
   "trace": [
     {
-      "at": 7530.100000000559,
+      "at": 14922.700000000186,
       "guestId": 1,
       "from": "arriving",
       "to": "registering",
@@ -352,7 +472,7 @@
       "event": "guest_arrive"
     },
     {
-      "at": 7530.100000000559,
+      "at": 14922.700000000186,
       "guestId": 2,
       "from": "arriving",
       "to": "registering",
@@ -362,7 +482,7 @@
       "event": "guest_arrive"
     },
     {
-      "at": 7530.100000000559,
+      "at": 14922.700000000186,
       "guestId": 3,
       "from": "arriving",
       "to": "registering",
@@ -372,7 +492,7 @@
       "event": "guest_arrive"
     },
     {
-      "at": 8130.100000000559,
+      "at": 15522.700000000186,
       "guestId": 1,
       "from": "registering",
       "to": "assigning",
@@ -382,7 +502,7 @@
       "event": ""
     },
     {
-      "at": 8130.100000000559,
+      "at": 15522.700000000186,
       "guestId": 2,
       "from": "registering",
       "to": "assigning",
@@ -392,7 +512,7 @@
       "event": ""
     },
     {
-      "at": 8130.100000000559,
+      "at": 15522.700000000186,
       "guestId": 3,
       "from": "registering",
       "to": "assigning",
@@ -402,7 +522,7 @@
       "event": ""
     },
     {
-      "at": 8180.100000000559,
+      "at": 15572.700000000186,
       "guestId": 1,
       "from": "assigning",
       "to": "walking",
@@ -412,7 +532,7 @@
       "event": "guest_checkin"
     },
     {
-      "at": 8180.100000000559,
+      "at": 15572.700000000186,
       "guestId": 2,
       "from": "assigning",
       "to": "walking",
@@ -422,7 +542,7 @@
       "event": "guest_checkin"
     },
     {
-      "at": 8180.100000000559,
+      "at": 15572.700000000186,
       "guestId": 3,
       "from": "assigning",
       "to": "waiting",
@@ -432,7 +552,7 @@
       "event": "guest_blocked:no_room"
     },
     {
-      "at": 8680.100000000559,
+      "at": 16072.700000000186,
       "guestId": 1,
       "from": "walking",
       "to": "staying",
@@ -442,7 +562,7 @@
       "event": ""
     },
     {
-      "at": 8680.100000000559,
+      "at": 16072.700000000186,
       "guestId": 2,
       "from": "walking",
       "to": "staying",
@@ -452,7 +572,7 @@
       "event": ""
     },
     {
-      "at": 16680.10000000056,
+      "at": 24072.700000000186,
       "guestId": 1,
       "from": "staying",
       "to": "checkout",
@@ -462,7 +582,7 @@
       "event": "stay_done"
     },
     {
-      "at": 16680.10000000056,
+      "at": 24072.700000000186,
       "guestId": 3,
       "from": "waiting",
       "to": "assigning",
@@ -472,7 +592,7 @@
       "event": ""
     },
     {
-      "at": 16730.10000000056,
+      "at": 24122.700000000186,
       "guestId": 2,
       "from": "staying",
       "to": "checkout",
@@ -482,7 +602,7 @@
       "event": "stay_done"
     },
     {
-      "at": 16730.10000000056,
+      "at": 24122.700000000186,
       "guestId": 3,
       "from": "assigning",
       "to": "walking",
@@ -492,7 +612,7 @@
       "event": "guest_checkin"
     },
     {
-      "at": 17180.10000000056,
+      "at": 24572.700000000186,
       "guestId": 1,
       "from": "checkout",
       "to": "leaving",
@@ -502,7 +622,7 @@
       "event": "settle_coin:+10"
     },
     {
-      "at": 17230.10000000056,
+      "at": 24622.700000000186,
       "guestId": 2,
       "from": "checkout",
       "to": "leaving",
@@ -512,7 +632,7 @@
       "event": "settle_coin:+10"
     },
     {
-      "at": 17230.10000000056,
+      "at": 24622.700000000186,
       "guestId": 3,
       "from": "walking",
       "to": "staying",
@@ -522,7 +642,7 @@
       "event": ""
     },
     {
-      "at": 22230.10000000056,
+      "at": 29622.700000000186,
       "guestId": 1,
       "from": "leaving",
       "to": "gone",
@@ -532,7 +652,7 @@
       "event": "guest_leave"
     },
     {
-      "at": 22280.10000000056,
+      "at": 29672.700000000186,
       "guestId": 2,
       "from": "leaving",
       "to": "gone",
@@ -542,7 +662,7 @@
       "event": "guest_leave"
     },
     {
-      "at": 25230.10000000056,
+      "at": 32622.700000000186,
       "guestId": 3,
       "from": "staying",
       "to": "checkout",
@@ -552,7 +672,7 @@
       "event": "stay_done"
     },
     {
-      "at": 25730.10000000056,
+      "at": 33122.700000000186,
       "guestId": 3,
       "from": "checkout",
       "to": "leaving",
@@ -562,7 +682,7 @@
       "event": "settle_coin:+10"
     },
     {
-      "at": 30780.10000000056,
+      "at": 38172.700000000186,
       "guestId": 3,
       "from": "leaving",
       "to": "gone",
@@ -574,7 +694,7 @@
   ],
   "settlements": [
     {
-      "at": 17180.10000000056,
+      "at": 24572.700000000186,
       "guestId": 1,
       "to": "leaving",
       "event": "settle_coin:+10",
@@ -582,7 +702,7 @@
       "reputation": 22
     },
     {
-      "at": 17230.10000000056,
+      "at": 24622.700000000186,
       "guestId": 2,
       "to": "leaving",
       "event": "settle_coin:+10",
@@ -590,7 +710,7 @@
       "reputation": 22
     },
     {
-      "at": 25730.10000000056,
+      "at": 33122.700000000186,
       "guestId": 3,
       "to": "leaving",
       "event": "settle_coin:+10",
@@ -609,14 +729,338 @@
     "warning": "入口未连路（仅提示，不阻止建造）；会挡住客人去路",
     "status": "施工中 · lamp · 0.9s"
   },
+  "coinAfterEarn": 90,
+  "innBuild": {
+    "ok": true,
+    "reason": "",
+    "coin": 30
+  },
+  "multiRooms": [
+    {
+      "id": "init-0#r1",
+      "innPlacementId": "init-0",
+      "status": "free",
+      "blockedReason": null,
+      "door": {
+        "gx": 3,
+        "gy": 7
+      },
+      "reachable": true,
+      "pathLen": 1
+    },
+    {
+      "id": "init-0#r2",
+      "innPlacementId": "init-0",
+      "status": "free",
+      "blockedReason": null,
+      "door": {
+        "gx": 5,
+        "gy": 7
+      },
+      "reachable": true,
+      "pathLen": 1
+    },
+    {
+      "id": "p-5#r1",
+      "innPlacementId": "p-5",
+      "status": "free",
+      "blockedReason": null,
+      "door": {
+        "gx": 9,
+        "gy": 20
+      },
+      "reachable": true,
+      "pathLen": 1
+    },
+    {
+      "id": "p-5#r2",
+      "innPlacementId": "p-5",
+      "status": "free",
+      "blockedReason": null,
+      "door": {
+        "gx": 11,
+        "gy": 20
+      },
+      "reachable": true,
+      "pathLen": 1
+    }
+  ],
+  "multi": {
+    "coin": 30,
+    "reputation": 29,
+    "capacity": 4,
+    "blockedRooms": 0,
+    "inns": 2,
+    "constructingInns": 0,
+    "activeGuests": 3,
+    "rooms": [
+      {
+        "id": "init-0#r1",
+        "innPlacementId": "init-0",
+        "roomIndex": 0,
+        "door": {
+          "gx": 3,
+          "gy": 7
+        },
+        "guestId": 1,
+        "status": "occupied",
+        "blockedReason": null
+      },
+      {
+        "id": "init-0#r2",
+        "innPlacementId": "init-0",
+        "roomIndex": 1,
+        "door": {
+          "gx": 5,
+          "gy": 7
+        },
+        "guestId": 3,
+        "status": "occupied",
+        "blockedReason": null
+      },
+      {
+        "id": "p-5#r1",
+        "innPlacementId": "p-5",
+        "roomIndex": 0,
+        "door": {
+          "gx": 9,
+          "gy": 20
+        },
+        "guestId": 2,
+        "status": "reserved",
+        "blockedReason": null
+      },
+      {
+        "id": "p-5#r2",
+        "innPlacementId": "p-5",
+        "roomIndex": 1,
+        "door": {
+          "gx": 11,
+          "gy": 20
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      }
+    ],
+    "guests": [
+      {
+        "id": 1,
+        "phase": "staying",
+        "reason": "none",
+        "gx": 3,
+        "gy": 7,
+        "roomId": "init-0#r1",
+        "innPlacementId": "init-0",
+        "replans": 0,
+        "reassignCount": 0,
+        "satisfactionBase": 0.5188,
+        "stayedNight": false,
+        "stayUntil": 126698,
+        "waitUntil": null,
+        "variant": "v1"
+      },
+      {
+        "id": 2,
+        "phase": "walking",
+        "reason": "none",
+        "gx": 7,
+        "gy": 11.26,
+        "roomId": "p-5#r1",
+        "innPlacementId": "p-5",
+        "replans": 0,
+        "reassignCount": 0,
+        "satisfactionBase": 0.4875,
+        "stayedNight": false,
+        "stayUntil": null,
+        "waitUntil": null,
+        "variant": "v4"
+      },
+      {
+        "id": 3,
+        "phase": "staying",
+        "reason": "none",
+        "gx": 5,
+        "gy": 7,
+        "roomId": "init-0#r2",
+        "innPlacementId": "init-0",
+        "replans": 0,
+        "reassignCount": 0,
+        "satisfactionBase": 0.5188,
+        "stayedNight": false,
+        "stayUntil": 126698,
+        "waitUntil": null,
+        "variant": "v8"
+      }
+    ],
+    "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
+    "transitioning": false,
+    "lastEvent": "guest_checkin",
+    "wood": 181,
+    "visibleGuests": 1
+  },
+  "multiInnUsed": [
+    "init-0",
+    "p-5"
+  ],
+  "beforeReload": {
+    "coin": 60,
+    "reputation": 32,
+    "capacity": 4,
+    "blockedRooms": 0,
+    "inns": 2,
+    "constructingInns": 0,
+    "activeGuests": 0,
+    "rooms": [
+      {
+        "id": "init-0#r1",
+        "innPlacementId": "init-0",
+        "roomIndex": 0,
+        "door": {
+          "gx": 3,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "init-0#r2",
+        "innPlacementId": "init-0",
+        "roomIndex": 1,
+        "door": {
+          "gx": 5,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "p-5#r1",
+        "innPlacementId": "p-5",
+        "roomIndex": 0,
+        "door": {
+          "gx": 9,
+          "gy": 20
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "p-5#r2",
+        "innPlacementId": "p-5",
+        "roomIndex": 1,
+        "door": {
+          "gx": 11,
+          "gy": 20
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      }
+    ],
+    "guests": [],
+    "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
+    "transitioning": false,
+    "lastEvent": "guest_leave",
+    "wood": 178,
+    "visibleGuests": 0
+  },
+  "afterReload": {
+    "coin": 60,
+    "reputation": 32,
+    "capacity": 4,
+    "blockedRooms": 0,
+    "inns": 2,
+    "constructingInns": 0,
+    "activeGuests": 0,
+    "rooms": [
+      {
+        "id": "init-0#r1",
+        "innPlacementId": "init-0",
+        "roomIndex": 0,
+        "door": {
+          "gx": 3,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "init-0#r2",
+        "innPlacementId": "init-0",
+        "roomIndex": 1,
+        "door": {
+          "gx": 5,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "p-5#r1",
+        "innPlacementId": "p-5",
+        "roomIndex": 0,
+        "door": {
+          "gx": 9,
+          "gy": 20
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "p-5#r2",
+        "innPlacementId": "p-5",
+        "roomIndex": 1,
+        "door": {
+          "gx": 11,
+          "gy": 20
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      }
+    ],
+    "guests": [],
+    "period": "day",
+    "autoPeriod": false,
+    "periodEndsAt": 0,
+    "transitioning": false,
+    "lastEvent": "inn_room_open",
+    "wood": 178,
+    "visibleGuests": 0
+  },
+  "persistence": {
+    "coinBefore": 60,
+    "coinAfter": 60,
+    "repBefore": 32,
+    "repAfter": 32,
+    "guestsCleared": true,
+    "roomsFree": true,
+    "ok": true
+  },
   "save": {
     "exists": true,
+    "saveVersion": 2,
     "keys": [
+      "saveVersion",
       "resources",
+      "economy",
       "placements",
       "actors"
     ],
-    "hasInnState": false
+    "coin": 60,
+    "reputation": 32,
+    "hasGuestsOrRooms": false
   },
   "drawCalls": {
     "frames": 120,
@@ -629,11 +1073,11 @@
       "tilesTotal": 3600,
       "tilesUnlocked": 900,
       "tilesLocked": 2700,
-      "props": 90,
+      "props": 88,
       "actors": 3,
       "buildings3x3": 3,
       "buildings3x1": 0,
-      "propsInView": 80
+      "propsInView": 78
     }
   },
   "pageTitle": "pkemmo V2 · 渲染基准"

@@ -32,29 +32,40 @@ const PRIORITY: readonly string[] = [
   'guest_spawn',
 ];
 
+const BLOCKED_TEXT: Record<string, string> = {
+  door_occupied: '房门被挡住，拆掉挡路物即可恢复',
+  door_outside: '房门位置不可用',
+  door_water: '房门位置不可用',
+  door_unreachable: '客人走不到这间房',
+};
+
 export class InnHud {
   private readonly root: HTMLDivElement;
   private readonly line: HTMLDivElement;
+  private readonly sub: HTMLDivElement;
   private readonly toast: HTMLDivElement;
   private lastLine = '';
+  private lastSub = '';
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(host: HTMLElement) {
     this.root = document.createElement('div');
     this.root.className = 'inn-hud';
-    this.root.innerHTML = '<div class="inn-line"></div><div class="inn-toast"></div>';
+    this.root.innerHTML =
+      '<div class="inn-line"></div><div class="inn-sub"></div><div class="inn-toast"></div>';
     host.appendChild(this.root);
     this.line = this.root.querySelector('.inn-line') as HTMLDivElement;
+    this.sub = this.root.querySelector('.inn-sub') as HTMLDivElement;
     this.toast = this.root.querySelector('.inn-toast') as HTMLDivElement;
-    this.setLine('铜钱 0 · 口碑 20 · 客房 0/0 · 客 0');
+    this.setLine('铜钱 0 · 口碑 20 · 未营业');
+    this.setSub('先建一栋客栈');
   }
 
+  /** §5.6：内部状态翻译成玩家文案；blocked 不得裸奔，也不得说成客满 */
   update(state: InnState): void {
-    const free = state.rooms.filter((r) => r.status === 'free').length;
-    const sleep = state.rooms.filter((r) => r.status === 'occupied').length;
-    this.setLine(
-      `铜钱 ${state.coin} · 口碑 ${state.reputation} · 客房 ${free}/${state.capacity}${sleep > 0 ? `（住 ${sleep}）` : ''} · 客 ${state.activeGuests}`,
-    );
+    const summary = roomSummaryText(state);
+    this.setLine(summary.line);
+    this.setSub(summary.sub);
   }
 
   /** 事件串可带 `:detail`，例如 settle_coin:+10 */
@@ -87,6 +98,12 @@ export class InnHud {
     this.line.textContent = text;
   }
 
+  private setSub(text: string): void {
+    if (text === this.lastSub) return;
+    this.lastSub = text;
+    this.sub.textContent = text;
+  }
+
   private showToast(text: string): void {
     this.toast.textContent = text;
     this.toast.classList.add('on');
@@ -96,4 +113,40 @@ export class InnHud {
       this.hideTimer = null;
     }, 1800);
   }
+}
+
+/**
+ * §5.6 客房汇总文案（纯函数，供 HUD 与 I9 单测共用）。
+ * 「客满」只在可售 > 0 且空房 = 0 时出现；blocked 单列「不可用」，不并进分母。
+ */
+export function roomSummaryText(state: InnState): { line: string; sub: string } {
+  const free = state.rooms.filter((r) => r.status === 'free').length;
+  const reserved = state.rooms.filter((r) => r.status === 'reserved').length;
+  const occupied = state.rooms.filter((r) => r.status === 'occupied').length;
+  const blocked = state.rooms.filter((r) => r.status === 'blocked');
+  const parts = [
+    `铜钱 ${state.coin}`,
+    `口碑 ${state.reputation}`,
+    `客房 ${state.capacity} 间可售`,
+    `在住 ${occupied}`,
+  ];
+  if (reserved > 0) parts.push(`已预订 ${reserved}`);
+  parts.push(`空房 ${free}`);
+  parts.push(`不可用 ${blocked.length}`);
+  if (state.activeGuests > 0) parts.push(`客 ${state.activeGuests}`);
+
+  let sub: string;
+  if (state.inns === 0) {
+    sub = state.constructingInns > 0 ? '准备中 · 施工完成后开放' : '未营业 · 先建一栋客栈';
+  } else if (state.capacity === 0) {
+    sub = state.constructingInns > 0 ? '准备中 · 施工完成后开放' : '今日无房';
+  } else if (free === 0) {
+    sub = '客满 · 客人等候中';
+  } else if (blocked.length > 0) {
+    const reason = blocked[0].blockedReason ?? '';
+    sub = `不可用：${BLOCKED_TEXT[reason] ?? '这间房暂时住不了'}`;
+  } else {
+    sub = '住一晚：入夜后留宿，晨间退房';
+  }
+  return { line: parts.join(' · '), sub };
 }
