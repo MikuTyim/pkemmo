@@ -1,6 +1,6 @@
 {
-  "pack": "qishou-art-pack-v2",
-  "version": 2,
+  "pack": "qishou-art-pack-v2.1",
+  "version": 2.1,
   "status": "style-validation",
   "date": "2026-12-18",
   "spec": "../A-06-STYLE-GUIDE.md",
@@ -43,9 +43,9 @@
           "name": "幼体",
           "lv": "Lv 1–4",
           "heightPx": 450,
-          "headHeightPx": 247,
-          "headBodyRatio": 1.82,
-          "headHeightRatio": 0.549,
+          "headHeightPx": 199.7,
+          "headBodyRatio": 2.25,
+          "headHeightRatio": 0.444,
           "sprite": "actor/bud/s1/actor-bud-s1-body@2x.png",
           "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base@2x.png",
           "faceDir": "actor/bud/s1/face",
@@ -77,9 +77,9 @@
           "name": "成长体",
           "lv": "Lv 5–9",
           "heightPx": 516,
-          "headHeightPx": 198,
-          "headBodyRatio": 2.61,
-          "headHeightRatio": 0.384,
+          "headHeightPx": 207.1,
+          "headBodyRatio": 2.49,
+          "headHeightRatio": 0.401,
           "sprite": "actor/bud/s2/actor-bud-s2-body@2x.png",
           "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base@2x.png",
           "faceDir": "actor/bud/s2/face",
@@ -111,9 +111,9 @@
           "name": "成熟体",
           "lv": "Lv 10",
           "heightPx": 580,
-          "headHeightPx": 138,
-          "headBodyRatio": 4.2,
-          "headHeightRatio": 0.238,
+          "headHeightPx": 215.5,
+          "headBodyRatio": 2.69,
+          "headHeightRatio": 0.372,
           "sprite": "actor/bud/s3/actor-bud-s3-body@2x.png",
           "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base@2x.png",
           "faceDir": "actor/bud/s3/face",
@@ -190,9 +190,9 @@
           "name": "幼体",
           "lv": "Lv 1–4",
           "heightPx": 450,
-          "headHeightPx": 181,
-          "headBodyRatio": 2.49,
-          "headHeightRatio": 0.402,
+          "headHeightPx": 201.1,
+          "headBodyRatio": 2.24,
+          "headHeightRatio": 0.447,
           "sprite": "actor/crystal/s1/actor-crystal-s1-body@2x.png",
           "bodyBase": "actor/crystal/s1/body/actor-crystal-s1-body-base@2x.png",
           "faceDir": "actor/crystal/s1/face",
@@ -224,9 +224,9 @@
           "name": "成长体",
           "lv": "Lv 5–9",
           "heightPx": 516,
-          "headHeightPx": 124,
-          "headBodyRatio": 4.16,
-          "headHeightRatio": 0.24,
+          "headHeightPx": 206.9,
+          "headBodyRatio": 2.49,
+          "headHeightRatio": 0.401,
           "sprite": "actor/crystal/s2/actor-crystal-s2-body@2x.png",
           "bodyBase": "actor/crystal/s2/body/actor-crystal-s2-body-base@2x.png",
           "faceDir": "actor/crystal/s2/face",
@@ -258,9 +258,9 @@
           "name": "成熟体",
           "lv": "Lv 10",
           "heightPx": 580,
-          "headHeightPx": 148,
-          "headBodyRatio": 3.92,
-          "headHeightRatio": 0.255,
+          "headHeightPx": 215.3,
+          "headBodyRatio": 2.69,
+          "headHeightRatio": 0.371,
           "sprite": "actor/crystal/s3/actor-crystal-s3-body@2x.png",
           "bodyBase": "actor/crystal/s3/body/actor-crystal-s3-body-base@2x.png",
           "faceDir": "actor/crystal/s3/face",
@@ -337,9 +337,9 @@
           "name": "幼体",
           "lv": "Lv 1–4",
           "heightPx": 450,
-          "headHeightPx": 194,
-          "headBodyRatio": 2.32,
-          "headHeightRatio": 0.431,
+          "headHeightPx": 200.5,
+          "headBodyRatio": 2.24,
+          "headHeightRatio": 0.446,
           "sprite": "actor/tide/s1/actor-tide-s1-body@2x.png",
           "bodyBase": "actor/tide/s1/body/actor-tide-s1-body-base@2x.png",
           "faceDir": "actor/tide/s1/face",
@@ -371,9 +371,9 @@
           "name": "成长体",
           "lv": "Lv 5–9",
           "heightPx": 516,
-          "headHeightPx": 154,
-          "headBodyRatio": 3.35,
-          "headHeightRatio": 0.298,
+          "headHeightPx": 207.4,
+          "headBodyRatio": 2.49,
+          "headHeightRatio": 0.402,
           "sprite": "actor/tide/s2/actor-tide-s2-body@2x.png",
           "bodyBase": "actor/tide/s2/body/actor-tide-s2-body-base@2x.png",
           "faceDir": "actor/tide/s2/face",
@@ -405,9 +405,9 @@
           "name": "成熟体",
           "lv": "Lv 10",
           "heightPx": 580,
-          "headHeightPx": 140,
-          "headBodyRatio": 4.14,
-          "headHeightRatio": 0.241,
+          "headHeightPx": 215.6,
+          "headBodyRatio": 2.69,
+          "headHeightRatio": 0.372,
           "sprite": "actor/tide/s3/actor-tide-s3-body@2x.png",
           "bodyBase": "actor/tide/s3/body/actor-tide-s3-body-base@2x.png",
           "faceDir": "actor/tide/s3/face",
@@ -500,7 +500,7 @@
     }
   },
   "measurement": {
-    "method": "头部高度 = 颅顶到下颌的可见皮肤高度；头身比 = 展示高度 / 头部高度",
+    "method": "头部高度 = 颅顶到下颌的可见皮肤高度；头身比 = 展示高度 / 头部高度；数值由 /tmp/proportion.py 实测",
     "target": {
       "s1": [
         2.2,
@@ -515,7 +515,25 @@
         2.75
       ]
     },
-    "deviation": "s2/s3 由 AI 生成稿实测 3.0–4.3 头身，比规范更写实；量产重绘按 A-06 §2.2 校正"
+    "normalized": true,
+    "before": {
+      "bud": [
+        1.82,
+        2.61,
+        4.2
+      ],
+      "crystal": [
+        2.49,
+        4.16,
+        3.92
+      ],
+      "tide": [
+        2.32,
+        3.35,
+        4.14
+      ]
+    },
+    "deviation": "已由 1.82–4.20 归一到 2.24–2.69，全部落在规范区间；做法为头部椭圆衰减平滑缩放 + 按展示高度重采样，未切图"
   },
   "assets": {
     "count": {
@@ -527,6 +545,7 @@
     }
   },
   "notes": [
+    "v2.1：三族九阶段头身比归一到规范（s1 2.25 / s2 2.50 / s3 2.70），原始 AI 稿在 git 历史可追溯；总览图右侧标尺为头高。",
     "v2 相对 v1：面部改为可拆的眉/眼/嘴分层（含半睑/闭眼），九阶段统一同一套面部系统；新增晶簇/潮涌两族与三族九阶段总览。",
     "body-raw@2x.png 是 AI 原始稿（含旧五官），仅作溯源；body-base 为擦除旧五官后的无脸基底，立绘 body@2x 由 base + calm 面部层合成。",
     "puppet.ts 不存在：13 层顺序以 puppet-layers.json 为准，与 v2 的 19 层 rig 不同，映射表已给出。",
