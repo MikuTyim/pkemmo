@@ -3,6 +3,7 @@ import { Camera, DEFAULT_ZOOM, OVERVIEW_THRESHOLD, OVERVIEW_ZOOM } from './core/
 import {
   BUILDING_VARIANTS,
   FrameBuilder,
+  type ActorData,
   type GhostItem,
   type PropData,
   type SceneData,
@@ -16,6 +17,18 @@ import {
 } from './core/costume.ts';
 import { createBuildScene, moveActorFree } from './core/buildScene.ts';
 import {
+  InnSession,
+  type InnParams,
+  type InnState,
+  type InnTickResult,
+  type InnTransitionRecord,
+  type InnWorldProp,
+  type InnWorldView,
+} from './core/innLoop.ts';
+import { ActorAnimator } from './core/rig.ts';
+import { ACTOR_SCALE } from './core/actorGeometry.ts';
+import { LIMITS } from './core/limits.ts';
+import {
   BuildSession,
   type BuildSnapshot,
   type Placement,
@@ -23,7 +36,7 @@ import {
 } from './core/buildState.ts';
 import type { AssetPack } from './core/buildManifest.ts';
 import { loadBuildManifestAssets, missingAssetKeys } from './core/buildManifest.ts';
-import { worldToTile } from './core/iso.ts';
+import { worldToTile, GRID_SIZE, UNLOCKED_SIZE, tileDepth } from './core/iso.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
 import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
 import { LayerFade, type LayerFadeDebug } from './core/layers.ts';
@@ -53,6 +66,7 @@ import { resultsToCsv } from './bench/format.ts';
 import { Hud, type LiveStats } from './ui/hud.ts';
 import { SceneUi } from './ui/sceneUi.ts';
 import { BuildPanel } from './ui/buildPanel.ts';
+import { InnHud } from './ui/innHud.ts';
 import type { TextBlock } from './ui/textLayer.ts';
 
 /** 模块求值即视为「导航开始」之后的第一刻，用于统计首屏可交互时间 */
@@ -71,6 +85,10 @@ class BenchApp implements BenchHost {
   private readonly scene: SceneData;
   private readonly builder: FrameBuilder;
   private readonly build: BuildSession;
+  private readonly inn: InnSession;
+  private readonly innHud: InnHud;
+  private readonly guestActors = new Map<number, ActorData>();
+  private innManual = false;
   private atlas: SpriteAtlas | null = null;
   private costume: CostumeAtlas | null = null;
   private sky: SkySet | null = null;
@@ -123,7 +141,18 @@ class BenchApp implements BenchHost {
       initialProps: bs.scene.props,
       water: bs.water,
       road: bs.road,
+      routeGuard: { wouldBlock: (cells, defId) => this.inn?.wouldBlock(cells, defId) ?? false },
     });
+    this.inn = new InnSession({
+      world: this.innWorld(),
+      now: performance.now(),
+      seed: 20261218,
+      wood: {
+        get: () => this.build.resourceState.wood,
+        take: (n) => this.build.takeWood(n),
+      },
+    });
+    this.innHud = new InnHud(hudRoot);
     this.builder = new FrameBuilder(this.scene);
     this.sceneUi = new SceneUi(hudRoot, {
       onBuildEntry: () => this.requestBuild(),
@@ -257,6 +286,8 @@ class BenchApp implements BenchHost {
 
   setTimeOfDay(tod: TimeOfDay): void {
     const now = performance.now();
+    // G-01：450ms 过渡开始即关闭到店；到期事件在 enterPeriod 统一处理
+    this.inn.beginTransition();
     this.time = {
       from: this.time.to,
       to: tod,
@@ -280,6 +311,8 @@ class BenchApp implements BenchHost {
   /** 基准用：立即切到目标态并强制出一帧，返回耗时（含一帧渲染） */
   switchTimeOfDay(tod: TimeOfDay): number {
     const t0 = performance.now();
+    this.inn.beginTransition();
+    this.inn.enterPeriod(tod, t0);
     this.time = { from: this.time.to, to: tod, mix: 1, startedAt: t0, durationMs: 0 };
     this.renderOnce(t0);
     this.hud.setTimeOfDay(tod);
@@ -384,6 +417,8 @@ class BenchApp implements BenchHost {
         this.saveBuild();
         this.syncBuildScene();
       }
+      // G-01：经营循环按绝对时间推进；先同步世界，再推进客人，最后到店刷新
+      this.pumpInn(clock);
       const t0 = performance.now();
       this.renderOnce(now);
       this.lastRenderMs = performance.now() - t0;
@@ -399,6 +434,8 @@ class BenchApp implements BenchHost {
     if (this.time.mix >= 1) {
       this.time.from = this.time.to;
       this.time.mix = 1;
+      // 过渡结束：应用排队事件，再按新时段规则放行到店
+      this.inn.enterPeriod(this.time.to, now);
     }
   }
 
@@ -506,7 +543,96 @@ class BenchApp implements BenchHost {
     this.builder.setGhost(this.build.ghostItems());
     if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
     this.updateLabels();
-    if (render) this.renderOnce(performance.now());
+    // G-01 §9.2.5：confirm/undo 改动客栈后，同一帧同步房间并处理客人
+    const now = performance.now();
+    this.inn.syncWorld(this.innWorld(), now);
+    const events = this.inn.drainEvents();
+    if (events.length > 0) this.innHud.flash(events);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+    if (render) this.renderOnce(now);
+  }
+
+  /** G-01 世界视图：初始演示建筑 + 建造/景致，经营侧只读 */
+  private innWorld(): InnWorldView {
+    const props: InnWorldProp[] = [];
+    this.build.initialProps.forEach((p, i) => {
+      props.push({
+        id: `init-${p.id}`,
+        defId: defIdFromSprite(p.sprite),
+        kind: p.kind === 'decor' ? 'decor' : p.kind === 'infra' ? 'infra' : 'building',
+        fx: p.fx,
+        fy: p.fy,
+        fw: p.fw,
+        fh: p.fh,
+        done: true,
+        seq: -1000 + i,
+      });
+    });
+    for (const p of this.build.placementsState) {
+      props.push({
+        id: p.id,
+        defId: p.defId,
+        kind: p.kind,
+        fx: p.fx,
+        fy: p.fy,
+        fw: p.fw,
+        fh: p.fh,
+        done: p.state === 'done',
+        seq: p.seq,
+      });
+    }
+    return {
+      grid: GRID_SIZE,
+      unlocked: UNLOCKED_SIZE,
+      water: this.build.water,
+      props,
+      environmentE: this.build.environment.e,
+    };
+  }
+
+  private pumpInn(now: number): void {
+    if (this.innManual) return;
+    const woodBefore = this.build.resourceState.wood;
+    const r = this.inn.tick(now, this.innWorld());
+    // 经营木耗走建造资源：变了就落一次存档，刷新后木料口径不倒退
+    if (this.build.resourceState.wood !== woodBefore) this.saveBuild();
+    if (r.events.length > 0) this.innHud.flash(r.events);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+  }
+
+  /** 可见客人 → 渲染用 ActorData；staying 不在列表，居民让位交给 FrameBuilder */
+  private syncGuestActors(): void {
+    const visible = this.inn.visibleGuests();
+    const live = new Set<number>();
+    const list: ActorData[] = [];
+    for (const g of visible) {
+      if (list.length >= LIMITS.maxOnscreenActors) break;
+      live.add(g.id);
+      let a = this.guestActors.get(g.id);
+      if (!a) {
+        a = {
+          id: 1000 + g.id,
+          gx: g.gx,
+          gy: g.gy,
+          seed: g.seed,
+          scale: ACTOR_SCALE,
+          animator: new ActorAnimator(g.seed, 0),
+          depth: tileDepth(g.gx, g.gy) + 2,
+          costumeVariant: g.variant,
+        };
+        this.guestActors.set(g.id, a);
+      }
+      a.gx = g.gx;
+      a.gy = g.gy;
+      a.depth = tileDepth(g.gx, g.gy) + 2;
+      list.push(a);
+    }
+    for (const id of [...this.guestActors.keys()]) {
+      if (!live.has(id)) this.guestActors.delete(id);
+    }
+    this.builder.setGuestActors(list);
   }
 
   private updateGhostFromScreen(sx: number, sy: number): void {
@@ -803,6 +929,66 @@ class BenchApp implements BenchHost {
     return n;
   }
 
+  /* ------------------------------------------------------- G-01 经营 API */
+
+  innState(): InnState {
+    return this.inn.state();
+  }
+
+  /** 显式时间推进（浏览器验收）：首次传参会暂停 rAF 自动推进，避免时钟打架 */
+  innTick(nowMs?: number): InnTickResult {
+    const now = nowMs ?? performance.now();
+    if (nowMs !== undefined) this.innManual = true;
+    const woodBefore = this.build.resourceState.wood;
+    const r = this.inn.tick(now, this.innWorld());
+    if (this.build.resourceState.wood !== woodBefore) this.saveBuild();
+    if (r.events.length > 0) this.innHud.flash(r.events);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+    return r;
+  }
+
+  innSpawn(seed?: number): number {
+    const now = performance.now();
+    const id = this.inn.spawn(now, seed, true);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+    return id;
+  }
+
+  innSetParams(patch: Partial<InnParams>): void {
+    this.inn.setParams(patch);
+    this.innHud.update(this.inn.state());
+  }
+
+  innReset(): void {
+    const now = performance.now();
+    this.inn.reset(now, this.innWorld());
+    this.innManual = false;
+    this.guestActors.clear();
+    this.builder.setGuestActors([]);
+    this.innHud.update(this.inn.state());
+  }
+
+  innTrace(): readonly InnTransitionRecord[] {
+    return this.inn.trace();
+  }
+
+  /** 同屏全身角色预算：客人优先、居民按 id 升序让位 */
+  innBudget(): { guests: number; residentsVisible: number; total: number } {
+    const guests = Math.min(LIMITS.maxOnscreenActors, this.inn.visibleGuests().length);
+    const residentsVisible = Math.max(0, LIMITS.maxOnscreenActors - guests);
+    return { guests, residentsVisible, total: guests + residentsVisible };
+  }
+
+  innRender(): { guests: number; emitted: number; items: number } {
+    return {
+      guests: this.guestActors.size,
+      emitted: this.builder.lastGuestEmitted,
+      items: this.lastFrameItems,
+    };
+  }
+
   private saveBuild(): void {
     try {
       const snap = this.build.snapshot();
@@ -1072,6 +1258,12 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** 初始演示建筑只有精灵名：build-<id>-nw / build-<id>-ne → defId */
+function defIdFromSprite(sprite: string): string {
+  const m = /^build-(.+)-(?:nw|ne)$/.exec(sprite);
+  return m ? m[1] : '';
+}
+
 function round4(n: number): number {
   return Math.round(n * 10000) / 10000;
 }
@@ -1206,6 +1398,14 @@ interface V2Api {
   decorShowcase(): number;
   setDecorGroupVisible(visible: boolean): void;
   decorState(): DecorGroupSnapshot;
+  innState(): InnState;
+  innTick(nowMs?: number): InnTickResult;
+  innSpawn(seed?: number): number;
+  innSetParams(patch: Partial<InnParams>): void;
+  innReset(): void;
+  innTrace(): readonly InnTransitionRecord[];
+  innBudget(): { guests: number; residentsVisible: number; total: number };
+  innRender(): { guests: number; emitted: number; items: number };
   diagnostics(): {
     fps: number;
     buildMs: number;
@@ -1314,6 +1514,14 @@ async function main(): Promise<void> {
     decorShowcase: () => app!.decorShowcase(),
     setDecorGroupVisible: (visible) => app!.setDecorGroupVisible(visible),
     decorState: () => app!.decorState(),
+    innState: () => app!.innState(),
+    innTick: (nowMs) => app!.innTick(nowMs),
+    innSpawn: (seed) => app!.innSpawn(seed),
+    innSetParams: (patch) => app!.innSetParams(patch),
+    innReset: () => app!.innReset(),
+    innTrace: () => app!.innTrace(),
+    innBudget: () => app!.innBudget(),
+    innRender: () => app!.innRender(),
     diagnostics: () => ({
       fps: app!.fpsValue,
       buildMs: app!.buildMs,

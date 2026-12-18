@@ -765,3 +765,46 @@ td.fail {
   background: rgba(201, 162, 39, 0.3);
   color: #fff8e4;
 }
+
+/* ---------------------------------------------------------------- G-01 经营 HUD */
+
+.inn-hud {
+  position: absolute;
+  top: 62px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.inn-line {
+  padding: 4px 9px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 12, 11, 0.62);
+  color: rgba(242, 237, 228, 0.9);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.inn-toast {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(201, 162, 39, 0.18);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: #f6e7b8;
+  font-size: 10px;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.inn-toast.on {
+  opacity: 1;
+  transform: translateY(0);
+}

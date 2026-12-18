@@ -71,7 +71,7 @@ export interface Placement {
 }
 
 export interface CheckItem {
-  id: 'bounds' | 'overlap' | 'water' | 'bridge' | 'entrance' | 'materials';
+  id: 'bounds' | 'overlap' | 'water' | 'bridge' | 'entrance' | 'materials' | 'route';
   ok: boolean;
   /** 阻断原因；ok=true 时为空 */
   reason: string;
@@ -138,6 +138,15 @@ export interface BuildOptions {
   packs?: readonly AssetPack[];
   resources?: BuildResources;
   now?: number;
+  /**
+   * G-01 §4.2 建造提示：幽灵落位是否会挡住客人去路。
+   * 只追加警告，不新增阻断级校验（C-03 校验顺序不变）。
+   */
+  routeGuard?: RouteGuard;
+}
+
+export interface RouteGuard {
+  wouldBlock(cells: ReadonlyArray<{ gx: number; gy: number }>, defId: string): boolean;
 }
 
 interface DecorScore {
@@ -188,11 +197,13 @@ export class BuildSession {
   private env: EnvironmentScore = { ya: 0, qu: 0, feng: 0, e: 0 };
   private lastPlaceMs = 0;
   private lastMessage = '';
+  private readonly routeGuard: RouteGuard | null;
 
   constructor(opts: BuildOptions) {
     this.initialProps = opts.initialProps;
     this.water = opts.water;
     this.road = opts.road;
+    this.routeGuard = opts.routeGuard ?? null;
     this.packs = [...(opts.packs ?? ['A-02'])];
     this.resources = { ...(opts.resources ?? DEFAULT_RESOURCES) };
     for (const p of opts.initialProps) this.markOccupied(p.fx, p.fy, p.fw, p.fh, `init-${p.id}`);
@@ -228,6 +239,14 @@ export class BuildSession {
 
   get message(): string {
     return this.lastMessage;
+  }
+
+  /** G-01 经营木耗：从建造资源扣除，返回实际扣除量；不改其它字段 */
+  takeWood(amount: number): number {
+    const want = Math.max(0, Math.floor(amount));
+    const taken = Math.min(this.resources.wood, want);
+    this.resources.wood -= taken;
+    return taken;
   }
 
   get catalog(): readonly BuildDef[] {
@@ -780,7 +799,11 @@ export class BuildSession {
     });
 
     const failedAt = checks.findIndex((c) => !c.ok);
-    const warning = checks.find((c) => c.warning)?.reason ?? null;
+    // G-01：路线警告只在不阻断时追加，排在校验顺序之后，不改变 failedAt
+    if (failedAt === -1 && this.routeGuard?.wouldBlock(cells, def.id)) {
+      checks.push({ id: 'route', ok: true, warning: true, reason: '会挡住客人去路' });
+    }
+    const warning = joinWarnings(checks);
     return {
       ok: failedAt === -1,
       checks,
@@ -819,11 +842,14 @@ export class BuildSession {
       },
     ];
     const failedAt = checks.findIndex((c) => !c.ok);
+    if (failedAt === -1 && this.routeGuard?.wouldBlock(cells, def.id)) {
+      checks.push({ id: 'route', ok: true, warning: true, reason: '会挡住客人去路' });
+    }
     return {
       ok: failedAt === -1,
       checks,
       reason: failedAt === -1 ? '' : checks[failedAt].reason,
-      warning: null,
+      warning: joinWarnings(checks),
       needsConfirm: failedAt === -1 && this.resources.rare < def.cost.rare,
       failedAt,
       cells,
@@ -969,6 +995,15 @@ function arrowRotation(side: BuildDef['entrance']): number {
   if (side === 'east') return -Math.PI / 2;
   if (side === 'west') return Math.PI / 2;
   return 0;
+}
+
+/** 多条只提示不阻断的警告合并成一行（去重、保持校验顺序） */
+function joinWarnings(checks: readonly CheckItem[]): string | null {
+  const out: string[] = [];
+  for (const c of checks) {
+    if (c.warning && !out.includes(c.reason)) out.push(c.reason);
+  }
+  return out.length > 0 ? out.join('；') : null;
 }
 
 function round3(n: number): number {
