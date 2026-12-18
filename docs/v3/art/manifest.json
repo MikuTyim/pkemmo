@@ -1,7 +1,7 @@
 {
  "pack": "qishou-art-pack-v3",
  "version": 3.0,
- "status": "wear-six-slot",
+ "status": "wear-six-slot+outfits-24",
  "date": "2026-12-18",
  "spec": "../A-06-STYLE-GUIDE.md",
  "layersContract": "puppet-layers.json",
@@ -4207,7 +4207,9 @@
    "chime": "preview/batch3-wear-contrast-chime.png",
    "gloomcap": "preview/batch3-wear-contrast-gloomcap.png"
   },
-  "batch3Issues": "docs/v3/BATCH-3-PLAN.md"
+  "batch3Issues": "docs/v3/BATCH-3-PLAN.md",
+  "outfitsContrast": "preview/outfits-24-contrast.png",
+  "outfitsThumbs": "preview/outfits-thumbnails.png"
  },
  "measurement": {
   "method": "头部高度 = 颅顶到下颌的可见皮肤高度；头身比 = 展示高度 / 头部高度；数值由 /tmp/proportion.py 实测",
@@ -4252,7 +4254,9 @@
    "faceLayers": 340,
    "idleFrames": 180,
    "patternTiles": 3,
-   "actionFrames": 18
+   "actionFrames": 18,
+   "outfitPieces": 72,
+   "outfitThumbs": 24
   }
  },
  "notes": [
@@ -23199,5 +23203,2733 @@
     }
    ]
   }
+ },
+ "outfits": {
+  "contract": "outfit-pieces",
+  "version": 1,
+  "status": "delivered",
+  "date": "2026-12-18",
+  "source": "P-06 §4 部位装扮目录（24 件，名称/槽位/价格逐条对齐，未改名未重编号）",
+  "sourceDoc": "P-06-shop-economy.md",
+  "rule": "每件一个独立件层，不再靠槽位底色/染色区分；仍走六槽位契约、13 层层序、512×640 帧、脚底 (256,600)。件层按 3 个体型组（s1 幼体 / s2 成长体 / s3 成熟体）各出一张，不按 30 种逐只重画；同件在三组上都做了不露洞、不穿模校验。",
+  "bodyGroups": {
+   "s1": "幼体组",
+   "s2": "成长体组",
+   "s3": "成熟体组"
+  },
+  "frame": {
+   "logical": {
+    "w": 256,
+    "h": 320
+   },
+   "export": {
+    "w": 512,
+    "h": 640
+   },
+   "scale": 2
+  },
+  "anchor": {
+   "x": 256,
+   "y": 600
+  },
+  "slotAnchor": {
+   "head": {
+    "x": 256,
+    "y": 60
+   },
+   "body": {
+    "x": 256,
+    "y": 320
+   },
+   "hand": {
+    "x": 408,
+    "y": 392
+   },
+   "foot": {
+    "x": 256,
+    "y": 600
+   },
+   "back": {
+    "x": 256,
+    "y": 344
+   },
+   "acc": {
+    "x": 256,
+    "y": 344
+   }
+  },
+  "summary": {
+   "count": 24,
+   "priceSum": 1910,
+   "priceMin": 40,
+   "priceMax": 120,
+   "avgPrice": 79.6,
+   "freeCount": 6,
+   "freeIds": [
+    "DR-03",
+    "DR-05",
+    "DR-07",
+    "DR-12",
+    "DR-19",
+    "DR-24"
+   ],
+   "freeSum": 600,
+   "paidCount": 18,
+   "paidSum": 1310
+  },
+  "gate": {
+   "frame": "512×640，box 全在帧内",
+   "anchor": "脚底 (256,600)",
+   "holes": "件层内部空洞 0（袖口为开口，不计洞）",
+   "cover": "整身衣 DR-06/07/08/09 前身中线 50% 区覆盖 ≥0.96（30 种逐只实测）",
+   "fit": "三体型组各一张件层，无需逐只重画"
+  },
+  "previews": {
+   "contrast": "preview/outfits-24-contrast.png",
+   "thumbs": "preview/outfits-thumbnails.png",
+   "thumbDir": "outfits/thumbs/"
+  },
+  "items": [
+   {
+    "id": "DR-01",
+    "name": "芽冠发卡",
+    "slot": "head",
+    "layer": "wear_head",
+    "z": 10,
+    "price": 60,
+    "conditionFree": null,
+    "desc": "两片小芽，戴上去像刚冒头。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr01.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr01/outfit-dr01-s1@2x.png",
+      "size": [
+       91,
+       100
+      ],
+      "box": [
+       135,
+       141,
+       226,
+       241
+      ],
+      "pivot": {
+       "x": 177.3,
+       "y": 200.0
+      },
+      "pivotLocal": {
+       "x": 42.3,
+       "y": 59.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s2": {
+      "file": "outfits/dr01/outfit-dr01-s2@2x.png",
+      "size": [
+       98,
+       106
+      ],
+      "box": [
+       111,
+       121,
+       209,
+       227
+      ],
+      "pivot": {
+       "x": 156.8,
+       "y": 183.6
+      },
+      "pivotLocal": {
+       "x": 45.8,
+       "y": 62.6
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s3": {
+      "file": "outfits/dr01/outfit-dr01-s3@2x.png",
+      "size": [
+       105,
+       114
+      ],
+      "box": [
+       108,
+       0,
+       213,
+       114
+      ],
+      "pivot": {
+       "x": 156.8,
+       "y": 67.3
+      },
+      "pivotLocal": {
+       "x": 48.8,
+       "y": 67.3
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0.009
+    }
+   },
+   {
+    "id": "DR-02",
+    "name": "绒耳罩",
+    "slot": "head",
+    "layer": "wear_head",
+    "z": 10,
+    "price": 80,
+    "conditionFree": null,
+    "desc": "把耳朵整个包住，只露一点。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr02.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr02/outfit-dr02-s1@2x.png",
+      "size": [
+       387,
+       169
+      ],
+      "box": [
+       63,
+       134,
+       450,
+       303
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 214
+      },
+      "pivotLocal": {
+       "x": 193,
+       "y": 80
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s2": {
+      "file": "outfits/dr02/outfit-dr02-s2@2x.png",
+      "size": [
+       460,
+       222
+      ],
+      "box": [
+       26,
+       67,
+       486,
+       289
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 154
+      },
+      "pivotLocal": {
+       "x": 230,
+       "y": 87
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s3": {
+      "file": "outfits/dr02/outfit-dr02-s3@2x.png",
+      "size": [
+       468,
+       177
+      ],
+      "box": [
+       22,
+       0,
+       490,
+       177
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 64
+      },
+      "pivotLocal": {
+       "x": 234,
+       "y": 64
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-03",
+    "name": "星屑额饰",
+    "slot": "head",
+    "layer": "wear_head",
+    "z": 10,
+    "price": 100,
+    "conditionFree": "图鉴·契兽 3/3",
+    "desc": "碎星落在额前，走路时轻轻晃。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr03.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr03/outfit-dr03-s1@2x.png",
+      "size": [
+       169,
+       58
+      ],
+      "box": [
+       171,
+       191,
+       340,
+       249
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 218
+      },
+      "pivotLocal": {
+       "x": 85,
+       "y": 27
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s2": {
+      "file": "outfits/dr03/outfit-dr03-s2@2x.png",
+      "size": [
+       210,
+       65
+      ],
+      "box": [
+       150,
+       169,
+       360,
+       234
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 201
+      },
+      "pivotLocal": {
+       "x": 106,
+       "y": 32
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s3": {
+      "file": "outfits/dr03/outfit-dr03-s3@2x.png",
+      "size": [
+       210,
+       69
+      ],
+      "box": [
+       150,
+       50,
+       360,
+       119
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 84
+      },
+      "pivotLocal": {
+       "x": 106,
+       "y": 34
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0.049
+    }
+   },
+   {
+    "id": "DR-04",
+    "name": "小笠帽",
+    "slot": "head",
+    "layer": "wear_head",
+    "z": 10,
+    "price": 110,
+    "conditionFree": null,
+    "desc": "遮一点太阳，也遮一点害羞。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr04.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr04/outfit-dr04-s1@2x.png",
+      "size": [
+       324,
+       130
+      ],
+      "box": [
+       94,
+       104,
+       418,
+       234
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 192
+      },
+      "pivotLocal": {
+       "x": 162,
+       "y": 88
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s2": {
+      "file": "outfits/dr04/outfit-dr04-s2@2x.png",
+      "size": [
+       404,
+       139
+      ],
+      "box": [
+       54,
+       81,
+       458,
+       220
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 175
+      },
+      "pivotLocal": {
+       "x": 202,
+       "y": 94
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s3": {
+      "file": "outfits/dr04/outfit-dr04-s3@2x.png",
+      "size": [
+       404,
+       106
+      ],
+      "box": [
+       54,
+       0,
+       458,
+       106
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 58
+      },
+      "pivotLocal": {
+       "x": 202,
+       "y": 58
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0.014
+    }
+   },
+   {
+    "id": "DR-05",
+    "name": "月牙发梳",
+    "slot": "head",
+    "layer": "wear_head",
+    "z": 10,
+    "price": 120,
+    "conditionFree": "访客朋友 ×2",
+    "desc": "把额前的毛梳到一边。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr05.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr05/outfit-dr05-s1@2x.png",
+      "size": [
+       112,
+       118
+      ],
+      "box": [
+       285,
+       147,
+       397,
+       265
+      ],
+      "pivot": {
+       "x": 321.4,
+       "y": 236.0
+      },
+      "pivotLocal": {
+       "x": 36.4,
+       "y": 89.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s2": {
+      "file": "outfits/dr05/outfit-dr05-s2@2x.png",
+      "size": [
+       120,
+       127
+      ],
+      "box": [
+       305,
+       126,
+       425,
+       253
+      ],
+      "pivot": {
+       "x": 343.1,
+       "y": 221.4
+      },
+      "pivotLocal": {
+       "x": 38.1,
+       "y": 95.4
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     },
+     "s3": {
+      "file": "outfits/dr05/outfit-dr05-s3@2x.png",
+      "size": [
+       127,
+       135
+      ],
+      "box": [
+       301,
+       5,
+       428,
+       140
+      ],
+      "pivot": {
+       "x": 341.0,
+       "y": 106.8
+      },
+      "pivotLocal": {
+       "x": 40.0,
+       "y": 101.8
+      },
+      "anchor": {
+       "x": 256,
+       "y": 60
+      },
+      "slot": "head",
+      "layer": "wear_head",
+      "z": 10
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0.007
+    }
+   },
+   {
+    "id": "DR-06",
+    "name": "苔纹斗篷",
+    "slot": "body",
+    "layer": "wear_body",
+    "z": 4,
+    "price": 90,
+    "conditionFree": null,
+    "desc": "下摆有一圈细细的苔边。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr06.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr06/outfit-dr06-s1@2x.png",
+      "size": [
+       287,
+       224
+      ],
+      "box": [
+       110,
+       330,
+       397,
+       554
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 378.0
+      },
+      "pivotLocal": {
+       "x": 146,
+       "y": 48.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s2": {
+      "file": "outfits/dr06/outfit-dr06-s2@2x.png",
+      "size": [
+       300,
+       244
+      ],
+      "box": [
+       107,
+       328,
+       407,
+       572
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 379.6
+      },
+      "pivotLocal": {
+       "x": 149,
+       "y": 51.6
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s3": {
+      "file": "outfits/dr06/outfit-dr06-s3@2x.png",
+      "size": [
+       288,
+       381
+      ],
+      "box": [
+       112,
+       217,
+       400,
+       598
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 271.2
+      },
+      "pivotLocal": {
+       "x": 144,
+       "y": 54.2
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": 0.981,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-07",
+    "name": "针织小背心",
+    "slot": "body",
+    "layer": "wear_body",
+    "z": 4,
+    "price": 100,
+    "conditionFree": "等级 5",
+    "desc": "针脚有点歪，是暖的。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr07.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr07/outfit-dr07-s1@2x.png",
+      "size": [
+       287,
+       164
+      ],
+      "box": [
+       110,
+       352,
+       397,
+       516
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 380.0
+      },
+      "pivotLocal": {
+       "x": 146,
+       "y": 28.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s2": {
+      "file": "outfits/dr07/outfit-dr07-s2@2x.png",
+      "size": [
+       300,
+       175
+      ],
+      "box": [
+       107,
+       352,
+       407,
+       527
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 381.1
+      },
+      "pivotLocal": {
+       "x": 149,
+       "y": 29.1
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s3": {
+      "file": "outfits/dr07/outfit-dr07-s3@2x.png",
+      "size": [
+       284,
+       252
+      ],
+      "box": [
+       114,
+       242,
+       398,
+       494
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 272.2
+      },
+      "pivotLocal": {
+       "x": 142,
+       "y": 30.2
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": 0.992,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-08",
+    "name": "云朵围兜",
+    "slot": "body",
+    "layer": "wear_body",
+    "z": 4,
+    "price": 110,
+    "conditionFree": null,
+    "desc": "吃饭时最实用的一件。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr08.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr08/outfit-dr08-s1@2x.png",
+      "size": [
+       234,
+       166
+      ],
+      "box": [
+       139,
+       344,
+       373,
+       510
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 398.0
+      },
+      "pivotLocal": {
+       "x": 117,
+       "y": 54.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s2": {
+      "file": "outfits/dr08/outfit-dr08-s2@2x.png",
+      "size": [
+       252,
+       187
+      ],
+      "box": [
+       130,
+       342,
+       382,
+       529
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 399.3
+      },
+      "pivotLocal": {
+       "x": 126,
+       "y": 57.3
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s3": {
+      "file": "outfits/dr08/outfit-dr08-s3@2x.png",
+      "size": [
+       270,
+       268
+      ],
+      "box": [
+       121,
+       229,
+       391,
+       497
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 290.6
+      },
+      "pivotLocal": {
+       "x": 135,
+       "y": 61.6
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": 0.96,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-09",
+    "name": "藤蔓腰带",
+    "slot": "body",
+    "layer": "wear_body",
+    "z": 4,
+    "price": 80,
+    "conditionFree": null,
+    "desc": "松紧刚好，跑起来不会掉。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr09.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr09/outfit-dr09-s1@2x.png",
+      "size": [
+       309,
+       113
+      ],
+      "box": [
+       110,
+       407,
+       419,
+       520
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 454
+      },
+      "pivotLocal": {
+       "x": 146,
+       "y": 47
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s2": {
+      "file": "outfits/dr09/outfit-dr09-s2@2x.png",
+      "size": [
+       333,
+       120
+      ],
+      "box": [
+       107,
+       423,
+       440,
+       543
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 472
+      },
+      "pivotLocal": {
+       "x": 149,
+       "y": 49
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     },
+     "s3": {
+      "file": "outfits/dr09/outfit-dr09-s3@2x.png",
+      "size": [
+       274,
+       127
+      ],
+      "box": [
+       111,
+       387,
+       385,
+       514
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 438
+      },
+      "pivotLocal": {
+       "x": 145,
+       "y": 51
+      },
+      "anchor": {
+       "x": 256,
+       "y": 320
+      },
+      "slot": "body",
+      "layer": "wear_body",
+      "z": 4
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": 1.0,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-10",
+    "name": "铃铛手环",
+    "slot": "hand",
+    "layer": "wear_hand",
+    "z": 11,
+    "price": 50,
+    "conditionFree": null,
+    "desc": "走一步，响一下。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr10.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr10/outfit-dr10-s1@2x.png",
+      "size": [
+       86,
+       59
+      ],
+      "box": [
+       307,
+       435,
+       393,
+       494
+      ],
+      "pivot": {
+       "x": 349.5,
+       "y": 466
+      },
+      "pivotLocal": {
+       "x": 42.5,
+       "y": 31
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s2": {
+      "file": "outfits/dr10/outfit-dr10-s2@2x.png",
+      "size": [
+       91,
+       63
+      ],
+      "box": [
+       311,
+       437,
+       402,
+       500
+      ],
+      "pivot": {
+       "x": 356.1,
+       "y": 470
+      },
+      "pivotLocal": {
+       "x": 45.1,
+       "y": 33
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s3": {
+      "file": "outfits/dr10/outfit-dr10-s3@2x.png",
+      "size": [
+       96,
+       65
+      ],
+      "box": [
+       252,
+       414,
+       348,
+       479
+      ],
+      "pivot": {
+       "x": 299.1,
+       "y": 448
+      },
+      "pivotLocal": {
+       "x": 47.1,
+       "y": 34
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-11",
+    "name": "花枝腕带",
+    "slot": "hand",
+    "layer": "wear_hand",
+    "z": 11,
+    "price": 60,
+    "conditionFree": null,
+    "desc": "细花枝绕了两圈。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr11.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr11/outfit-dr11-s1@2x.png",
+      "size": [
+       82,
+       71
+      ],
+      "box": [
+       309,
+       426,
+       391,
+       497
+      ],
+      "pivot": {
+       "x": 349.5,
+       "y": 466
+      },
+      "pivotLocal": {
+       "x": 40.5,
+       "y": 40
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s2": {
+      "file": "outfits/dr11/outfit-dr11-s2@2x.png",
+      "size": [
+       87,
+       75
+      ],
+      "box": [
+       313,
+       428,
+       400,
+       503
+      ],
+      "pivot": {
+       "x": 356.1,
+       "y": 470
+      },
+      "pivotLocal": {
+       "x": 43.1,
+       "y": 42
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s3": {
+      "file": "outfits/dr11/outfit-dr11-s3@2x.png",
+      "size": [
+       92,
+       79
+      ],
+      "box": [
+       254,
+       404,
+       346,
+       483
+      ],
+      "pivot": {
+       "x": 299.1,
+       "y": 448
+      },
+      "pivotLocal": {
+       "x": 45.1,
+       "y": 44
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-12",
+    "name": "暖毛手套",
+    "slot": "hand",
+    "layer": "wear_hand",
+    "z": 11,
+    "price": 70,
+    "conditionFree": "羁绊 40",
+    "desc": "前爪整个缩进去。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr12.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr12/outfit-dr12-s1@2x.png",
+      "size": [
+       89,
+       89
+      ],
+      "box": [
+       301,
+       417,
+       390,
+       506
+      ],
+      "pivot": {
+       "x": 349.5,
+       "y": 456.0
+      },
+      "pivotLocal": {
+       "x": 48.5,
+       "y": 39.0
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s2": {
+      "file": "outfits/dr12/outfit-dr12-s2@2x.png",
+      "size": [
+       96,
+       94
+      ],
+      "box": [
+       304,
+       418,
+       400,
+       512
+      ],
+      "pivot": {
+       "x": 356.1,
+       "y": 459.2
+      },
+      "pivotLocal": {
+       "x": 52.1,
+       "y": 41.2
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s3": {
+      "file": "outfits/dr12/outfit-dr12-s3@2x.png",
+      "size": [
+       102,
+       100
+      ],
+      "box": [
+       244,
+       393,
+       346,
+       493
+      ],
+      "pivot": {
+       "x": 299.1,
+       "y": 436.4
+      },
+      "pivotLocal": {
+       "x": 55.1,
+       "y": 43.4
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-13",
+    "name": "细藤手链",
+    "slot": "hand",
+    "layer": "wear_hand",
+    "z": 11,
+    "price": 40,
+    "conditionFree": null,
+    "desc": "很细，几乎看不见。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr13.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr13/outfit-dr13-s1@2x.png",
+      "size": [
+       72,
+       50
+      ],
+      "box": [
+       314,
+       441,
+       386,
+       491
+      ],
+      "pivot": {
+       "x": 349.5,
+       "y": 466
+      },
+      "pivotLocal": {
+       "x": 35.5,
+       "y": 25
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s2": {
+      "file": "outfits/dr13/outfit-dr13-s2@2x.png",
+      "size": [
+       77,
+       52
+      ],
+      "box": [
+       318,
+       444,
+       395,
+       496
+      ],
+      "pivot": {
+       "x": 356.1,
+       "y": 470
+      },
+      "pivotLocal": {
+       "x": 38.1,
+       "y": 26
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     },
+     "s3": {
+      "file": "outfits/dr13/outfit-dr13-s3@2x.png",
+      "size": [
+       83,
+       54
+      ],
+      "box": [
+       259,
+       421,
+       342,
+       475
+      ],
+      "pivot": {
+       "x": 299.1,
+       "y": 448
+      },
+      "pivotLocal": {
+       "x": 40.1,
+       "y": 27
+      },
+      "anchor": {
+       "x": 408,
+       "y": 392
+      },
+      "slot": "hand",
+      "layer": "wear_hand",
+      "z": 11
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-14",
+    "name": "苔绿软靴",
+    "slot": "foot",
+    "layer": "wear_foot",
+    "z": 3,
+    "price": 60,
+    "conditionFree": null,
+    "desc": "踩在石头上也没有声音。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr14.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr14/outfit-dr14-s1@2x.png",
+      "size": [
+       184,
+       147
+      ],
+      "box": [
+       164,
+       468,
+       348,
+       615
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 598
+      },
+      "pivotLocal": {
+       "x": 92,
+       "y": 130
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     },
+     "s2": {
+      "file": "outfits/dr14/outfit-dr14-s2@2x.png",
+      "size": [
+       179,
+       107
+      ],
+      "box": [
+       167,
+       508,
+       346,
+       615
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 598
+      },
+      "pivotLocal": {
+       "x": 89,
+       "y": 90
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     },
+     "s3": {
+      "file": "outfits/dr14/outfit-dr14-s3@2x.png",
+      "size": [
+       148,
+       95
+      ],
+      "box": [
+       182,
+       520,
+       330,
+       615
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 598
+      },
+      "pivotLocal": {
+       "x": 74,
+       "y": 78
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-15",
+    "name": "露珠脚环",
+    "slot": "foot",
+    "layer": "wear_foot",
+    "z": 3,
+    "price": 50,
+    "conditionFree": null,
+    "desc": "走路时会掉一点水光。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr15.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr15/outfit-dr15-s1@2x.png",
+      "size": [
+       138,
+       55
+      ],
+      "box": [
+       187,
+       531,
+       325,
+       586
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 552
+      },
+      "pivotLocal": {
+       "x": 69,
+       "y": 21
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     },
+     "s2": {
+      "file": "outfits/dr15/outfit-dr15-s2@2x.png",
+      "size": [
+       138,
+       55
+      ],
+      "box": [
+       188,
+       537,
+       326,
+       592
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 558
+      },
+      "pivotLocal": {
+       "x": 68,
+       "y": 21
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     },
+     "s3": {
+      "file": "outfits/dr15/outfit-dr15-s3@2x.png",
+      "size": [
+       114,
+       55
+      ],
+      "box": [
+       199,
+       545,
+       313,
+       600
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 566
+      },
+      "pivotLocal": {
+       "x": 57,
+       "y": 21
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-16",
+    "name": "木屐",
+    "slot": "foot",
+    "layer": "wear_foot",
+    "z": 3,
+    "price": 70,
+    "conditionFree": null,
+    "desc": "叩叩地响，它很喜欢。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr16.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr16/outfit-dr16-s1@2x.png",
+      "size": [
+       154,
+       77
+      ],
+      "box": [
+       179,
+       528,
+       333,
+       605
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 584
+      },
+      "pivotLocal": {
+       "x": 77,
+       "y": 56
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     },
+     "s2": {
+      "file": "outfits/dr16/outfit-dr16-s2@2x.png",
+      "size": [
+       154,
+       77
+      ],
+      "box": [
+       180,
+       530,
+       334,
+       607
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 586
+      },
+      "pivotLocal": {
+       "x": 76,
+       "y": 56
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     },
+     "s3": {
+      "file": "outfits/dr16/outfit-dr16-s3@2x.png",
+      "size": [
+       124,
+       78
+      ],
+      "box": [
+       194,
+       534,
+       318,
+       612
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 590
+      },
+      "pivotLocal": {
+       "x": 62,
+       "y": 56
+      },
+      "anchor": {
+       "x": 256,
+       "y": 600
+      },
+      "slot": "foot",
+      "layer": "wear_foot",
+      "z": 3
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-17",
+    "name": "蝶翼披纱",
+    "slot": "back",
+    "layer": "wear_back",
+    "z": 1,
+    "price": 100,
+    "conditionFree": null,
+    "desc": "薄得透光，像两片翅膀。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr17.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr17/outfit-dr17-s1@2x.png",
+      "size": [
+       270,
+       131
+      ],
+      "box": [
+       121,
+       345,
+       391,
+       476
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 402.0
+      },
+      "pivotLocal": {
+       "x": 135,
+       "y": 57.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s2": {
+      "file": "outfits/dr17/outfit-dr17-s2@2x.png",
+      "size": [
+       290,
+       141
+      ],
+      "box": [
+       111,
+       354,
+       401,
+       495
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 414.8
+      },
+      "pivotLocal": {
+       "x": 145,
+       "y": 60.8
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s3": {
+      "file": "outfits/dr17/outfit-dr17-s3@2x.png",
+      "size": [
+       310,
+       149
+      ],
+      "box": [
+       101,
+       320,
+       411,
+       469
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 383.6
+      },
+      "pivotLocal": {
+       "x": 155,
+       "y": 63.6
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-18",
+    "name": "小竹篓",
+    "slot": "back",
+    "layer": "wear_back",
+    "z": 1,
+    "price": 70,
+    "conditionFree": null,
+    "desc": "出门时能装一点东西。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr18.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr18/outfit-dr18-s1@2x.png",
+      "size": [
+       180,
+       131
+      ],
+      "box": [
+       88,
+       359,
+       268,
+       490
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 436.0
+      },
+      "pivotLocal": {
+       "x": 168,
+       "y": 77.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s2": {
+      "file": "outfits/dr18/outfit-dr18-s2@2x.png",
+      "size": [
+       193,
+       140
+      ],
+      "box": [
+       75,
+       369,
+       268,
+       509
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 451.5
+      },
+      "pivotLocal": {
+       "x": 181,
+       "y": 82.5
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s3": {
+      "file": "outfits/dr18/outfit-dr18-s3@2x.png",
+      "size": [
+       205,
+       149
+      ],
+      "box": [
+       63,
+       335,
+       268,
+       484
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 423.0
+      },
+      "pivotLocal": {
+       "x": 193,
+       "y": 88.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-19",
+    "name": "纸伞",
+    "slot": "back",
+    "layer": "wear_back",
+    "z": 1,
+    "price": 90,
+    "conditionFree": "访客朋友 ×4",
+    "desc": "下雨天也不怕（P1 天气）。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr19.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr19/outfit-dr19-s1@2x.png",
+      "size": [
+       189,
+       241
+      ],
+      "box": [
+       266,
+       244,
+       455,
+       485
+      ],
+      "pivot": {
+       "x": 360.0,
+       "y": 338.0
+      },
+      "pivotLocal": {
+       "x": 94.0,
+       "y": 94.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s2": {
+      "file": "outfits/dr19/outfit-dr19-s2@2x.png",
+      "size": [
+       203,
+       260
+      ],
+      "box": [
+       267,
+       245,
+       470,
+       505
+      ],
+      "pivot": {
+       "x": 368.3,
+       "y": 345.7
+      },
+      "pivotLocal": {
+       "x": 101.3,
+       "y": 100.7
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s3": {
+      "file": "outfits/dr19/outfit-dr19-s3@2x.png",
+      "size": [
+       217,
+       278
+      ],
+      "box": [
+       268,
+       202,
+       485,
+       480
+      ],
+      "pivot": {
+       "x": 376.6,
+       "y": 309.4
+      },
+      "pivotLocal": {
+       "x": 108.6,
+       "y": 107.4
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-20",
+    "name": "星纹背带",
+    "slot": "back",
+    "layer": "wear_back",
+    "z": 1,
+    "price": 80,
+    "conditionFree": null,
+    "desc": "背上有几颗小星星。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr20.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr20/outfit-dr20-s1@2x.png",
+      "size": [
+       267,
+       118
+      ],
+      "box": [
+       123,
+       351,
+       390,
+       469
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 368
+      },
+      "pivotLocal": {
+       "x": 133,
+       "y": 17
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s2": {
+      "file": "outfits/dr20/outfit-dr20-s2@2x.png",
+      "size": [
+       292,
+       137
+      ],
+      "box": [
+       110,
+       351,
+       402,
+       488
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 368
+      },
+      "pivotLocal": {
+       "x": 146,
+       "y": 17
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     },
+     "s3": {
+      "file": "outfits/dr20/outfit-dr20-s3@2x.png",
+      "size": [
+       214,
+       209
+      ],
+      "box": [
+       149,
+       243,
+       363,
+       452
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 258
+      },
+      "pivotLocal": {
+       "x": 107,
+       "y": 15
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "back",
+      "layer": "wear_back",
+      "z": 1
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-21",
+    "name": "颈间铃铛",
+    "slot": "acc",
+    "layer": "wear_acc",
+    "z": 12,
+    "price": 60,
+    "conditionFree": null,
+    "desc": "低头时会响一声。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr21.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr21/outfit-dr21-s1@2x.png",
+      "size": [
+       98,
+       71
+      ],
+      "box": [
+       207,
+       324,
+       305,
+       395
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 364
+      },
+      "pivotLocal": {
+       "x": 49,
+       "y": 40
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s2": {
+      "file": "outfits/dr21/outfit-dr21-s2@2x.png",
+      "size": [
+       106,
+       76
+      ],
+      "box": [
+       203,
+       321,
+       309,
+       397
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 364
+      },
+      "pivotLocal": {
+       "x": 53,
+       "y": 43
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s3": {
+      "file": "outfits/dr21/outfit-dr21-s3@2x.png",
+      "size": [
+       112,
+       80
+      ],
+      "box": [
+       200,
+       209,
+       312,
+       289
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 254
+      },
+      "pivotLocal": {
+       "x": 56,
+       "y": 45
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-22",
+    "name": "单片眼镜",
+    "slot": "acc",
+    "layer": "wear_acc",
+    "z": 12,
+    "price": 90,
+    "conditionFree": null,
+    "desc": "戴上之后像在思考。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr22.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr22/outfit-dr22-s1@2x.png",
+      "size": [
+       67,
+       126
+      ],
+      "box": [
+       278,
+       240,
+       345,
+       366
+      ],
+      "pivot": {
+       "x": 308.0,
+       "y": 269.5
+      },
+      "pivotLocal": {
+       "x": 30.0,
+       "y": 29.5
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s2": {
+      "file": "outfits/dr22/outfit-dr22-s2@2x.png",
+      "size": [
+       72,
+       139
+      ],
+      "box": [
+       280,
+       227,
+       352,
+       366
+      ],
+      "pivot": {
+       "x": 312.2,
+       "y": 258.5
+      },
+      "pivotLocal": {
+       "x": 32.2,
+       "y": 31.5
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s3": {
+      "file": "outfits/dr22/outfit-dr22-s3@2x.png",
+      "size": [
+       77,
+       151
+      ],
+      "box": [
+       282,
+       104,
+       359,
+       255
+      ],
+      "pivot": {
+       "x": 316.3,
+       "y": 138.5
+      },
+      "pivotLocal": {
+       "x": 34.3,
+       "y": 34.5
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0.403
+    }
+   },
+   {
+    "id": "DR-23",
+    "name": "蜜栗挂饰",
+    "slot": "acc",
+    "layer": "wear_acc",
+    "z": 12,
+    "price": 50,
+    "conditionFree": null,
+    "desc": "一颗真的栗子，别在腰间。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr23.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr23/outfit-dr23-s1@2x.png",
+      "size": [
+       60,
+       72
+      ],
+      "box": [
+       284,
+       421,
+       344,
+       493
+      ],
+      "pivot": {
+       "x": 314.0,
+       "y": 466.0
+      },
+      "pivotLocal": {
+       "x": 30.0,
+       "y": 45.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s2": {
+      "file": "outfits/dr23/outfit-dr23-s2@2x.png",
+      "size": [
+       64,
+       76
+      ],
+      "box": [
+       287,
+       437,
+       351,
+       513
+      ],
+      "pivot": {
+       "x": 318.6,
+       "y": 484.6
+      },
+      "pivotLocal": {
+       "x": 31.6,
+       "y": 47.6
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s3": {
+      "file": "outfits/dr23/outfit-dr23-s3@2x.png",
+      "size": [
+       67,
+       81
+      ],
+      "box": [
+       290,
+       400,
+       357,
+       481
+      ],
+      "pivot": {
+       "x": 323.3,
+       "y": 451.3
+      },
+      "pivotLocal": {
+       "x": 33.3,
+       "y": 51.3
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   },
+   {
+    "id": "DR-24",
+    "name": "共鸣坠子",
+    "slot": "acc",
+    "layer": "wear_acc",
+    "z": 12,
+    "price": 120,
+    "conditionFree": "图鉴·访客 8/8",
+    "desc": "靠近时会有很轻的回响。",
+    "icon": "A-08",
+    "thumb": "outfits/thumbs/thumb-dr24.png",
+    "bodyGroups": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "pieces": {
+     "s1": {
+      "file": "outfits/dr24/outfit-dr24-s1@2x.png",
+      "size": [
+       78,
+       126
+      ],
+      "box": [
+       217,
+       365,
+       295,
+       491
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 454.0
+      },
+      "pivotLocal": {
+       "x": 39,
+       "y": 89.0
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s2": {
+      "file": "outfits/dr24/outfit-dr24-s2@2x.png",
+      "size": [
+       84,
+       136
+      ],
+      "box": [
+       214,
+       365,
+       298,
+       501
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 460.6
+      },
+      "pivotLocal": {
+       "x": 42,
+       "y": 95.6
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     },
+     "s3": {
+      "file": "outfits/dr24/outfit-dr24-s3@2x.png",
+      "size": [
+       88,
+       158
+      ],
+      "box": [
+       212,
+       255,
+       300,
+       413
+      ],
+      "pivot": {
+       "x": 256,
+       "y": 369.3
+      },
+      "pivotLocal": {
+       "x": 44,
+       "y": 114.3
+      },
+      "anchor": {
+       "x": 256,
+       "y": 344
+      },
+      "slot": "acc",
+      "layer": "wear_acc",
+      "z": 12
+     }
+    },
+    "gate": {
+     "holes": 0,
+     "inFrame": true,
+     "pivotInBox": true,
+     "coverMin": null,
+     "eyeCoverMax": 0
+    }
+   }
+  ]
  }
 }

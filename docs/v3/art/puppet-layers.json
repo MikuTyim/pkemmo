@@ -445,7 +445,7 @@
   "wear_sleeve_cuff": "wear_body"
  },
  "wearDelivery": {
-  "version": 4,
+  "version": 5,
   "families": [
    "bud",
    "crystal",
@@ -461,7 +461,7 @@
   ],
   "piecesPerStage": 6,
   "manifest": "manifest.json 的 families[].stages[].wear",
-  "note": "每件带 file/size/box/pivot/pivotLocal；画布 512×640 @2x，box 为该件在帧内的贴回矩形。批 3 后六族 30 种均在此表与 manifest 中可查。"
+  "note": "每件带 file/size/box/pivot/pivotLocal；画布 512×640 @2x，box 为该件在帧内的贴回矩形。批 3 后六族 30 种均在此表与 manifest 中可查。v5 起 24 件部位装扮见 manifest.outfits。"
  },
  "batchFrames": {
   "batch1": {
@@ -1230,5 +1230,56 @@
    ]
   }
  },
- "updated": "2026-12-18"
+ "updated": "2026-12-18",
+ "outfitContract": {
+  "source": "manifest.json → outfits",
+  "version": 1,
+  "count": 24,
+  "status": "delivered",
+  "note": "商城 24 件部位装扮，每件一个独立件层；单位为体型组（s1/s2/s3），不按 30 种逐只出图。",
+  "slotToLayer": {
+   "head": "wear_head",
+   "body": "wear_body",
+   "hand": "wear_hand",
+   "foot": "wear_foot",
+   "back": "wear_back",
+   "acc": "wear_acc"
+  },
+  "slotAnchor": {
+   "head": {
+    "x": 256,
+    "y": 60
+   },
+   "body": {
+    "x": 256,
+    "y": 320
+   },
+   "hand": {
+    "x": 408,
+    "y": 392
+   },
+   "foot": {
+    "x": 256,
+    "y": 600
+   },
+   "back": {
+    "x": 256,
+    "y": 344
+   },
+   "acc": {
+    "x": 256,
+    "y": 344
+   }
+  },
+  "resolve": "加载 outfits.items[i].pieces[stage]：stage 为 s1/s2/s3（体型组），该件是同一槽位的可换装件，与 species.stages[s].wear[slot] 二选一，不要同时叠两层。",
+  "z": {
+   "head": 10,
+   "body": 4,
+   "hand": 11,
+   "foot": 3,
+   "back": 1,
+   "acc": 12
+  },
+  "thumbs": "outfits/thumbs/thumb-<id>.png（256×256 RGBA 圆角）"
+ }
 }

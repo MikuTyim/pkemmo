@@ -1,6 +1,6 @@
 # pkemmo v3 美术资源包 · 客户端接入说明
 
-- 版本：v3.2（批 3 · 30 种收尾）
+- 版本：v3.3（批 3 · 30 种收尾 + 24 件部位装扮独立件层）
 - 日期：2026-12-18
 - 仓库提交：`954f04d`
 - 适用范围：养成主线单只契兽（六族 × 5 只 = 30 种 × 三阶段）
@@ -16,6 +16,10 @@ v3-art/
 ├─ README.md                 # 本文件
 ├─ manifest.json             # 唯一数据源：30 种 / 三阶段 / 六槽位 / 门禁 / 待机动作
 ├─ puppet-layers.json        # 13 层层序、槽位、锚点、表情组合、批帧索引
+├─ OUTFITS-CLIENT.md         # 24 件装扮的客户端替换说明（槽位图层映射）
+├─ outfits/                  # 商城 24 件部位装扮（每件一个独立件层，按体型组出图）
+│  ├─ <drxx>/outfit-<drxx>-<s1|s2|s3>@2x.png
+│  └─ thumbs/thumb-<drxx>.png      # 商城卡片缩略图 256×256
 ├─ actor/                    # 角色分层资源（512×640 @2x，RGBA）
 │  └─ <family>/
 │     └─ <s1|s2|s3>/
@@ -129,3 +133,15 @@ wear_back → body_base → wear_foot → wear_body → wear_pattern → head_ba
 - 同族剪影 60 对全部 ≥10%，全表最小 11.4%；潮涌三对 13.3 / 15.2 / 19.3%。
 - manifest 引用 0 缺失、动效 0 空帧。
 - 历史问题（box 局部坐标、脚底抹行、背饰超框、眨眼无效）与修复范围见 `docs/BATCH-3-PLAN.md` §4，接入前建议读一遍。
+
+## 9. 24 件部位装扮（v3.3）
+
+- 清单：P-06 §4 的 24 件（DR-01…DR-24），名称 / 槽位 / 价格逐条对齐，未改名未重编号。
+- 数据：`manifest.json → outfits.items[]`，每件带 `pieces.s1/s2/s3`（file / size / box / pivot / pivotLocal / anchor / slot / layer / z）与 `gate`。
+- 形态：**每件一个独立件层**，不再靠槽位底色/染色区分；仍走六槽位契约、13 层层序、512×640 帧、脚底 (256,600)。
+- 体型：按 3 个体型组（s1 幼体 / s2 成长体 / s3 成熟体）各出一张，同件不按 30 种逐只重画；三组均做了不露洞、不穿模校验。
+- 价格：合计 1910，条件免费 6 件合计 600，纯购买 18 件 1310（与 P-06 §4.1 一致）。
+- 验收图：`preview/outfits-24-contrast.png`（24 件穿脱对照）、`preview/outfits-thumbnails.png`（商城卡面目录）。
+- 接入：见 `docs/OUTFITS-CLIENT.md`（槽位 → 图层 → z 映射、加载与合成流程、验收自查）。
+
+> ⚠️ 仓库内当前**没有** `src/render/sprite.ts`；角色仍是 `src/render/creature.ts` 的程序化绘制。接入需新建该模块或等价加载器，映射表见 `OUTFITS-CLIENT.md`。
