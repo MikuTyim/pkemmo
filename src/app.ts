@@ -1,11 +1,21 @@
 import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
 import { emit } from './core/events.ts';
 import { isGoalReady } from './core/logic.ts';
-import { newSave, type ActionId, type SaveData } from './core/save.ts';
+import { newSave, type ActionId, type SaveData, type TouchKind } from './core/save.ts';
 import { SaveRepository, type StorageLike } from './core/saveStore.ts';
-import { Store, type BlockReason } from './core/store.ts';
-import { CREATE, ERROR, FEED, MEMORY, RHYTHM, SAVE_STATE, TOAST } from './core/strings.ts';
-import { dayKey, formatDayLabel } from './core/time.ts';
+import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
+import {
+  ADVENTURE,
+  CREATE,
+  ERROR,
+  FEED,
+  MEMORY,
+  RHYTHM,
+  SAVE_STATE,
+  TOAST,
+  TOUCH,
+} from './core/strings.ts';
+import { dayKey, formatDayLabel, formatTimer } from './core/time.ts';
 import type { GameData } from './data/index.ts';
 import { MemoryGame } from './minigames/memory.ts';
 import { RhythmGame } from './minigames/rhythm.ts';
@@ -16,6 +26,7 @@ import {
   measureElement,
   readSafeInsets,
 } from './render/viewport.ts';
+import { AdventureOverlay } from './ui/adventure.ts';
 import { CreateFlow, type CreateDraft } from './ui/create.ts';
 import { h } from './ui/dom.ts';
 import { downloadText } from './ui/download.ts';
@@ -33,7 +44,8 @@ import { Shell } from './ui/shell.ts';
 const REASON_TEXT: Record<BlockReason, string> = {
   locked: TOAST.clockLocked,
   feedLimit: TOAST.feedLimit,
-  full: TOAST.full,
+  away: TOAST.away,
+  noFood: TOAST.noFood,
 };
 
 export class App {
@@ -49,6 +61,7 @@ export class App {
   private shell: Shell | null = null;
   private router = new Router();
   private overlays: OverlayHost;
+  private adventure: AdventureOverlay;
   private screenLayer: HTMLDivElement;
   private createFlow: CreateFlow | null = null;
   private ctx: CanvasRenderingContext2D;
@@ -102,6 +115,21 @@ export class App {
         return result;
       },
       openCodex: () => this.router.select('codex'),
+      touch: (kind) => this.handleTouch(kind),
+    });
+
+    this.adventure = new AdventureOverlay(uiRoot, {
+      getStore: () => {
+        if (!this.store) throw new Error('store unavailable');
+        return this.store;
+      },
+      toast: (text) => this.overlays.toast(text),
+      onChanged: () => {
+        this.updateChrome();
+        this.refreshLook();
+      },
+      onTouchHead: () => this.handleTouch('head'),
+      onGoalCheck: () => this.afterAdventure(),
     });
 
     this.bindViewport();
@@ -115,7 +143,16 @@ export class App {
     this.boot();
 
     window.setInterval(() => {
-      this.store?.tick();
+      const store = this.store;
+      if (!store) return;
+      store.tick();
+      const returned = store.checkAdventureReturn();
+      if (returned) {
+        this.overlays.toast(ADVENTURE.pending);
+        if (!this.busy && this.router.currentPage === 'yard') {
+          this.adventure.showReturn();
+        }
+      }
       this.updateChrome();
       this.updateGameHud();
     }, 200);
@@ -189,15 +226,46 @@ export class App {
   }
 
   private bootSave(save: SaveData): void {
-    const store = new Store(save, Date.now(), (data, now) => this.repo.scheduleWrite(data, now));
+    const now = Date.now();
+    const lastSeen = save.lastSeenAt;
+    const store = new Store(
+      save,
+      now,
+      (data, at) => this.repo.scheduleWrite(data, at),
+      (data, at) => this.repo.write(data, at)
+    );
     this.store = store;
     store.subscribe(() => this.onStoreChange());
     this.lastLocked = store.locked;
     this.buildShell();
-    this.enterHome(true);
+    const settled: BootSettlement = store.settleBoot(lastSeen, now);
+    const offlineEvents = store.data.offline.events.filter((event) => !event.claimed);
+    this.enterHome(!settled.adventure && offlineEvents.length === 0);
+    if (settled.adventure) {
+      window.setTimeout(() => this.adventure.showReturn(), 460);
+    } else if (offlineEvents.length > 0) {
+      window.setTimeout(() => this.showOffline(offlineEvents), 460);
+    }
     if (store.locked) {
       window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
     }
+  }
+
+  private showOffline(events: ReturnType<Store['settleBoot']>['offline']): void {
+    if (!this.store || events.length === 0) {
+      this.openGoal();
+      return;
+    }
+    this.adventure.showOffline(events, () => this.openGoal());
+  }
+
+  private afterAdventure(): void {
+    const events = this.store?.data.offline.events.filter((event) => !event.claimed) ?? [];
+    if (events.length > 0) {
+      this.showOffline(events);
+      return;
+    }
+    this.openGoal();
   }
 
   private onStoreChange(): void {
@@ -241,6 +309,8 @@ export class App {
       new YardPage(store, {
         onStatus: () => this.overlays.showStatus(),
         onDaily: () => this.router.select('daily'),
+        onTouch: (kind) => this.handleTouch(kind),
+        onAdventure: () => this.openAdventure(),
       })
     );
     this.shell.registerPage(
@@ -248,6 +318,7 @@ export class App {
       new DailyPage(store, {
         onAction: (id) => this.handleAction(id),
         onGoal: () => this.openGoal(),
+        onAdventure: () => this.openAdventure(),
       })
     );
     this.shell.registerPage('codex', new CodexPage(store, this.data));
@@ -331,7 +402,12 @@ export class App {
       now,
     });
     this.repo.write(data, now);
-    const store = new Store(data, now, (next, at) => this.repo.scheduleWrite(next, at));
+    const store = new Store(
+      data,
+      now,
+      (next, at) => this.repo.scheduleWrite(next, at),
+      (next, at) => this.repo.write(next, at)
+    );
     this.store = store;
     store.subscribe(() => this.onStoreChange());
     this.lastLocked = false;
@@ -378,6 +454,68 @@ export class App {
       return;
     }
     this.startGame(id);
+  }
+
+  private openAdventure(): void {
+    if (!this.store) return;
+    if (this.store.data.adventure.pendingResult) {
+      this.adventure.showReturn();
+      return;
+    }
+    this.adventure.showPanel();
+  }
+
+  private handleTouch(kind: TouchKind): void {
+    const store = this.store;
+    if (!store || this.busy) return;
+    if (kind === 'feed') {
+      const check = store.canAct('feed');
+      if (!check.ok) {
+        this.toastReason(check.reason);
+        return;
+      }
+      const hit = store.noteHit();
+      if (hit === 'antispam') {
+        this.overlays.toast(TOUCH.lines['D-31']);
+        return;
+      }
+      if (hit === 'away') {
+        this.overlays.toast(`${ADVENTURE.away} ${formatTimer(store.adventureRemainingMs())}`);
+        return;
+      }
+      if (hit === 'locked') {
+        this.overlays.toast(TOAST.clockLocked);
+        return;
+      }
+      this.openFeed();
+      return;
+    }
+    const result = store.touch(kind);
+    this.showTouchResult(result);
+  }
+
+  private showTouchResult(result: TouchResult): void {
+    if (result.reason === 'locked') {
+      this.overlays.toast(TOAST.clockLocked);
+      return;
+    }
+    if (result.reason === 'away') {
+      this.overlays.toast(
+        `${ADVENTURE.away} ${formatTimer(this.store?.adventureRemainingMs() ?? 0)}`
+      );
+      return;
+    }
+    const line = TOUCH.lines[result.lineId] ?? '';
+    const parts: string[] = [];
+    if (result.mood > 0) parts.push(`心情 +${result.mood}`);
+    if (result.fullness > 0) parts.push(`饱食 +${result.fullness}`);
+    if (result.neat > 0) parts.push(`整洁 +${result.neat}`);
+    if (result.bond > 0) parts.push(`羁绊 +${result.bond}`);
+    if (result.resonance > 0) parts.push(`共鸣 +${result.resonance}`);
+    if (result.reason === 'exhausted' && parts.length === 0) parts.push('数值不再增加');
+    if (result.reason === 'cooldown') parts.push('还在冷却');
+    if (result.reason === 'antispam') parts.push('让它歇一会儿');
+    this.overlays.toast(parts.length > 0 ? `${line}（${parts.join(' · ')}）` : line);
   }
 
   private startGame(id: ActionId): void {
@@ -500,19 +638,22 @@ export class App {
   }
 
   private openFeed(): void {
+    if (!this.store) return;
     this.overlays.showFeed((foodId) => {
-      if (!this.store) return;
-      const started = this.store.beginAction('feed');
-      if (!started.ok) {
-        this.toastReason(started.reason);
+      const store = this.store;
+      if (!store) return;
+      // 扣食物与加数值一次原子写入，动画期间刷新不返还、不重复
+      const reward = store.finishFeed(foodId);
+      if (!reward) {
+        this.toastReason(store.canAct('feed').reason);
         return;
       }
       this.busy = true;
-      this.playFeed(foodId);
+      this.playFeed(foodId, reward);
     });
   }
 
-  private playFeed(foodId: string): void {
+  private playFeed(foodId: string, reward: ReturnType<Store['finishStudy']>): void {
     const index = Math.max(
       0,
       FEED.foods.findIndex((food) => food.id === foodId)
@@ -539,11 +680,6 @@ export class App {
     window.setTimeout(() => {
       stage.remove();
       this.feedStage = null;
-      if (!this.store) {
-        this.busy = false;
-        return;
-      }
-      const reward = this.store.finishFeed();
       this.showReward(reward);
     }, FEED_ANIM_MS);
   }
@@ -622,6 +758,7 @@ export class App {
     this.scene.setMode('create');
     this.setAccent(null);
     this.overlays.closeAll();
+    this.uiRoot.querySelectorAll('.modal-layer').forEach((node) => node.remove());
     this.clearGameHud();
     if (this.feedStage) {
       this.feedStage.remove();

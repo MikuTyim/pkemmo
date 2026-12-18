@@ -1,10 +1,12 @@
 import { emit } from '../core/events.ts';
-import { APP_VERSION, COLORS, MOOD_MAX } from '../core/constants.ts';
+import { APP_VERSION, COLORS, MOOD_MAX, TOUCH_DAILY_LIMIT } from '../core/constants.ts';
 import { statCap, type ActionReward } from '../core/logic.ts';
 import type { Store } from '../core/store.ts';
+import type { TouchKind } from '../core/save.ts';
 import type { ImportResult } from '../core/saveStore.ts';
 import {
   APPEARANCE_TEXT,
+  BOND_LABEL,
   COLOR_NAMES,
   CREATE,
   FEED,
@@ -17,6 +19,7 @@ import {
   SETTINGS,
   STATUS,
   TOAST,
+  TOUCH,
   UNLOCKS,
 } from '../core/strings.ts';
 import { copyText, downloadText } from './download.ts';
@@ -29,6 +32,7 @@ export interface OverlayCallbacks {
   exportText: () => string;
   importText: (text: string) => ImportResult;
   openCodex: () => void;
+  touch: (kind: TouchKind) => void;
 }
 
 interface ModalOptions {
@@ -142,6 +146,12 @@ export class OverlayHost {
     });
     if (reward.moodDelta > 0) {
       deltas.appendChild(h('span', 'delta-chip', `${HOME.stats.mood} +${reward.moodDelta}`));
+    }
+    if (reward.fullnessDelta > 0) {
+      deltas.appendChild(h('span', 'delta-chip', `${HOME.fullness} +${reward.fullnessDelta}`));
+    }
+    if ((reward.bondDelta ?? 0) > 0) {
+      deltas.appendChild(h('span', 'delta-chip', `${BOND_LABEL} +${reward.bondDelta}`));
     }
     return deltas;
   }
@@ -262,11 +272,13 @@ export class OverlayHost {
   }
 
   showFeed(onPick: (id: string) => void): void {
+    const store = this.cb.getStore();
     this.openModal((close) => {
       const panel = h('div', 'panel feed-panel');
       panel.appendChild(this.panelHeader(FEED.title, close, FEED.sub));
       const grid = h('div', 'feed-grid');
       FEED.foods.forEach((food, i) => {
+        const stock = store.foodCount(food.id);
         const card = h('button', 'feed-card');
         card.type = 'button';
         const cvs = h('canvas', 'feed-icon');
@@ -275,11 +287,23 @@ export class OverlayHost {
         card.appendChild(cvs);
         card.appendChild(h('span', 'feed-name', food.name));
         card.appendChild(h('span', 'feed-note', food.note));
-        card.addEventListener('click', () => {
-          emit('action.feed.start');
-          close();
-          onPick(food.id);
-        });
+        card.appendChild(
+          h(
+            'span',
+            'feed-stock',
+            stock > 0 ? `${FEED.stock} ${stock} ${FEED.unit}` : FEED.empty
+          )
+        );
+        if (stock <= 0) {
+          card.classList.add('is-off');
+          card.setAttribute('aria-disabled', 'true');
+        } else {
+          card.addEventListener('click', () => {
+            emit('action.feed.start');
+            close();
+            onPick(food.id);
+          });
+        }
         grid.appendChild(card);
         requestAnimationFrame(() => paintFood(cvs, i));
       });
@@ -476,6 +500,27 @@ export class OverlayHost {
       panel.appendChild(this.panelHeader(STATUS.title, close));
 
       const s = store.data;
+      panel.appendChild(h('div', 'section-title', TOUCH.today));
+      const touchRow = h('div', 'status-touch-row');
+      const touchDefs: Array<[TouchKind, string, number, number]> = [
+        ['head', TOUCH.head, s.touch.counts.head, TOUCH_DAILY_LIMIT.head],
+        ['tease', TOUCH.tease, s.touch.counts.tease, TOUCH_DAILY_LIMIT.tease],
+        ['feed', TOUCH.feed, s.feedCount, 3],
+        ['brush', TOUCH.brush, s.touch.counts.brush, TOUCH_DAILY_LIMIT.brush],
+      ];
+      for (const [kind, label, count, limit] of touchDefs) {
+        const btn = h('button', 'btn btn-small status-touch', `${label} ${count}/${limit}`);
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          emit('ui.tap');
+          close();
+          this.cb.touch(kind);
+        });
+        touchRow.appendChild(btn);
+      }
+      panel.appendChild(touchRow);
+      panel.appendChild(h('p', 'locked-hint', TOUCH.dragHint));
+
       const cap = statCap(s.level);
       panel.appendChild(h('div', 'section-title', STATUS.attributes));
       const statList = h('div', 'status-stats');

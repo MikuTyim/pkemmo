@@ -2,13 +2,15 @@ import { DAILY_EXP_CAP, DAILY_GOAL_EXP, FEED_DAILY_LIMIT } from '../../core/cons
 import { isGoalReady } from '../../core/logic.ts';
 import type { ActionId } from '../../core/save.ts';
 import type { Store } from '../../core/store.ts';
-import { DAILY, HOME } from '../../core/strings.ts';
+import { ADVENTURE, DAILY, HOME } from '../../core/strings.ts';
+import { formatTimer } from '../../core/time.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
 
 export interface DailyCallbacks {
   onAction(id: ActionId): void;
   onGoal(): void;
+  onAdventure(): void;
 }
 
 interface ActivityRef {
@@ -27,6 +29,7 @@ export class DailyPage implements PageView {
   private goalNote: HTMLParagraphElement;
   private goalButton: HTMLButtonElement;
   private expText: HTMLSpanElement;
+  private travelBtn: HTMLButtonElement;
   private acts: Partial<Record<ActionId, ActivityRef>> = {};
 
   constructor(store: Store, cb: DailyCallbacks) {
@@ -34,9 +37,15 @@ export class DailyPage implements PageView {
     this.cb = cb;
     this.el = h('div', 'page-daily');
 
-    const head = h('div', 'page-head');
-    head.appendChild(h('h1', 'page-title', DAILY.title));
-    head.appendChild(h('p', 'page-sub', DAILY.sub));
+    const head = h('div', 'page-head daily-head');
+    const headText = h('div', 'daily-head-text');
+    headText.appendChild(h('h1', 'page-title', DAILY.title));
+    headText.appendChild(h('p', 'page-sub', DAILY.sub));
+    head.appendChild(headText);
+    this.travelBtn = h('button', 'daily-travel', ADVENTURE.entry);
+    this.travelBtn.type = 'button';
+    this.travelBtn.addEventListener('click', () => this.cb.onAdventure());
+    head.appendChild(this.travelBtn);
     this.el.appendChild(head);
 
     const goal = h('div', 'goal-card');
@@ -105,6 +114,25 @@ export class DailyPage implements PageView {
 
     this.expText.textContent = `${DAILY.expCap} ${Math.min(data.dailyExp, DAILY_EXP_CAP)}/${DAILY_EXP_CAP}`;
 
+    const adventure = data.adventure;
+    if (adventure.pendingResult) {
+      this.travelBtn.textContent = ADVENTURE.pending;
+      this.travelBtn.classList.add('is-ready');
+    } else if (adventure.active && !adventure.active.completed) {
+      this.travelBtn.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
+      this.travelBtn.classList.remove('is-ready');
+    } else if (data.level < 3) {
+      this.travelBtn.textContent = ADVENTURE.entry;
+      this.travelBtn.classList.remove('is-ready');
+    } else if (adventure.dailyCount >= 2) {
+      this.travelBtn.textContent = ADVENTURE.maxDaily;
+      this.travelBtn.classList.remove('is-ready');
+    } else {
+      this.travelBtn.textContent = `${ADVENTURE.entry} ${adventure.dailyCount}/2`;
+      this.travelBtn.classList.remove('is-ready');
+    }
+
+    const away = this.store.isAway();
     for (const id of ACTION_ORDER) {
       const ref = this.acts[id];
       if (!ref) continue;
@@ -113,13 +141,18 @@ export class DailyPage implements PageView {
       ref.button.classList.toggle('is-off', locked || !check.ok);
       ref.button.setAttribute('aria-disabled', String(locked || !check.ok));
 
-      if (id === 'feed') {
+      if (away) {
+        ref.badge.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
+        ref.badge.classList.add('is-visible');
+        ref.badge.classList.add('is-alert');
+      } else if (id === 'feed') {
         const left = Math.max(0, FEED_DAILY_LIMIT - data.feedCount);
         ref.badge.textContent = `${DAILY.feedLeft} ${left}/${FEED_DAILY_LIMIT}`;
         ref.badge.classList.add('is-visible');
-        ref.badge.classList.toggle('is-alert', left === 0 || data.creature.needs.fullness >= 100);
+        ref.badge.classList.toggle('is-alert', left === 0 || this.store.foodTotal() <= 0);
       } else {
         ref.badge.classList.remove('is-visible');
+        ref.badge.classList.remove('is-alert');
       }
     }
   }

@@ -3316,3 +3316,433 @@ body {
 .page-journal {
   background: #f7f2e8;
 }
+
+/* ---------------- P-07 点触与远行 ---------------- */
+
+.touch-chips {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+
+.touch-chip {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 6px;
+  border: 1.5px solid rgba(43, 42, 40, 0.18);
+  border-radius: 999px;
+  background: rgba(251, 247, 238, 0.82);
+  color: rgba(43, 42, 40, 0.76);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.touch-chip:active {
+  transform: translateY(1px);
+}
+
+.yard-touch {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 88%;
+  height: 58%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-zone {
+  position: absolute;
+  display: block;
+  pointer-events: auto;
+}
+
+.zone-head {
+  left: 31%;
+  top: 2%;
+  width: 38%;
+  height: 34%;
+  border-radius: 50%;
+}
+
+.zone-body {
+  left: 25%;
+  top: 28%;
+  width: 42%;
+  height: 38%;
+  border-radius: 50%;
+}
+
+.zone-tail {
+  left: 68%;
+  top: 38%;
+  width: 26%;
+  height: 32%;
+  border-radius: 50%;
+}
+
+.zone-mouth {
+  left: 41%;
+  top: 50%;
+  width: 20%;
+  height: 20%;
+  border-radius: 50%;
+}
+
+.zone-back {
+  left: 8%;
+  top: 26%;
+  width: 30%;
+  height: 44%;
+  border-radius: 50%;
+}
+
+.yard-travel,
+.daily-travel {
+  flex: none;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid rgba(43, 42, 40, 0.22);
+  border-radius: 12px;
+  background: rgba(251, 247, 238, 0.9);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.yard-travel.is-locked {
+  opacity: 0.55;
+}
+
+.yard-travel.is-ready {
+  border-color: rgba(127, 160, 122, 0.9);
+  background: rgba(222, 234, 214, 0.95);
+}
+
+.daily-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.daily-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.daily-travel {
+  margin-top: 2px;
+}
+
+.daily-travel.is-ready {
+  border-color: rgba(127, 160, 122, 0.9);
+  background: rgba(222, 234, 214, 0.95);
+}
+
+.status-touch-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 2px;
+}
+
+.status-touch {
+  min-height: 44px;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.feed-stock {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(43, 42, 40, 0.5);
+}
+
+.feed-card.is-off {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+/* ---------------- 远行面板 ---------------- */
+
+.adventure-panel,
+.adv-confirm,
+.adv-return,
+.offline-panel {
+  width: min(340px, calc(100vw - 40px));
+  max-height: min(76vh, 640px);
+  overflow-y: auto;
+}
+
+.adv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.adv-meta-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(127, 160, 122, 0.14);
+  font-size: 11px;
+  color: rgba(43, 42, 40, 0.7);
+}
+
+.adv-tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adv-tier {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid rgba(43, 42, 40, 0.2);
+  border-radius: 14px;
+  background: rgba(251, 247, 238, 0.9);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.adv-tier.is-locked {
+  opacity: 0.6;
+}
+
+.adv-tier-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adv-tier-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.adv-tier-time {
+  font-size: 11px;
+  color: rgba(43, 42, 40, 0.55);
+}
+
+.adv-tier-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(43, 42, 40, 0.62);
+}
+
+.adv-tier-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--danger);
+}
+
+.adv-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1.5px dashed rgba(43, 42, 40, 0.3);
+  border-radius: 14px;
+  background: rgba(244, 223, 168, 0.22);
+}
+
+.adv-banner-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.adv-banner-sub {
+  font-size: 12px;
+  color: rgba(43, 42, 40, 0.6);
+}
+
+.adv-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(43, 42, 40, 0.56);
+}
+
+.adv-confirm-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.adv-confirm-row {
+  font-size: 12px;
+  color: rgba(43, 42, 40, 0.66);
+}
+
+.adv-food-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.adv-food-chip {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid rgba(43, 42, 40, 0.2);
+  border-radius: 999px;
+  background: rgba(251, 247, 238, 0.9);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.adv-food-chip.is-selected {
+  border-color: var(--accent);
+  background: rgba(222, 234, 214, 0.9);
+}
+
+.adv-food-chip.is-off {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.adv-warn {
+  margin: 6px 0 10px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(242, 198, 180, 0.28);
+  font-size: 11px;
+  color: rgba(43, 42, 40, 0.66);
+}
+
+.adv-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0;
+}
+
+.adv-main-row {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.adv-rare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(244, 223, 168, 0.42);
+}
+
+.adv-rare-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: rgba(43, 42, 40, 0.55);
+}
+
+.adv-rare-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.adv-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adv-log-row {
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(43, 42, 40, 0.05);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.adv-log-row.kind-bad {
+  background: rgba(43, 42, 40, 0.08);
+  color: rgba(43, 42, 40, 0.62);
+}
+
+.adv-expand {
+  margin-top: 4px;
+  border: none;
+  background: transparent;
+  color: rgba(43, 42, 40, 0.55);
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.adv-log-empty {
+  margin: 6px 0;
+  font-size: 12px;
+  color: rgba(43, 42, 40, 0.5);
+}
+
+.adv-pet {
+  margin: 8px 0;
+}
+
+.offline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.offline-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(43, 42, 40, 0.05);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.offline-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (max-width: 380px) {
+  .touch-chip {
+    font-size: 10px;
+    padding: 0 4px;
+  }
+
+  .yard-travel,
+  .daily-travel {
+    font-size: 10px;
+    padding: 0 7px;
+  }
+}

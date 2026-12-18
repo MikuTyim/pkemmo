@@ -31,6 +31,8 @@ export interface ActionReward {
   statDeltas: Partial<Stats>;
   moodDelta: number;
   fullnessDelta: number;
+  /** P-07：喂食加的羁绊（与 stats.bond 亲和不同） */
+  bondDelta?: number;
   goalJustReached: boolean;
 }
 

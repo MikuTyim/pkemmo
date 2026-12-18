@@ -59,8 +59,46 @@ export const RHYTHM_PHASES = [
   { from: 20000, to: 30000, interval: 850, fall: 1700, count: 11 },
 ] as const;
 
-/** 进食演出 */
-export const FEED_ANIM_MS = 1500;
+/** 进食演出（P-07 §4.3：喂食总时长 1.8 秒） */
+export const FEED_ANIM_MS = 1800;
+
+/* ---------------- P-07 点触互动 ---------------- */
+
+/** 每日有效次数（喂食沿用 FEED_DAILY_LIMIT / feedCount） */
+export const TOUCH_DAILY_LIMIT = { head: 3, tease: 2, brush: 2 } as const;
+/** 软冷却：只降数值，不锁入口 */
+export const TOUCH_COOLDOWN_MS = { head: 6000, tease: 20000, brush: 30000 } as const;
+/** 防刷：10 秒滚动窗口内命中点击 >12 次 */
+export const TOUCH_ANTISPAM_WINDOW_MS = 10_000;
+export const TOUCH_ANTISPAM_LIMIT = 12;
+/** 防刷状态持续 5 秒 */
+export const TOUCH_ANTISPAM_MS = 5_000;
+
+/** 点触数值（P-07 §4.2） */
+export const TOUCH_HEAD_MOOD = 2;
+export const TOUCH_HEAD_BOND = 1;
+export const TOUCH_TEASE_MOOD = 3;
+export const TOUCH_TEASE_RESONANCE = 2;
+export const TOUCH_BRUSH_NEAT = 5;
+export const TOUCH_BRUSH_MOOD = 1;
+export const TOUCH_FEED_FULLNESS = 30;
+export const TOUCH_FEED_BOND = 2;
+export const TOUCH_FEED_BOND_FAV = 3;
+export const TOUCH_FEED_RESONANCE = 12;
+
+/** 食物库存：每天 06:00 把每种食物补到 2 份，保证日常与远行都有路粮 */
+export const FOOD_STOCK_START = 2;
+export const FOOD_STOCK_DAILY = 2;
+/** 食物 ID（与 FEED.foods 对应） */
+export const FOOD_IDS = ['moss', 'candy', 'jelly'] as const;
+export type FoodId = (typeof FOOD_IDS)[number];
+
+/* ---------------- P-07 远行冒险 ---------------- */
+
+/** 每日总派遣次数上限 */
+export const ADVENTURE_DAILY_LIMIT = 2;
+/** 离线结算封顶 */
+export const OFFLINE_CAP_MS = 12 * 3600 * 1000;
 
 /** 绒币口径（P-06 §2）：只从游戏内行为产出，不接真实付费 */
 export const COINS_INITIAL = 60;

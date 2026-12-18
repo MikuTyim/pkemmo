@@ -1,5 +1,7 @@
 import {
   COINS_INITIAL,
+  FOOD_IDS,
+  FOOD_STOCK_START,
   FULLNESS_MAX,
   LEGACY_MEMENTO_MAP,
   NEEDS_DEFAULT,
@@ -139,6 +141,77 @@ export interface VisitorState {
   lastVisitDay: string | null;
 }
 
+/* ---------------- P-07 点触互动 ---------------- */
+
+export type TouchKind = 'head' | 'tease' | 'feed' | 'brush';
+
+export interface TouchCounts {
+  head: number;
+  tease: number;
+  feed: number;
+  brush: number;
+  chat: number;
+  photo: number;
+}
+
+export interface TouchSave {
+  dayKey: string;
+  counts: TouchCounts;
+  lastAt: { head: number; tease: number; brush: number };
+  antiSpamUntil: number;
+  totalEffective: number;
+}
+
+/* ---------------- P-07 远行冒险 ---------------- */
+
+export type AdventureTierId = 'AD-T1' | 'AD-T2' | 'AD-T3' | 'AD-T4';
+
+export interface AdventureActive {
+  tierId: AdventureTierId;
+  dispatchedAt: number;
+  returnAt: number;
+  eventSeed: number;
+  events: string[];
+  riskSnapshot: number;
+  foodId: string;
+  recalled: boolean;
+  completed: boolean;
+}
+
+export interface AdventureReward {
+  materials: number;
+  ingredients: number;
+  resonance: number;
+}
+
+export interface AdventurePending {
+  tierId: AdventureTierId;
+  dispatchedAt: number;
+  returnedAt: number;
+  base: AdventureReward;
+  bonus: AdventureReward;
+  /** 按材料类型展开的实际入库数量 */
+  materialItems: Record<string, number>;
+  ingredientItems: Record<string, number>;
+  rareId: string | null;
+  eventIds: string[];
+  earlyReturn: boolean;
+  bigSuccess: boolean;
+  recalled: boolean;
+  claimed: boolean;
+}
+
+export interface AdventureSave {
+  active: AdventureActive | null;
+  dayKey: string;
+  dailyCount: number;
+  remoteTouchDayKey: string;
+  remoteTouchUsed: boolean;
+  pendingResult: AdventurePending | null;
+  totalCompleted: number;
+  lastResultAt: number;
+}
+
 export interface SaveData {
   version: number;
   name: string;
@@ -165,6 +238,8 @@ export interface SaveData {
   journal: JournalEntry[];
   visitors: VisitorState;
   offline: OfflineState;
+  touch: TouchSave;
+  adventure: AdventureSave;
 }
 
 export type SaveParse =
@@ -290,6 +365,35 @@ function defaultVisitors(): VisitorState {
   return { today: [], friends: [], affinity: {}, lastVisitDay: null };
 }
 
+function defaultTouch(now: number): TouchSave {
+  return {
+    dayKey: dayKey(now),
+    counts: { head: 0, tease: 0, feed: 0, brush: 0, chat: 0, photo: 0 },
+    lastAt: { head: 0, tease: 0, brush: 0 },
+    antiSpamUntil: 0,
+    totalEffective: 0,
+  };
+}
+
+function defaultAdventure(now: number): AdventureSave {
+  return {
+    active: null,
+    dayKey: dayKey(now),
+    dailyCount: 0,
+    remoteTouchDayKey: dayKey(now),
+    remoteTouchUsed: false,
+    pendingResult: null,
+    totalCompleted: 0,
+    lastResultAt: 0,
+  };
+}
+
+function defaultInventory(): Record<string, number> {
+  const inventory: Record<string, number> = {};
+  for (const id of FOOD_IDS) inventory[id] = FOOD_STOCK_START;
+  return inventory;
+}
+
 export function newSave(input: {
   name: string;
   species: SpeciesId;
@@ -320,11 +424,13 @@ export function newSave(input: {
     homestead: defaultHomestead(),
     wardrobe: defaultWardrobe(input.colorIndex),
     wallet: defaultWallet(COINS_INITIAL),
-    inventory: {},
+    inventory: defaultInventory(),
     codex: defaultCodex(input.species, []),
     journal: [],
     visitors: defaultVisitors(),
     offline: { lastLeftAt: input.now, events: [] },
+    touch: defaultTouch(input.now),
+    adventure: defaultAdventure(input.now),
   };
 }
 
@@ -508,9 +614,19 @@ function normalizeWallet(p: Record<string, unknown>, fallbackCoins: number): Wal
 function normalizeInventory(p: Record<string, unknown>): Record<string, number> {
   const raw = isRecord(p.inventory) ? p.inventory : {};
   const out: Record<string, number> = {};
+  let hasFood = false;
   for (const key of Object.keys(raw)) {
     const count = Math.round(num(raw[key], 0));
     if (count > 0) out[key] = count;
+    else if ((FOOD_IDS as readonly string[]).includes(key)) {
+      out[key] = 0;
+      hasFood = true;
+    }
+    if ((FOOD_IDS as readonly string[]).includes(key)) hasFood = true;
+  }
+  // 旧档没有食物库存：补上初始口粮，避免远行永远不可用
+  if (!hasFood) {
+    for (const id of FOOD_IDS) out[id] = FOOD_STOCK_START;
   }
   return out;
 }
@@ -593,6 +709,109 @@ function normalizeOffline(p: Record<string, unknown>, lastSeenAt: number): Offli
   };
 }
 
+function normalizeTouch(p: Record<string, unknown>, now: number): TouchSave {
+  const raw = isRecord(p.touch) ? p.touch : {};
+  const counts = isRecord(raw.counts) ? raw.counts : {};
+  const lastAt = isRecord(raw.lastAt) ? raw.lastAt : {};
+  return {
+    dayKey: typeof raw.dayKey === 'string' && raw.dayKey ? raw.dayKey : dayKey(now),
+    counts: {
+      head: roundInt(num(counts.head, 0), 0, 9999),
+      tease: roundInt(num(counts.tease, 0), 0, 9999),
+      feed: roundInt(num(counts.feed, 0), 0, 9999),
+      brush: roundInt(num(counts.brush, 0), 0, 9999),
+      chat: roundInt(num(counts.chat, 0), 0, 9999),
+      photo: roundInt(num(counts.photo, 0), 0, 9999),
+    },
+    lastAt: {
+      head: Math.max(0, Math.round(num(lastAt.head, 0))),
+      tease: Math.max(0, Math.round(num(lastAt.tease, 0))),
+      brush: Math.max(0, Math.round(num(lastAt.brush, 0))),
+    },
+    antiSpamUntil: Math.max(0, Math.round(num(raw.antiSpamUntil, 0))),
+    totalEffective: Math.max(0, Math.round(num(raw.totalEffective, 0))),
+  };
+}
+
+const TIER_IDS: AdventureTierId[] = ['AD-T1', 'AD-T2', 'AD-T3', 'AD-T4'];
+
+function normalizeReward(raw: unknown): AdventureReward {
+  const r = isRecord(raw) ? raw : {};
+  return {
+    materials: Math.max(0, Math.round(num(r.materials, 0))),
+    ingredients: Math.max(0, Math.round(num(r.ingredients, 0))),
+    resonance: Math.max(0, Math.round(num(r.resonance, 0))),
+  };
+}
+
+function normalizeItemMap(raw: unknown): Record<string, number> {
+  const src = isRecord(raw) ? raw : {};
+  const out: Record<string, number> = {};
+  for (const key of Object.keys(src)) {
+    const count = Math.round(num(src[key], 0));
+    if (count > 0) out[key] = count;
+  }
+  return out;
+}
+
+function normalizeActive(raw: unknown): AdventureActive | null {
+  if (!isRecord(raw)) return null;
+  const tierId = raw.tierId;
+  if (typeof tierId !== 'string' || !TIER_IDS.includes(tierId as AdventureTierId)) return null;
+  const dispatchedAt = Math.max(0, Math.round(num(raw.dispatchedAt, 0)));
+  const returnAt = Math.max(0, Math.round(num(raw.returnAt, dispatchedAt)));
+  if (dispatchedAt === 0) return null;
+  return {
+    tierId: tierId as AdventureTierId,
+    dispatchedAt,
+    returnAt,
+    eventSeed: Math.max(0, Math.round(num(raw.eventSeed, 1))),
+    events: stringList(raw.events),
+    riskSnapshot: clamp(num(raw.riskSnapshot, 0), 0, 0.4),
+    foodId: str(raw.foodId, 'moss'),
+    recalled: bool(raw.recalled),
+    completed: bool(raw.completed),
+  };
+}
+
+function normalizePending(raw: unknown): AdventurePending | null {
+  if (!isRecord(raw)) return null;
+  const tierId = raw.tierId;
+  if (typeof tierId !== 'string' || !TIER_IDS.includes(tierId as AdventureTierId)) return null;
+  return {
+    tierId: tierId as AdventureTierId,
+    dispatchedAt: Math.max(0, Math.round(num(raw.dispatchedAt, 0))),
+    returnedAt: Math.max(0, Math.round(num(raw.returnedAt, 0))),
+    base: normalizeReward(raw.base),
+    bonus: normalizeReward(raw.bonus),
+    materialItems: normalizeItemMap(raw.materialItems),
+    ingredientItems: normalizeItemMap(raw.ingredientItems),
+    rareId: typeof raw.rareId === 'string' ? raw.rareId : null,
+    eventIds: stringList(raw.eventIds),
+    earlyReturn: bool(raw.earlyReturn),
+    bigSuccess: bool(raw.bigSuccess),
+    recalled: bool(raw.recalled),
+    claimed: bool(raw.claimed),
+  };
+}
+
+function normalizeAdventure(p: Record<string, unknown>, now: number): AdventureSave {
+  const raw = isRecord(p.adventure) ? p.adventure : {};
+  return {
+    active: normalizeActive(raw.active),
+    dayKey: typeof raw.dayKey === 'string' && raw.dayKey ? raw.dayKey : dayKey(now),
+    dailyCount: roundInt(num(raw.dailyCount, 0), 0, 999),
+    remoteTouchDayKey:
+      typeof raw.remoteTouchDayKey === 'string' && raw.remoteTouchDayKey
+        ? raw.remoteTouchDayKey
+        : dayKey(now),
+    remoteTouchUsed: bool(raw.remoteTouchUsed),
+    pendingResult: normalizePending(raw.pendingResult),
+    totalCompleted: Math.max(0, Math.round(num(raw.totalCompleted, 0))),
+    lastResultAt: Math.max(0, Math.round(num(raw.lastResultAt, 0))),
+  };
+}
+
 function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: number | null): SaveData {
   const core = normalizeCore(p);
   if (!core) throw new Error('core');
@@ -622,6 +841,8 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     journal: normalizeJournal(p),
     visitors: normalizeVisitors(p),
     offline: normalizeOffline(p, lastSeenAt),
+    touch: normalizeTouch(p, now),
+    adventure: normalizeAdventure(p, now),
   };
 }
 

@@ -45,14 +45,16 @@ test('新档绒币 60，领取每日目标后 +30', () => {
   assert.equal(store.claimGoal(id, NOW), false);
 });
 
-test('进食次数与饱食度限制；不再消耗行动点', () => {
+test('进食次数与食物库存限制；饱食 100 仍可喂食（P-07）', () => {
   const store = makeStore();
   assert.deepEqual(store.canAct('study', NOW), { ok: true });
   store.data.feedCount = FEED_DAILY_LIMIT;
   assert.deepEqual(store.canAct('feed', NOW), { ok: false, reason: 'feedLimit' });
   store.data.feedCount = 0;
   store.data.creature.needs.fullness = 100;
-  assert.deepEqual(store.canAct('feed', NOW), { ok: false, reason: 'full' });
+  assert.deepEqual(store.canAct('feed', NOW), { ok: true });
+  for (const id of ['moss', 'candy', 'jelly']) store.data.inventory[id] = 0;
+  assert.deepEqual(store.canAct('feed', NOW), { ok: false, reason: 'noFood' });
   assert.deepEqual(store.canAct('play', NOW), { ok: true });
 });
 
