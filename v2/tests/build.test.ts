@@ -16,7 +16,8 @@ import {
   type AssetRef,
   type BuildDef,
 } from '../src/core/buildManifest.ts';
-import { plaqueTransform, spriteKey, visualStates } from '../src/core/orientation.ts';
+import { plaqueTransform, signPlacement, spriteKey, visualStates } from '../src/core/orientation.ts';
+import { BUILD_ART, BUILD_ART_ASSET_KEYS } from '../src/core/buildArt.generated.ts';
 
 function session(opts: { packs?: Array<'A-02' | 'A-04a'>; rare?: number } = {}) {
   const b = createBuildScene();

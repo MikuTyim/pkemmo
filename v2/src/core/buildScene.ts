@@ -14,6 +14,8 @@ import {
 import { ACTOR_SCALE } from './actorGeometry.ts';
 import { ActorAnimator } from './rig.ts';
 import { findBuildDef } from './buildManifest.ts';
+import { defaultOrientation } from './orientation.ts';
+import { buildingPropArt } from './propArt.ts';
 
 /** 东西向河道：gy 22..24；桥需要跨过它 */
 export const WATER_ROWS = new Set([22, 23, 24]);
@@ -30,13 +32,13 @@ export interface BuildScene {
 
 const INITIAL: Array<{ defId: string; fx: number; fy: number }> = [
   { defId: 'inn', fx: 2, fy: 2 },
-  { defId: 'house', fx: 8, fy: 3 },
-  { defId: 'farm', fx: 13, fy: 3 },
-  { defId: 'beast', fx: 18, fy: 4 },
+  { defId: 'noodle', fx: 8, fy: 3 },
+  { defId: 'field', fx: 13, fy: 3 },
+  { defId: 'pen', fx: 18, fy: 4 },
   { defId: 'lamp', fx: 7, fy: 8 },
-  { defId: 'stall', fx: 12, fy: 9 },
+  { defId: 'tea', fx: 12, fy: 9 },
   { defId: 'granary', fx: 17, fy: 9 },
-  { defId: 'house', fx: 3, fy: 11 },
+  { defId: 'wood', fx: 3, fy: 11 },
 ];
 
 export function createBuildScene(seed = 20261218): BuildScene {
@@ -67,7 +69,7 @@ export function createBuildScene(seed = 20261218): BuildScene {
     if (!def) continue;
     const ax = item.fx + (def.fw - 1) / 2;
     const ay = item.fy + (def.fh - 1) / 2;
-    const c = tileToWorld(ax, ay);
+    const art = buildingPropArt(def, defaultOrientation());
     props.push({
       id: props.length,
       gx: ax,
@@ -76,11 +78,11 @@ export function createBuildScene(seed = 20261218): BuildScene {
       fy: item.fy,
       fw: def.fw,
       fh: def.fh,
-      discern: def.id === 'inn' ? '3x3' : def.id === 'stall' ? '3x1' : null,
+      discern: def.fw === 3 && def.fh === 3 ? '3x3' : def.fw === 3 && def.fh === 1 ? '3x1' : null,
       variant: 0,
-      sprite: `build-${def.id}-a`,
-      w: def.w,
-      h: def.h,
+      sprite: art.sprite,
+      w: art.w,
+      h: art.h,
       depth: tileDepth(ax, ay) + 1,
       kind: 'building',
       label: def.label,
@@ -88,9 +90,12 @@ export function createBuildScene(seed = 20261218): BuildScene {
       flipX: false,
       alpha: 1,
       overhangPx: def.overhangPx,
+      ax: art.ax,
+      ay: art.ay,
+      signSprite: art.signSprite,
+      signDx: art.signDx,
+      signDy: art.signDy,
     });
-    // 初始占地只用于画面；碰撞占用由 BuildSession 从 props 重建。
-    void c;
   }
   props.sort((a, b) => a.depth - b.depth || a.gx - b.gx);
 

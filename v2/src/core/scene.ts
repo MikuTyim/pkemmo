@@ -102,6 +102,13 @@ export interface PropData {
   overhangPx?: number;
   /** 建造会话 id，用于撤销/施工态回溯 */
   sourceId?: string;
+  /** per-state 锚点覆盖（真图裁剪图内像素） */
+  ax?: number;
+  ay?: number;
+  /** 匾额/竖幌层：独立精灵 + 相对锚点偏移，永不随建筑翻转 */
+  signSprite?: string;
+  signDx?: number;
+  signDy?: number;
 }
 
 export interface ActorData {
@@ -261,6 +268,9 @@ export interface GhostItem {
   tint: number;
   hasTint: boolean;
   blend: 'normal' | 'add';
+  /** per-state 锚点覆盖（真图四态 pivot 不同） */
+  ax?: number;
+  ay?: number;
 }
 
 /**
@@ -395,6 +405,8 @@ export class FrameBuilder {
       item.blend = g.blend;
       item.depth = 1e9;
       item.kind = 'prop';
+      item.ax = g.ax;
+      item.ay = g.ay;
     }
 
     stats.items = this.count;
@@ -442,6 +454,8 @@ export class FrameBuilder {
     item.blend = 'normal';
     item.depth = t.depth;
     item.kind = 'tile';
+    item.ax = undefined;
+    item.ay = undefined;
   }
 
   /** @returns 是否触发遮挡淡化 */
@@ -472,6 +486,8 @@ export class FrameBuilder {
     shadow.blend = 'normal';
     shadow.depth = p.depth;
     shadow.kind = 'prop';
+    shadow.ax = undefined;
+    shadow.ay = undefined;
 
     const body = this.nextItem();
     body.sprite = p.sprite;
@@ -485,6 +501,26 @@ export class FrameBuilder {
     body.blend = 'normal';
     body.depth = p.depth;
     body.kind = 'prop';
+    body.ax = p.ax;
+    body.ay = p.ay;
+
+    // 匾额/竖幌层：独立精灵，flipX 恒为 1；位置随视觉态重算
+    if (p.signSprite) {
+      const sign = this.nextItem();
+      sign.sprite = p.signSprite;
+      sign.x = c.x + (p.signDx ?? 0);
+      sign.y = c.y + (p.signDy ?? 0);
+      sign.scaleX = 1;
+      sign.scaleY = 1;
+      sign.rotation = 0;
+      sign.alpha = (p.alpha ?? 1) * (faded ? 0.35 : 1);
+      sign.hasTint = false;
+      sign.blend = 'normal';
+      sign.depth = p.depth + 0.02;
+      sign.kind = 'prop';
+      sign.ax = undefined;
+      sign.ay = undefined;
+    }
     return faded;
   }
 
@@ -504,6 +540,8 @@ export class FrameBuilder {
     shadow.blend = 'normal';
     shadow.depth = a.depth;
     shadow.kind = 'actor';
+    shadow.ax = undefined;
+    shadow.ay = undefined;
 
     const samples = a.animator.sample(nowMs);
     for (let i = 0; i < ACTOR_LAYERS.length; i += 1) {
@@ -521,6 +559,8 @@ export class FrameBuilder {
       item.rotation = smp.rot;
       item.depth = a.depth + i * 0.002;
       item.kind = 'actor';
+      item.ax = undefined;
+      item.ay = undefined;
       if (spec.role === 'rim') {
         item.alpha = smp.alpha * palette.rimAlpha;
         item.tint = palette.rimLight;

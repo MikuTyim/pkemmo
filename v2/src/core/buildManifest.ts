@@ -1,9 +1,11 @@
 // 建造清单（manifest）。UI 与校验只读这张表，不写死建筑/景致清单。
 //
-// 资产接入口径：
-// - A-02 先提供 4 类：客栈 / 兽舍 / 田圃 / 灯台；
-// - A-04a 到位后把 assetPacks 增加 'A-04a'，同一张表直接出现 10 类，不改 UI 代码；
-// - 本轮没有 A-02/A-04a 真图，渲染层按本表尺寸生成同规格占位精灵。
+// 资产接入口径（A-04a 真图已接入）：
+// - A-02 4 类：客栈 inn / 兽舍 pen / 田圃 field / 灯台 lamp；
+// - A-04a 6 类：面坊 noodle / 木作坊 wood / 仓房 granary / 茶棚 tea / 石灯 lantern / 门楼 gate；
+// - 精灵 key 与资产同名：build-<id>-nw / build-<id>-ne，匾额层 sign-<词表>；
+// - w/h/overhangPx 与四态锚点来自 buildings.json 的实测值（见 core/buildArt.generated.ts），
+//   本表只做 UI/校验用的稳定拷贝，单测会核对两边一致。
 
 export type AssetPack = 'A-02' | 'A-04a';
 
@@ -18,12 +20,20 @@ export interface BuildCost {
 /**
  * manifest 里显式声明的资产引用。
  * 加载器只认这张表：未标 lazy 的 key 必须能在启动资产里找到，否则启动失败。
- * 未声明 assets 的建筑默认引用两面精灵 build-<id>-a/b（都由渲染层预出）。
+ * 未声明 assets 的建筑默认引用两面精灵 build-<id>-nw/b 与匾额层。
  */
 export interface AssetRef {
   key: string;
   /** 显式声明「不预出、运行时按需加载」；加载器不要求它存在 */
   lazy?: boolean;
+}
+
+/** 匾额/竖幌层：独立资产，永不随建筑翻转 */
+export interface SignSpec {
+  /** 资产 key（= 交付 signs/ 下的文件名，如 sign-mian） */
+  key: string;
+  text: string;
+  kind: 'plaque' | 'banner';
 }
 
 /** 建筑/桥的定义。fw×fh 为占地格数；w×h 为精灵世界像素（含外挑）。 */
@@ -50,11 +60,11 @@ export interface BuildDef {
   entrance: 'north' | 'south' | 'east' | 'west';
   /** 旋转 90° 时交换 footprint（桥/田埂等线形构件） */
   rotateFootprint?: boolean;
-  /** 占位美术风格键；A-02/A-04a 真图接入后替换同名精灵即可 */
-  art: 'inn' | 'barn' | 'farm' | 'lamp' | 'shop' | 'house' | 'tower' | 'stall' | 'bridge';
+  /** 匾额/竖幌层；其余建筑为 null */
+  sign?: SignSpec | null;
   /**
-   * 显式资产引用；缺省时引用 build-<id>-a / build-<id>-b。
-   * 只引用真正预出的变体（例如茶棚仅引用 compact），不要引用未预出的 standard。
+   * 显式资产引用；缺省时引用 build-<id>-nw / build-<id>-ne / 匾额层。
+   * 只引用真正预出的变体（例如茶棚竖幌只有 compact 档）。
    */
   assets?: readonly AssetRef[];
 }
@@ -90,48 +100,48 @@ export const BUILDING_MANIFEST: readonly BuildDef[] = [
     label: '客栈',
     pack: 'A-02',
     category: 'lodging',
-    fw: 3,
-    fh: 3,
-    w: 116,
-    h: 132,
-    overhangPx: 10,
+    fw: 5,
+    fh: 5,
+    w: 169,
+    h: 156,
+    overhangPx: 4,
     buildMs: 3000,
     cost: { wood: 30, stone: 10, rare: 0 },
     production: false,
     entrance: 'south',
-    art: 'inn',
+    sign: { key: 'sign-xieshan', text: '歇山', kind: 'plaque' },
   },
   {
-    id: 'beast',
+    id: 'pen',
     label: '兽舍',
     pack: 'A-02',
     category: 'production',
-    fw: 2,
-    fh: 2,
-    w: 82,
-    h: 78,
-    overhangPx: 5,
+    fw: 3,
+    fh: 3,
+    w: 117,
+    h: 96,
+    overhangPx: 20,
     buildMs: 2200,
     cost: { wood: 18, stone: 6, rare: 0 },
     production: true,
     entrance: 'south',
-    art: 'barn',
+    sign: { key: 'sign-shoushe', text: '兽舍', kind: 'plaque' },
   },
   {
-    id: 'farm',
+    id: 'field',
     label: '田圃',
     pack: 'A-02',
     category: 'production',
     fw: 3,
-    fh: 2,
-    w: 92,
-    h: 62,
-    overhangPx: 4,
+    fh: 3,
+    w: 97,
+    h: 53,
+    overhangPx: 0,
     buildMs: 1800,
     cost: { wood: 14, stone: 2, rare: 0 },
     production: true,
     entrance: 'south',
-    art: 'farm',
+    sign: null,
   },
   {
     id: 'lamp',
@@ -140,114 +150,114 @@ export const BUILDING_MANIFEST: readonly BuildDef[] = [
     category: 'utility',
     fw: 1,
     fh: 1,
-    w: 34,
-    h: 66,
-    overhangPx: 4,
+    w: 33,
+    h: 67,
+    overhangPx: 0,
     buildMs: 900,
     cost: { wood: 4, stone: 2, rare: 0 },
     production: false,
     entrance: 'south',
-    art: 'lamp',
+    sign: null,
   },
   {
-    id: 'shop',
-    label: '杂货铺',
+    id: 'noodle',
+    label: '面坊',
     pack: 'A-04a',
-    category: 'commerce',
-    fw: 2,
+    category: 'production',
+    fw: 3,
     fh: 2,
-    w: 82,
-    h: 96,
-    overhangPx: 7,
+    w: 93,
+    h: 109,
+    overhangPx: 6,
     buildMs: 2400,
     cost: { wood: 20, stone: 8, rare: 0 },
-    production: false,
-    entrance: 'south',
-    art: 'shop',
-  },
-  {
-    id: 'house',
-    label: '民居',
-    pack: 'A-04a',
-    category: 'lodging',
-    fw: 2,
-    fh: 2,
-    w: 76,
-    h: 84,
-    overhangPx: 6,
-    buildMs: 2000,
-    cost: { wood: 16, stone: 6, rare: 0 },
-    production: false,
-    entrance: 'south',
-    art: 'house',
-  },
-  {
-    id: 'granary',
-    label: '谷仓',
-    pack: 'A-04a',
-    category: 'production',
-    fw: 3,
-    fh: 2,
-    w: 92,
-    h: 90,
-    overhangPx: 6,
-    buildMs: 2800,
-    cost: { wood: 24, stone: 10, rare: 0 },
     production: true,
     entrance: 'south',
-    art: 'barn',
+    sign: { key: 'sign-mian', text: '面', kind: 'plaque' },
   },
   {
-    id: 'stall',
-    label: '长摊',
-    pack: 'A-04a',
-    category: 'commerce',
-    fw: 3,
-    fh: 1,
-    w: 74,
-    h: 64,
-    overhangPx: 5,
-    buildMs: 1200,
-    cost: { wood: 10, stone: 2, rare: 0 },
-    production: false,
-    entrance: 'south',
-    art: 'stall',
-  },
-  {
-    id: 'workshop',
-    label: '工坊',
+    id: 'wood',
+    label: '木作坊',
     pack: 'A-04a',
     category: 'production',
-    fw: 2,
+    fw: 3,
     fh: 2,
-    w: 82,
-    h: 92,
-    overhangPx: 7,
+    w: 85,
+    h: 100,
+    overhangPx: 3,
     buildMs: 3200,
     cost: { wood: 22, stone: 12, rare: 1 },
     production: true,
     entrance: 'south',
-    art: 'shop',
+    sign: null,
   },
   {
-    id: 'shrine',
-    label: '小祠',
+    id: 'granary',
+    label: '仓房',
     pack: 'A-04a',
-    category: 'culture',
+    category: 'production',
     fw: 2,
-    fh: 2,
-    w: 74,
-    h: 100,
-    overhangPx: 8,
-    buildMs: 3600,
-    cost: { wood: 26, stone: 18, rare: 1 },
+    fh: 3,
+    w: 97,
+    h: 126,
+    overhangPx: 11,
+    buildMs: 2800,
+    cost: { wood: 24, stone: 10, rare: 0 },
+    production: true,
+    entrance: 'south',
+    sign: { key: 'sign-cang', text: '仓', kind: 'plaque' },
+  },
+  {
+    id: 'tea',
+    label: '茶棚',
+    pack: 'A-04a',
+    category: 'commerce',
+    fw: 3,
+    fh: 3,
+    w: 106,
+    h: 127,
+    overhangPx: 11,
+    buildMs: 1600,
+    cost: { wood: 12, stone: 4, rare: 0 },
     production: false,
     entrance: 'south',
-    art: 'tower',
+    sign: { key: 'sign-cha-compact', text: '茶', kind: 'banner' },
+  },
+  {
+    id: 'lantern',
+    label: '石灯',
+    pack: 'A-04a',
+    category: 'utility',
+    fw: 1,
+    fh: 1,
+    w: 29,
+    h: 63,
+    overhangPx: 0,
+    buildMs: 800,
+    cost: { wood: 5, stone: 3, rare: 0 },
+    production: false,
+    entrance: 'south',
+    sign: null,
+  },
+  {
+    id: 'gate',
+    label: '门楼',
+    pack: 'A-04a',
+    category: 'infra',
+    fw: 3,
+    fh: 1,
+    w: 79,
+    h: 125,
+    overhangPx: 10,
+    buildMs: 3600,
+    cost: { wood: 26, stone: 16, rare: 1 },
+    production: false,
+    entrance: 'south',
+    sign: { key: 'sign-xianshan-compact', text: '闲山', kind: 'banner' },
   },
 ];
 
-/** 桥不属于 A-02 的 4 类建筑，但 C-03 的“两端接陆地”校验需要它。 */
+/** 桥不属于 A-02/A-04a 的建筑清单，但 C-03 的“两端接陆地”校验需要它。 */
 export const BRIDGE_DEF: BuildDef = {
   id: 'bridge',
   label: '木桥',
@@ -264,7 +274,7 @@ export const BRIDGE_DEF: BuildDef = {
   bridge: true,
   entrance: 'south',
   rotateFootprint: true,
-  art: 'bridge',
+  sign: null,
 };
 
 export const DECOR_MANIFEST: readonly DecorDef[] = [
@@ -342,20 +352,21 @@ export function findDecorDef(id: string): DecorDef | null {
 
 /* ------------------------------------------------------- 资产引用校验 */
 
-/** 匾额/文字层共用底板资产；由渲染层预出，manifest 只引用这一个 key */
+/** 缺省匾额底板；真图匾额层到位后仅作为未接入资产的兜底占位 */
 export const PLAQUE_ASSET_KEY = 'plaque';
 
-/** 单个建筑的资产引用：显式声明优先，否则默认两面精灵 */
+/** 单个建筑的资产引用：显式声明优先，否则两面精灵 + 匾额层 */
 export function buildAssetRefs(def: BuildDef): readonly AssetRef[] {
-  return (
-    def.assets ?? [
-      { key: `build-${def.id}-a` },
-      { key: `build-${def.id}-b` },
-    ]
-  );
+  if (def.assets) return def.assets;
+  const refs: AssetRef[] = [
+    { key: `build-${def.id}-nw` },
+    { key: `build-${def.id}-ne` },
+  ];
+  if (def.sign) refs.push({ key: def.sign.key });
+  return refs;
 }
 
-/** 全部 manifest 资产引用（匾额层 + 建筑 + 桥） */
+/** 全部 manifest 资产引用（匾额底板 + 建筑 + 桥） */
 export function collectManifestAssetRefs(
   defs: readonly BuildDef[] = [...BUILDING_MANIFEST, BRIDGE_DEF],
 ): AssetRef[] {

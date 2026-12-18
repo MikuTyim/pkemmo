@@ -2,7 +2,7 @@
 // 两条渲染路径共用同一份像素，保证基准对比只差渲染方式、不差资产。
 
 import { BUILDING_VARIANTS, TILE_VARIANTS } from '../core/scene.ts';
-import { BRIDGE_DEF, BUILDING_MANIFEST, DECOR_MANIFEST, type BuildDef, type DecorDef } from '../core/buildManifest.ts';
+import { BRIDGE_DEF, DECOR_MANIFEST, type BuildDef, type DecorDef } from '../core/buildManifest.ts';
 import { ACTOR_LAYERS, ACTOR_FRAME_H, ACTOR_FRAME_W, type ActorLayerSpec } from '../core/actorGeometry.ts';
 import { PALETTES, lerpColor } from '../core/palette.ts';
 import type { TimeOfDay } from '../core/types.ts';
@@ -644,8 +644,9 @@ function paintWhite(): SpriteDef {
   return { name: 'white', canvas: c, ax: 0, ay: 0 };
 }
 
-/** C-03 manifest 驱动的占位建筑：A-02/A-04a 真图到位后按同名替换 */
-function paintManifestBuilding(def: BuildDef, face: 0 | 1): SpriteDef {
+/** 尚未出真图的构件占位（当前只有桥）；真图到位后按同名 key 替换 */
+function paintManifestBuilding(def: BuildDef, view: 'nw' | 'ne'): SpriteDef {
+  const face: 0 | 1 = view === 'nw' ? 0 : 1;
   const w = Math.max(20, def.w);
   const h = Math.max(24, def.h);
   const c = makeCanvas(w, h);
@@ -762,7 +763,7 @@ function paintManifestBuilding(def: BuildDef, face: 0 | 1): SpriteDef {
   }
 
   const t = trim(c, w / 2, h);
-  return { name: `build-${def.id}-${face === 0 ? 'a' : 'b'}`, canvas: t.canvas, ax: t.ax, ay: t.ay };
+  return { name: `build-${def.id}-${view}`, canvas: t.canvas, ax: t.ax, ay: t.ay };
 }
 
 /** 5 套景致占位：允许外挑，碰撞只按 1 格 */
@@ -929,13 +930,9 @@ export function buildSprites(): SpriteDef[] {
   const out: SpriteDef[] = [];
   for (let i = 0; i < TILE_VARIANTS; i += 1) out.push(paintTile(i));
   for (let i = 0; i < BUILDING_VARIANTS.length; i += 1) out.push(paintBuilding(i));
-  for (const def of BUILDING_MANIFEST) {
-    out.push(paintManifestBuilding(def, 0));
-    out.push(paintManifestBuilding(def, 1));
-  }
-  // 桥单独一条 manifest：两面精灵同样要预出，否则建造后可引用到不存在的 key
-  out.push(paintManifestBuilding(BRIDGE_DEF, 0));
-  out.push(paintManifestBuilding(BRIDGE_DEF, 1));
+  // 10 类建筑改用 A-02/A-04a 真图（由 buildArt 异步加载），这里只预出尚未出图的桥
+  out.push(paintManifestBuilding(BRIDGE_DEF, 'nw'));
+  out.push(paintManifestBuilding(BRIDGE_DEF, 'ne'));
   for (const def of DECOR_MANIFEST) out.push(paintDecorSprite(def));
   out.push(paintGhostTile());
   out.push(paintArrow());

@@ -29,6 +29,7 @@ import {
 import type { CameraCoverage } from './core/camera.ts';
 import { PointerInput } from './input/pointer.ts';
 import { buildSkySet, buildSprites } from './render/sprites.ts';
+import { loadBuildArtSprites } from './render/buildArt.ts';
 import { packAtlas } from './render/atlas.ts';
 import { createRenderer, detectWebGL } from './render/factory.ts';
 import type { Renderer, RenderView, SkySet, SpriteAtlas } from './render/types.ts';
@@ -173,6 +174,8 @@ class BenchApp implements BenchHost {
 
     const sprites = buildSprites();
     try {
+      // A-02/A-04a 真图：解码后与程序化精灵打进同一张图集（单纹理，draw call 不回退）
+      sprites.push(...(await loadBuildArtSprites()));
       // manifest 加载器的资产校验：匾额/建筑引用的 key 必须在启动资产里，否则启动即失败
       loadBuildManifestAssets(sprites.map((s) => s.name));
     } catch (err) {
@@ -1046,6 +1049,8 @@ interface V2Api {
   buildState(): BuildSnapshot;
   buildSelect(id: string, kind?: 'building' | 'decor'): void;
   buildMove(gx: number, gy: number): void;
+  buildRotate(): void;
+  buildMirror(): void;
   buildConfirm(force?: boolean): { ok: boolean; reason: string; needsConfirm: boolean; placement: Placement | null };
   buildUndo(): UndoResult;
   buildTick(now?: number): number;
@@ -1142,6 +1147,8 @@ async function main(): Promise<void> {
     buildState: () => app!.buildSnapshot(),
     buildSelect: (id, kind) => app!.selectBuild(id, kind),
     buildMove: (gx, gy) => app!.buildMove(gx, gy),
+    buildRotate: () => app!.rotateBuild(),
+    buildMirror: () => app!.mirrorBuild(),
     buildConfirm: (force) => app!.buildConfirm(force),
     buildUndo: () => app!.buildUndo(),
     buildTick: (now) => app!.buildTick(now),

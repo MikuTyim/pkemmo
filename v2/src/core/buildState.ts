@@ -30,12 +30,11 @@ import {
   entranceCell,
   footprintOf,
   mirrorOrientation,
-  plaqueTransform,
   rotateOrientation,
-  spriteKey,
   spriteScaleX,
   type Orientation,
 } from './orientation.ts';
+import { buildingPropArt } from './propArt.ts';
 import { LIMITS } from './limits.ts';
 
 export const UNDO_WINDOW_MS = 15000;
@@ -364,8 +363,9 @@ export class BuildSession {
     const def = findBuildDef(g.defId)!;
     const o = g.orientation;
     const c = tileToWorld(g.gx + (g.fw - 1) / 2, g.gy + (g.fh - 1) / 2);
+    const art = buildingPropArt(def, o);
     out.push({
-      sprite: spriteKey(def, o),
+      sprite: art.sprite,
       x: c.x,
       y: c.y,
       scaleX: spriteScaleX(o),
@@ -375,7 +375,24 @@ export class BuildSession {
       tint: ok ? 0xffffff : 0xffb3a6,
       hasTint: !ok,
       blend: 'normal',
+      ax: art.ax,
+      ay: art.ay,
     });
+    // 匾额/竖幌层：独立精灵、flipX 恒为 1，位置按 per-state 锚点重算
+    if (art.signSprite) {
+      out.push({
+        sprite: art.signSprite,
+        x: c.x + (art.signDx ?? 0),
+        y: c.y + (art.signDy ?? 0),
+        scaleX: 1,
+        scaleY: 1,
+        rotation: 0,
+        alpha: 0.8,
+        tint: ok ? 0xffffff : 0xffb3a6,
+        hasTint: !ok,
+        blend: 'normal',
+      });
+    }
     // 入口箭头
     const e = g.validation.entrance;
     const ec = tileToWorld(e.gx + 0.5, e.gy + 0.5);
@@ -388,20 +405,6 @@ export class BuildSession {
       rotation: arrowRotation(def.entrance),
       alpha: 0.9,
       tint: g.validation.warning ? 0xffc46a : 0x8fe3a1,
-      hasTint: true,
-      blend: 'normal',
-    });
-    // 匾额占位：永不翻转，镜像只重算锚点
-    const plaque = plaqueTransform(def, o, { x: c.x, y: c.y }, { w: def.w, h: def.h });
-    out.push({
-      sprite: 'plaque',
-      x: plaque.x,
-      y: plaque.y,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: 0,
-      alpha: 0.72,
-      tint: 0x2b2a28,
       hasTint: true,
       blend: 'normal',
     });
@@ -557,6 +560,7 @@ export class BuildSession {
       const def = findBuildDef(p.defId);
       if (!def) continue;
       const o: Orientation = { dir: p.dir, mirror: p.mirror };
+      const art = buildingPropArt(def, o);
       const cx = p.fx + (p.fw - 1) / 2;
       const cy = p.fy + (p.fh - 1) / 2;
       out.push({
@@ -567,11 +571,11 @@ export class BuildSession {
         fy: p.fy,
         fw: p.fw,
         fh: p.fh,
-        discern: def.id === 'inn' ? '3x3' : def.id === 'stall' ? '3x1' : null,
+        discern: def.fw === 3 && def.fh === 3 ? '3x3' : def.fw === 3 && def.fh === 1 ? '3x1' : null,
         variant: 0,
-        sprite: spriteKey(def, o),
-        w: def.w,
-        h: def.h,
+        sprite: art.sprite,
+        w: art.w,
+        h: art.h,
         depth: tileDepth(cx, cy) + 1,
         kind: def.bridge ? 'infra' : 'building',
         label: def.label,
@@ -580,6 +584,11 @@ export class BuildSession {
         alpha: p.state === 'done' ? 1 : 0.55,
         overhangPx: def.overhangPx,
         sourceId: p.id,
+        ax: art.ax,
+        ay: art.ay,
+        signSprite: art.signSprite,
+        signDx: art.signDx,
+        signDy: art.signDy,
       });
     }
     return out;
@@ -598,7 +607,7 @@ export class BuildSession {
     };
   }
 
-  /** 60 建筑压力场景：跳过材料/校验，铺 1×1 灯台到 60 栋，仅用于性能采样 */
+  /** 60 建筑压力场景：跳过材料/校验，铺 1×1 灯台/石灯到 60 栋，仅用于性能采样 */
   stressFill(total = 60, now = Date.now()): number {
     const currentBuildings = this.placements.filter((p) => p.kind !== 'decor').length;
     const target = Math.max(0, total - this.initialProps.length - currentBuildings);
@@ -609,7 +618,7 @@ export class BuildSession {
         const p: Placement = {
           id: `s-${this.seq}`,
           seq: this.seq,
-          defId: 'lamp',
+          defId: added % 2 === 0 ? 'lamp' : 'lantern',
           kind: 'building',
           fx: gx,
           fy: gy,

@@ -42,6 +42,9 @@ export interface DrawItem {
   /** 画家算法排序键，越小越先画（越靠后/靠上） */
   depth: number;
   kind: DrawKind;
+  /** 覆盖图集帧默认锚点（像素）；建筑四态 pivot 不同，必须逐帧指定 */
+  ax?: number;
+  ay?: number;
 }
 
 export interface FrameStats {

@@ -35,6 +35,7 @@ export class PixiRenderer implements Renderer {
 
   private pool: Sprite[] = [];
   private poolTextures: Array<Texture | null> = [];
+  private poolAnchors: Array<[number, number] | null> = [];
   private textures = new Map<string, Texture>();
   private skyTextures: { dawn: Texture; day: Texture; night: Texture } | null = null;
   private whiteTexture: Texture | null = null;
@@ -223,9 +224,17 @@ export class PixiRenderer implements Renderer {
       }
       if (this.poolTextures[i] !== tex) {
         sprite.texture = tex;
-        const f = this.atlas!.frames.get(item.sprite)!;
-        sprite.anchor.set(f.ax / f.w, f.ay / f.h);
         this.poolTextures[i] = tex;
+        this.poolAnchors[i] = null;
+      }
+      // 建筑四态 pivot 不同：优先用绘制项给定的锚点，其次用图集帧默认值
+      const f = this.atlas!.frames.get(item.sprite)!;
+      const ax = item.ax ?? f.ax;
+      const ay = item.ay ?? f.ay;
+      const cached = this.poolAnchors[i];
+      if (!cached || cached[0] !== ax || cached[1] !== ay) {
+        sprite.anchor.set(ax / f.w, ay / f.h);
+        this.poolAnchors[i] = [ax, ay];
       }
       sprite.visible = true;
       sprite.position.set(item.x, item.y);
@@ -263,6 +272,7 @@ export class PixiRenderer implements Renderer {
       content.addChild(s);
       this.pool.push(s);
       this.poolTextures.push(null);
+      this.poolAnchors.push(null);
     }
   }
 
@@ -294,6 +304,7 @@ export class PixiRenderer implements Renderer {
     this.edgeFog = null;
     this.pool = [];
     this.poolTextures = [];
+    this.poolAnchors = [];
     this.skySprites = null;
     this.ambient = null;
     this.glow = null;
