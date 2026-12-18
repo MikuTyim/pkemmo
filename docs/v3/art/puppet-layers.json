@@ -445,11 +445,14 @@
   "wear_sleeve_cuff": "wear_body"
  },
  "wearDelivery": {
-  "version": 3,
+  "version": 4,
   "families": [
    "bud",
    "crystal",
-   "tide"
+   "tide",
+   "ember",
+   "chime",
+   "gloomcap"
   ],
   "stages": [
    "s1",
@@ -458,11 +461,11 @@
   ],
   "piecesPerStage": 6,
   "manifest": "manifest.json 的 families[].stages[].wear",
-  "note": "每件带 file/size/box/pivot/pivotLocal；画布 512×640 @2x，box 为该件在帧内的贴回矩形。"
+  "note": "每件带 file/size/box/pivot/pivotLocal；画布 512×640 @2x，box 为该件在帧内的贴回矩形。批 3 后六族 30 种均在此表与 manifest 中可查。"
  },
  "batchFrames": {
   "batch1": {
-   "note": "变体不改 13 层层序与锚点；仅新增 per-species 的 body_base 与 head/back/hand 三件，body/foot/acc 复用基线件 + tint。",
+   "note": "批 1 · 模板冻结（3 族 10 种）；species/box/pivot 以 manifest 为唯一来源",
    "species": [
     {
      "id": "CH-01",
@@ -500,16 +503,7 @@
        "hand": "actor/bud/s3/wear/hand/wear-bud-s3-hand-ch02@2x.png"
       }
      },
-     "tint": {
-      "hueDeg": 8,
-      "sat": 0.94,
-      "val": 0.95,
-      "gain": [
-       1.02,
-       0.99,
-       0.9
-      ]
-     }
+     "tint": null
     },
     {
      "id": "CH-04",
@@ -538,16 +532,7 @@
        "hand": "actor/bud/s3/wear/hand/wear-bud-s3-hand-ch04@2x.png"
       }
      },
-     "tint": {
-      "hueDeg": -6,
-      "sat": 0.74,
-      "val": 1.06,
-      "gain": [
-       1.02,
-       1.02,
-       1.0
-      ]
-     }
+     "tint": null
     },
     {
      "id": "CH-05",
@@ -576,16 +561,7 @@
        "hand": "actor/bud/s3/wear/hand/wear-bud-s3-hand-ch05@2x.png"
       }
      },
-     "tint": {
-      "hueDeg": 3,
-      "sat": 1.12,
-      "val": 0.93,
-      "gain": [
-       1.0,
-       1.0,
-       0.96
-      ]
-     }
+     "tint": null
     },
     {
      "id": "CH-06",
@@ -623,16 +599,7 @@
        "hand": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-ch07@2x.png"
       }
      },
-     "tint": {
-      "hueDeg": -10,
-      "sat": 1.0,
-      "val": 1.06,
-      "gain": [
-       0.98,
-       1.02,
-       1.04
-      ]
-     }
+     "tint": null
     },
     {
      "id": "CH-10",
@@ -661,16 +628,7 @@
        "hand": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-ch10@2x.png"
       }
      },
-     "tint": {
-      "hueDeg": 14,
-      "sat": 1.18,
-      "val": 0.92,
-      "gain": [
-       0.94,
-       0.95,
-       1.1
-      ]
-     }
+     "tint": null
     },
     {
      "id": "CH-11",
@@ -708,16 +666,7 @@
        "hand": "actor/tide/s3/wear/hand/wear-tide-s3-hand-ch13@2x.png"
       }
      },
-     "tint": {
-      "hueDeg": -12,
-      "sat": 1.14,
-      "val": 0.97,
-      "gain": [
-       0.97,
-       1.02,
-       1.03
-      ]
-     }
+     "tint": null
     },
     {
      "id": "CH-15",
@@ -746,18 +695,540 @@
        "hand": "actor/tide/s3/wear/hand/wear-tide-s3-hand-ch15@2x.png"
       }
      },
-     "tint": {
-      "hueDeg": 6,
-      "sat": 0.78,
-      "val": 1.07,
-      "gain": [
-       1.0,
-       1.02,
-       1.02
-      ]
-     }
+     "tint": null
+    }
+   ]
+  },
+  "batch2": {
+   "note": "批 2 · 拼装放量（3 旧族补全 + 3 新族接入）；species/box/pivot 以 manifest 为唯一来源",
+   "species": [
+    {
+     "id": "CH-03",
+     "name": "孢布",
+     "rarity": "R",
+     "family": "bud",
+     "bodyBase": {
+      "s1": "actor/bud/s1/body/actor-bud-s1-body-base-ch03@2x.png",
+      "s2": "actor/bud/s2/body/actor-bud-s2-body-base-ch03@2x.png",
+      "s3": "actor/bud/s3/body/actor-bud-s3-body-base-ch03@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/bud/s1/wear/head/wear-bud-s1-head-ch03@2x.png",
+       "back": "actor/bud/s1/wear/back/wear-bud-s1-back-ch03@2x.png",
+       "hand": "actor/bud/s1/wear/hand/wear-bud-s1-hand-ch03@2x.png"
+      },
+      "s2": {
+       "head": "actor/bud/s2/wear/head/wear-bud-s2-head-ch03@2x.png",
+       "back": "actor/bud/s2/wear/back/wear-bud-s2-back-ch03@2x.png",
+       "hand": "actor/bud/s2/wear/hand/wear-bud-s2-hand-ch03@2x.png"
+      },
+      "s3": {
+       "head": "actor/bud/s3/wear/head/wear-bud-s3-head-ch03@2x.png",
+       "back": "actor/bud/s3/wear/back/wear-bud-s3-back-ch03@2x.png",
+       "hand": "actor/bud/s3/wear/hand/wear-bud-s3-hand-ch03@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-08",
+     "name": "砂棱",
+     "rarity": "R",
+     "family": "crystal",
+     "bodyBase": {
+      "s1": "actor/crystal/s1/body/actor-crystal-s1-body-base-ch08@2x.png",
+      "s2": "actor/crystal/s2/body/actor-crystal-s2-body-base-ch08@2x.png",
+      "s3": "actor/crystal/s3/body/actor-crystal-s3-body-base-ch08@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/crystal/s1/wear/head/wear-crystal-s1-head-ch08@2x.png",
+       "back": "actor/crystal/s1/wear/back/wear-crystal-s1-back-ch08@2x.png",
+       "hand": "actor/crystal/s1/wear/hand/wear-crystal-s1-hand-ch08@2x.png"
+      },
+      "s2": {
+       "head": "actor/crystal/s2/wear/head/wear-crystal-s2-head-ch08@2x.png",
+       "back": "actor/crystal/s2/wear/back/wear-crystal-s2-back-ch08@2x.png",
+       "hand": "actor/crystal/s2/wear/hand/wear-crystal-s2-hand-ch08@2x.png"
+      },
+      "s3": {
+       "head": "actor/crystal/s3/wear/head/wear-crystal-s3-head-ch08@2x.png",
+       "back": "actor/crystal/s3/wear/back/wear-crystal-s3-back-ch08@2x.png",
+       "hand": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-ch08@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-09",
+     "name": "镜芽",
+     "rarity": "R",
+     "family": "crystal",
+     "bodyBase": {
+      "s1": "actor/crystal/s1/body/actor-crystal-s1-body-base-ch09@2x.png",
+      "s2": "actor/crystal/s2/body/actor-crystal-s2-body-base-ch09@2x.png",
+      "s3": "actor/crystal/s3/body/actor-crystal-s3-body-base-ch09@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/crystal/s1/wear/head/wear-crystal-s1-head-ch09@2x.png",
+       "back": "actor/crystal/s1/wear/back/wear-crystal-s1-back-ch09@2x.png",
+       "hand": "actor/crystal/s1/wear/hand/wear-crystal-s1-hand-ch09@2x.png"
+      },
+      "s2": {
+       "head": "actor/crystal/s2/wear/head/wear-crystal-s2-head-ch09@2x.png",
+       "back": "actor/crystal/s2/wear/back/wear-crystal-s2-back-ch09@2x.png",
+       "hand": "actor/crystal/s2/wear/hand/wear-crystal-s2-hand-ch09@2x.png"
+      },
+      "s3": {
+       "head": "actor/crystal/s3/wear/head/wear-crystal-s3-head-ch09@2x.png",
+       "back": "actor/crystal/s3/wear/back/wear-crystal-s3-back-ch09@2x.png",
+       "hand": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-ch09@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-12",
+     "name": "汐团",
+     "rarity": "R",
+     "family": "tide",
+     "bodyBase": {
+      "s1": "actor/tide/s1/body/actor-tide-s1-body-base-ch12@2x.png",
+      "s2": "actor/tide/s2/body/actor-tide-s2-body-base-ch12@2x.png",
+      "s3": "actor/tide/s3/body/actor-tide-s3-body-base-ch12@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/tide/s1/wear/head/wear-tide-s1-head-ch12@2x.png",
+       "back": "actor/tide/s1/wear/back/wear-tide-s1-back-ch12@2x.png",
+       "hand": "actor/tide/s1/wear/hand/wear-tide-s1-hand-ch12@2x.png"
+      },
+      "s2": {
+       "head": "actor/tide/s2/wear/head/wear-tide-s2-head-ch12@2x.png",
+       "back": "actor/tide/s2/wear/back/wear-tide-s2-back-ch12@2x.png",
+       "hand": "actor/tide/s2/wear/hand/wear-tide-s2-hand-ch12@2x.png"
+      },
+      "s3": {
+       "head": "actor/tide/s3/wear/head/wear-tide-s3-head-ch12@2x.png",
+       "back": "actor/tide/s3/wear/back/wear-tide-s3-back-ch12@2x.png",
+       "hand": "actor/tide/s3/wear/hand/wear-tide-s3-hand-ch12@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-14",
+     "name": "水膜",
+     "rarity": "R",
+     "family": "tide",
+     "bodyBase": {
+      "s1": "actor/tide/s1/body/actor-tide-s1-body-base-ch14@2x.png",
+      "s2": "actor/tide/s2/body/actor-tide-s2-body-base-ch14@2x.png",
+      "s3": "actor/tide/s3/body/actor-tide-s3-body-base-ch14@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/tide/s1/wear/head/wear-tide-s1-head-ch14@2x.png",
+       "back": "actor/tide/s1/wear/back/wear-tide-s1-back-ch14@2x.png",
+       "hand": "actor/tide/s1/wear/hand/wear-tide-s1-hand-ch14@2x.png"
+      },
+      "s2": {
+       "head": "actor/tide/s2/wear/head/wear-tide-s2-head-ch14@2x.png",
+       "back": "actor/tide/s2/wear/back/wear-tide-s2-back-ch14@2x.png",
+       "hand": "actor/tide/s2/wear/hand/wear-tide-s2-hand-ch14@2x.png"
+      },
+      "s3": {
+       "head": "actor/tide/s3/wear/head/wear-tide-s3-head-ch14@2x.png",
+       "back": "actor/tide/s3/wear/back/wear-tide-s3-back-ch14@2x.png",
+       "hand": "actor/tide/s3/wear/hand/wear-tide-s3-hand-ch14@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-16",
+     "name": "暖陶",
+     "rarity": "R",
+     "family": "ember",
+     "bodyBase": {},
+     "variantPieces": {},
+     "tint": null
+    },
+    {
+     "id": "CH-18",
+     "name": "余烬",
+     "rarity": "SR",
+     "family": "ember",
+     "bodyBase": {
+      "s1": "actor/ember/s1/body/actor-ember-s1-body-base-ch18@2x.png",
+      "s2": "actor/ember/s2/body/actor-ember-s2-body-base-ch18@2x.png",
+      "s3": "actor/ember/s3/body/actor-ember-s3-body-base-ch18@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/ember/s1/wear/head/wear-ember-s1-head-ch18@2x.png",
+       "back": "actor/ember/s1/wear/back/wear-ember-s1-back-ch18@2x.png",
+       "hand": "actor/ember/s1/wear/hand/wear-ember-s1-hand-ch18@2x.png"
+      },
+      "s2": {
+       "head": "actor/ember/s2/wear/head/wear-ember-s2-head-ch18@2x.png",
+       "back": "actor/ember/s2/wear/back/wear-ember-s2-back-ch18@2x.png",
+       "hand": "actor/ember/s2/wear/hand/wear-ember-s2-hand-ch18@2x.png"
+      },
+      "s3": {
+       "head": "actor/ember/s3/wear/head/wear-ember-s3-head-ch18@2x.png",
+       "back": "actor/ember/s3/wear/back/wear-ember-s3-back-ch18@2x.png",
+       "hand": "actor/ember/s3/wear/hand/wear-ember-s3-hand-ch18@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-21",
+     "name": "风铃",
+     "rarity": "R",
+     "family": "chime",
+     "bodyBase": {},
+     "variantPieces": {},
+     "tint": null
+    },
+    {
+     "id": "CH-23",
+     "name": "纸鸢",
+     "rarity": "R",
+     "family": "chime",
+     "bodyBase": {
+      "s1": "actor/chime/s1/body/actor-chime-s1-body-base-ch23@2x.png",
+      "s2": "actor/chime/s2/body/actor-chime-s2-body-base-ch23@2x.png",
+      "s3": "actor/chime/s3/body/actor-chime-s3-body-base-ch23@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/chime/s1/wear/head/wear-chime-s1-head-ch23@2x.png",
+       "back": "actor/chime/s1/wear/back/wear-chime-s1-back-ch23@2x.png",
+       "hand": "actor/chime/s1/wear/hand/wear-chime-s1-hand-ch23@2x.png"
+      },
+      "s2": {
+       "head": "actor/chime/s2/wear/head/wear-chime-s2-head-ch23@2x.png",
+       "back": "actor/chime/s2/wear/back/wear-chime-s2-back-ch23@2x.png",
+       "hand": "actor/chime/s2/wear/hand/wear-chime-s2-hand-ch23@2x.png"
+      },
+      "s3": {
+       "head": "actor/chime/s3/wear/head/wear-chime-s3-head-ch23@2x.png",
+       "back": "actor/chime/s3/wear/back/wear-chime-s3-back-ch23@2x.png",
+       "hand": "actor/chime/s3/wear/hand/wear-chime-s3-hand-ch23@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-26",
+     "name": "蕈灯",
+     "rarity": "R",
+     "family": "gloomcap",
+     "bodyBase": {},
+     "variantPieces": {},
+     "tint": null
+    }
+   ]
+  },
+  "batch3": {
+   "note": "批 3 · 三十种收尾（名册补齐 + 三新族动效）；species/box/pivot 以 manifest 为唯一来源",
+   "species": [
+    {
+     "id": "CH-17",
+     "name": "炭栗",
+     "rarity": "R",
+     "family": "ember",
+     "bodyBase": {
+      "s1": "actor/ember/s1/body/actor-ember-s1-body-base-ch17@2x.png",
+      "s2": "actor/ember/s2/body/actor-ember-s2-body-base-ch17@2x.png",
+      "s3": "actor/ember/s3/body/actor-ember-s3-body-base-ch17@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/ember/s1/wear/head/wear-ember-s1-head-ch17@2x.png",
+       "back": "actor/ember/s1/wear/back/wear-ember-s1-back-ch17@2x.png",
+       "hand": "actor/ember/s1/wear/hand/wear-ember-s1-hand-ch17@2x.png"
+      },
+      "s2": {
+       "head": "actor/ember/s2/wear/head/wear-ember-s2-head-ch17@2x.png",
+       "back": "actor/ember/s2/wear/back/wear-ember-s2-back-ch17@2x.png",
+       "hand": "actor/ember/s2/wear/hand/wear-ember-s2-hand-ch17@2x.png"
+      },
+      "s3": {
+       "head": "actor/ember/s3/wear/head/wear-ember-s3-head-ch17@2x.png",
+       "back": "actor/ember/s3/wear/back/wear-ember-s3-back-ch17@2x.png",
+       "hand": "actor/ember/s3/wear/hand/wear-ember-s3-hand-ch17@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-19",
+     "name": "灯芯",
+     "rarity": "R",
+     "family": "ember",
+     "bodyBase": {
+      "s1": "actor/ember/s1/body/actor-ember-s1-body-base-ch19@2x.png",
+      "s2": "actor/ember/s2/body/actor-ember-s2-body-base-ch19@2x.png",
+      "s3": "actor/ember/s3/body/actor-ember-s3-body-base-ch19@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/ember/s1/wear/head/wear-ember-s1-head-ch19@2x.png",
+       "back": "actor/ember/s1/wear/back/wear-ember-s1-back-ch19@2x.png",
+       "hand": "actor/ember/s1/wear/hand/wear-ember-s1-hand-ch19@2x.png"
+      },
+      "s2": {
+       "head": "actor/ember/s2/wear/head/wear-ember-s2-head-ch19@2x.png",
+       "back": "actor/ember/s2/wear/back/wear-ember-s2-back-ch19@2x.png",
+       "hand": "actor/ember/s2/wear/hand/wear-ember-s2-hand-ch19@2x.png"
+      },
+      "s3": {
+       "head": "actor/ember/s3/wear/head/wear-ember-s3-head-ch19@2x.png",
+       "back": "actor/ember/s3/wear/back/wear-ember-s3-back-ch19@2x.png",
+       "hand": "actor/ember/s3/wear/hand/wear-ember-s3-hand-ch19@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-20",
+     "name": "暖栗",
+     "rarity": "SR",
+     "family": "ember",
+     "bodyBase": {
+      "s1": "actor/ember/s1/body/actor-ember-s1-body-base-ch20@2x.png",
+      "s2": "actor/ember/s2/body/actor-ember-s2-body-base-ch20@2x.png",
+      "s3": "actor/ember/s3/body/actor-ember-s3-body-base-ch20@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/ember/s1/wear/head/wear-ember-s1-head-ch20@2x.png",
+       "back": "actor/ember/s1/wear/back/wear-ember-s1-back-ch20@2x.png",
+       "hand": "actor/ember/s1/wear/hand/wear-ember-s1-hand-ch20@2x.png"
+      },
+      "s2": {
+       "head": "actor/ember/s2/wear/head/wear-ember-s2-head-ch20@2x.png",
+       "back": "actor/ember/s2/wear/back/wear-ember-s2-back-ch20@2x.png",
+       "hand": "actor/ember/s2/wear/hand/wear-ember-s2-hand-ch20@2x.png"
+      },
+      "s3": {
+       "head": "actor/ember/s3/wear/head/wear-ember-s3-head-ch20@2x.png",
+       "back": "actor/ember/s3/wear/back/wear-ember-s3-back-ch20@2x.png",
+       "hand": "actor/ember/s3/wear/hand/wear-ember-s3-hand-ch20@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-22",
+     "name": "羽团",
+     "rarity": "R",
+     "family": "chime",
+     "bodyBase": {
+      "s1": "actor/chime/s1/body/actor-chime-s1-body-base-ch22@2x.png",
+      "s2": "actor/chime/s2/body/actor-chime-s2-body-base-ch22@2x.png",
+      "s3": "actor/chime/s3/body/actor-chime-s3-body-base-ch22@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/chime/s1/wear/head/wear-chime-s1-head-ch22@2x.png",
+       "back": "actor/chime/s1/wear/back/wear-chime-s1-back-ch22@2x.png",
+       "hand": "actor/chime/s1/wear/hand/wear-chime-s1-hand-ch22@2x.png"
+      },
+      "s2": {
+       "head": "actor/chime/s2/wear/head/wear-chime-s2-head-ch22@2x.png",
+       "back": "actor/chime/s2/wear/back/wear-chime-s2-back-ch22@2x.png",
+       "hand": "actor/chime/s2/wear/hand/wear-chime-s2-hand-ch22@2x.png"
+      },
+      "s3": {
+       "head": "actor/chime/s3/wear/head/wear-chime-s3-head-ch22@2x.png",
+       "back": "actor/chime/s3/wear/back/wear-chime-s3-back-ch22@2x.png",
+       "hand": "actor/chime/s3/wear/hand/wear-chime-s3-hand-ch22@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-24",
+     "name": "回音",
+     "rarity": "SR",
+     "family": "chime",
+     "bodyBase": {
+      "s1": "actor/chime/s1/body/actor-chime-s1-body-base-ch24@2x.png",
+      "s2": "actor/chime/s2/body/actor-chime-s2-body-base-ch24@2x.png",
+      "s3": "actor/chime/s3/body/actor-chime-s3-body-base-ch24@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/chime/s1/wear/head/wear-chime-s1-head-ch24@2x.png",
+       "back": "actor/chime/s1/wear/back/wear-chime-s1-back-ch24@2x.png",
+       "hand": "actor/chime/s1/wear/hand/wear-chime-s1-hand-ch24@2x.png"
+      },
+      "s2": {
+       "head": "actor/chime/s2/wear/head/wear-chime-s2-head-ch24@2x.png",
+       "back": "actor/chime/s2/wear/back/wear-chime-s2-back-ch24@2x.png",
+       "hand": "actor/chime/s2/wear/hand/wear-chime-s2-hand-ch24@2x.png"
+      },
+      "s3": {
+       "head": "actor/chime/s3/wear/head/wear-chime-s3-head-ch24@2x.png",
+       "back": "actor/chime/s3/wear/back/wear-chime-s3-back-ch24@2x.png",
+       "hand": "actor/chime/s3/wear/hand/wear-chime-s3-hand-ch24@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-25",
+     "name": "轻哨",
+     "rarity": "R",
+     "family": "chime",
+     "bodyBase": {
+      "s1": "actor/chime/s1/body/actor-chime-s1-body-base-ch25@2x.png",
+      "s2": "actor/chime/s2/body/actor-chime-s2-body-base-ch25@2x.png",
+      "s3": "actor/chime/s3/body/actor-chime-s3-body-base-ch25@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/chime/s1/wear/head/wear-chime-s1-head-ch25@2x.png",
+       "back": "actor/chime/s1/wear/back/wear-chime-s1-back-ch25@2x.png",
+       "hand": "actor/chime/s1/wear/hand/wear-chime-s1-hand-ch25@2x.png"
+      },
+      "s2": {
+       "head": "actor/chime/s2/wear/head/wear-chime-s2-head-ch25@2x.png",
+       "back": "actor/chime/s2/wear/back/wear-chime-s2-back-ch25@2x.png",
+       "hand": "actor/chime/s2/wear/hand/wear-chime-s2-hand-ch25@2x.png"
+      },
+      "s3": {
+       "head": "actor/chime/s3/wear/head/wear-chime-s3-head-ch25@2x.png",
+       "back": "actor/chime/s3/wear/back/wear-chime-s3-back-ch25@2x.png",
+       "hand": "actor/chime/s3/wear/hand/wear-chime-s3-hand-ch25@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-27",
+     "name": "菌眠",
+     "rarity": "SR",
+     "family": "gloomcap",
+     "bodyBase": {
+      "s1": "actor/gloomcap/s1/body/actor-gloomcap-s1-body-base-ch27@2x.png",
+      "s2": "actor/gloomcap/s2/body/actor-gloomcap-s2-body-base-ch27@2x.png",
+      "s3": "actor/gloomcap/s3/body/actor-gloomcap-s3-body-base-ch27@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/gloomcap/s1/wear/head/wear-gloomcap-s1-head-ch27@2x.png",
+       "back": "actor/gloomcap/s1/wear/back/wear-gloomcap-s1-back-ch27@2x.png",
+       "hand": "actor/gloomcap/s1/wear/hand/wear-gloomcap-s1-hand-ch27@2x.png"
+      },
+      "s2": {
+       "head": "actor/gloomcap/s2/wear/head/wear-gloomcap-s2-head-ch27@2x.png",
+       "back": "actor/gloomcap/s2/wear/back/wear-gloomcap-s2-back-ch27@2x.png",
+       "hand": "actor/gloomcap/s2/wear/hand/wear-gloomcap-s2-hand-ch27@2x.png"
+      },
+      "s3": {
+       "head": "actor/gloomcap/s3/wear/head/wear-gloomcap-s3-head-ch27@2x.png",
+       "back": "actor/gloomcap/s3/wear/back/wear-gloomcap-s3-back-ch27@2x.png",
+       "hand": "actor/gloomcap/s3/wear/hand/wear-gloomcap-s3-hand-ch27@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-28",
+     "name": "夜伞",
+     "rarity": "SR",
+     "family": "gloomcap",
+     "bodyBase": {
+      "s1": "actor/gloomcap/s1/body/actor-gloomcap-s1-body-base-ch28@2x.png",
+      "s2": "actor/gloomcap/s2/body/actor-gloomcap-s2-body-base-ch28@2x.png",
+      "s3": "actor/gloomcap/s3/body/actor-gloomcap-s3-body-base-ch28@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/gloomcap/s1/wear/head/wear-gloomcap-s1-head-ch28@2x.png",
+       "back": "actor/gloomcap/s1/wear/back/wear-gloomcap-s1-back-ch28@2x.png",
+       "hand": "actor/gloomcap/s1/wear/hand/wear-gloomcap-s1-hand-ch28@2x.png"
+      },
+      "s2": {
+       "head": "actor/gloomcap/s2/wear/head/wear-gloomcap-s2-head-ch28@2x.png",
+       "back": "actor/gloomcap/s2/wear/back/wear-gloomcap-s2-back-ch28@2x.png",
+       "hand": "actor/gloomcap/s2/wear/hand/wear-gloomcap-s2-hand-ch28@2x.png"
+      },
+      "s3": {
+       "head": "actor/gloomcap/s3/wear/head/wear-gloomcap-s3-head-ch28@2x.png",
+       "back": "actor/gloomcap/s3/wear/back/wear-gloomcap-s3-back-ch28@2x.png",
+       "hand": "actor/gloomcap/s3/wear/hand/wear-gloomcap-s3-hand-ch28@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-29",
+     "name": "孢星",
+     "rarity": "R",
+     "family": "gloomcap",
+     "bodyBase": {
+      "s1": "actor/gloomcap/s1/body/actor-gloomcap-s1-body-base-ch29@2x.png",
+      "s2": "actor/gloomcap/s2/body/actor-gloomcap-s2-body-base-ch29@2x.png",
+      "s3": "actor/gloomcap/s3/body/actor-gloomcap-s3-body-base-ch29@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/gloomcap/s1/wear/head/wear-gloomcap-s1-head-ch29@2x.png",
+       "back": "actor/gloomcap/s1/wear/back/wear-gloomcap-s1-back-ch29@2x.png",
+       "hand": "actor/gloomcap/s1/wear/hand/wear-gloomcap-s1-hand-ch29@2x.png"
+      },
+      "s2": {
+       "head": "actor/gloomcap/s2/wear/head/wear-gloomcap-s2-head-ch29@2x.png",
+       "back": "actor/gloomcap/s2/wear/back/wear-gloomcap-s2-back-ch29@2x.png",
+       "hand": "actor/gloomcap/s2/wear/hand/wear-gloomcap-s2-hand-ch29@2x.png"
+      },
+      "s3": {
+       "head": "actor/gloomcap/s3/wear/head/wear-gloomcap-s3-head-ch29@2x.png",
+       "back": "actor/gloomcap/s3/wear/back/wear-gloomcap-s3-back-ch29@2x.png",
+       "hand": "actor/gloomcap/s3/wear/hand/wear-gloomcap-s3-hand-ch29@2x.png"
+      }
+     },
+     "tint": null
+    },
+    {
+     "id": "CH-30",
+     "name": "雾伞",
+     "rarity": "SR",
+     "family": "gloomcap",
+     "bodyBase": {
+      "s1": "actor/gloomcap/s1/body/actor-gloomcap-s1-body-base-ch30@2x.png",
+      "s2": "actor/gloomcap/s2/body/actor-gloomcap-s2-body-base-ch30@2x.png",
+      "s3": "actor/gloomcap/s3/body/actor-gloomcap-s3-body-base-ch30@2x.png"
+     },
+     "variantPieces": {
+      "s1": {
+       "head": "actor/gloomcap/s1/wear/head/wear-gloomcap-s1-head-ch30@2x.png",
+       "back": "actor/gloomcap/s1/wear/back/wear-gloomcap-s1-back-ch30@2x.png",
+       "hand": "actor/gloomcap/s1/wear/hand/wear-gloomcap-s1-hand-ch30@2x.png"
+      },
+      "s2": {
+       "head": "actor/gloomcap/s2/wear/head/wear-gloomcap-s2-head-ch30@2x.png",
+       "back": "actor/gloomcap/s2/wear/back/wear-gloomcap-s2-back-ch30@2x.png",
+       "hand": "actor/gloomcap/s2/wear/hand/wear-gloomcap-s2-hand-ch30@2x.png"
+      },
+      "s3": {
+       "head": "actor/gloomcap/s3/wear/head/wear-gloomcap-s3-head-ch30@2x.png",
+       "back": "actor/gloomcap/s3/wear/back/wear-gloomcap-s3-back-ch30@2x.png",
+       "hand": "actor/gloomcap/s3/wear/hand/wear-gloomcap-s3-hand-ch30@2x.png"
+      }
+     },
+     "tint": null
     }
    ]
   }
- }
+ },
+ "updated": "2026-12-18"
 }
