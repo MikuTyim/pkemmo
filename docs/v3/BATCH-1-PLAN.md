@@ -59,3 +59,35 @@
 - 变体不新增骨骼、不改锚点、不改 13 层层序；
 - 族征（叶冠/晶角/触手冠、藤尾、背晶）仍留在 body 剪影内，`wear_head/back` 是可叠加配饰；
 - 新三族（焰穗/铃羽/夜蕈）不在本批，避免把「新族语言」和「模板冻结」混在一批验收。
+
+## 6. 交付结果（2026-12-18）
+
+**门禁结论：三关全过。**
+
+| 门禁 | 结果 | 数值 |
+| --- | --- | --- |
+| ① 96px 剪影 | 12 对同族两两 + 45 对跨族全部可辨 | 同族最差 11.4%（CH-06/CH-07），跨族最差 20.4%；阈值 ≥10% |
+| ② 六槽位零错位 | 102 项校验 0 失败 | `pivotLocal = pivot − box` 自洽、`anchor` = A-06 §2.3、box 在帧内、穿态素体无洞 |
+| ③ 混排不串风格 | 目检通过 | 主光左上、描边非纯黑、单角色色相 ≤4、明度 4 阶 |
+
+**实际交付文件**
+
+| 文件 | 内容 |
+| --- | --- |
+| `art/preview/batch1-10-species.png` | 十种 × 三阶段总览 + 族交错混排条 |
+| `art/preview/batch1-silhouette.png` | 96px 剪影格 + 同族两两判定矩阵 |
+| `art/preview/batch1-wear-contrast-{bud,crystal,tide}.png` | 每族全部变体的三阶段脱/穿 + 三件差量卡（含 pivot） |
+| `art/actor/<fam>/<st>/wear/{head,back,hand}/wear-<fam>-<st>-<slot>-<chXX>@2x.png` | 变体三件，63 件 |
+| `art/actor/<fam>/<st>/body/actor-<fam>-<st>-body-base-<chXX>@2x.png` | 变体素体（配色烘焙），21 件 |
+
+**与计划的偏差（按契约修正）**
+
+1. 计划原写「配色对 body_base / face 走 tint 通道」，但 `puppet-layers.json` 的 `tint.exclude` 明确排除 `body_base/head_base/face_*`。为不破坏契约，改为：**变体素体单独烘焙成 `body-base-<chXX>.png`**（含发色/肤色/中衣），`wear_body/foot/acc` 仍按 `tint` 通道在客户端染色。face 层保持族统一，不染色。
+2. 变体件命名用 species token（`ch02`…）而非 `v1`，与 `format.naming = <group>-<family>-<stage>-<part>-<variant>` 一致；基线仍为 `v1`。
+3. 穿脱对照按族合并成 3 张（原计划「每族至少 1 张」），一页看全族变体，便于横向比对。
+
+**已知取舍**
+
+- 潮涌 s2 的体型已占满画幅（鳍展 457px），剪影差异只能靠周身悬浮物（水珠串 / 悬珠环），三对同族差值 15–18%，是本批最薄的一档；批 2 若要更强区分，需要允许变体改体型或加鳍型。
+- 晶簇 CH-07/CH-10 的背饰都往上长，s3 最接近（16.6%）；已用「放射扇 vs 三尖簇」拉开，但同族识别仍建议靠头饰与配色。
+

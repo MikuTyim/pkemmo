@@ -2104,6 +2104,13 @@
    "bud": "preview/wear-contrast-bud.png",
    "crystal": "preview/wear-contrast-crystal.png",
    "tide": "preview/wear-contrast-tide.png"
+  },
+  "batch1Species": "preview/batch1-10-species.png",
+  "batch1Silhouette": "preview/batch1-silhouette.png",
+  "batch1Contrast": {
+   "bud": "preview/batch1-wear-contrast-bud.png",
+   "crystal": "preview/batch1-wear-contrast-crystal.png",
+   "tide": "preview/batch1-wear-contrast-tide.png"
   }
  },
  "measurement": {
@@ -2161,5 +2168,5520 @@
   "v3：六槽位拆件完成；head/back 为新增配饰件，族征保留在 body；穿脱对照见 preview/wear-contrast-*.png。",
   "立绘 actor-*-body@2x.png 保留原画不动；穿脱对照为「body_base + 六件套 + 面部层」的合成态，新增头饰/背饰只在穿戴态出现。"
  ],
- "provenance": "AI-assisted style validation only; not final production art"
+ "provenance": "AI-assisted style validation only; not final production art",
+ "batches": {
+  "batch1": {
+   "label": "批 1 · 模板冻结（3 族 10 种）",
+   "status": "delivered",
+   "date": "2026-12-18",
+   "roster": "P-08 名册 V3.1（CH-01～CH-15 取 10 位）",
+   "plan": "docs/v3/BATCH-1-PLAN.md",
+   "size": 10,
+   "perFamily": {
+    "bud": 4,
+    "crystal": 3,
+    "tide": 3
+   },
+   "gate": {
+    "silhouette": {
+     "rule": "96px 纯黑剪影，底中对齐；XOR/并集 ≥10% 判可辨",
+     "pairs": [
+      {
+       "fam": "bud",
+       "a": "CH-01",
+       "an": "苔团",
+       "b": "CH-02",
+       "bn": "茸丘",
+       "worst": 0.3358,
+       "stage": "s2",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "bud",
+       "a": "CH-01",
+       "an": "苔团",
+       "b": "CH-04",
+       "bn": "絮尾",
+       "worst": 0.2375,
+       "stage": "s1",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "bud",
+       "a": "CH-01",
+       "an": "苔团",
+       "b": "CH-05",
+       "bn": "苔灯",
+       "worst": 0.1401,
+       "stage": "s1",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "bud",
+       "a": "CH-02",
+       "an": "茸丘",
+       "b": "CH-04",
+       "bn": "絮尾",
+       "worst": 0.3719,
+       "stage": "s1",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "bud",
+       "a": "CH-02",
+       "an": "茸丘",
+       "b": "CH-05",
+       "bn": "苔灯",
+       "worst": 0.352,
+       "stage": "s2",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "bud",
+       "a": "CH-04",
+       "an": "絮尾",
+       "b": "CH-05",
+       "bn": "苔灯",
+       "worst": 0.1794,
+       "stage": "s2",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "crystal",
+       "a": "CH-06",
+       "an": "棱晶",
+       "b": "CH-07",
+       "bn": "碎光",
+       "worst": 0.1138,
+       "stage": "s1",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "crystal",
+       "a": "CH-06",
+       "an": "棱晶",
+       "b": "CH-10",
+       "bn": "星棱",
+       "worst": 0.1721,
+       "stage": "s1",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "crystal",
+       "a": "CH-07",
+       "an": "碎光",
+       "b": "CH-10",
+       "bn": "星棱",
+       "worst": 0.1664,
+       "stage": "s1",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "tide",
+       "a": "CH-11",
+       "an": "潮泡",
+       "b": "CH-13",
+       "bn": "涌珠",
+       "worst": 0.1819,
+       "stage": "s2",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "tide",
+       "a": "CH-11",
+       "an": "潮泡",
+       "b": "CH-15",
+       "bn": "露泡",
+       "worst": 0.1598,
+       "stage": "s2",
+       "verdict": "可辨"
+      },
+      {
+       "fam": "tide",
+       "a": "CH-13",
+       "an": "涌珠",
+       "b": "CH-15",
+       "bn": "露泡",
+       "worst": 0.1501,
+       "stage": "s2",
+       "verdict": "可辨"
+      }
+     ],
+     "crossFamilyMin": 0.2044,
+     "minIntra": 0.1138,
+     "fail": []
+    },
+    "slots": {
+     "rule": "pivot 落在 trim 内、anchor=A-06 §2.3、穿态无洞",
+     "checks": 102,
+     "fail": []
+    },
+    "style": {
+     "rule": "混排目检：主光左上 35–45°、无纯黑描边、单角色色相 ≤4、明度 4 阶",
+     "method": "tint 记录 + preview/batch1-10-species.png 混排条目检",
+     "status": "pass"
+    }
+   },
+   "species": [
+    {
+     "id": "CH-01",
+     "name": "苔团",
+     "rarity": "N",
+     "family": "bud",
+     "familyCn": "绒芽",
+     "kind": "baseline",
+     "variant": null,
+     "feature": null,
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/bud/s1/wear/back/wear-bud-s1-back-v1@2x.png",
+         "size": [
+          216,
+          153
+         ],
+         "box": [
+          148,
+          328,
+          364,
+          481
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 404
+         },
+         "pivotLocal": {
+          "x": 108,
+          "y": 76
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/bud/s1/wear/body/wear-bud-s1-body-v1@2x.png",
+         "size": [
+          268,
+          171
+         ],
+         "box": [
+          122,
+          347,
+          390,
+          518
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 134,
+          "y": -27
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/bud/s1/wear/foot/wear-bud-s1-foot-v1@2x.png",
+         "size": [
+          176,
+          110
+         ],
+         "box": [
+          172,
+          501,
+          348,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 84,
+          "y": 99
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/bud/s1/wear/head/wear-bud-s1-head-v1@2x.png",
+         "size": [
+          85,
+          76
+         ],
+         "box": [
+          190,
+          160,
+          275,
+          236
+         ],
+         "pivot": {
+          "x": 238,
+          "y": 196
+         },
+         "pivotLocal": {
+          "x": 48,
+          "y": 36
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/bud/s1/wear/hand/wear-bud-s1-hand-v1@2x.png",
+         "size": [
+          145,
+          191
+         ],
+         "box": [
+          309,
+          364,
+          454,
+          555
+         ],
+         "pivot": {
+          "x": 322,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 13,
+          "y": 106
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/bud/s1/wear/acc/wear-bud-s1-acc-v1@2x.png",
+         "size": [
+          57,
+          53
+         ],
+         "box": [
+          230,
+          342,
+          287,
+          395
+         ],
+         "pivot": {
+          "x": 258,
+          "y": 368
+         },
+         "pivotLocal": {
+          "x": 28,
+          "y": 26
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/bud/s2/wear/back/wear-bud-s2-back-v1@2x.png",
+         "size": [
+          216,
+          153
+         ],
+         "box": [
+          148,
+          334,
+          364,
+          487
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 410
+         },
+         "pivotLocal": {
+          "x": 108,
+          "y": 76
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/bud/s2/wear/body/wear-bud-s2-body-v1@2x.png",
+         "size": [
+          301,
+          211
+         ],
+         "box": [
+          120,
+          345,
+          421,
+          556
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 136,
+          "y": -25
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/bud/s2/wear/foot/wear-bud-s2-foot-v1@2x.png",
+         "size": [
+          155,
+          74
+         ],
+         "box": [
+          179,
+          539,
+          334,
+          613
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 77,
+          "y": 61
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/bud/s2/wear/head/wear-bud-s2-head-v1@2x.png",
+         "size": [
+          85,
+          76
+         ],
+         "box": [
+          184,
+          114,
+          269,
+          190
+         ],
+         "pivot": {
+          "x": 232,
+          "y": 150
+         },
+         "pivotLocal": {
+          "x": 48,
+          "y": 36
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/bud/s2/wear/hand/wear-bud-s2-hand-v1@2x.png",
+         "size": [
+          145,
+          191
+         ],
+         "box": [
+          297,
+          364,
+          442,
+          555
+         ],
+         "pivot": {
+          "x": 310,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 13,
+          "y": 106
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/bud/s2/wear/acc/wear-bud-s2-acc-v1@2x.png",
+         "size": [
+          55,
+          75
+         ],
+         "box": [
+          232,
+          372,
+          287,
+          447
+         ],
+         "pivot": {
+          "x": 259,
+          "y": 409
+         },
+         "pivotLocal": {
+          "x": 27,
+          "y": 37
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/bud/s3/wear/back/wear-bud-s3-back-v1@2x.png",
+         "size": [
+          216,
+          153
+         ],
+         "box": [
+          148,
+          296,
+          364,
+          449
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 372
+         },
+         "pivotLocal": {
+          "x": 108,
+          "y": 76
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/bud/s3/wear/body/wear-bud-s3-body-v1@2x.png",
+         "size": [
+          348,
+          347
+         ],
+         "box": [
+          87,
+          233,
+          435,
+          580
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 169,
+          "y": 87
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/bud/s3/wear/foot/wear-bud-s3-foot-v1@2x.png",
+         "size": [
+          131,
+          52
+         ],
+         "box": [
+          189,
+          559,
+          320,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 67,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/bud/s3/wear/head/wear-bud-s3-head-v1@2x.png",
+         "size": [
+          85,
+          76
+         ],
+         "box": [
+          178,
+          60,
+          263,
+          136
+         ],
+         "pivot": {
+          "x": 226,
+          "y": 96
+         },
+         "pivotLocal": {
+          "x": 48,
+          "y": 36
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/bud/s3/wear/hand/wear-bud-s3-hand-v1@2x.png",
+         "size": [
+          145,
+          191
+         ],
+         "box": [
+          339,
+          282,
+          484,
+          473
+         ],
+         "pivot": {
+          "x": 352,
+          "y": 388
+         },
+         "pivotLocal": {
+          "x": 13,
+          "y": 106
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/bud/s3/wear/acc/wear-bud-s3-acc-v1@2x.png",
+         "size": [
+          67,
+          83
+         ],
+         "box": [
+          228,
+          274,
+          295,
+          357
+         ],
+         "pivot": {
+          "x": 261,
+          "y": 315
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-02",
+     "name": "茸丘",
+     "rarity": "R",
+     "family": "bud",
+     "familyCn": "绒芽",
+     "kind": "variant",
+     "variant": "ch02",
+     "feature": "背土丘＋丘顶三朵米菌；菌篮",
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base-ch02@2x.png",
+       "tint": {
+        "hueDeg": 8,
+        "sat": 0.94,
+        "val": 0.95,
+        "gain": [
+         1.02,
+         0.99,
+         0.9
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s1/wear/back/wear-bud-s1-back-ch02@2x.png",
+         "size": [
+          253,
+          341
+         ],
+         "box": [
+          8,
+          7,
+          244,
+          332
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 404
+         },
+         "pivotLocal": {
+          "x": 248,
+          "y": 397
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "body": {
+         "file": "actor/bud/s1/wear/body/wear-bud-s1-body-v1@2x.png",
+         "size": [
+          268,
+          171
+         ],
+         "box": [
+          122,
+          347,
+          390,
+          518
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 134,
+          "y": -27
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s1/wear/foot/wear-bud-s1-foot-v1@2x.png",
+         "size": [
+          176,
+          110
+         ],
+         "box": [
+          172,
+          501,
+          348,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 84,
+          "y": 99
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s1/wear/head/wear-bud-s1-head-ch02@2x.png",
+         "size": [
+          108,
+          92
+         ],
+         "box": [
+          7,
+          7,
+          99,
+          84
+         ],
+         "pivot": {
+          "x": 238,
+          "y": 196
+         },
+         "pivotLocal": {
+          "x": 231,
+          "y": 189
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "hand": {
+         "file": "actor/bud/s1/wear/hand/wear-bud-s1-hand-ch02@2x.png",
+         "size": [
+          63,
+          65
+         ],
+         "box": [
+          7,
+          7,
+          55,
+          57
+         ],
+         "pivot": {
+          "x": 322,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 315,
+          "y": 463
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "acc": {
+         "file": "actor/bud/s1/wear/acc/wear-bud-s1-acc-v1@2x.png",
+         "size": [
+          57,
+          53
+         ],
+         "box": [
+          230,
+          342,
+          287,
+          395
+         ],
+         "pivot": {
+          "x": 258,
+          "y": 368
+         },
+         "pivotLocal": {
+          "x": 28,
+          "y": 26
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base-ch02@2x.png",
+       "tint": {
+        "hueDeg": 8,
+        "sat": 0.94,
+        "val": 0.95,
+        "gain": [
+         1.02,
+         0.99,
+         0.9
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s2/wear/back/wear-bud-s2-back-ch02@2x.png",
+         "size": [
+          307,
+          377
+         ],
+         "box": [
+          8,
+          7,
+          298,
+          368
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 410
+         },
+         "pivotLocal": {
+          "x": 248,
+          "y": 403
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "body": {
+         "file": "actor/bud/s2/wear/body/wear-bud-s2-body-v1@2x.png",
+         "size": [
+          301,
+          211
+         ],
+         "box": [
+          120,
+          345,
+          421,
+          556
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 136,
+          "y": -25
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s2/wear/foot/wear-bud-s2-foot-v1@2x.png",
+         "size": [
+          155,
+          74
+         ],
+         "box": [
+          179,
+          539,
+          334,
+          613
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 77,
+          "y": 61
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s2/wear/head/wear-bud-s2-head-ch02@2x.png",
+         "size": [
+          129,
+          110
+         ],
+         "box": [
+          7,
+          7,
+          120,
+          101
+         ],
+         "pivot": {
+          "x": 232,
+          "y": 150
+         },
+         "pivotLocal": {
+          "x": 225,
+          "y": 143
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "hand": {
+         "file": "actor/bud/s2/wear/hand/wear-bud-s2-hand-ch02@2x.png",
+         "size": [
+          73,
+          76
+         ],
+         "box": [
+          7,
+          7,
+          65,
+          68
+         ],
+         "pivot": {
+          "x": 310,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 303,
+          "y": 463
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "acc": {
+         "file": "actor/bud/s2/wear/acc/wear-bud-s2-acc-v1@2x.png",
+         "size": [
+          55,
+          75
+         ],
+         "box": [
+          232,
+          372,
+          287,
+          447
+         ],
+         "pivot": {
+          "x": 259,
+          "y": 409
+         },
+         "pivotLocal": {
+          "x": 27,
+          "y": 37
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base-ch02@2x.png",
+       "tint": {
+        "hueDeg": 8,
+        "sat": 0.94,
+        "val": 0.95,
+        "gain": [
+         1.02,
+         0.99,
+         0.9
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s3/wear/back/wear-bud-s3-back-ch02@2x.png",
+         "size": [
+          317,
+          457
+         ],
+         "box": [
+          -1,
+          8,
+          308,
+          448
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 372
+         },
+         "pivotLocal": {
+          "x": 257,
+          "y": 364
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "body": {
+         "file": "actor/bud/s3/wear/body/wear-bud-s3-body-v1@2x.png",
+         "size": [
+          348,
+          347
+         ],
+         "box": [
+          87,
+          233,
+          435,
+          580
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 169,
+          "y": 87
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s3/wear/foot/wear-bud-s3-foot-v1@2x.png",
+         "size": [
+          131,
+          52
+         ],
+         "box": [
+          189,
+          559,
+          320,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 67,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s3/wear/head/wear-bud-s3-head-ch02@2x.png",
+         "size": [
+          150,
+          126
+         ],
+         "box": [
+          7,
+          7,
+          142,
+          118
+         ],
+         "pivot": {
+          "x": 226,
+          "y": 96
+         },
+         "pivotLocal": {
+          "x": 219,
+          "y": 89
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "hand": {
+         "file": "actor/bud/s3/wear/hand/wear-bud-s3-hand-ch02@2x.png",
+         "size": [
+          83,
+          86
+         ],
+         "box": [
+          7,
+          7,
+          74,
+          78
+         ],
+         "pivot": {
+          "x": 352,
+          "y": 388
+         },
+         "pivotLocal": {
+          "x": 345,
+          "y": 381
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch02"
+        },
+        "acc": {
+         "file": "actor/bud/s3/wear/acc/wear-bud-s3-acc-v1@2x.png",
+         "size": [
+          67,
+          83
+         ],
+         "box": [
+          228,
+          274,
+          295,
+          357
+         ],
+         "pivot": {
+          "x": 261,
+          "y": 315
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-04",
+     "name": "絮尾",
+     "rarity": "R",
+     "family": "bud",
+     "familyCn": "绒芽",
+     "kind": "variant",
+     "variant": "ch04",
+     "feature": "蒲公英絮尾（右侧后）＋絮冠；絮枝",
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base-ch04@2x.png",
+       "tint": {
+        "hueDeg": -6,
+        "sat": 0.74,
+        "val": 1.06,
+        "gain": [
+         1.02,
+         1.02,
+         1.0
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s1/wear/back/wear-bud-s1-back-ch04@2x.png",
+         "size": [
+          257,
+          270
+         ],
+         "box": [
+          8,
+          8,
+          247,
+          260
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 404
+         },
+         "pivotLocal": {
+          "x": 248,
+          "y": 396
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "body": {
+         "file": "actor/bud/s1/wear/body/wear-bud-s1-body-v1@2x.png",
+         "size": [
+          268,
+          171
+         ],
+         "box": [
+          122,
+          347,
+          390,
+          518
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 134,
+          "y": -27
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s1/wear/foot/wear-bud-s1-foot-v1@2x.png",
+         "size": [
+          176,
+          110
+         ],
+         "box": [
+          172,
+          501,
+          348,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 84,
+          "y": 99
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s1/wear/head/wear-bud-s1-head-ch04@2x.png",
+         "size": [
+          112,
+          111
+         ],
+         "box": [
+          8,
+          8,
+          104,
+          101
+         ],
+         "pivot": {
+          "x": 238,
+          "y": 196
+         },
+         "pivotLocal": {
+          "x": 230,
+          "y": 188
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "hand": {
+         "file": "actor/bud/s1/wear/hand/wear-bud-s1-hand-ch04@2x.png",
+         "size": [
+          117,
+          124
+         ],
+         "box": [
+          8,
+          8,
+          109,
+          116
+         ],
+         "pivot": {
+          "x": 322,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 314,
+          "y": 462
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "acc": {
+         "file": "actor/bud/s1/wear/acc/wear-bud-s1-acc-v1@2x.png",
+         "size": [
+          57,
+          53
+         ],
+         "box": [
+          230,
+          342,
+          287,
+          395
+         ],
+         "pivot": {
+          "x": 258,
+          "y": 368
+         },
+         "pivotLocal": {
+          "x": 28,
+          "y": 26
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base-ch04@2x.png",
+       "tint": {
+        "hueDeg": -6,
+        "sat": 0.74,
+        "val": 1.06,
+        "gain": [
+         1.02,
+         1.02,
+         1.0
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s2/wear/back/wear-bud-s2-back-ch04@2x.png",
+         "size": [
+          268,
+          300
+         ],
+         "box": [
+          8,
+          8,
+          268,
+          300
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 410
+         },
+         "pivotLocal": {
+          "x": 248,
+          "y": 402
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "body": {
+         "file": "actor/bud/s2/wear/body/wear-bud-s2-body-v1@2x.png",
+         "size": [
+          301,
+          211
+         ],
+         "box": [
+          120,
+          345,
+          421,
+          556
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 136,
+          "y": -25
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s2/wear/foot/wear-bud-s2-foot-v1@2x.png",
+         "size": [
+          155,
+          74
+         ],
+         "box": [
+          179,
+          539,
+          334,
+          613
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 77,
+          "y": 61
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s2/wear/head/wear-bud-s2-head-ch04@2x.png",
+         "size": [
+          132,
+          127
+         ],
+         "box": [
+          7,
+          8,
+          124,
+          118
+         ],
+         "pivot": {
+          "x": 232,
+          "y": 150
+         },
+         "pivotLocal": {
+          "x": 225,
+          "y": 142
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "hand": {
+         "file": "actor/bud/s2/wear/hand/wear-bud-s2-hand-ch04@2x.png",
+         "size": [
+          137,
+          148
+         ],
+         "box": [
+          8,
+          8,
+          129,
+          140
+         ],
+         "pivot": {
+          "x": 310,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 302,
+          "y": 462
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "acc": {
+         "file": "actor/bud/s2/wear/acc/wear-bud-s2-acc-v1@2x.png",
+         "size": [
+          55,
+          75
+         ],
+         "box": [
+          232,
+          372,
+          287,
+          447
+         ],
+         "pivot": {
+          "x": 259,
+          "y": 409
+         },
+         "pivotLocal": {
+          "x": 27,
+          "y": 37
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base-ch04@2x.png",
+       "tint": {
+        "hueDeg": -6,
+        "sat": 0.74,
+        "val": 1.06,
+        "gain": [
+         1.02,
+         1.02,
+         1.0
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s3/wear/back/wear-bud-s3-back-ch04@2x.png",
+         "size": [
+          265,
+          347
+         ],
+         "box": [
+          8,
+          8,
+          265,
+          347
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 372
+         },
+         "pivotLocal": {
+          "x": 248,
+          "y": 364
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "body": {
+         "file": "actor/bud/s3/wear/body/wear-bud-s3-body-v1@2x.png",
+         "size": [
+          348,
+          347
+         ],
+         "box": [
+          87,
+          233,
+          435,
+          580
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 169,
+          "y": 87
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s3/wear/foot/wear-bud-s3-foot-v1@2x.png",
+         "size": [
+          131,
+          52
+         ],
+         "box": [
+          189,
+          559,
+          320,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 67,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s3/wear/head/wear-bud-s3-head-ch04@2x.png",
+         "size": [
+          155,
+          143
+         ],
+         "box": [
+          7,
+          7,
+          147,
+          133
+         ],
+         "pivot": {
+          "x": 226,
+          "y": 96
+         },
+         "pivotLocal": {
+          "x": 219,
+          "y": 89
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "hand": {
+         "file": "actor/bud/s3/wear/hand/wear-bud-s3-hand-ch04@2x.png",
+         "size": [
+          158,
+          170
+         ],
+         "box": [
+          8,
+          7,
+          150,
+          162
+         ],
+         "pivot": {
+          "x": 352,
+          "y": 388
+         },
+         "pivotLocal": {
+          "x": 344,
+          "y": 381
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch04"
+        },
+        "acc": {
+         "file": "actor/bud/s3/wear/acc/wear-bud-s3-acc-v1@2x.png",
+         "size": [
+          67,
+          83
+         ],
+         "box": [
+          228,
+          274,
+          295,
+          357
+         ],
+         "pivot": {
+          "x": 261,
+          "y": 315
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-05",
+     "name": "苔灯",
+     "rarity": "SR",
+     "family": "bud",
+     "familyCn": "绒芽",
+     "kind": "variant",
+     "variant": "ch05",
+     "feature": "背侧立式陶灯＋暖光萤火；萤罐",
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base-ch05@2x.png",
+       "tint": {
+        "hueDeg": 3,
+        "sat": 1.12,
+        "val": 0.93,
+        "gain": [
+         1.0,
+         1.0,
+         0.96
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s1/wear/back/wear-bud-s1-back-ch05@2x.png",
+         "size": [
+          253,
+          320
+         ],
+         "box": [
+          11,
+          10,
+          242,
+          309
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 404
+         },
+         "pivotLocal": {
+          "x": 245,
+          "y": 394
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "body": {
+         "file": "actor/bud/s1/wear/body/wear-bud-s1-body-v1@2x.png",
+         "size": [
+          268,
+          171
+         ],
+         "box": [
+          122,
+          347,
+          390,
+          518
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 134,
+          "y": -27
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s1/wear/foot/wear-bud-s1-foot-v1@2x.png",
+         "size": [
+          176,
+          110
+         ],
+         "box": [
+          172,
+          501,
+          348,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 84,
+          "y": 99
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s1/wear/head/wear-bud-s1-head-ch05@2x.png",
+         "size": [
+          106,
+          54
+         ],
+         "box": [
+          7,
+          7,
+          98,
+          46
+         ],
+         "pivot": {
+          "x": 238,
+          "y": 196
+         },
+         "pivotLocal": {
+          "x": 231,
+          "y": 189
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "hand": {
+         "file": "actor/bud/s1/wear/hand/wear-bud-s1-hand-ch05@2x.png",
+         "size": [
+          64,
+          81
+         ],
+         "box": [
+          7,
+          7,
+          56,
+          73
+         ],
+         "pivot": {
+          "x": 322,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 315,
+          "y": 463
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "acc": {
+         "file": "actor/bud/s1/wear/acc/wear-bud-s1-acc-v1@2x.png",
+         "size": [
+          57,
+          53
+         ],
+         "box": [
+          230,
+          342,
+          287,
+          395
+         ],
+         "pivot": {
+          "x": 258,
+          "y": 368
+         },
+         "pivotLocal": {
+          "x": 28,
+          "y": 26
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s1/baseline"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base-ch05@2x.png",
+       "tint": {
+        "hueDeg": 3,
+        "sat": 1.12,
+        "val": 0.93,
+        "gain": [
+         1.0,
+         1.0,
+         0.96
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s2/wear/back/wear-bud-s2-back-ch05@2x.png",
+         "size": [
+          250,
+          379
+         ],
+         "box": [
+          10,
+          10,
+          250,
+          367
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 410
+         },
+         "pivotLocal": {
+          "x": 246,
+          "y": 400
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "body": {
+         "file": "actor/bud/s2/wear/body/wear-bud-s2-body-v1@2x.png",
+         "size": [
+          301,
+          211
+         ],
+         "box": [
+          120,
+          345,
+          421,
+          556
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 136,
+          "y": -25
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s2/wear/foot/wear-bud-s2-foot-v1@2x.png",
+         "size": [
+          155,
+          74
+         ],
+         "box": [
+          179,
+          539,
+          334,
+          613
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 77,
+          "y": 61
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s2/wear/head/wear-bud-s2-head-ch05@2x.png",
+         "size": [
+          127,
+          62
+         ],
+         "box": [
+          7,
+          7,
+          118,
+          53
+         ],
+         "pivot": {
+          "x": 232,
+          "y": 150
+         },
+         "pivotLocal": {
+          "x": 225,
+          "y": 143
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "hand": {
+         "file": "actor/bud/s2/wear/hand/wear-bud-s2-hand-ch05@2x.png",
+         "size": [
+          75,
+          96
+         ],
+         "box": [
+          7,
+          7,
+          67,
+          87
+         ],
+         "pivot": {
+          "x": 310,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 303,
+          "y": 463
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "acc": {
+         "file": "actor/bud/s2/wear/acc/wear-bud-s2-acc-v1@2x.png",
+         "size": [
+          55,
+          75
+         ],
+         "box": [
+          232,
+          372,
+          287,
+          447
+         ],
+         "pivot": {
+          "x": 259,
+          "y": 409
+         },
+         "pivotLocal": {
+          "x": 27,
+          "y": 37
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s2/baseline"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base-ch05@2x.png",
+       "tint": {
+        "hueDeg": 3,
+        "sat": 1.12,
+        "val": 0.93,
+        "gain": [
+         1.0,
+         1.0,
+         0.96
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/bud/s3/wear/back/wear-bud-s3-back-ch05@2x.png",
+         "size": [
+          239,
+          436
+         ],
+         "box": [
+          10,
+          10,
+          239,
+          425
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 372
+         },
+         "pivotLocal": {
+          "x": 246,
+          "y": 362
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "body": {
+         "file": "actor/bud/s3/wear/body/wear-bud-s3-body-v1@2x.png",
+         "size": [
+          348,
+          347
+         ],
+         "box": [
+          87,
+          233,
+          435,
+          580
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 169,
+          "y": 87
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        },
+        "foot": {
+         "file": "actor/bud/s3/wear/foot/wear-bud-s3-foot-v1@2x.png",
+         "size": [
+          131,
+          52
+         ],
+         "box": [
+          189,
+          559,
+          320,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 67,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        },
+        "head": {
+         "file": "actor/bud/s3/wear/head/wear-bud-s3-head-ch05@2x.png",
+         "size": [
+          148,
+          70
+         ],
+         "box": [
+          7,
+          7,
+          140,
+          62
+         ],
+         "pivot": {
+          "x": 226,
+          "y": 96
+         },
+         "pivotLocal": {
+          "x": 219,
+          "y": 89
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "hand": {
+         "file": "actor/bud/s3/wear/hand/wear-bud-s3-hand-ch05@2x.png",
+         "size": [
+          85,
+          111
+         ],
+         "box": [
+          7,
+          7,
+          77,
+          103
+         ],
+         "pivot": {
+          "x": 352,
+          "y": 388
+         },
+         "pivotLocal": {
+          "x": 345,
+          "y": 381
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch05"
+        },
+        "acc": {
+         "file": "actor/bud/s3/wear/acc/wear-bud-s3-acc-v1@2x.png",
+         "size": [
+          67,
+          83
+         ],
+         "box": [
+          228,
+          274,
+          295,
+          357
+         ],
+         "pivot": {
+          "x": 261,
+          "y": 315
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 41
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "bud/s3/baseline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-06",
+     "name": "棱晶",
+     "rarity": "N",
+     "family": "crystal",
+     "familyCn": "晶簇",
+     "kind": "baseline",
+     "variant": null,
+     "feature": null,
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/crystal/s1/body/actor-crystal-s1-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s1/wear/back/wear-crystal-s1-back-v1@2x.png",
+         "size": [
+          189,
+          149
+         ],
+         "box": [
+          162,
+          356,
+          351,
+          505
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 430
+         },
+         "pivotLocal": {
+          "x": 94,
+          "y": 74
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/crystal/s1/wear/body/wear-crystal-s1-body-v1@2x.png",
+         "size": [
+          191,
+          137
+         ],
+         "box": [
+          161,
+          393,
+          352,
+          530
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 95,
+          "y": -73
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/crystal/s1/wear/foot/wear-crystal-s1-foot-v1@2x.png",
+         "size": [
+          165,
+          103
+         ],
+         "box": [
+          177,
+          509,
+          342,
+          612
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 79,
+          "y": 91
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/crystal/s1/wear/head/wear-crystal-s1-head-v1@2x.png",
+         "size": [
+          91,
+          118
+         ],
+         "box": [
+          170,
+          131,
+          261,
+          249
+         ],
+         "pivot": {
+          "x": 214,
+          "y": 196
+         },
+         "pivotLocal": {
+          "x": 44,
+          "y": 65
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/crystal/s1/wear/hand/wear-crystal-s1-hand-v1@2x.png",
+         "size": [
+          109,
+          124
+         ],
+         "box": [
+          289,
+          466,
+          398,
+          590
+         ],
+         "pivot": {
+          "x": 322,
+          "y": 490
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 24
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/crystal/s1/wear/acc/wear-crystal-s1-acc-v1@2x.png",
+         "size": [
+          47,
+          47
+         ],
+         "box": [
+          234,
+          394,
+          281,
+          441
+         ],
+         "pivot": {
+          "x": 257,
+          "y": 417
+         },
+         "pivotLocal": {
+          "x": 23,
+          "y": 23
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/crystal/s2/body/actor-crystal-s2-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s2/wear/back/wear-crystal-s2-back-v1@2x.png",
+         "size": [
+          189,
+          149
+         ],
+         "box": [
+          162,
+          326,
+          351,
+          475
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 400
+         },
+         "pivotLocal": {
+          "x": 94,
+          "y": 74
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/crystal/s2/wear/body/wear-crystal-s2-body-v1@2x.png",
+         "size": [
+          304,
+          183
+         ],
+         "box": [
+          106,
+          341,
+          410,
+          524
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 150,
+          "y": -21
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/crystal/s2/wear/foot/wear-crystal-s2-foot-v1@2x.png",
+         "size": [
+          148,
+          110
+         ],
+         "box": [
+          174,
+          503,
+          322,
+          613
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 82,
+          "y": 97
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/crystal/s2/wear/head/wear-crystal-s2-head-v1@2x.png",
+         "size": [
+          91,
+          118
+         ],
+         "box": [
+          162,
+          121,
+          253,
+          239
+         ],
+         "pivot": {
+          "x": 206,
+          "y": 186
+         },
+         "pivotLocal": {
+          "x": 44,
+          "y": 65
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/crystal/s2/wear/hand/wear-crystal-s2-hand-v1@2x.png",
+         "size": [
+          109,
+          124
+         ],
+         "box": [
+          283,
+          438,
+          392,
+          562
+         ],
+         "pivot": {
+          "x": 316,
+          "y": 462
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 24
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/crystal/s2/wear/acc/wear-crystal-s2-acc-v1@2x.png",
+         "size": [
+          49,
+          49
+         ],
+         "box": [
+          234,
+          342,
+          283,
+          391
+         ],
+         "pivot": {
+          "x": 258,
+          "y": 366
+         },
+         "pivotLocal": {
+          "x": 24,
+          "y": 24
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/crystal/s3/body/actor-crystal-s3-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s3/wear/back/wear-crystal-s3-back-v1@2x.png",
+         "size": [
+          189,
+          149
+         ],
+         "box": [
+          162,
+          256,
+          351,
+          405
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 330
+         },
+         "pivotLocal": {
+          "x": 94,
+          "y": 74
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/crystal/s3/wear/body/wear-crystal-s3-body-v1@2x.png",
+         "size": [
+          343,
+          365
+         ],
+         "box": [
+          85,
+          239,
+          428,
+          604
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 171,
+          "y": 81
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/crystal/s3/wear/foot/wear-crystal-s3-foot-v1@2x.png",
+         "size": [
+          111,
+          26
+         ],
+         "box": [
+          203,
+          585,
+          314,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 53,
+          "y": 15
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/crystal/s3/wear/head/wear-crystal-s3-head-v1@2x.png",
+         "size": [
+          91,
+          118
+         ],
+         "box": [
+          168,
+          39,
+          259,
+          157
+         ],
+         "pivot": {
+          "x": 212,
+          "y": 104
+         },
+         "pivotLocal": {
+          "x": 44,
+          "y": 65
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-v1@2x.png",
+         "size": [
+          109,
+          124
+         ],
+         "box": [
+          305,
+          428,
+          414,
+          552
+         ],
+         "pivot": {
+          "x": 338,
+          "y": 452
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 24
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/crystal/s3/wear/acc/wear-crystal-s3-acc-v1@2x.png",
+         "size": [
+          61,
+          61
+         ],
+         "box": [
+          230,
+          278,
+          291,
+          339
+         ],
+         "pivot": {
+          "x": 260,
+          "y": 308
+         },
+         "pivotLocal": {
+          "x": 30,
+          "y": 30
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-07",
+     "name": "碎光",
+     "rarity": "R",
+     "family": "crystal",
+     "familyCn": "晶簇",
+     "kind": "variant",
+     "variant": "ch07",
+     "feature": "薄晶片叠身成扇形屏风；棱镜",
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/crystal/s1/body/actor-crystal-s1-body-base-ch07@2x.png",
+       "tint": {
+        "hueDeg": -10,
+        "sat": 1.0,
+        "val": 1.06,
+        "gain": [
+         0.98,
+         1.02,
+         1.04
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s1/wear/back/wear-crystal-s1-back-ch07@2x.png",
+         "size": [
+          287,
+          310
+         ],
+         "box": [
+          7,
+          7,
+          279,
+          302
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 430
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 423
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "body": {
+         "file": "actor/crystal/s1/wear/body/wear-crystal-s1-body-v1@2x.png",
+         "size": [
+          191,
+          137
+         ],
+         "box": [
+          161,
+          393,
+          352,
+          530
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 95,
+          "y": -73
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s1/baseline"
+        },
+        "foot": {
+         "file": "actor/crystal/s1/wear/foot/wear-crystal-s1-foot-v1@2x.png",
+         "size": [
+          165,
+          103
+         ],
+         "box": [
+          177,
+          509,
+          342,
+          612
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 79,
+          "y": 91
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s1/baseline"
+        },
+        "head": {
+         "file": "actor/crystal/s1/wear/head/wear-crystal-s1-head-ch07@2x.png",
+         "size": [
+          70,
+          84
+         ],
+         "box": [
+          7,
+          7,
+          62,
+          76
+         ],
+         "pivot": {
+          "x": 214,
+          "y": 196
+         },
+         "pivotLocal": {
+          "x": 207,
+          "y": 189
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "hand": {
+         "file": "actor/crystal/s1/wear/hand/wear-crystal-s1-hand-ch07@2x.png",
+         "size": [
+          75,
+          89
+         ],
+         "box": [
+          7,
+          7,
+          67,
+          81
+         ],
+         "pivot": {
+          "x": 322,
+          "y": 490
+         },
+         "pivotLocal": {
+          "x": 315,
+          "y": 483
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "acc": {
+         "file": "actor/crystal/s1/wear/acc/wear-crystal-s1-acc-v1@2x.png",
+         "size": [
+          47,
+          47
+         ],
+         "box": [
+          234,
+          394,
+          281,
+          441
+         ],
+         "pivot": {
+          "x": 257,
+          "y": 417
+         },
+         "pivotLocal": {
+          "x": 23,
+          "y": 23
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s1/baseline"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/crystal/s2/body/actor-crystal-s2-body-base-ch07@2x.png",
+       "tint": {
+        "hueDeg": -10,
+        "sat": 1.0,
+        "val": 1.06,
+        "gain": [
+         0.98,
+         1.02,
+         1.04
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s2/wear/back/wear-crystal-s2-back-ch07@2x.png",
+         "size": [
+          353,
+          382
+         ],
+         "box": [
+          7,
+          7,
+          345,
+          374
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 400
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 393
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "body": {
+         "file": "actor/crystal/s2/wear/body/wear-crystal-s2-body-v1@2x.png",
+         "size": [
+          304,
+          183
+         ],
+         "box": [
+          106,
+          341,
+          410,
+          524
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 150,
+          "y": -21
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s2/baseline"
+        },
+        "foot": {
+         "file": "actor/crystal/s2/wear/foot/wear-crystal-s2-foot-v1@2x.png",
+         "size": [
+          148,
+          110
+         ],
+         "box": [
+          174,
+          503,
+          322,
+          613
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 82,
+          "y": 97
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s2/baseline"
+        },
+        "head": {
+         "file": "actor/crystal/s2/wear/head/wear-crystal-s2-head-ch07@2x.png",
+         "size": [
+          83,
+          100
+         ],
+         "box": [
+          7,
+          8,
+          75,
+          92
+         ],
+         "pivot": {
+          "x": 206,
+          "y": 186
+         },
+         "pivotLocal": {
+          "x": 199,
+          "y": 178
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "hand": {
+         "file": "actor/crystal/s2/wear/hand/wear-crystal-s2-hand-ch07@2x.png",
+         "size": [
+          91,
+          107
+         ],
+         "box": [
+          7,
+          7,
+          83,
+          99
+         ],
+         "pivot": {
+          "x": 316,
+          "y": 462
+         },
+         "pivotLocal": {
+          "x": 309,
+          "y": 455
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "acc": {
+         "file": "actor/crystal/s2/wear/acc/wear-crystal-s2-acc-v1@2x.png",
+         "size": [
+          49,
+          49
+         ],
+         "box": [
+          234,
+          342,
+          283,
+          391
+         ],
+         "pivot": {
+          "x": 258,
+          "y": 366
+         },
+         "pivotLocal": {
+          "x": 24,
+          "y": 24
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s2/baseline"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/crystal/s3/body/actor-crystal-s3-body-base-ch07@2x.png",
+       "tint": {
+        "hueDeg": -10,
+        "sat": 1.0,
+        "val": 1.06,
+        "gain": [
+         0.98,
+         1.02,
+         1.04
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s3/wear/back/wear-crystal-s3-back-ch07@2x.png",
+         "size": [
+          420,
+          336
+         ],
+         "box": [
+          7,
+          -1,
+          412,
+          328
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 330
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 331
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "body": {
+         "file": "actor/crystal/s3/wear/body/wear-crystal-s3-body-v1@2x.png",
+         "size": [
+          343,
+          365
+         ],
+         "box": [
+          85,
+          239,
+          428,
+          604
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 171,
+          "y": 81
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s3/baseline"
+        },
+        "foot": {
+         "file": "actor/crystal/s3/wear/foot/wear-crystal-s3-foot-v1@2x.png",
+         "size": [
+          111,
+          26
+         ],
+         "box": [
+          203,
+          585,
+          314,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 53,
+          "y": 15
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s3/baseline"
+        },
+        "head": {
+         "file": "actor/crystal/s3/wear/head/wear-crystal-s3-head-ch07@2x.png",
+         "size": [
+          94,
+          115
+         ],
+         "box": [
+          7,
+          7,
+          86,
+          107
+         ],
+         "pivot": {
+          "x": 212,
+          "y": 104
+         },
+         "pivotLocal": {
+          "x": 205,
+          "y": 97
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "hand": {
+         "file": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-ch07@2x.png",
+         "size": [
+          105,
+          124
+         ],
+         "box": [
+          7,
+          8,
+          97,
+          116
+         ],
+         "pivot": {
+          "x": 338,
+          "y": 452
+         },
+         "pivotLocal": {
+          "x": 331,
+          "y": 444
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch07"
+        },
+        "acc": {
+         "file": "actor/crystal/s3/wear/acc/wear-crystal-s3-acc-v1@2x.png",
+         "size": [
+          61,
+          61
+         ],
+         "box": [
+          230,
+          278,
+          291,
+          339
+         ],
+         "pivot": {
+          "x": 260,
+          "y": 308
+         },
+         "pivotLocal": {
+          "x": 30,
+          "y": 30
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s3/baseline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-10",
+     "name": "星棱",
+     "rarity": "SR",
+     "family": "crystal",
+     "familyCn": "晶簇",
+     "kind": "variant",
+     "variant": "ch10",
+     "feature": "深靛晶簇封星屑（最高剪影）；星灯",
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/crystal/s1/body/actor-crystal-s1-body-base-ch10@2x.png",
+       "tint": {
+        "hueDeg": 14,
+        "sat": 1.18,
+        "val": 0.92,
+        "gain": [
+         0.94,
+         0.95,
+         1.1
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s1/wear/back/wear-crystal-s1-back-ch10@2x.png",
+         "size": [
+          279,
+          231
+         ],
+         "box": [
+          7,
+          7,
+          271,
+          223
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 430
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 423
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "body": {
+         "file": "actor/crystal/s1/wear/body/wear-crystal-s1-body-v1@2x.png",
+         "size": [
+          191,
+          137
+         ],
+         "box": [
+          161,
+          393,
+          352,
+          530
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 95,
+          "y": -73
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s1/baseline"
+        },
+        "foot": {
+         "file": "actor/crystal/s1/wear/foot/wear-crystal-s1-foot-v1@2x.png",
+         "size": [
+          165,
+          103
+         ],
+         "box": [
+          177,
+          509,
+          342,
+          612
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 79,
+          "y": 91
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s1/baseline"
+        },
+        "head": {
+         "file": "actor/crystal/s1/wear/head/wear-crystal-s1-head-ch10@2x.png",
+         "size": [
+          99,
+          110
+         ],
+         "box": [
+          7,
+          7,
+          91,
+          102
+         ],
+         "pivot": {
+          "x": 214,
+          "y": 196
+         },
+         "pivotLocal": {
+          "x": 207,
+          "y": 189
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "hand": {
+         "file": "actor/crystal/s1/wear/hand/wear-crystal-s1-hand-ch10@2x.png",
+         "size": [
+          61,
+          75
+         ],
+         "box": [
+          7,
+          7,
+          53,
+          67
+         ],
+         "pivot": {
+          "x": 322,
+          "y": 490
+         },
+         "pivotLocal": {
+          "x": 315,
+          "y": 483
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "acc": {
+         "file": "actor/crystal/s1/wear/acc/wear-crystal-s1-acc-v1@2x.png",
+         "size": [
+          47,
+          47
+         ],
+         "box": [
+          234,
+          394,
+          281,
+          441
+         ],
+         "pivot": {
+          "x": 257,
+          "y": 417
+         },
+         "pivotLocal": {
+          "x": 23,
+          "y": 23
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s1/baseline"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/crystal/s2/body/actor-crystal-s2-body-base-ch10@2x.png",
+       "tint": {
+        "hueDeg": 14,
+        "sat": 1.18,
+        "val": 0.92,
+        "gain": [
+         0.94,
+         0.95,
+         1.1
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s2/wear/back/wear-crystal-s2-back-ch10@2x.png",
+         "size": [
+          343,
+          283
+         ],
+         "box": [
+          7,
+          7,
+          334,
+          275
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 400
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 393
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "body": {
+         "file": "actor/crystal/s2/wear/body/wear-crystal-s2-body-v1@2x.png",
+         "size": [
+          304,
+          183
+         ],
+         "box": [
+          106,
+          341,
+          410,
+          524
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 150,
+          "y": -21
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s2/baseline"
+        },
+        "foot": {
+         "file": "actor/crystal/s2/wear/foot/wear-crystal-s2-foot-v1@2x.png",
+         "size": [
+          148,
+          110
+         ],
+         "box": [
+          174,
+          503,
+          322,
+          613
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 82,
+          "y": 97
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s2/baseline"
+        },
+        "head": {
+         "file": "actor/crystal/s2/wear/head/wear-crystal-s2-head-ch10@2x.png",
+         "size": [
+          118,
+          131
+         ],
+         "box": [
+          7,
+          7,
+          110,
+          123
+         ],
+         "pivot": {
+          "x": 206,
+          "y": 186
+         },
+         "pivotLocal": {
+          "x": 199,
+          "y": 179
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "hand": {
+         "file": "actor/crystal/s2/wear/hand/wear-crystal-s2-hand-ch10@2x.png",
+         "size": [
+          71,
+          88
+         ],
+         "box": [
+          7,
+          7,
+          62,
+          80
+         ],
+         "pivot": {
+          "x": 316,
+          "y": 462
+         },
+         "pivotLocal": {
+          "x": 309,
+          "y": 455
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "acc": {
+         "file": "actor/crystal/s2/wear/acc/wear-crystal-s2-acc-v1@2x.png",
+         "size": [
+          49,
+          49
+         ],
+         "box": [
+          234,
+          342,
+          283,
+          391
+         ],
+         "pivot": {
+          "x": 258,
+          "y": 366
+         },
+         "pivotLocal": {
+          "x": 24,
+          "y": 24
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s2/baseline"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/crystal/s3/body/actor-crystal-s3-body-base-ch10@2x.png",
+       "tint": {
+        "hueDeg": 14,
+        "sat": 1.18,
+        "val": 0.92,
+        "gain": [
+         0.94,
+         0.95,
+         1.1
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/crystal/s3/wear/back/wear-crystal-s3-back-ch10@2x.png",
+         "size": [
+          407,
+          336
+         ],
+         "box": [
+          7,
+          7,
+          399,
+          328
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 330
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 323
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "body": {
+         "file": "actor/crystal/s3/wear/body/wear-crystal-s3-body-v1@2x.png",
+         "size": [
+          343,
+          365
+         ],
+         "box": [
+          85,
+          239,
+          428,
+          604
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 171,
+          "y": 81
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s3/baseline"
+        },
+        "foot": {
+         "file": "actor/crystal/s3/wear/foot/wear-crystal-s3-foot-v1@2x.png",
+         "size": [
+          111,
+          26
+         ],
+         "box": [
+          203,
+          585,
+          314,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 53,
+          "y": 15
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s3/baseline"
+        },
+        "head": {
+         "file": "actor/crystal/s3/wear/head/wear-crystal-s3-head-ch10@2x.png",
+         "size": [
+          137,
+          142
+         ],
+         "box": [
+          8,
+          -1,
+          129,
+          133
+         ],
+         "pivot": {
+          "x": 212,
+          "y": 104
+         },
+         "pivotLocal": {
+          "x": 204,
+          "y": 105
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "hand": {
+         "file": "actor/crystal/s3/wear/hand/wear-crystal-s3-hand-ch10@2x.png",
+         "size": [
+          80,
+          101
+         ],
+         "box": [
+          7,
+          7,
+          72,
+          93
+         ],
+         "pivot": {
+          "x": 338,
+          "y": 452
+         },
+         "pivotLocal": {
+          "x": 331,
+          "y": 445
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch10"
+        },
+        "acc": {
+         "file": "actor/crystal/s3/wear/acc/wear-crystal-s3-acc-v1@2x.png",
+         "size": [
+          61,
+          61
+         ],
+         "box": [
+          230,
+          278,
+          291,
+          339
+         ],
+         "pivot": {
+          "x": 260,
+          "y": 308
+         },
+         "pivotLocal": {
+          "x": 30,
+          "y": 30
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "crystal/s3/baseline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-11",
+     "name": "潮泡",
+     "rarity": "N",
+     "family": "tide",
+     "familyCn": "潮涌",
+     "kind": "baseline",
+     "variant": null,
+     "feature": null,
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/tide/s1/body/actor-tide-s1-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/tide/s1/wear/back/wear-tide-s1-back-v1@2x.png",
+         "size": [
+          224,
+          125
+         ],
+         "box": [
+          144,
+          390,
+          368,
+          515
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 452
+         },
+         "pivotLocal": {
+          "x": 112,
+          "y": 62
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/tide/s1/wear/body/wear-tide-s1-body-v1@2x.png",
+         "size": [
+          208,
+          147
+         ],
+         "box": [
+          155,
+          383,
+          363,
+          530
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 101,
+          "y": -63
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/tide/s1/wear/foot/wear-tide-s1-foot-v1@2x.png",
+         "size": [
+          147,
+          102
+         ],
+         "box": [
+          185,
+          509,
+          332,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 71,
+          "y": 91
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/tide/s1/wear/head/wear-tide-s1-head-v1@2x.png",
+         "size": [
+          115,
+          119
+         ],
+         "box": [
+          167,
+          144,
+          282,
+          263
+         ],
+         "pivot": {
+          "x": 232,
+          "y": 190
+         },
+         "pivotLocal": {
+          "x": 65,
+          "y": 46
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/tide/s1/wear/hand/wear-tide-s1-hand-v1@2x.png",
+         "size": [
+          113,
+          83
+         ],
+         "box": [
+          294,
+          464,
+          407,
+          547
+         ],
+         "pivot": {
+          "x": 330,
+          "y": 476
+         },
+         "pivotLocal": {
+          "x": 36,
+          "y": 12
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/tide/s1/wear/acc/wear-tide-s1-acc-v1@2x.png",
+         "size": [
+          67,
+          52
+         ],
+         "box": [
+          222,
+          388,
+          289,
+          440
+         ],
+         "pivot": {
+          "x": 255.5,
+          "y": 426
+         },
+         "pivotLocal": {
+          "x": 33.5,
+          "y": 38
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/tide/s2/body/actor-tide-s2-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/tide/s2/wear/back/wear-tide-s2-back-v1@2x.png",
+         "size": [
+          224,
+          125
+         ],
+         "box": [
+          144,
+          356,
+          368,
+          481
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 418
+         },
+         "pivotLocal": {
+          "x": 112,
+          "y": 62
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/tide/s2/wear/body/wear-tide-s2-body-v1@2x.png",
+         "size": [
+          362,
+          241
+         ],
+         "box": [
+          71,
+          323,
+          433,
+          564
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 185,
+          "y": -3
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/tide/s2/wear/foot/wear-tide-s2-foot-v1@2x.png",
+         "size": [
+          145,
+          69
+         ],
+         "box": [
+          185,
+          543,
+          330,
+          612
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 71,
+          "y": 57
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/tide/s2/wear/head/wear-tide-s2-head-v1@2x.png",
+         "size": [
+          115,
+          119
+         ],
+         "box": [
+          151,
+          110,
+          266,
+          229
+         ],
+         "pivot": {
+          "x": 216,
+          "y": 156
+         },
+         "pivotLocal": {
+          "x": 65,
+          "y": 46
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/tide/s2/wear/hand/wear-tide-s2-hand-v1@2x.png",
+         "size": [
+          113,
+          83
+         ],
+         "box": [
+          294,
+          458,
+          407,
+          541
+         ],
+         "pivot": {
+          "x": 330,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 36,
+          "y": 12
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/tide/s2/wear/acc/wear-tide-s2-acc-v1@2x.png",
+         "size": [
+          67,
+          59
+         ],
+         "box": [
+          224,
+          378,
+          291,
+          437
+         ],
+         "pivot": {
+          "x": 257,
+          "y": 407
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 29
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/tide/s3/body/actor-tide-s3-body-base@2x.png",
+       "tint": null,
+       "wear": {
+        "back": {
+         "file": "actor/tide/s3/wear/back/wear-tide-s3-back-v1@2x.png",
+         "size": [
+          224,
+          125
+         ],
+         "box": [
+          144,
+          322,
+          368,
+          447
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 384
+         },
+         "pivotLocal": {
+          "x": 112,
+          "y": 62
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "new-accessory"
+        },
+        "body": {
+         "file": "actor/tide/s3/wear/body/wear-tide-s3-body-v1@2x.png",
+         "size": [
+          427,
+          305
+         ],
+         "box": [
+          43,
+          293,
+          470,
+          598
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 213,
+          "y": 27
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel"
+        },
+        "foot": {
+         "file": "actor/tide/s3/wear/foot/wear-tide-s3-foot-v1@2x.png",
+         "size": [
+          102,
+          32
+         ],
+         "box": [
+          203,
+          578,
+          305,
+          610
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 53,
+          "y": 22
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot"
+        },
+        "head": {
+         "file": "actor/tide/s3/wear/head/wear-tide-s3-head-v1@2x.png",
+         "size": [
+          115,
+          119
+         ],
+         "box": [
+          147,
+          82,
+          262,
+          201
+         ],
+         "pivot": {
+          "x": 212,
+          "y": 128
+         },
+         "pivotLocal": {
+          "x": 65,
+          "y": 46
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "new-accessory"
+        },
+        "hand": {
+         "file": "actor/tide/s3/wear/hand/wear-tide-s3-hand-v1@2x.png",
+         "size": [
+          113,
+          83
+         ],
+         "box": [
+          316,
+          434,
+          429,
+          517
+         ],
+         "pivot": {
+          "x": 352,
+          "y": 446
+         },
+         "pivotLocal": {
+          "x": 36,
+          "y": 12
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "new-prop"
+        },
+        "acc": {
+         "file": "actor/tide/s3/wear/acc/wear-tide-s3-acc-v1@2x.png",
+         "size": [
+          54,
+          55
+         ],
+         "box": [
+          316,
+          318,
+          370,
+          373
+         ],
+         "pivot": {
+          "x": 347,
+          "y": 341
+         },
+         "pivotLocal": {
+          "x": 31,
+          "y": 23
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-13",
+     "name": "涌珠",
+     "rarity": "R",
+     "family": "tide",
+     "familyCn": "潮涌",
+     "kind": "variant",
+     "variant": "ch13",
+     "feature": "首尾相接的水珠串（左胁垂下）；珠串",
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/tide/s1/body/actor-tide-s1-body-base-ch13@2x.png",
+       "tint": {
+        "hueDeg": -12,
+        "sat": 1.14,
+        "val": 0.97,
+        "gain": [
+         0.97,
+         1.02,
+         1.03
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/tide/s1/wear/back/wear-tide-s1-back-ch13@2x.png",
+         "size": [
+          236,
+          284
+         ],
+         "box": [
+          7,
+          7,
+          228,
+          276
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 452
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 445
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "body": {
+         "file": "actor/tide/s1/wear/body/wear-tide-s1-body-v1@2x.png",
+         "size": [
+          208,
+          147
+         ],
+         "box": [
+          155,
+          383,
+          363,
+          530
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 101,
+          "y": -63
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s1/baseline"
+        },
+        "foot": {
+         "file": "actor/tide/s1/wear/foot/wear-tide-s1-foot-v1@2x.png",
+         "size": [
+          147,
+          102
+         ],
+         "box": [
+          185,
+          509,
+          332,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 71,
+          "y": 91
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "tide/s1/baseline"
+        },
+        "head": {
+         "file": "actor/tide/s1/wear/head/wear-tide-s1-head-ch13@2x.png",
+         "size": [
+          100,
+          68
+         ],
+         "box": [
+          7,
+          7,
+          92,
+          60
+         ],
+         "pivot": {
+          "x": 232,
+          "y": 190
+         },
+         "pivotLocal": {
+          "x": 225,
+          "y": 183
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "hand": {
+         "file": "actor/tide/s1/wear/hand/wear-tide-s1-hand-ch13@2x.png",
+         "size": [
+          45,
+          104
+         ],
+         "box": [
+          7,
+          7,
+          37,
+          96
+         ],
+         "pivot": {
+          "x": 330,
+          "y": 476
+         },
+         "pivotLocal": {
+          "x": 323,
+          "y": 469
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "acc": {
+         "file": "actor/tide/s1/wear/acc/wear-tide-s1-acc-v1@2x.png",
+         "size": [
+          67,
+          52
+         ],
+         "box": [
+          222,
+          388,
+          289,
+          440
+         ],
+         "pivot": {
+          "x": 255.5,
+          "y": 426
+         },
+         "pivotLocal": {
+          "x": 33.5,
+          "y": 38
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s1/baseline"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/tide/s2/body/actor-tide-s2-body-base-ch13@2x.png",
+       "tint": {
+        "hueDeg": -12,
+        "sat": 1.14,
+        "val": 0.97,
+        "gain": [
+         0.97,
+         1.02,
+         1.03
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/tide/s2/wear/back/wear-tide-s2-back-ch13@2x.png",
+         "size": [
+          289,
+          350
+         ],
+         "box": [
+          7,
+          7,
+          281,
+          342
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 418
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 411
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "body": {
+         "file": "actor/tide/s2/wear/body/wear-tide-s2-body-v1@2x.png",
+         "size": [
+          362,
+          241
+         ],
+         "box": [
+          71,
+          323,
+          433,
+          564
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 185,
+          "y": -3
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s2/baseline"
+        },
+        "foot": {
+         "file": "actor/tide/s2/wear/foot/wear-tide-s2-foot-v1@2x.png",
+         "size": [
+          145,
+          69
+         ],
+         "box": [
+          185,
+          543,
+          330,
+          612
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 71,
+          "y": 57
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "tide/s2/baseline"
+        },
+        "head": {
+         "file": "actor/tide/s2/wear/head/wear-tide-s2-head-ch13@2x.png",
+         "size": [
+          119,
+          78
+         ],
+         "box": [
+          7,
+          7,
+          111,
+          70
+         ],
+         "pivot": {
+          "x": 216,
+          "y": 156
+         },
+         "pivotLocal": {
+          "x": 209,
+          "y": 149
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "hand": {
+         "file": "actor/tide/s2/wear/hand/wear-tide-s2-hand-ch13@2x.png",
+         "size": [
+          50,
+          125
+         ],
+         "box": [
+          7,
+          7,
+          42,
+          117
+         ],
+         "pivot": {
+          "x": 330,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 323,
+          "y": 463
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "acc": {
+         "file": "actor/tide/s2/wear/acc/wear-tide-s2-acc-v1@2x.png",
+         "size": [
+          67,
+          59
+         ],
+         "box": [
+          224,
+          378,
+          291,
+          437
+         ],
+         "pivot": {
+          "x": 257,
+          "y": 407
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 29
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s2/baseline"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/tide/s3/body/actor-tide-s3-body-base-ch13@2x.png",
+       "tint": {
+        "hueDeg": -12,
+        "sat": 1.14,
+        "val": 0.97,
+        "gain": [
+         0.97,
+         1.02,
+         1.03
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/tide/s3/wear/back/wear-tide-s3-back-ch13@2x.png",
+         "size": [
+          319,
+          410
+         ],
+         "box": [
+          -1,
+          7,
+          311,
+          408
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 384
+         },
+         "pivotLocal": {
+          "x": 257,
+          "y": 377
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "body": {
+         "file": "actor/tide/s3/wear/body/wear-tide-s3-body-v1@2x.png",
+         "size": [
+          427,
+          305
+         ],
+         "box": [
+          43,
+          293,
+          470,
+          598
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 213,
+          "y": 27
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s3/baseline"
+        },
+        "foot": {
+         "file": "actor/tide/s3/wear/foot/wear-tide-s3-foot-v1@2x.png",
+         "size": [
+          102,
+          32
+         ],
+         "box": [
+          203,
+          578,
+          305,
+          610
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 53,
+          "y": 22
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "tide/s3/baseline"
+        },
+        "head": {
+         "file": "actor/tide/s3/wear/head/wear-tide-s3-head-ch13@2x.png",
+         "size": [
+          139,
+          90
+         ],
+         "box": [
+          7,
+          7,
+          131,
+          82
+         ],
+         "pivot": {
+          "x": 212,
+          "y": 128
+         },
+         "pivotLocal": {
+          "x": 205,
+          "y": 121
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "hand": {
+         "file": "actor/tide/s3/wear/hand/wear-tide-s3-hand-ch13@2x.png",
+         "size": [
+          56,
+          146
+         ],
+         "box": [
+          7,
+          7,
+          48,
+          138
+         ],
+         "pivot": {
+          "x": 352,
+          "y": 446
+         },
+         "pivotLocal": {
+          "x": 345,
+          "y": 439
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch13"
+        },
+        "acc": {
+         "file": "actor/tide/s3/wear/acc/wear-tide-s3-acc-v1@2x.png",
+         "size": [
+          54,
+          55
+         ],
+         "box": [
+          316,
+          318,
+          370,
+          373
+         ],
+         "pivot": {
+          "x": 347,
+          "y": 341
+         },
+         "pivotLocal": {
+          "x": 31,
+          "y": 23
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s3/baseline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "CH-15",
+     "name": "露泡",
+     "rarity": "SR",
+     "family": "tide",
+     "familyCn": "潮涌",
+     "kind": "variant",
+     "variant": "ch15",
+     "feature": "周身悬一圈小水珠；露珠串",
+     "stages": {
+      "s1": {
+       "bodyBase": "actor/tide/s1/body/actor-tide-s1-body-base-ch15@2x.png",
+       "tint": {
+        "hueDeg": 6,
+        "sat": 0.78,
+        "val": 1.07,
+        "gain": [
+         1.0,
+         1.02,
+         1.02
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/tide/s1/wear/back/wear-tide-s1-back-ch15@2x.png",
+         "size": [
+          361,
+          330
+         ],
+         "box": [
+          7,
+          7,
+          353,
+          322
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 452
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 445
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "body": {
+         "file": "actor/tide/s1/wear/body/wear-tide-s1-body-v1@2x.png",
+         "size": [
+          208,
+          147
+         ],
+         "box": [
+          155,
+          383,
+          363,
+          530
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 101,
+          "y": -63
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s1/baseline"
+        },
+        "foot": {
+         "file": "actor/tide/s1/wear/foot/wear-tide-s1-foot-v1@2x.png",
+         "size": [
+          147,
+          102
+         ],
+         "box": [
+          185,
+          509,
+          332,
+          611
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 71,
+          "y": 91
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "tide/s1/baseline"
+        },
+        "head": {
+         "file": "actor/tide/s1/wear/head/wear-tide-s1-head-ch15@2x.png",
+         "size": [
+          93,
+          86
+         ],
+         "box": [
+          7,
+          7,
+          85,
+          78
+         ],
+         "pivot": {
+          "x": 232,
+          "y": 190
+         },
+         "pivotLocal": {
+          "x": 225,
+          "y": 183
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "hand": {
+         "file": "actor/tide/s1/wear/hand/wear-tide-s1-hand-ch15@2x.png",
+         "size": [
+          54,
+          78
+         ],
+         "box": [
+          7,
+          7,
+          45,
+          69
+         ],
+         "pivot": {
+          "x": 330,
+          "y": 476
+         },
+         "pivotLocal": {
+          "x": 323,
+          "y": 469
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "acc": {
+         "file": "actor/tide/s1/wear/acc/wear-tide-s1-acc-v1@2x.png",
+         "size": [
+          67,
+          52
+         ],
+         "box": [
+          222,
+          388,
+          289,
+          440
+         ],
+         "pivot": {
+          "x": 255.5,
+          "y": 426
+         },
+         "pivotLocal": {
+          "x": 33.5,
+          "y": 38
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s1/baseline"
+        }
+       }
+      },
+      "s2": {
+       "bodyBase": "actor/tide/s2/body/actor-tide-s2-body-base-ch15@2x.png",
+       "tint": {
+        "hueDeg": 6,
+        "sat": 0.78,
+        "val": 1.07,
+        "gain": [
+         1.0,
+         1.02,
+         1.02
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/tide/s2/wear/back/wear-tide-s2-back-ch15@2x.png",
+         "size": [
+          446,
+          408
+         ],
+         "box": [
+          7,
+          8,
+          438,
+          400
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 418
+         },
+         "pivotLocal": {
+          "x": 249,
+          "y": 410
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "body": {
+         "file": "actor/tide/s2/wear/body/wear-tide-s2-body-v1@2x.png",
+         "size": [
+          362,
+          241
+         ],
+         "box": [
+          71,
+          323,
+          433,
+          564
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 185,
+          "y": -3
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s2/baseline"
+        },
+        "foot": {
+         "file": "actor/tide/s2/wear/foot/wear-tide-s2-foot-v1@2x.png",
+         "size": [
+          145,
+          69
+         ],
+         "box": [
+          185,
+          543,
+          330,
+          612
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 71,
+          "y": 57
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "tide/s2/baseline"
+        },
+        "head": {
+         "file": "actor/tide/s2/wear/head/wear-tide-s2-head-ch15@2x.png",
+         "size": [
+          112,
+          102
+         ],
+         "box": [
+          7,
+          8,
+          104,
+          94
+         ],
+         "pivot": {
+          "x": 216,
+          "y": 156
+         },
+         "pivotLocal": {
+          "x": 209,
+          "y": 148
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "hand": {
+         "file": "actor/tide/s2/wear/hand/wear-tide-s2-hand-ch15@2x.png",
+         "size": [
+          62,
+          92
+         ],
+         "box": [
+          7,
+          7,
+          53,
+          83
+         ],
+         "pivot": {
+          "x": 330,
+          "y": 470
+         },
+         "pivotLocal": {
+          "x": 323,
+          "y": 463
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "acc": {
+         "file": "actor/tide/s2/wear/acc/wear-tide-s2-acc-v1@2x.png",
+         "size": [
+          67,
+          59
+         ],
+         "box": [
+          224,
+          378,
+          291,
+          437
+         ],
+         "pivot": {
+          "x": 257,
+          "y": 407
+         },
+         "pivotLocal": {
+          "x": 33,
+          "y": 29
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s2/baseline"
+        }
+       }
+      },
+      "s3": {
+       "bodyBase": "actor/tide/s3/body/actor-tide-s3-body-base-ch15@2x.png",
+       "tint": {
+        "hueDeg": 6,
+        "sat": 0.78,
+        "val": 1.07,
+        "gain": [
+         1.0,
+         1.02,
+         1.02
+        ]
+       },
+       "wear": {
+        "back": {
+         "file": "actor/tide/s3/wear/back/wear-tide-s3-back-ch15@2x.png",
+         "size": [
+          512,
+          485
+         ],
+         "box": [
+          -1,
+          7,
+          512,
+          477
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 384
+         },
+         "pivotLocal": {
+          "x": 257,
+          "y": 377
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "body": {
+         "file": "actor/tide/s3/wear/body/wear-tide-s3-body-v1@2x.png",
+         "size": [
+          427,
+          305
+         ],
+         "box": [
+          43,
+          293,
+          470,
+          598
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 320
+         },
+         "pivotLocal": {
+          "x": 213,
+          "y": 27
+         },
+         "anchor": {
+          "x": 256,
+          "y": 320
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s3/baseline"
+        },
+        "foot": {
+         "file": "actor/tide/s3/wear/foot/wear-tide-s3-foot-v1@2x.png",
+         "size": [
+          102,
+          32
+         ],
+         "box": [
+          203,
+          578,
+          305,
+          610
+         ],
+         "pivot": {
+          "x": 256,
+          "y": 600
+         },
+         "pivotLocal": {
+          "x": 53,
+          "y": 22
+         },
+         "anchor": {
+          "x": 256,
+          "y": 600
+         },
+         "source": "new-boot",
+         "tint": "species.tint",
+         "sharedWith": "tide/s3/baseline"
+        },
+        "head": {
+         "file": "actor/tide/s3/wear/head/wear-tide-s3-head-ch15@2x.png",
+         "size": [
+          131,
+          118
+         ],
+         "box": [
+          7,
+          7,
+          123,
+          110
+         ],
+         "pivot": {
+          "x": 212,
+          "y": 128
+         },
+         "pivotLocal": {
+          "x": 205,
+          "y": 121
+         },
+         "anchor": {
+          "x": 256,
+          "y": 60
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "hand": {
+         "file": "actor/tide/s3/wear/hand/wear-tide-s3-hand-ch15@2x.png",
+         "size": [
+          70,
+          106
+         ],
+         "box": [
+          7,
+          7,
+          62,
+          98
+         ],
+         "pivot": {
+          "x": 352,
+          "y": 446
+         },
+         "pivotLocal": {
+          "x": 345,
+          "y": 439
+         },
+         "anchor": {
+          "x": 408,
+          "y": 392
+         },
+         "source": "variant-new",
+         "variant": "ch15"
+        },
+        "acc": {
+         "file": "actor/tide/s3/wear/acc/wear-tide-s3-acc-v1@2x.png",
+         "size": [
+          54,
+          55
+         ],
+         "box": [
+          316,
+          318,
+          370,
+          373
+         ],
+         "pivot": {
+          "x": 347,
+          "y": 341
+         },
+         "pivotLocal": {
+          "x": 31,
+          "y": 23
+         },
+         "anchor": {
+          "x": 256,
+          "y": 344
+         },
+         "source": "peel",
+         "tint": "species.tint",
+         "sharedWith": "tide/s3/baseline"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
 }
