@@ -1,5 +1,5 @@
 // 由 scripts/import-build-assets.py 生成，勿手改。
-// 数据源：A-02 / A-04a buildings.json；锚点均为 1x 裁剪图内的像素偏移。
+// 数据源：A-02 atlas / A-04a world+scenery atlas / signs@1x；锚点为 1x 裁剪图像素偏移。
 
 export interface BuildArtState {
   view: 'nw' | 'ne';
@@ -31,6 +31,18 @@ export interface BuildArt {
   views: Record<'nw' | 'ne', { file: string; w: number; h: number }>;
   states: Record<'nw' | 'ne' | 'nw_m' | 'ne_m', BuildArtState>;
   sign: BuildArtSign | null;
+}
+
+export interface DecorArt {
+  set: string;
+  name: string;
+  file: string;
+  fw: number;
+  fh: number;
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
 }
 
 export const BUILD_ART: Record<string, BuildArt> = {
@@ -640,31 +652,97 @@ export const BUILD_ART: Record<string, BuildArt> = {
   }
 };
 
+export const DECOR_ART: Record<string, DecorArt> = {
+  "bamboo": {
+    "set": "bamboo",
+    "name": "夜竹听风",
+    "file": "deco-bamboo.png",
+    "fw": 2,
+    "fh": 2,
+    "w": 58,
+    "h": 99,
+    "ax": 22.0,
+    "ay": 97.0
+  },
+  "moss": {
+    "set": "moss",
+    "name": "苔石听泉",
+    "file": "deco-moss.png",
+    "fw": 2,
+    "fh": 2,
+    "w": 62,
+    "h": 37,
+    "ax": 29.0,
+    "ay": 38.0
+  },
+  "autumn": {
+    "set": "autumn",
+    "name": "晒秋",
+    "file": "deco-autumn.png",
+    "fw": 2,
+    "fh": 2,
+    "w": 71,
+    "h": 70,
+    "ax": 35.0,
+    "ay": 71.0
+  },
+  "chess": {
+    "set": "chess",
+    "name": "月下棋局",
+    "file": "deco-chess.png",
+    "fw": 2,
+    "fh": 2,
+    "w": 71,
+    "h": 73,
+    "ax": 32.0,
+    "ay": 72.0
+  },
+  "flowers": {
+    "set": "flowers",
+    "name": "篱边花事",
+    "file": "deco-flowers.png",
+    "fw": 2,
+    "fh": 2,
+    "w": 49,
+    "h": 59,
+    "ax": 16.0,
+    "ay": 58.0
+  }
+};
+
 export const BUILD_ART_ASSET_KEYS: readonly string[] = [
-  "build-field-ne.png",
-  "build-field-nw.png",
-  "build-gate-ne.png",
-  "build-gate-nw.png",
-  "build-granary-ne.png",
-  "build-granary-nw.png",
-  "build-inn-ne.png",
-  "build-inn-nw.png",
-  "build-lamp-ne.png",
-  "build-lamp-nw.png",
-  "build-lantern-ne.png",
-  "build-lantern-nw.png",
-  "build-noodle-ne.png",
-  "build-noodle-nw.png",
-  "build-pen-ne.png",
-  "build-pen-nw.png",
-  "build-tea-ne.png",
-  "build-tea-nw.png",
-  "build-wood-ne.png",
-  "build-wood-nw.png",
-  "sign-cang.png",
-  "sign-cha-compact.png",
-  "sign-mian.png",
-  "sign-shoushe.png",
-  "sign-xianshan-compact.png",
-  "sign-xieshan.png"
+  "build-field-ne",
+  "build-field-nw",
+  "build-gate-ne",
+  "build-gate-nw",
+  "build-granary-ne",
+  "build-granary-nw",
+  "build-inn-ne",
+  "build-inn-nw",
+  "build-lamp-ne",
+  "build-lamp-nw",
+  "build-lantern-ne",
+  "build-lantern-nw",
+  "build-noodle-ne",
+  "build-noodle-nw",
+  "build-pen-ne",
+  "build-pen-nw",
+  "build-tea-ne",
+  "build-tea-nw",
+  "build-wood-ne",
+  "build-wood-nw",
+  "sign-cang",
+  "sign-cha-compact",
+  "sign-mian",
+  "sign-shoushe",
+  "sign-xianshan-compact",
+  "sign-xieshan"
+];
+
+export const DECOR_ART_ASSET_KEYS: readonly string[] = [
+  "deco-autumn",
+  "deco-bamboo",
+  "deco-chess",
+  "deco-flowers",
+  "deco-moss"
 ];

@@ -4,6 +4,7 @@ import {
   BUILDING_VARIANTS,
   FrameBuilder,
   type GhostItem,
+  type PropData,
   type SceneData,
 } from './core/scene.ts';
 import { createBuildScene, moveActorFree } from './core/buildScene.ts';
@@ -627,6 +628,10 @@ class BenchApp implements BenchHost {
     return this.build.ghostItems();
   }
 
+  buildProps(): PropData[] {
+    return this.build.placedProps();
+  }
+
   buildMove(gx: number, gy: number): void {
     this.build.moveGhost(gx, gy);
     this.builder.setGhost(this.build.ghostItems());
@@ -1054,6 +1059,7 @@ interface V2Api {
   buildConfirm(force?: boolean): { ok: boolean; reason: string; needsConfirm: boolean; placement: Placement | null };
   buildUndo(): UndoResult;
   buildTick(now?: number): number;
+  buildProps(): PropData[];
   buildStress(total?: number): number;
   buildGhostItems(): GhostItem[];
   actorSelect(id: number): void;
@@ -1154,6 +1160,7 @@ async function main(): Promise<void> {
     buildTick: (now) => app!.buildTick(now),
     buildStress: (total) => app!.stressFill(total),
     buildGhostItems: () => app!.buildGhostItems(),
+    buildProps: () => app!.buildProps(),
     actorSelect: (id) => app!.actorSelect(id),
     actorPlace: (id, gx, gy) => app!.actorPlace(id, gx, gy),
     actorState: () => app!.actorState(),

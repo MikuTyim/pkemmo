@@ -35,6 +35,7 @@ import {
   type Orientation,
 } from './orientation.ts';
 import { buildingPropArt } from './propArt.ts';
+import { DECOR_ART } from './buildArt.generated.ts';
 import { LIMITS } from './limits.ts';
 
 export const UNDO_WINDOW_MS = 15000;
@@ -345,7 +346,8 @@ export class BuildSession {
     }
     if (g.kind === 'decor') {
       const def = findDecorDef(g.defId)!;
-      const c = tileToWorld(g.gx, g.gy);
+      const art = DECOR_ART[def.id];
+      const c = tileToWorld(g.gx + (g.fw - 1) / 2, g.gy + (g.fh - 1) / 2);
       out.push({
         sprite: `deco-${def.id}`,
         x: c.x,
@@ -357,6 +359,8 @@ export class BuildSession {
         tint,
         hasTint: true,
         blend: 'normal',
+        ax: art?.ax,
+        ay: art?.ay,
       });
       return out;
     }
@@ -533,10 +537,13 @@ export class BuildSession {
       if (p.kind === 'decor') {
         const def = findDecorDef(p.defId);
         if (!def) continue;
+        const art = DECOR_ART[def.id];
+        const cx = p.fx + (def.fw - 1) / 2;
+        const cy = p.fy + (def.fh - 1) / 2;
         out.push({
           id: 10000 + p.seq,
-          gx: p.gx,
-          gy: p.gy,
+          gx: cx,
+          gy: cy,
           fx: p.fx,
           fy: p.fy,
           fw: p.fw,
@@ -546,7 +553,7 @@ export class BuildSession {
           sprite: `deco-${def.id}`,
           w: def.w,
           h: def.h,
-          depth: tileDepth(p.gx, p.gy) + 0.5,
+          depth: tileDepth(cx, cy) + 0.5,
           kind: 'decor',
           label: def.label,
           rotation: (p.microDeg * Math.PI) / 180,
@@ -554,6 +561,8 @@ export class BuildSession {
           alpha: 1,
           overhangPx: def.overhangPx,
           sourceId: p.id,
+          ax: art?.ax,
+          ay: art?.ay,
         });
         continue;
       }
@@ -689,8 +698,8 @@ export class BuildSession {
       gy,
       fx,
       fy,
-      fw: 1,
-      fh: 1,
+      fw: def.fw,
+      fh: def.fh,
       validation: this.validateDecor(def, fx, fy),
     };
     this.ghost = g;
@@ -784,9 +793,9 @@ export class BuildSession {
   }
 
   private validateDecor(def: DecorDef, fx: number, fy: number): ValidationResult {
-    const cells = [{ gx: fx, gy: fy }];
-    const boundsOk = fx >= 0 && fy >= 0 && fx < 30 && fy < 30;
-    const overlap = this.occupied.has(cellKey(fx, fy));
+    const cells = this.cellsOf(fx, fy, def.fw, def.fh);
+    const boundsOk = cells.every((c) => c.gx >= 0 && c.gy >= 0 && c.gx < 30 && c.gy < 30);
+    const overlap = cells.some((c) => this.occupied.has(cellKey(c.gx, c.gy)));
     const checks: CheckItem[] = [
       {
         id: 'bounds',
@@ -817,7 +826,7 @@ export class BuildSession {
       needsConfirm: failedAt === -1 && this.resources.rare < def.cost.rare,
       failedAt,
       cells,
-      entrance: { gx: fx, gy: fy + 1 },
+      entrance: { gx: fx + Math.floor(def.fw / 2), gy: fy + def.fh },
     };
   }
 
@@ -868,8 +877,8 @@ export class BuildSession {
     }
   }
 
-  /** 增量判定：只重算受影响格 +2 邻域内的景致 */
-  private recomputeNear(gx: number, gy: number, radius = 2): void {
+  /** 增量判定：只重算受影响格 +2 邻域内的景致（2×2 占地取中心，半径放宽到 3） */
+  private recomputeNear(gx: number, gy: number, radius = 3): void {
     let ya = 0;
     let qu = 0;
     let feng = 0;
@@ -894,6 +903,14 @@ export class BuildSession {
     };
   }
 
+  /** 景致占格集合（2×2 套系按 fx/fy 展开） */
+  private decorCells(p: Placement): Array<{ gx: number; gy: number }> {
+    const def = findDecorDef(p.defId);
+    const fw = def?.fw ?? 1;
+    const fh = def?.fh ?? 1;
+    return this.cellsOf(p.fx, p.fy, fw, fh);
+  }
+
   /** 同套系正交连通簇内、序号更小的数量决定系数：1.0/0.6/0.36/0.2 */
   private scoreDecor(p: Placement, all: readonly Placement[]): DecorScore {
     const def = findDecorDef(p.defId);
@@ -903,14 +920,15 @@ export class BuildSession {
       const qd = findDecorDef(q.defId);
       return qd?.set === def.set;
     });
-    // 正交连通簇：沿上下左右把同套系连成一片，而不是只看直接相邻一格。
+    // 正交连通簇：沿上下左右把同套系连成一片（2×2 占地按格集合判定接触）。
     const seen = new Set<string>([p.id]);
     const queue: Placement[] = [p];
     while (queue.length > 0) {
       const cur = queue.pop()!;
+      const curCells = this.decorCells(cur);
       for (const q of same) {
         if (seen.has(q.id)) continue;
-        if (Math.abs(q.gx - cur.gx) + Math.abs(q.gy - cur.gy) === 1) {
+        if (cellsTouch(curCells, this.decorCells(q))) {
           seen.add(q.id);
           queue.push(q);
         }
@@ -930,6 +948,19 @@ export class BuildSession {
       mult,
     };
   }
+}
+
+/** 两个占格集合是否存在正交相邻的一对格子 */
+function cellsTouch(
+  a: readonly { gx: number; gy: number }[],
+  b: readonly { gx: number; gy: number }[],
+): boolean {
+  for (const p of a) {
+    for (const q of b) {
+      if (Math.abs(p.gx - q.gx) + Math.abs(p.gy - q.gy) === 1) return true;
+    }
+  }
+  return false;
 }
 
 function arrowRotation(side: BuildDef['entrance']): number {

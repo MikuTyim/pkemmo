@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { BuildSession, ENV_WEIGHTS, UNDO_HISTORY, cellKey } from '../src/core/buildState.ts';
 import { createBuildScene, moveActorFree } from '../src/core/buildScene.ts';
 import {
-  BRIDGE_DEF,
   BUILDING_MANIFEST,
   DECOR_MANIFEST,
   PLAQUE_ASSET_KEY,
@@ -16,7 +15,7 @@ import {
   type AssetRef,
   type BuildDef,
 } from '../src/core/buildManifest.ts';
-import { plaqueTransform, signPlacement, spriteKey, visualStates } from '../src/core/orientation.ts';
+import { plaqueTransform, signPlacement, spriteKey } from '../src/core/orientation.ts';
 import { BUILD_ART, BUILD_ART_ASSET_KEYS } from '../src/core/buildArt.generated.ts';
 
 function session(opts: { packs?: Array<'A-02' | 'A-04a'>; rare?: number } = {}) {
@@ -36,10 +35,18 @@ test('manifest：A-02 4 类，A-04a 到位后 10 类，清单不写死', () => {
   assert.equal(BUILDING_MANIFEST.length, 10);
   assert.equal(DECOR_MANIFEST.length, 5);
   const ids = new Set(BUILDING_MANIFEST.map((d) => d.id));
-  assert.ok(ids.has('inn') && ids.has('beast') && ids.has('farm') && ids.has('lamp'));
+  for (const id of ['inn', 'pen', 'field', 'lamp', 'noodle', 'wood', 'granary', 'tea', 'lantern', 'gate']) {
+    assert.ok(ids.has(id), `缺 ${id}`);
+    assert.ok(BUILD_ART[id], `缺真图元数据 ${id}`);
+  }
   for (const d of BUILDING_MANIFEST) {
+    const art = BUILD_ART[d.id];
     assert.ok(d.overhangPx >= 0, `${d.id} 缺 overhangPx`);
-    assert.ok(d.w > (d.fw + d.fh) * 16 || d.overhangPx > 0, `${d.id} 外挑尺寸异常`);
+    // manifest 的尺寸/外挑/匾额必须与图集生成数据一致，避免两边漂移
+    assert.equal(d.w, art.w, `${d.id} w`);
+    assert.equal(d.h, art.h, `${d.id} h`);
+    assert.equal(d.overhangPx, art.overhangPx, `${d.id} overhang`);
+    assert.equal(d.sign?.key ?? null, art.sign?.key ?? null, `${d.id} sign`);
   }
 });
 
@@ -53,8 +60,8 @@ test('校验顺序：地图内 → 不重叠 → 生产不压水 → 桥两端�
   // 2 重叠（客栈初始占 2..4）
   b.moveGhost(3, 3);
   assert.equal(b.ghostState!.validation.failedAt, 1);
-  // 3 生产压水（田圃 3×2 放到 gy=22 水面）
-  b.selectDef('farm');
+  // 3 生产压水（田圃 3×3 放到 gy=22 水面）
+  b.selectDef('field');
   b.moveGhost(10, 22);
   assert.equal(b.ghostState!.validation.failedAt, 2);
   // 4 桥端不接陆地（桥 1×3 放在 23..25，上端 22 是水）
@@ -77,7 +84,7 @@ test('校验顺序：地图内 → 不重叠 → 生产不压水 → 桥两端�
 
 test('稀有材料不足：先返回 needsConfirm，force 后才建造', () => {
   const b = session({ packs: ['A-02', 'A-04a'], rare: 0 });
-  b.selectDef('shrine');
+  b.selectDef('wood');
   b.moveGhost(12, 18);
   assert.equal(b.ghostState!.validation.ok, true);
   assert.equal(b.ghostState!.validation.needsConfirm, true);
@@ -92,7 +99,7 @@ test('稀有材料不足：先返回 needsConfirm，force 后才建造', () => {
 
 test('景致重复递减 1.0/0.6/0.36/0.2 与 E=0.4雅+0.35趣+0.25丰', () => {
   const b = session();
-  const cells = [5, 6, 7, 8];
+  const cells = [5, 7, 9, 11];
   for (const gx of cells) {
     b.selectDecor('bamboo');
     b.moveGhost(gx, 18);
@@ -154,35 +161,70 @@ test('撤销退款：施工 100%、完工 15s 内 80%、超时 50%，最多连�
   assert.equal(e.undo(100).ok, false);
 });
 
-test('镜像正字：4 视觉态，匾额层 flipX 恒为 1，锚点随镜像重算', () => {
-  const def = findBuildDef('inn')!;
-  const states = visualStates();
-  assert.equal(states.length, 4);
-  const keys = new Set(states.map((s) => `${spriteKey(def, s)}|${s.mirror ? -1 : 1}`));
-  assert.equal(keys.size, 4, '应有 4 个不同视觉态');
-  const pivot = { x: 100, y: 200 };
-  const size = { w: def.w, h: def.h };
-  const offsets = states.map((s) => plaqueTransform(def, s, pivot, size));
-  for (const o of offsets) assert.equal(o.flipX, 1);
-  assert.notEqual(offsets[0].offsetX, offsets[1].offsetX, '镜像应重算锚点偏移');
-  assert.notEqual(offsets[0].offsetX, offsets[2].offsetX, '转向应重算锚点偏移');
+test('四态 sign_anchor 按 per-state 值生效：匾额层 flipX 恒为 1，只重算锚点', () => {
+  const order = [
+    { dir: 0, mirror: false },
+    { dir: 1, mirror: false },
+    { dir: 0, mirror: true },
+    { dir: 1, mirror: true },
+  ] as const;
+  const expectX: Record<string, number[]> = {
+    noodle: [-21.12, 21.12, 21.12, -21.12],
+    granary: [-12.8, 12.8, 12.8, -12.8],
+    tea: [-44, 44, 44, -44],
+    gate: [-42.72, 42.72, 42.72, -42.72],
+  };
+  for (const [id, xs] of Object.entries(expectX)) {
+    const def = findBuildDef(id)!;
+    const pivot = { x: 100, y: 200 };
+    const size = { w: def.w, h: def.h };
+    order.forEach((o, i) => {
+      const sign = signPlacement(def, o)!;
+      assert.equal(sign.sprite, def.sign!.key);
+      assert.equal(sign.flipX, 1);
+      assert.ok(Math.abs(sign.dx - xs[i]) < 1e-6, `${id}/${id}-${i} dx=${sign.dx}`);
+      const p = plaqueTransform(def, o, pivot, size);
+      assert.equal(p.flipX, 1);
+      assert.ok(Math.abs(p.offsetX - xs[i]) < 1e-6);
+    });
+    // 4 视觉态 = 2 视图 × 镜像；镜像不另出图
+    const views = new Set(order.map((o) => spriteKey(def, o)));
+    assert.deepEqual([...views].sort(), [`build-${id}-ne`, `build-${id}-nw`]);
+  }
+});
+
+test('匾额层独立绘制：建筑可镜像，匾额 sprite 不翻转且锚点用 per-state 值', () => {
+  const b = session({ packs: ['A-02', 'A-04a'] });
+  b.selectDef('noodle');
+  b.mirror(); // nw_m
+  b.moveGhost(6, 17);
+  const ghost = b.ghostItems();
+  const signItem = ghost.find((g) => g.sprite === 'sign-mian')!;
+  assert.ok(signItem, '幽灵预览应带真实匾额层');
+  assert.equal(signItem.scaleX, 1, '匾额层 scaleX 必须为 1');
+  assert.equal(b.confirm(0).ok, true);
+  const prop = b.placedProps().find((p) => p.sprite === 'build-noodle-nw')!;
+  assert.equal(prop.flipX, true, '建筑本体镜像');
+  assert.equal(prop.signSprite, 'sign-mian');
+  assert.ok(Math.abs((prop.signDx ?? 0) - 21.12) < 1e-6, `signDx=${prop.signDx}`);
+  assert.ok((prop.ax ?? 0) >= 0 && (prop.ay ?? 0) >= 0, '建筑用 per-state 锚点');
 });
 
 test('外挑不参与碰撞：屋顶越出 footprint 的格子仍可放 1×1', () => {
   const b = session();
   b.selectDef('inn');
-  b.moveGhost(10, 6);
+  b.moveGhost(10, 16);
   assert.equal(b.confirm(0).ok, true);
   const inn = b.placementsState[0];
-  assert.equal(inn.fw, 3);
-  assert.equal(inn.fh, 3);
+  assert.equal(inn.fw, 5);
+  assert.equal(inn.fh, 5);
   // 占地右侧一格可放灯台；外挑精灵像素越界但不进入占用表
   b.selectDef('lamp');
   b.moveGhost(inn.fx + inn.fw, inn.fy + 1);
   assert.equal(b.ghostState!.validation.ok, true);
   const def = findBuildDef('inn')!;
   assert.ok(def.w > (def.fw + def.fh) * 16, '精灵宽应超过 footprint 等距宽');
-  assert.equal(b.placementsState[0].fw * b.placementsState[0].fh, 9);
+  assert.equal(b.placementsState[0].fw * b.placementsState[0].fh, 25);
 });
 
 test('离线施工：tick 用真实时间到点完工，不依赖帧数', () => {
@@ -211,35 +253,35 @@ test('占用键按 footprint：桥跨水时水面格不被当作建筑占用', (
 
 /* ------------------------------------------------- manifest 资产引用校验 */
 
-/** 渲染层启动时预出的资产 key：匾额底板 + 每个建筑两面 */
+/** 渲染层启动时真正预出的资产 key：真图图集生成 key + 桥占位 + 匾额底板 */
 function generatedKeys(): Set<string> {
-  const keys = new Set<string>([PLAQUE_ASSET_KEY]);
-  for (const def of [...BUILDING_MANIFEST, BRIDGE_DEF]) {
-    keys.add(`build-${def.id}-a`);
-    keys.add(`build-${def.id}-b`);
-  }
-  return keys;
+  return new Set<string>([
+    ...BUILD_ART_ASSET_KEYS,
+    PLAQUE_ASSET_KEY,
+    'build-bridge-nw',
+    'build-bridge-ne',
+  ]);
 }
 
 test('manifest 资产校验：当前清单只引用预出资产，启动通过', () => {
   const keys = generatedKeys();
   assert.deepEqual(missingAssetKeys(keys), []);
   assert.doesNotThrow(() => loadBuildManifestAssets(keys));
-  // 默认引用两面精灵；匾额底板是共享 key 且必须预出
+  // 默认引用两面真图 + 匾额层
   assert.deepEqual(
     buildAssetRefs(findBuildDef('inn')!).map((r) => r.key),
-    ['build-inn-a', 'build-inn-b'],
+    ['build-inn-nw', 'build-inn-ne', 'sign-xieshan'],
   );
   const plaque = collectManifestAssetRefs().find((r) => r.key === PLAQUE_ASSET_KEY);
   assert.ok(plaque && !plaque.lazy, '匾额资产不能标 lazy');
 });
 
 test('manifest 资产校验：缺失且未标 lazy 即失败并给出缺失 key', () => {
-  const refs: AssetRef[] = [{ key: 'build-x-a' }, { key: 'build-x-b' }];
-  assert.deepEqual(missingAssetKeys(new Set(['build-x-a']), refs), ['build-x-b']);
+  const refs: AssetRef[] = [{ key: 'build-x-nw' }, { key: 'build-x-ne' }];
+  assert.deepEqual(missingAssetKeys(new Set(['build-x-nw']), refs), ['build-x-ne']);
   assert.throws(
-    () => loadBuildManifestAssets(new Set(['build-x-a']), refs),
-    /build-x-b/,
+    () => loadBuildManifestAssets(new Set(['build-x-nw']), refs),
+    /build-x-ne/,
   );
   // 显式 lazy 的不要求预出
   assert.deepEqual(
@@ -252,32 +294,30 @@ test('manifest 资产校验：缺失且未标 lazy 即失败并给出缺失 key'
 });
 
 test('manifest 资产校验：茶棚只引用 compact，未预出的 standard 不得被引用', () => {
-  const tea: BuildDef = {
-    ...findBuildDef('stall')!,
-    id: 'tea',
-    label: '茶棚',
-    assets: [{ key: 'build-tea-compact' }],
-  };
-  const available = new Set(['build-tea-compact']);
-  // 只引用 compact：即使 standard 没预出也通过，加载器不会隐式要求同名变体
+  const tea = findBuildDef('tea')!;
+  const available = generatedKeys();
+  // 茶棚竖幌只有 compact 档：引用集合里不能出现 standard
+  const teaRefs = buildAssetRefs(tea).map((r) => r.key);
+  assert.ok(teaRefs.includes('sign-cha-compact'));
+  assert.ok(!teaRefs.some((k) => k.includes('standard')));
   assert.deepEqual(missingAssetKeys(available, buildAssetRefs(tea)), []);
   assert.doesNotThrow(() => loadBuildManifestAssets(available, buildAssetRefs(tea)));
 
   // 一旦引用未预出又没标 lazy 的 standard，启动失败并列出该 key
   const bad: BuildDef = {
     ...tea,
-    assets: [{ key: 'build-tea-compact' }, { key: 'build-tea-standard' }],
+    assets: [...buildAssetRefs(tea), { key: 'sign-cha-standard' }],
   };
-  assert.deepEqual(missingAssetKeys(available, buildAssetRefs(bad)), ['build-tea-standard']);
+  assert.deepEqual(missingAssetKeys(available, buildAssetRefs(bad)), ['sign-cha-standard']);
   assert.throws(
     () => loadBuildManifestAssets(available, buildAssetRefs(bad)),
-    /build-tea-standard/,
+    /sign-cha-standard/,
   );
 
   // 标 lazy 后放行
   const lazy: BuildDef = {
     ...tea,
-    assets: [{ key: 'build-tea-compact' }, { key: 'build-tea-standard', lazy: true }],
+    assets: [...buildAssetRefs(tea), { key: 'sign-cha-standard', lazy: true }],
   };
   assert.deepEqual(missingAssetKeys(available, buildAssetRefs(lazy)), []);
   assert.doesNotThrow(() => loadBuildManifestAssets(available, buildAssetRefs(lazy)));

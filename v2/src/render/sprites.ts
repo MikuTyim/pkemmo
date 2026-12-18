@@ -2,7 +2,7 @@
 // 两条渲染路径共用同一份像素，保证基准对比只差渲染方式、不差资产。
 
 import { BUILDING_VARIANTS, TILE_VARIANTS } from '../core/scene.ts';
-import { BRIDGE_DEF, DECOR_MANIFEST, type BuildDef, type DecorDef } from '../core/buildManifest.ts';
+import { BRIDGE_DEF, type BuildDef } from '../core/buildManifest.ts';
 import { ACTOR_LAYERS, ACTOR_FRAME_H, ACTOR_FRAME_W, type ActorLayerSpec } from '../core/actorGeometry.ts';
 import { PALETTES, lerpColor } from '../core/palette.ts';
 import type { TimeOfDay } from '../core/types.ts';
@@ -766,118 +766,6 @@ function paintManifestBuilding(def: BuildDef, view: 'nw' | 'ne'): SpriteDef {
   return { name: `build-${def.id}-${view}`, canvas: t.canvas, ax: t.ax, ay: t.ay };
 }
 
-/** 5 套景致占位：允许外挑，碰撞只按 1 格 */
-function paintDecorSprite(def: DecorDef): SpriteDef {
-  const w = def.w;
-  const h = def.h;
-  const c = makeCanvas(w, h);
-  const ctx = ctxOf(c);
-  if (def.set === 'bamboo') {
-    ctx.strokeStyle = '#5C7A45';
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 3; i += 1) {
-      const x = w * (0.28 + i * 0.22);
-      ctx.beginPath();
-      ctx.moveTo(x, h * 0.96);
-      ctx.quadraticCurveTo(x - 3, h * 0.55, x + 2, h * 0.1);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#6F8F4F';
-    for (let i = 0; i < 10; i += 1) {
-      const x = w * (0.18 + ((i * 29) % 64) / 100);
-      const y = h * (0.1 + ((i * 17) % 52) / 100);
-      ctx.beginPath();
-      ctx.ellipse(x, y, 6, 2.2, i % 2 === 0 ? -0.5 : 0.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (def.set === 'moss') {
-    ctx.fillStyle = '#7D8B7A';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.42, h * 0.72, w * 0.3, h * 0.18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#9AA894';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.62, h * 0.6, w * 0.22, h * 0.15, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#5F7A58';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.5, h * 0.86, w * 0.4, h * 0.1, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#A9D4D8';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.24, h * 0.82);
-    ctx.quadraticCurveTo(w * 0.5, h * 0.9, w * 0.78, h * 0.8);
-    ctx.stroke();
-  } else if (def.set === 'autumn') {
-    ctx.strokeStyle = '#6B4A2F';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.2, h * 0.9);
-    ctx.lineTo(w * 0.32, h * 0.24);
-    ctx.moveTo(w * 0.8, h * 0.9);
-    ctx.lineTo(w * 0.68, h * 0.24);
-    ctx.moveTo(w * 0.26, h * 0.34);
-    ctx.lineTo(w * 0.74, h * 0.34);
-    ctx.stroke();
-    ctx.fillStyle = '#D9822B';
-    for (let i = 0; i < 8; i += 1) {
-      ctx.beginPath();
-      ctx.arc(w * (0.26 + i * 0.065), h * (0.42 + (i % 2) * 0.08), 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#E0B04A';
-    for (let i = 0; i < 6; i += 1) {
-      ctx.beginPath();
-      ctx.arc(w * (0.3 + i * 0.08), h * 0.58, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (def.set === 'chess') {
-    ctx.fillStyle = '#7A6A52';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.5, h * 0.72, w * 0.34, h * 0.16, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#E6DCC6';
-    ctx.fillRect(w * 0.28, h * 0.36, w * 0.44, h * 0.3);
-    ctx.strokeStyle = '#4A4038';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 4; i += 1) {
-      ctx.beginPath();
-      ctx.moveTo(w * 0.28 + (w * 0.44 * i) / 4, h * 0.36);
-      ctx.lineTo(w * 0.28 + (w * 0.44 * i) / 4, h * 0.66);
-      ctx.moveTo(w * 0.28, h * 0.36 + (h * 0.3 * i) / 4);
-      ctx.lineTo(w * 0.72, h * 0.36 + (h * 0.3 * i) / 4);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#2B2A28';
-    ctx.beginPath();
-    ctx.arc(w * 0.42, h * 0.5, 2, 0, Math.PI * 2);
-    ctx.arc(w * 0.58, h * 0.58, 2, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.strokeStyle = '#8B5A3C';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.1, h * 0.7);
-    ctx.lineTo(w * 0.9, h * 0.7);
-    for (let i = 0; i <= 4; i += 1) {
-      const x = w * (0.1 + i * 0.2);
-      ctx.moveTo(x, h * 0.52);
-      ctx.lineTo(x, h * 0.9);
-    }
-    ctx.stroke();
-    const colors = ['#C96A6A', '#E0B04A', '#D9822B', '#8FA98A'];
-    for (let i = 0; i < 12; i += 1) {
-      ctx.fillStyle = colors[i % colors.length];
-      ctx.beginPath();
-      ctx.arc(w * (0.14 + ((i * 31) % 72) / 100), h * (0.48 + ((i * 19) % 30) / 100), 2.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  const t = trim(c, w / 2, h);
-  return { name: `deco-${def.id}`, canvas: t.canvas, ax: t.ax, ay: t.ay };
-}
-
 function paintGhostTile(): SpriteDef {
   const c = makeCanvas(32, 16);
   const ctx = ctxOf(c);
@@ -933,7 +821,6 @@ export function buildSprites(): SpriteDef[] {
   // 10 类建筑改用 A-02/A-04a 真图（由 buildArt 异步加载），这里只预出尚未出图的桥
   out.push(paintManifestBuilding(BRIDGE_DEF, 'nw'));
   out.push(paintManifestBuilding(BRIDGE_DEF, 'ne'));
-  for (const def of DECOR_MANIFEST) out.push(paintDecorSprite(def));
   out.push(paintGhostTile());
   out.push(paintArrow());
   out.push(paintPlaque());

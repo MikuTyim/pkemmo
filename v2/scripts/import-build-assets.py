@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""把 A-02 / A-04a 的分层建筑真图合成为 C-03 运行时可用的 1x 精灵与四态元数据。
+"""把 A-02 / A-04a 交付图集合成为 C-03 运行时可用的 1x 精灵与四态元数据。
 
-口径（与交付 manifest 一致）：
+数据源是交付图集本身（不是 parts 目录）：
+- A-04a world 2048²（78 帧）：6 类建筑分层 + 景致单件；
+- A-04a scenery 1024²（10 帧）：5 套景致组合；
+- A-02 atlas 2048²（43 帧）：4 类建筑分层；
+- 匾额/竖幌：signs/sign_*@1x.png（图集外的独立文字层资产）。
+
+口径：
 - 只合成 L10..L13（wall/roof/doorwin/deco），跳过 shadow：渲染层已有统一软投影；
-- @2x 是 @1x 的整数最近邻放大，因此先按图层合成 @2x，再 NEAREST 降到 1x，无损；
-- 裁掉全透明边（trim），锚点换算为「pivot - trim 偏移」，镜像态单独算锚点；
-- 匾额/竖幌单独出 1x PNG，锚点换算为「pivot * 画布 - trim 偏移」；
-- 四态 pivot 与 sign_anchor 一律取 manifest 的 per-state 值，不按 flip_x 反推。
+- @2x 是 @1x 的整数最近邻放大，因此先按 @2x 合成，再 NEAREST 降到 1x，无损；
+- 裁掉全透明边（trim），锚点换算为「pivot - trim 偏移」，镜像态按 manifest 的 per-state pivot；
+- 匾额层单独出 1x PNG、独立锚点，永不随建筑翻转。
 
-用法：
-    python3 scripts/import-build-assets.py \
-        --a04a /trae/shared/<id>/v2-buildings-a04a \
-        --a02  /trae/shared/<id>/v2-buildings-a02
-
-不传参数时用 TRAE_USER_SHARED_PATH（默认 /trae/shared）自动发现两批目录。
-只写本仓库：v2/public/assets/buildings/ 与 v2/src/core/buildArt.generated.ts。
+只写本仓库：v2/public/assets/buildings/、v2/public/assets/scenery/ 与
+v2/src/core/buildArt.generated.ts。
 """
 
 from __future__ import annotations
@@ -29,51 +29,55 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_PUBLIC = ROOT / "public" / "assets" / "buildings"
+OUT_BUILDINGS = ROOT / "public" / "assets" / "buildings"
+OUT_SCENERY = ROOT / "public" / "assets" / "scenery"
 OUT_TS = ROOT / "src" / "core" / "buildArt.generated.ts"
 
 STATE_ORDER = ("nw", "ne", "nw_m", "ne_m")
 SKIP_PARTS = {"shadow"}
+# 交付套系 id → C-03 DecorSetId
+SET_MAP = {
+    "night_bamboo": "bamboo",
+    "moss_spring": "moss",
+    "autumn": "autumn",
+    "chess_moon": "chess",
+    "fence_flower": "flowers",
+}
 
 
 def discover(batch: str) -> Path:
-    candidates = glob.glob(os.path.join(os.environ.get("TRAE_USER_SHARED_PATH", "/trae/shared"), "*", batch))
+    candidates = glob.glob(
+        os.path.join(os.environ.get("TRAE_USER_SHARED_PATH", "/trae/shared"), "*", batch)
+    )
     if not candidates:
         raise SystemExit(f"找不到 {batch} 目录，请用 --a04a/--a02 显式指定共享盘路径")
     candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
     return Path(candidates[0])
 
 
-def load_manifest(root: Path) -> dict:
-    with open(root / "buildings.json", "r", encoding="utf-8") as fh:
+def load_json(path: Path) -> dict:
+    with open(path, "r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
-def compose_view(root: Path, building: dict, view: str) -> Image.Image:
-    """按 z_index 合成单视图（不含 shadow），返回 1x RGBA。"""
-    c1 = building["canvas_1x"]
-    c2 = building["canvas_2x"]
-    if c2["w"] != c1["w"] * 2 or c2["h"] != c1["h"] * 2:
-        raise SystemExit(f"{building['id']}: canvas_2x 不是 canvas_1x 的 2 倍")
-    canvas = Image.new("RGBA", (c2["w"], c2["h"]), (0, 0, 0, 0))
-    layers = sorted(building["layers"], key=lambda l: l["z_index"])
-    for layer in layers:
-        if layer["part"] in SKIP_PARTS:
-            continue
-        src = layer["png_source"].get(view)
-        if not src:
-            continue
-        with Image.open(root / src) as part:
-            part = part.convert("RGBA")
-            if part.size != (c2["w"], c2["h"]):
-                raise SystemExit(
-                    f"{building['id']}/{view}/{layer['part']}: 图层尺寸 {part.size} != 画布 {tuple(c2.values())}"
-                )
-            canvas = Image.alpha_composite(canvas, part)
-    out = canvas.resize((c1["w"], c1["h"]), Image.NEAREST)
-    if out.getbbox() is None:
-        raise SystemExit(f"{building['id']}/{view}: 合成结果全透明")
-    return out
+class Atlas:
+    """交付图集：帧可能是 4 元（整幅）或 8 元（trim + ox/oy 还原）。"""
+
+    def __init__(self, root: Path, meta: dict) -> None:
+        self.meta = meta
+        self.frames: dict[str, list] = meta["frames"]
+        self.image = Image.open(root / "atlas" / meta["atlas"]).convert("RGBA")
+
+    def paste_into(self, canvas: Image.Image, name: str) -> None:
+        rect = self.frames.get(name)
+        if rect is None:
+            raise SystemExit(f"图集缺帧：{name}")
+        if len(rect) == 8:
+            x, y, w, h, ox, oy = rect[:6]
+        else:
+            x, y, w, h = rect
+            ox = oy = 0
+        canvas.alpha_composite(self.image.crop((x, y, x + w, y + h)), (int(ox), int(oy)))
 
 
 def trim(img: Image.Image) -> tuple[Image.Image, int, int]:
@@ -88,6 +92,22 @@ def r2(v: float) -> float:
     return round(float(v) + 0.0, 2)
 
 
+def compose_building(atlas: Atlas, building: dict, view: str) -> Image.Image:
+    c1 = building["canvas_1x"]
+    c2 = building["canvas_2x"]
+    if c2["w"] != c1["w"] * 2 or c2["h"] != c1["h"] * 2:
+        raise SystemExit(f"{building['id']}: canvas_2x 不是 canvas_1x 的 2 倍")
+    canvas = Image.new("RGBA", (c2["w"], c2["h"]), (0, 0, 0, 0))
+    for layer in sorted(building["layers"], key=lambda l: l["z_index"]):
+        if layer["part"] in SKIP_PARTS:
+            continue
+        atlas.paste_into(canvas, f"{building['id']}_{view}_{layer['part']}")
+    out = canvas.resize((c1["w"], c1["h"]), Image.NEAREST)
+    if out.getbbox() is None:
+        raise SystemExit(f"{building['id']}/{view}: 合成结果全透明")
+    return out
+
+
 def state_pivot(building: dict, state: dict) -> dict:
     """per-state pivot：manifest 显式值优先，否则按画布宽度镜像。"""
     if "pivot_px_1x" in state:
@@ -98,17 +118,17 @@ def state_pivot(building: dict, state: dict) -> dict:
     return {"x": x, "y": base["y"]}
 
 
-def import_batch(root: Path, pack: str, out: dict, report: list[str]) -> None:
-    manifest = load_manifest(root)
+def import_buildings(root: Path, pack: str, out: dict, report: list[str]) -> None:
+    manifest = load_json(root / "buildings.json")
+    atlas_name = "atlas_a04_world@2x.json" if pack == "A-04a" else "atlas_buildings_a02.json"
+    atlas = Atlas(root, load_json(root / "atlas" / atlas_name))
     for building in manifest["buildings"]:
         bid = building["id"]
         trimmed: dict[str, tuple[Image.Image, int, int]] = {}
         for view in ("nw", "ne"):
-            composed = compose_view(root, building, view)
-            img, min_x, min_y = trim(composed)
+            img, min_x, min_y = trim(compose_building(atlas, building, view))
             trimmed[view] = (img, min_x, min_y)
-            filename = f"build-{bid}-{view}.png"
-            img.save(OUT_PUBLIC / filename, "PNG", optimize=True)
+            img.save(OUT_BUILDINGS / f"build-{bid}-{view}.png", "PNG", optimize=True)
 
         states: dict[str, dict] = {}
         for state in building["states"]:
@@ -118,8 +138,6 @@ def import_batch(root: Path, pack: str, out: dict, report: list[str]) -> None:
             pivot = state_pivot(building, state)
             ax = pivot["x"] - min_x
             ay = pivot["y"] - min_y
-            # 锚点允许落在裁剪图外的少量透明留白里（pivot 是占地菱形最下顶点），
-            # 偏移过大才是坐标错位。
             if not (-16 <= ax <= img.width + 16 and -16 <= ay <= img.height + 16):
                 raise SystemExit(f"{bid}/{name}: 锚点 ({ax},{ay}) 偏离裁剪图 {img.size} 过远")
             anchor = state.get("sign_anchor_px_1x")
@@ -143,7 +161,7 @@ def import_batch(root: Path, pack: str, out: dict, report: list[str]) -> None:
             with Image.open(root / asset) as raw:
                 raw = raw.convert("RGBA")
                 img, min_x, min_y = trim(raw)
-                img.save(OUT_PUBLIC / f"{key}.png", "PNG", optimize=True)
+                img.save(OUT_BUILDINGS / f"{key}.png", "PNG", optimize=True)
                 kind = "banner" if "banner" in (raw_sign.get("signType") or "") else "plaque"
                 sign = {
                     "key": key,
@@ -178,20 +196,50 @@ def import_batch(root: Path, pack: str, out: dict, report: list[str]) -> None:
         }
         max_w = building.get("maxSpriteWidthPx")
         diff = "" if max_w is None else f" 实测宽 {width} / manifest maxW {max_w}"
-        report.append(f"  {pack:6s} {bid:8s} {width:3d}×{height:<3d} overhang {out[bid]['overhangPx']:>2}{diff}")
+        report.append(
+            f"  {pack:6s} {bid:8s} {width:3d}×{height:<3d} overhang {out[bid]['overhangPx']:>2}{diff}"
+        )
 
 
-def write_ts(out: dict) -> None:
+def import_scenery(root: Path, report: list[str]) -> dict:
+    manifest = load_json(root / "buildings.json")
+    atlas = Atlas(root, load_json(root / "atlas" / "atlas_a04_scenery@2x.json"))
+    sets = {s["id"]: s for s in manifest["scenery"]["sets"]}
+    out: dict[str, dict] = {}
+    for set_id, ours in SET_MAP.items():
+        s = sets[set_id]
+        c1 = s["canvas_1x"]
+        canvas = Image.new("RGBA", (c1["w"] * 2, c1["h"] * 2), (0, 0, 0, 0))
+        atlas.paste_into(canvas, f"scn_{set_id}_nw")
+        img, min_x, min_y = trim(canvas.resize((c1["w"], c1["h"]), Image.NEAREST))
+        img.save(OUT_SCENERY / f"deco-{ours}.png", "PNG", optimize=True)
+        out[ours] = {
+            "set": ours,
+            "name": s["name"],
+            "file": f"deco-{ours}.png",
+            "fw": s["footprint"]["w"],
+            "fh": s["footprint"]["h"],
+            "w": img.width,
+            "h": img.height,
+            "ax": r2(s["pivot_px_1x"]["x"] - min_x),
+            "ay": r2(s["pivot_px_1x"]["y"] - min_y),
+        }
+        report.append(
+            f"  A-04a  {ours:8s} {img.width:3d}×{img.height:<3d} {s['footprint']['w']}×{s['footprint']['h']} 格（{s['name']}）"
+        )
+    return out
+
+
+def write_ts(buildings: dict, decors: dict) -> None:
     keys: list[str] = []
-    for art in out.values():
-        keys.extend(view["file"] for view in art["views"].values())
+    for art in buildings.values():
+        keys.extend(f"build-{art['id']}-{view}" for view in ("nw", "ne"))
         if art["sign"]:
-            keys.append(art["sign"]["file"])
-    body = json.dumps(out, ensure_ascii=False, indent=2)
-    keys_literal = json.dumps(sorted(keys), ensure_ascii=False, indent=2)
+            keys.append(art["sign"]["key"])
+    deco_keys = [f"deco-{d['set']}" for d in decors.values()]
     OUT_TS.write_text(
         "// 由 scripts/import-build-assets.py 生成，勿手改。\n"
-        "// 数据源：A-02 / A-04a buildings.json；锚点均为 1x 裁剪图内的像素偏移。\n\n"
+        "// 数据源：A-02 atlas / A-04a world+scenery atlas / signs@1x；锚点为 1x 裁剪图像素偏移。\n\n"
         "export interface BuildArtState {\n"
         "  view: 'nw' | 'ne';\n"
         "  flipX: boolean;\n"
@@ -221,9 +269,21 @@ def write_ts(out: dict) -> None:
         "  states: Record<'nw' | 'ne' | 'nw_m' | 'ne_m', BuildArtState>;\n"
         "  sign: BuildArtSign | null;\n"
         "}\n\n"
-        f"export const BUILD_ART: Record<string, BuildArt> = {body};\n\n"
-        "export const BUILD_ART_ASSET_KEYS: readonly string[] = "
-        f"{keys_literal};\n",
+        "export interface DecorArt {\n"
+        "  set: string;\n"
+        "  name: string;\n"
+        "  file: string;\n"
+        "  fw: number;\n"
+        "  fh: number;\n"
+        "  w: number;\n"
+        "  h: number;\n"
+        "  ax: number;\n"
+        "  ay: number;\n"
+        "}\n\n"
+        f"export const BUILD_ART: Record<string, BuildArt> = {json.dumps(buildings, ensure_ascii=False, indent=2)};\n\n"
+        f"export const DECOR_ART: Record<string, DecorArt> = {json.dumps(decors, ensure_ascii=False, indent=2)};\n\n"
+        f"export const BUILD_ART_ASSET_KEYS: readonly string[] = {json.dumps(sorted(keys), ensure_ascii=False, indent=2)};\n\n"
+        f"export const DECOR_ART_ASSET_KEYS: readonly string[] = {json.dumps(sorted(deco_keys), ensure_ascii=False, indent=2)};\n",
         encoding="utf-8",
     )
 
@@ -236,17 +296,22 @@ def main() -> None:
 
     a04a = args.a04a or discover("v2-buildings-a04a")
     a02 = args.a02 or discover("v2-buildings-a02")
-    OUT_PUBLIC.mkdir(parents=True, exist_ok=True)
+    OUT_BUILDINGS.mkdir(parents=True, exist_ok=True)
+    OUT_SCENERY.mkdir(parents=True, exist_ok=True)
 
-    out: dict[str, dict] = {}
+    buildings: dict[str, dict] = {}
     report: list[str] = []
-    import_batch(a02, "A-02", out, report)
-    import_batch(a04a, "A-04a", out, report)
-    write_ts(out)
+    import_buildings(a02, "A-02", buildings, report)
+    import_buildings(a04a, "A-04a", buildings, report)
+    decors = import_scenery(a04a, report)
+    write_ts(buildings, decors)
 
-    px = sum(a["w"] * a["h"] for a in out.values())
-    sign_px = sum(a["sign"]["w"] * a["sign"]["h"] for a in out.values() if a["sign"])
-    report.append(f"合计 {len(out)} 类，建筑裁剪像素 {px}，匾额/竖幌像素 {sign_px}，文件写入 {OUT_PUBLIC}")
+    px = sum(a["w"] * a["h"] for a in buildings.values())
+    sign_px = sum(a["sign"]["w"] * a["sign"]["h"] for a in buildings.values() if a["sign"])
+    dpx = sum(d["w"] * d["h"] for d in decors.values())
+    report.append(
+        f"合计 建筑 {len(buildings)} 类 {px}px · 匾额 {sign_px}px · 景致 {len(decors)} 套 {dpx}px"
+    )
     print("\n".join(report))
     print(f"元数据写入 {OUT_TS}")
     print(f"A-02 根：{a02}\nA-04a 根：{a04a}")

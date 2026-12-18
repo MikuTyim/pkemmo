@@ -60,6 +60,8 @@ export interface BuildDef {
   entrance: 'north' | 'south' | 'east' | 'west';
   /** 旋转 90° 时交换 footprint（桥/田埂等线形构件） */
   rotateFootprint?: boolean;
+  /** 尚未出真图的构件占位风格键；真图建筑不需要 */
+  art?: 'inn' | 'barn' | 'farm' | 'lamp' | 'shop' | 'house' | 'tower' | 'stall' | 'bridge';
   /** 匾额/竖幌层；其余建筑为 null */
   sign?: SignSpec | null;
   /**
@@ -74,6 +76,9 @@ export interface DecorDef {
   label: string;
   /** 套系 id，重复递减按套系统计 */
   set: DecorSetId;
+  /** 占地宽/高（格）：A-04a 景致套系均为 2×2 */
+  fw: number;
+  fh: number;
   /** 基础环境属性，0..1 */
   base: { ya: number; qu: number; feng: number };
   w: number;
@@ -274,6 +279,7 @@ export const BRIDGE_DEF: BuildDef = {
   bridge: true,
   entrance: 'south',
   rotateFootprint: true,
+  art: 'bridge',
   sign: null,
 };
 
@@ -282,50 +288,60 @@ export const DECOR_MANIFEST: readonly DecorDef[] = [
     id: 'bamboo',
     label: '夜竹听风',
     set: 'bamboo',
+    fw: 2,
+    fh: 2,
     base: { ya: 0.9, qu: 0.4, feng: 0.3 },
     w: 58,
-    h: 86,
-    overhangPx: 10,
+    h: 99,
+    overhangPx: 0,
     cost: { ...COST_0, wood: 3 },
   },
   {
     id: 'moss',
     label: '苔石听泉',
     set: 'moss',
+    fw: 2,
+    fh: 2,
     base: { ya: 0.72, qu: 0.46, feng: 0.36 },
-    w: 54,
-    h: 44,
-    overhangPx: 10,
+    w: 62,
+    h: 37,
+    overhangPx: 0,
     cost: { ...COST_0, wood: 2, stone: 3 },
   },
   {
     id: 'autumn',
     label: '晒秋',
     set: 'autumn',
+    fw: 2,
+    fh: 2,
     base: { ya: 0.28, qu: 0.58, feng: 0.92 },
-    w: 60,
-    h: 58,
-    overhangPx: 12,
+    w: 71,
+    h: 70,
+    overhangPx: 0,
     cost: { ...COST_0, wood: 3 },
   },
   {
     id: 'chess',
     label: '月下棋局',
     set: 'chess',
+    fw: 2,
+    fh: 2,
     base: { ya: 0.62, qu: 0.92, feng: 0.28 },
-    w: 48,
-    h: 42,
-    overhangPx: 8,
+    w: 71,
+    h: 73,
+    overhangPx: 0,
     cost: { ...COST_0, wood: 2, stone: 2 },
   },
   {
     id: 'flowers',
     label: '篱边花事',
     set: 'flowers',
+    fw: 2,
+    fh: 2,
     base: { ya: 0.52, qu: 0.58, feng: 0.72 },
-    w: 56,
-    h: 50,
-    overhangPx: 10,
+    w: 49,
+    h: 59,
+    overhangPx: 0,
     cost: { ...COST_0, wood: 2 },
   },
 ];

@@ -5,12 +5,13 @@
 // 由 buildManifest 的加载器统一报出缺失 key（启动即失败），避免两套错误信息。
 
 import type { SpriteDef } from './atlas.ts';
-import { BUILD_ART } from '../core/buildArt.generated.ts';
+import { BUILD_ART, DECOR_ART } from '../core/buildArt.generated.ts';
 
-const ASSET_DIR = 'assets/buildings/';
+const BUILD_DIR = 'assets/buildings/';
+const SCENERY_DIR = 'assets/scenery/';
 
-async function loadCanvas(file: string): Promise<HTMLCanvasElement | null> {
-  const url = new URL(`${ASSET_DIR}${file}`, document.baseURI).href;
+async function loadCanvas(dir: string, file: string): Promise<HTMLCanvasElement | null> {
+  const url = new URL(`${dir}${file}`, document.baseURI).href;
   const img = new Image();
   img.src = url;
   try {
@@ -41,7 +42,7 @@ export async function loadBuildArtSprites(): Promise<SpriteDef[]> {
       const meta = art.views[view];
       const state = art.states[view];
       tasks.push(
-        loadCanvas(meta.file).then((canvas) =>
+        loadCanvas(BUILD_DIR, meta.file).then((canvas) =>
           canvas ? { name: `build-${art.id}-${view}`, canvas, ax: state.ax, ay: state.ay } : null,
         ),
       );
@@ -49,11 +50,19 @@ export async function loadBuildArtSprites(): Promise<SpriteDef[]> {
     if (art.sign) {
       const sign = art.sign;
       tasks.push(
-        loadCanvas(sign.file).then((canvas) =>
+        loadCanvas(BUILD_DIR, sign.file).then((canvas) =>
           canvas ? { name: sign.key, canvas, ax: sign.ax, ay: sign.ay } : null,
         ),
       );
     }
+  }
+  // 景致 5 套：A-04a scenery 1024² 图集合成后的 2×2 套系图
+  for (const deco of Object.values(DECOR_ART)) {
+    tasks.push(
+      loadCanvas(SCENERY_DIR, deco.file).then((canvas) =>
+        canvas ? { name: `deco-${deco.set}`, canvas, ax: deco.ax, ay: deco.ay } : null,
+      ),
+    );
   }
   const loaded = await Promise.all(tasks);
   return loaded.filter((s): s is SpriteDef => s !== null);

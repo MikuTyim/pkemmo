@@ -6,11 +6,325 @@
   },
   "panelOpened": true,
   "manifestAssets": {
-    "total": 64,
+    "total": 70,
     "missing": [],
-    "usedPx": 186408,
+    "usedPx": 307268,
     "pagePx": 1048576
   },
+  "states": [
+    {
+      "state": "state-nw",
+      "def": "tea",
+      "ghostDir": 0,
+      "ghostMirror": false,
+      "signItems": 1,
+      "confirmed": true,
+      "placement": {
+        "id": "p-1",
+        "seq": 1,
+        "defId": "tea",
+        "kind": "building",
+        "fx": 8,
+        "fy": 6,
+        "fw": 3,
+        "fh": 3,
+        "gx": 8,
+        "gy": 6,
+        "dir": 0,
+        "mirror": false,
+        "microDeg": 0,
+        "cost": {
+          "wood": 12,
+          "stone": 4,
+          "rare": 0
+        },
+        "placedAt": 1797554239990,
+        "endsAt": 1797554241590,
+        "completedAt": 1797554241590,
+        "state": "done"
+      },
+      "dbg": {
+        "cam": {
+          "x": 32,
+          "y": 293.42857142857144,
+          "zoom": 1.4,
+          "animating": false
+        },
+        "prop": {
+          "sprite": "build-tea-nw",
+          "gx": 9,
+          "gy": 7,
+          "w": 106,
+          "h": 127,
+          "ax": 53,
+          "ay": 126,
+          "sign": "sign-cha-compact",
+          "dx": -44,
+          "dy": -34.5
+        }
+      }
+    },
+    {
+      "state": "state-ne",
+      "def": "tea",
+      "ghostDir": 1,
+      "ghostMirror": false,
+      "signItems": 1,
+      "confirmed": true,
+      "placement": {
+        "id": "p-2",
+        "seq": 2,
+        "defId": "tea",
+        "kind": "building",
+        "fx": 12,
+        "fy": 6,
+        "fw": 3,
+        "fh": 3,
+        "gx": 12,
+        "gy": 6,
+        "dir": 1,
+        "mirror": false,
+        "microDeg": 0,
+        "cost": {
+          "wood": 12,
+          "stone": 4,
+          "rare": 0
+        },
+        "placedAt": 1797554255312,
+        "endsAt": 1797554256912,
+        "completedAt": 1797554256912,
+        "state": "done"
+      },
+      "dbg": {
+        "cam": {
+          "x": 96,
+          "y": 293.42857142857144,
+          "zoom": 1.4,
+          "animating": false
+        },
+        "prop": {
+          "sprite": "build-tea-ne",
+          "gx": 13,
+          "gy": 7,
+          "w": 106,
+          "h": 127,
+          "ax": 52,
+          "ay": 126,
+          "sign": "sign-cha-compact",
+          "dx": 44,
+          "dy": -34.5
+        }
+      }
+    },
+    {
+      "state": "state-nw_m",
+      "def": "tea",
+      "ghostDir": 0,
+      "ghostMirror": true,
+      "signItems": 1,
+      "confirmed": true,
+      "placement": {
+        "id": "p-3",
+        "seq": 3,
+        "defId": "tea",
+        "kind": "building",
+        "fx": 15,
+        "fy": 6,
+        "fw": 3,
+        "fh": 3,
+        "gx": 15,
+        "gy": 6,
+        "dir": 0,
+        "mirror": true,
+        "microDeg": 0,
+        "cost": {
+          "wood": 12,
+          "stone": 4,
+          "rare": 0
+        },
+        "placedAt": 1797554266607,
+        "endsAt": 1797554268207,
+        "completedAt": 1797554268207,
+        "state": "done"
+      },
+      "dbg": {
+        "cam": {
+          "x": 144,
+          "y": 293.42857142857144,
+          "zoom": 1.4,
+          "animating": false
+        },
+        "prop": {
+          "sprite": "build-tea-nw",
+          "gx": 16,
+          "gy": 7,
+          "w": 106,
+          "h": 127,
+          "ax": 53,
+          "ay": 126,
+          "sign": "sign-cha-compact",
+          "dx": 44,
+          "dy": -34.5
+        }
+      }
+    },
+    {
+      "state": "state-ne_m",
+      "def": "tea",
+      "ghostDir": 1,
+      "ghostMirror": true,
+      "signItems": 1,
+      "confirmed": true,
+      "placement": {
+        "id": "p-4",
+        "seq": 4,
+        "defId": "tea",
+        "kind": "building",
+        "fx": 23,
+        "fy": 6,
+        "fw": 3,
+        "fh": 3,
+        "gx": 23,
+        "gy": 6,
+        "dir": 1,
+        "mirror": true,
+        "microDeg": 0,
+        "cost": {
+          "wood": 12,
+          "stone": 4,
+          "rare": 0
+        },
+        "placedAt": 1797554279152,
+        "endsAt": 1797554280752,
+        "completedAt": 1797554280752,
+        "state": "done"
+      },
+      "dbg": {
+        "cam": {
+          "x": 272,
+          "y": 293.42857142857144,
+          "zoom": 1.4,
+          "animating": false
+        },
+        "prop": {
+          "sprite": "build-tea-ne",
+          "gx": 24,
+          "gy": 7,
+          "w": 106,
+          "h": 127,
+          "ax": 52,
+          "ay": 126,
+          "sign": "sign-cha-compact",
+          "dx": -44,
+          "dy": -34.5
+        }
+      }
+    },
+    {
+      "state": "plaque-ne",
+      "def": "noodle",
+      "ghostDir": 1,
+      "ghostMirror": false,
+      "signItems": 1,
+      "confirmed": true,
+      "placement": {
+        "id": "p-5",
+        "seq": 5,
+        "defId": "noodle",
+        "kind": "building",
+        "fx": 20,
+        "fy": 17,
+        "fw": 3,
+        "fh": 2,
+        "gx": 20,
+        "gy": 17,
+        "dir": 1,
+        "mirror": false,
+        "microDeg": 0,
+        "cost": {
+          "wood": 20,
+          "stone": 8,
+          "rare": 0
+        },
+        "placedAt": 1797554289676,
+        "endsAt": 1797554292076,
+        "completedAt": 1797554292076,
+        "state": "done"
+      },
+      "dbg": {
+        "cam": {
+          "x": 56,
+          "y": 308,
+          "zoom": 1.4,
+          "animating": false
+        },
+        "prop": {
+          "sprite": "build-noodle-ne",
+          "gx": 21,
+          "gy": 17.5,
+          "w": 93,
+          "h": 109,
+          "ax": 38,
+          "ay": 107,
+          "sign": "sign-mian",
+          "dx": 21.12,
+          "dy": -39.44
+        }
+      }
+    },
+    {
+      "state": "plaque-ne_m",
+      "def": "noodle",
+      "ghostDir": 1,
+      "ghostMirror": true,
+      "signItems": 1,
+      "confirmed": true,
+      "placement": {
+        "id": "p-6",
+        "seq": 6,
+        "defId": "noodle",
+        "kind": "building",
+        "fx": 24,
+        "fy": 17,
+        "fw": 3,
+        "fh": 2,
+        "gx": 24,
+        "gy": 17,
+        "dir": 1,
+        "mirror": true,
+        "microDeg": 0,
+        "cost": {
+          "wood": 20,
+          "stone": 8,
+          "rare": 0
+        },
+        "placedAt": 1797554303178,
+        "endsAt": 1797554305578,
+        "completedAt": 1797554305578,
+        "state": "done"
+      },
+      "dbg": {
+        "cam": {
+          "x": 120,
+          "y": 340,
+          "zoom": 1.4,
+          "animating": false
+        },
+        "prop": {
+          "sprite": "build-noodle-ne",
+          "gx": 25,
+          "gy": 17.5,
+          "w": 93,
+          "h": 109,
+          "ax": 54,
+          "ay": 107,
+          "sign": "sign-mian",
+          "dx": -21.12,
+          "dy": -39.44
+        }
+      }
+    }
+  ],
   "ghostInn": {
     "ghost": {
       "kind": "building",
@@ -20,12 +334,12 @@
         "mirror": false
       },
       "microDeg": 0,
-      "gx": 5,
-      "gy": 5,
-      "fx": 5,
-      "fy": 5,
-      "fw": 3,
-      "fh": 3,
+      "gx": 6,
+      "gy": 17,
+      "fx": 6,
+      "fy": 17,
+      "fw": 5,
+      "fh": 5,
       "validation": {
         "ok": true,
         "checks": [
@@ -72,49 +386,113 @@
         "failedAt": -1,
         "cells": [
           {
-            "gx": 5,
-            "gy": 5
-          },
-          {
             "gx": 6,
-            "gy": 5
+            "gy": 17
           },
           {
             "gx": 7,
-            "gy": 5
+            "gy": 17
           },
           {
-            "gx": 5,
-            "gy": 6
+            "gx": 8,
+            "gy": 17
           },
           {
-            "gx": 6,
-            "gy": 6
+            "gx": 9,
+            "gy": 17
           },
           {
-            "gx": 7,
-            "gy": 6
-          },
-          {
-            "gx": 5,
-            "gy": 7
+            "gx": 10,
+            "gy": 17
           },
           {
             "gx": 6,
-            "gy": 7
+            "gy": 18
           },
           {
             "gx": 7,
-            "gy": 7
+            "gy": 18
+          },
+          {
+            "gx": 8,
+            "gy": 18
+          },
+          {
+            "gx": 9,
+            "gy": 18
+          },
+          {
+            "gx": 10,
+            "gy": 18
+          },
+          {
+            "gx": 6,
+            "gy": 19
+          },
+          {
+            "gx": 7,
+            "gy": 19
+          },
+          {
+            "gx": 8,
+            "gy": 19
+          },
+          {
+            "gx": 9,
+            "gy": 19
+          },
+          {
+            "gx": 10,
+            "gy": 19
+          },
+          {
+            "gx": 6,
+            "gy": 20
+          },
+          {
+            "gx": 7,
+            "gy": 20
+          },
+          {
+            "gx": 8,
+            "gy": 20
+          },
+          {
+            "gx": 9,
+            "gy": 20
+          },
+          {
+            "gx": 10,
+            "gy": 20
+          },
+          {
+            "gx": 6,
+            "gy": 21
+          },
+          {
+            "gx": 7,
+            "gy": 21
+          },
+          {
+            "gx": 8,
+            "gy": 21
+          },
+          {
+            "gx": 9,
+            "gy": 21
+          },
+          {
+            "gx": 10,
+            "gy": 21
           }
         ],
         "entrance": {
-          "gx": 6,
-          "gy": 8
+          "gx": 8,
+          "gy": 22
         }
       }
     },
-    "items": 12,
+    "items": 28,
     "panel": "入口未连路（仅提示，不阻止建造）"
   },
   "confirmInn": {
@@ -122,16 +500,16 @@
     "reason": "",
     "needsConfirm": false,
     "placement": {
-      "id": "p-1",
-      "seq": 1,
+      "id": "p-7",
+      "seq": 7,
       "defId": "inn",
       "kind": "building",
-      "fx": 5,
-      "fy": 5,
-      "fw": 3,
-      "fh": 3,
-      "gx": 5,
-      "gy": 5,
+      "fx": 6,
+      "fy": 17,
+      "fw": 5,
+      "fh": 5,
+      "gx": 6,
+      "gy": 17,
       "dir": 0,
       "mirror": false,
       "microDeg": 0,
@@ -140,14 +518,14 @@
         "stone": 10,
         "rare": 0
       },
-      "placedAt": 1797532373982,
-      "endsAt": 1797532376982,
+      "placedAt": 1797554330193,
+      "endsAt": 1797554333193,
       "completedAt": null,
       "state": "constructing"
     }
   },
   "constructing": 1,
-  "done": 1,
+  "done": 7,
   "environment": {
     "env": {
       "ya": 1.944,
@@ -156,7 +534,7 @@
       "e": 1.242
     },
     "text": "环境 +1.24",
-    "placeMs": 0.09999999962747097
+    "placeMs": 0.19999999925494194
   },
   "actorFree": {
     "actors": [
@@ -168,15 +546,15 @@
       },
       {
         "id": 1,
-        "gx": 16,
-        "gy": 12,
-        "depth": 226.05
+        "gx": 27,
+        "gy": 26,
+        "depth": 426.05
       },
       {
         "id": 2,
-        "gx": 21,
-        "gy": 12,
-        "depth": 266.1
+        "gx": 26,
+        "gy": 27,
+        "depth": 426.1
       }
     ],
     "status": "角色自由站位：点/拖地面移动，不吸附格"
@@ -191,8 +569,8 @@
     "reason": "",
     "needsConfirm": false,
     "placement": {
-      "id": "p-6",
-      "seq": 6,
+      "id": "p-12",
+      "seq": 12,
       "defId": "lamp",
       "kind": "building",
       "fx": 5,
@@ -209,8 +587,8 @@
         "stone": 2,
         "rare": 0
       },
-      "placedAt": 1797532448173,
-      "endsAt": 1797532449073,
+      "placedAt": 1797554370387,
+      "endsAt": 1797554371287,
       "completedAt": null,
       "state": "constructing"
     }
@@ -238,32 +616,177 @@
     "reason": "完工 15s 内撤销退 80%"
   },
   "afterUndo": {
-    "wood": 168,
-    "stone": 126,
+    "wood": 80,
+    "stone": 94,
     "rare": 2
   },
   "stress": {
     "state": {
       "resources": {
-        "wood": 168,
-        "stone": 126,
+        "wood": 80,
+        "stone": 94,
         "rare": 2
       },
       "packs": [
-        "A-02"
+        "A-02",
+        "A-04a"
       ],
       "placements": [
         {
           "id": "p-1",
           "seq": 1,
-          "defId": "inn",
+          "defId": "tea",
           "kind": "building",
-          "fx": 5,
-          "fy": 5,
+          "fx": 8,
+          "fy": 6,
           "fw": 3,
           "fh": 3,
-          "gx": 5,
-          "gy": 5,
+          "gx": 8,
+          "gy": 6,
+          "dir": 0,
+          "mirror": false,
+          "microDeg": 0,
+          "cost": {
+            "wood": 12,
+            "stone": 4,
+            "rare": 0
+          },
+          "placedAt": 1797554239990,
+          "endsAt": 1797554241590,
+          "completedAt": 1797554241590,
+          "state": "done"
+        },
+        {
+          "id": "p-2",
+          "seq": 2,
+          "defId": "tea",
+          "kind": "building",
+          "fx": 12,
+          "fy": 6,
+          "fw": 3,
+          "fh": 3,
+          "gx": 12,
+          "gy": 6,
+          "dir": 1,
+          "mirror": false,
+          "microDeg": 0,
+          "cost": {
+            "wood": 12,
+            "stone": 4,
+            "rare": 0
+          },
+          "placedAt": 1797554255312,
+          "endsAt": 1797554256912,
+          "completedAt": 1797554256912,
+          "state": "done"
+        },
+        {
+          "id": "p-3",
+          "seq": 3,
+          "defId": "tea",
+          "kind": "building",
+          "fx": 15,
+          "fy": 6,
+          "fw": 3,
+          "fh": 3,
+          "gx": 15,
+          "gy": 6,
+          "dir": 0,
+          "mirror": true,
+          "microDeg": 0,
+          "cost": {
+            "wood": 12,
+            "stone": 4,
+            "rare": 0
+          },
+          "placedAt": 1797554266607,
+          "endsAt": 1797554268207,
+          "completedAt": 1797554268207,
+          "state": "done"
+        },
+        {
+          "id": "p-4",
+          "seq": 4,
+          "defId": "tea",
+          "kind": "building",
+          "fx": 23,
+          "fy": 6,
+          "fw": 3,
+          "fh": 3,
+          "gx": 23,
+          "gy": 6,
+          "dir": 1,
+          "mirror": true,
+          "microDeg": 0,
+          "cost": {
+            "wood": 12,
+            "stone": 4,
+            "rare": 0
+          },
+          "placedAt": 1797554279152,
+          "endsAt": 1797554280752,
+          "completedAt": 1797554280752,
+          "state": "done"
+        },
+        {
+          "id": "p-5",
+          "seq": 5,
+          "defId": "noodle",
+          "kind": "building",
+          "fx": 20,
+          "fy": 17,
+          "fw": 3,
+          "fh": 2,
+          "gx": 20,
+          "gy": 17,
+          "dir": 1,
+          "mirror": false,
+          "microDeg": 0,
+          "cost": {
+            "wood": 20,
+            "stone": 8,
+            "rare": 0
+          },
+          "placedAt": 1797554289676,
+          "endsAt": 1797554292076,
+          "completedAt": 1797554292076,
+          "state": "done"
+        },
+        {
+          "id": "p-6",
+          "seq": 6,
+          "defId": "noodle",
+          "kind": "building",
+          "fx": 24,
+          "fy": 17,
+          "fw": 3,
+          "fh": 2,
+          "gx": 24,
+          "gy": 17,
+          "dir": 1,
+          "mirror": true,
+          "microDeg": 0,
+          "cost": {
+            "wood": 20,
+            "stone": 8,
+            "rare": 0
+          },
+          "placedAt": 1797554303178,
+          "endsAt": 1797554305578,
+          "completedAt": 1797554305578,
+          "state": "done"
+        },
+        {
+          "id": "p-7",
+          "seq": 7,
+          "defId": "inn",
+          "kind": "building",
+          "fx": 6,
+          "fy": 17,
+          "fw": 5,
+          "fh": 5,
+          "gx": 6,
+          "gy": 17,
           "dir": 0,
           "mirror": false,
           "microDeg": 0,
@@ -272,22 +795,22 @@
             "stone": 10,
             "rare": 0
           },
-          "placedAt": 1797532373982,
-          "endsAt": 1797532376982,
-          "completedAt": 1797532376982,
+          "placedAt": 1797554330193,
+          "endsAt": 1797554333193,
+          "completedAt": 1797554333193,
           "state": "done"
         },
         {
-          "id": "p-2",
-          "seq": 2,
+          "id": "p-8",
+          "seq": 8,
           "defId": "bamboo",
           "kind": "decor",
           "fx": 5,
-          "fy": 9,
-          "fw": 1,
-          "fh": 1,
+          "fy": 15,
+          "fw": 2,
+          "fh": 2,
           "gx": 5,
-          "gy": 9,
+          "gy": 15,
           "dir": 0,
           "mirror": false,
           "microDeg": 0,
@@ -296,46 +819,22 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532394924,
-          "endsAt": 1797532394924,
-          "completedAt": 1797532394924,
+          "placedAt": 1797554342995,
+          "endsAt": 1797554342995,
+          "completedAt": 1797554342995,
           "state": "done"
         },
         {
-          "id": "p-3",
-          "seq": 3,
-          "defId": "bamboo",
-          "kind": "decor",
-          "fx": 6,
-          "fy": 9,
-          "fw": 1,
-          "fh": 1,
-          "gx": 6,
-          "gy": 9,
-          "dir": 0,
-          "mirror": false,
-          "microDeg": 0,
-          "cost": {
-            "wood": 3,
-            "stone": 0,
-            "rare": 0
-          },
-          "placedAt": 1797532394930,
-          "endsAt": 1797532394930,
-          "completedAt": 1797532394930,
-          "state": "done"
-        },
-        {
-          "id": "p-4",
-          "seq": 4,
+          "id": "p-9",
+          "seq": 9,
           "defId": "bamboo",
           "kind": "decor",
           "fx": 7,
-          "fy": 9,
-          "fw": 1,
-          "fh": 1,
+          "fy": 15,
+          "fw": 2,
+          "fh": 2,
           "gx": 7,
-          "gy": 9,
+          "gy": 15,
           "dir": 0,
           "mirror": false,
           "microDeg": 0,
@@ -344,22 +843,22 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532394934,
-          "endsAt": 1797532394934,
-          "completedAt": 1797532394934,
+          "placedAt": 1797554343002,
+          "endsAt": 1797554343002,
+          "completedAt": 1797554343002,
           "state": "done"
         },
         {
-          "id": "p-5",
-          "seq": 5,
+          "id": "p-10",
+          "seq": 10,
           "defId": "bamboo",
           "kind": "decor",
-          "fx": 8,
-          "fy": 9,
-          "fw": 1,
-          "fh": 1,
-          "gx": 8,
-          "gy": 9,
+          "fx": 9,
+          "fy": 15,
+          "fw": 2,
+          "fh": 2,
+          "gx": 9,
+          "gy": 15,
           "dir": 0,
           "mirror": false,
           "microDeg": 0,
@@ -368,14 +867,38 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532394937,
-          "endsAt": 1797532394937,
-          "completedAt": 1797532394937,
+          "placedAt": 1797554343007,
+          "endsAt": 1797554343007,
+          "completedAt": 1797554343007,
           "state": "done"
         },
         {
-          "id": "p-6",
-          "seq": 6,
+          "id": "p-11",
+          "seq": 11,
+          "defId": "bamboo",
+          "kind": "decor",
+          "fx": 11,
+          "fy": 15,
+          "fw": 2,
+          "fh": 2,
+          "gx": 11,
+          "gy": 15,
+          "dir": 0,
+          "mirror": false,
+          "microDeg": 0,
+          "cost": {
+            "wood": 3,
+            "stone": 0,
+            "rare": 0
+          },
+          "placedAt": 1797554343009,
+          "endsAt": 1797554343009,
+          "completedAt": 1797554343009,
+          "state": "done"
+        },
+        {
+          "id": "p-12",
+          "seq": 12,
           "defId": "lamp",
           "kind": "building",
           "fx": 5,
@@ -392,14 +915,14 @@
             "stone": 2,
             "rare": 0
           },
-          "placedAt": 1797532448173,
-          "endsAt": 1797532449073,
-          "completedAt": 1797532449073,
+          "placedAt": 1797554370387,
+          "endsAt": 1797554371287,
+          "completedAt": 1797554371287,
           "state": "done"
         },
         {
-          "id": "s-9",
-          "seq": 9,
+          "id": "s-15",
+          "seq": 15,
           "defId": "lamp",
           "kind": "building",
           "fx": 0,
@@ -416,15 +939,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-10",
-          "seq": 10,
-          "defId": "lamp",
+          "id": "s-16",
+          "seq": 16,
+          "defId": "lantern",
           "kind": "building",
           "fx": 1,
           "fy": 0,
@@ -440,14 +963,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-11",
-          "seq": 11,
+          "id": "s-17",
+          "seq": 17,
           "defId": "lamp",
           "kind": "building",
           "fx": 2,
@@ -464,15 +987,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-12",
-          "seq": 12,
-          "defId": "lamp",
+          "id": "s-18",
+          "seq": 18,
+          "defId": "lantern",
           "kind": "building",
           "fx": 3,
           "fy": 0,
@@ -488,14 +1011,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-13",
-          "seq": 13,
+          "id": "s-19",
+          "seq": 19,
           "defId": "lamp",
           "kind": "building",
           "fx": 4,
@@ -512,15 +1035,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-14",
-          "seq": 14,
-          "defId": "lamp",
+          "id": "s-20",
+          "seq": 20,
+          "defId": "lantern",
           "kind": "building",
           "fx": 5,
           "fy": 0,
@@ -536,14 +1059,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-15",
-          "seq": 15,
+          "id": "s-21",
+          "seq": 21,
           "defId": "lamp",
           "kind": "building",
           "fx": 6,
@@ -560,15 +1083,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-16",
-          "seq": 16,
-          "defId": "lamp",
+          "id": "s-22",
+          "seq": 22,
+          "defId": "lantern",
           "kind": "building",
           "fx": 7,
           "fy": 0,
@@ -584,14 +1107,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-17",
-          "seq": 17,
+          "id": "s-23",
+          "seq": 23,
           "defId": "lamp",
           "kind": "building",
           "fx": 8,
@@ -608,15 +1131,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-18",
-          "seq": 18,
-          "defId": "lamp",
+          "id": "s-24",
+          "seq": 24,
+          "defId": "lantern",
           "kind": "building",
           "fx": 9,
           "fy": 0,
@@ -632,14 +1155,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-19",
-          "seq": 19,
+          "id": "s-25",
+          "seq": 25,
           "defId": "lamp",
           "kind": "building",
           "fx": 10,
@@ -656,15 +1179,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-20",
-          "seq": 20,
-          "defId": "lamp",
+          "id": "s-26",
+          "seq": 26,
+          "defId": "lantern",
           "kind": "building",
           "fx": 11,
           "fy": 0,
@@ -680,14 +1203,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-21",
-          "seq": 21,
+          "id": "s-27",
+          "seq": 27,
           "defId": "lamp",
           "kind": "building",
           "fx": 12,
@@ -704,15 +1227,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-22",
-          "seq": 22,
-          "defId": "lamp",
+          "id": "s-28",
+          "seq": 28,
+          "defId": "lantern",
           "kind": "building",
           "fx": 13,
           "fy": 0,
@@ -728,14 +1251,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-23",
-          "seq": 23,
+          "id": "s-29",
+          "seq": 29,
           "defId": "lamp",
           "kind": "building",
           "fx": 14,
@@ -752,15 +1275,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-24",
-          "seq": 24,
-          "defId": "lamp",
+          "id": "s-30",
+          "seq": 30,
+          "defId": "lantern",
           "kind": "building",
           "fx": 15,
           "fy": 0,
@@ -776,14 +1299,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-25",
-          "seq": 25,
+          "id": "s-31",
+          "seq": 31,
           "defId": "lamp",
           "kind": "building",
           "fx": 16,
@@ -800,15 +1323,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-26",
-          "seq": 26,
-          "defId": "lamp",
+          "id": "s-32",
+          "seq": 32,
+          "defId": "lantern",
           "kind": "building",
           "fx": 17,
           "fy": 0,
@@ -824,14 +1347,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-27",
-          "seq": 27,
+          "id": "s-33",
+          "seq": 33,
           "defId": "lamp",
           "kind": "building",
           "fx": 18,
@@ -848,15 +1371,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-28",
-          "seq": 28,
-          "defId": "lamp",
+          "id": "s-34",
+          "seq": 34,
+          "defId": "lantern",
           "kind": "building",
           "fx": 19,
           "fy": 0,
@@ -872,14 +1395,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-29",
-          "seq": 29,
+          "id": "s-35",
+          "seq": 35,
           "defId": "lamp",
           "kind": "building",
           "fx": 20,
@@ -896,15 +1419,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-30",
-          "seq": 30,
-          "defId": "lamp",
+          "id": "s-36",
+          "seq": 36,
+          "defId": "lantern",
           "kind": "building",
           "fx": 21,
           "fy": 0,
@@ -920,14 +1443,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-31",
-          "seq": 31,
+          "id": "s-37",
+          "seq": 37,
           "defId": "lamp",
           "kind": "building",
           "fx": 22,
@@ -944,15 +1467,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-32",
-          "seq": 32,
-          "defId": "lamp",
+          "id": "s-38",
+          "seq": 38,
+          "defId": "lantern",
           "kind": "building",
           "fx": 23,
           "fy": 0,
@@ -968,14 +1491,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-33",
-          "seq": 33,
+          "id": "s-39",
+          "seq": 39,
           "defId": "lamp",
           "kind": "building",
           "fx": 24,
@@ -992,15 +1515,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-34",
-          "seq": 34,
-          "defId": "lamp",
+          "id": "s-40",
+          "seq": 40,
+          "defId": "lantern",
           "kind": "building",
           "fx": 25,
           "fy": 0,
@@ -1016,14 +1539,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-35",
-          "seq": 35,
+          "id": "s-41",
+          "seq": 41,
           "defId": "lamp",
           "kind": "building",
           "fx": 26,
@@ -1040,15 +1563,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-36",
-          "seq": 36,
-          "defId": "lamp",
+          "id": "s-42",
+          "seq": 42,
+          "defId": "lantern",
           "kind": "building",
           "fx": 27,
           "fy": 0,
@@ -1064,14 +1587,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-37",
-          "seq": 37,
+          "id": "s-43",
+          "seq": 43,
           "defId": "lamp",
           "kind": "building",
           "fx": 28,
@@ -1088,15 +1611,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-38",
-          "seq": 38,
-          "defId": "lamp",
+          "id": "s-44",
+          "seq": 44,
+          "defId": "lantern",
           "kind": "building",
           "fx": 29,
           "fy": 0,
@@ -1112,14 +1635,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-39",
-          "seq": 39,
+          "id": "s-45",
+          "seq": 45,
           "defId": "lamp",
           "kind": "building",
           "fx": 0,
@@ -1136,15 +1659,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-40",
-          "seq": 40,
-          "defId": "lamp",
+          "id": "s-46",
+          "seq": 46,
+          "defId": "lantern",
           "kind": "building",
           "fx": 1,
           "fy": 1,
@@ -1160,14 +1683,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-41",
-          "seq": 41,
+          "id": "s-47",
+          "seq": 47,
           "defId": "lamp",
           "kind": "building",
           "fx": 2,
@@ -1184,15 +1707,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-42",
-          "seq": 42,
-          "defId": "lamp",
+          "id": "s-48",
+          "seq": 48,
+          "defId": "lantern",
           "kind": "building",
           "fx": 3,
           "fy": 1,
@@ -1208,14 +1731,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-43",
-          "seq": 43,
+          "id": "s-49",
+          "seq": 49,
           "defId": "lamp",
           "kind": "building",
           "fx": 4,
@@ -1232,15 +1755,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-44",
-          "seq": 44,
-          "defId": "lamp",
+          "id": "s-50",
+          "seq": 50,
+          "defId": "lantern",
           "kind": "building",
           "fx": 5,
           "fy": 1,
@@ -1256,14 +1779,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-45",
-          "seq": 45,
+          "id": "s-51",
+          "seq": 51,
           "defId": "lamp",
           "kind": "building",
           "fx": 6,
@@ -1280,15 +1803,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-46",
-          "seq": 46,
-          "defId": "lamp",
+          "id": "s-52",
+          "seq": 52,
+          "defId": "lantern",
           "kind": "building",
           "fx": 7,
           "fy": 1,
@@ -1304,14 +1827,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-47",
-          "seq": 47,
+          "id": "s-53",
+          "seq": 53,
           "defId": "lamp",
           "kind": "building",
           "fx": 8,
@@ -1328,15 +1851,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-48",
-          "seq": 48,
-          "defId": "lamp",
+          "id": "s-54",
+          "seq": 54,
+          "defId": "lantern",
           "kind": "building",
           "fx": 9,
           "fy": 1,
@@ -1352,14 +1875,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-49",
-          "seq": 49,
+          "id": "s-55",
+          "seq": 55,
           "defId": "lamp",
           "kind": "building",
           "fx": 10,
@@ -1376,15 +1899,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-50",
-          "seq": 50,
-          "defId": "lamp",
+          "id": "s-56",
+          "seq": 56,
+          "defId": "lantern",
           "kind": "building",
           "fx": 11,
           "fy": 1,
@@ -1400,14 +1923,14 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-51",
-          "seq": 51,
+          "id": "s-57",
+          "seq": 57,
           "defId": "lamp",
           "kind": "building",
           "fx": 12,
@@ -1424,15 +1947,15 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         },
         {
-          "id": "s-52",
-          "seq": 52,
-          "defId": "lamp",
+          "id": "s-58",
+          "seq": 58,
+          "defId": "lantern",
           "kind": "building",
           "fx": 13,
           "fy": 1,
@@ -1448,153 +1971,9 @@
             "stone": 0,
             "rare": 0
           },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
-          "state": "done"
-        },
-        {
-          "id": "s-53",
-          "seq": 53,
-          "defId": "lamp",
-          "kind": "building",
-          "fx": 14,
-          "fy": 1,
-          "fw": 1,
-          "fh": 1,
-          "gx": 14,
-          "gy": 1,
-          "dir": 0,
-          "mirror": true,
-          "microDeg": 0,
-          "cost": {
-            "wood": 0,
-            "stone": 0,
-            "rare": 0
-          },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
-          "state": "done"
-        },
-        {
-          "id": "s-54",
-          "seq": 54,
-          "defId": "lamp",
-          "kind": "building",
-          "fx": 15,
-          "fy": 1,
-          "fw": 1,
-          "fh": 1,
-          "gx": 15,
-          "gy": 1,
-          "dir": 0,
-          "mirror": false,
-          "microDeg": 0,
-          "cost": {
-            "wood": 0,
-            "stone": 0,
-            "rare": 0
-          },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
-          "state": "done"
-        },
-        {
-          "id": "s-55",
-          "seq": 55,
-          "defId": "lamp",
-          "kind": "building",
-          "fx": 16,
-          "fy": 1,
-          "fw": 1,
-          "fh": 1,
-          "gx": 16,
-          "gy": 1,
-          "dir": 0,
-          "mirror": true,
-          "microDeg": 0,
-          "cost": {
-            "wood": 0,
-            "stone": 0,
-            "rare": 0
-          },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
-          "state": "done"
-        },
-        {
-          "id": "s-56",
-          "seq": 56,
-          "defId": "lamp",
-          "kind": "building",
-          "fx": 17,
-          "fy": 1,
-          "fw": 1,
-          "fh": 1,
-          "gx": 17,
-          "gy": 1,
-          "dir": 0,
-          "mirror": false,
-          "microDeg": 0,
-          "cost": {
-            "wood": 0,
-            "stone": 0,
-            "rare": 0
-          },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
-          "state": "done"
-        },
-        {
-          "id": "s-57",
-          "seq": 57,
-          "defId": "lamp",
-          "kind": "building",
-          "fx": 18,
-          "fy": 1,
-          "fw": 1,
-          "fh": 1,
-          "gx": 18,
-          "gy": 1,
-          "dir": 0,
-          "mirror": true,
-          "microDeg": 0,
-          "cost": {
-            "wood": 0,
-            "stone": 0,
-            "rare": 0
-          },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
-          "state": "done"
-        },
-        {
-          "id": "s-58",
-          "seq": 58,
-          "defId": "lamp",
-          "kind": "building",
-          "fx": 19,
-          "fy": 1,
-          "fw": 1,
-          "fh": 1,
-          "gx": 19,
-          "gy": 1,
-          "dir": 0,
-          "mirror": false,
-          "microDeg": 0,
-          "cost": {
-            "wood": 0,
-            "stone": 0,
-            "rare": 0
-          },
-          "placedAt": 1797532452699,
-          "endsAt": 1797532452699,
-          "completedAt": 1797532452699,
+          "placedAt": 1797554374907,
+          "endsAt": 1797554374907,
+          "completedAt": 1797554374907,
           "state": "done"
         }
       ],
@@ -1617,16 +1996,16 @@
       "tilesLocked": 2700,
       "props": 64,
       "actors": 3,
-      "buildings3x3": 2,
-      "buildings3x1": 1,
-      "propsInView": 57
+      "buildings3x3": 7,
+      "buildings3x1": 0,
+      "propsInView": 64
     },
     "diag": {
-      "fps": 11.111677177688163,
-      "buildMs": 0.5706372455335668,
-      "drawMs": 1.1143805437211847,
+      "fps": 10.768161786660253,
+      "buildMs": 0.39362240071338495,
+      "drawMs": 0.7897308901785887,
       "drawCalls": 8,
-      "items": 2368,
+      "items": 2284,
       "renderer": "pixi",
       "info": "WebGL2 · SwiftShader 软件光栅"
     }

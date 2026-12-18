@@ -115,9 +115,18 @@ async function waitFor(send, expression, timeoutMs = 60000) {
       ).catch(() => '');
       throw new Error(`manifest 资产校验失败：${reason}`);
     }
+    if (title === 'BENCH_ERROR') {
+      const reason = await evaluate(
+        send,
+        'document.querySelector(".fatal")?.textContent ?? document.body.innerText.slice(0, 400)',
+      ).catch(() => '');
+      throw new Error(`启动失败：${reason}`);
+    }
     await sleep(250);
   }
-  throw new Error(`等待页面状态超时: ${expression}`);
+  const title = await evaluate(send, 'document.title').catch(() => '');
+  const body = await evaluate(send, 'document.body.innerText.slice(0, 400)').catch(() => '');
+  throw new Error(`等待页面状态超时: ${expression}（title=${title} body=${body}）`);
 }
 
 async function capture(send, file) {
@@ -164,12 +173,75 @@ async function main() {
     await evaluate(send, 'window.__v2.requestBuild(); true');
     await waitFor(send, 'document.querySelector(".build-panel.on")');
     result.panelOpened = true;
+    // 10 类真图清单：A-02 + A-04a
+    await evaluate(send, "window.__v2.setAssetPacks(['A-02', 'A-04a']); true");
     // manifest 资产校验：启动预出的 atlas 帧必须覆盖 manifest 全部非 lazy 引用
     result.manifestAssets = await evaluateJson(send, 'window.__v2.manifestAssets()');
 
-    // 幽灵：客栈，占地 + 入口箭头 + 匾额
+    // 四态真图：茶棚四态（竖幌）+ 面坊 ne/ne_m（匾额），逐态取景截图
+    result.states = [];
+    const statePlan = [
+      { name: 'state-nw', def: 'tea', fx: 8, fy: 6, cx: 9, cy: 7, rotate: 0, mirror: 0 },
+      { name: 'state-ne', def: 'tea', fx: 12, fy: 6, cx: 13, cy: 7, rotate: 1, mirror: 0 },
+      { name: 'state-nw_m', def: 'tea', fx: 15, fy: 6, cx: 16, cy: 7, rotate: 0, mirror: 1 },
+      { name: 'state-ne_m', def: 'tea', fx: 23, fy: 6, cx: 24, cy: 7, rotate: 1, mirror: 1 },
+      { name: 'plaque-ne', def: 'noodle', fx: 20, fy: 17, cx: 21, cy: 17.5, rotate: 1, mirror: 0 },
+      { name: 'plaque-ne_m', def: 'noodle', fx: 24, fy: 17, cx: 25, cy: 17.5, rotate: 1, mirror: 1 },
+    ];
+    // 截图时临时隐藏建造面板，避免遮挡四态真图；顺带把角色挪开，避免遮挡淡出干扰判读
+    await evaluate(send, "document.querySelector('.build-panel').style.visibility = 'hidden'; true");
+    await evaluate(
+      send,
+      'window.__v2.actorPlace(0, 26, 26); window.__v2.actorPlace(1, 27, 26); window.__v2.actorPlace(2, 26, 27); true',
+    );
+    for (const s of statePlan) {
+      await evaluate(send, `window.__v2.buildSelect('${s.def}'); window.__v2.buildMove(${s.fx}, ${s.fy}); true`);
+      for (let i = 0; i < s.rotate; i += 1) await evaluate(send, 'window.__v2.buildRotate(); true');
+      for (let i = 0; i < s.mirror; i += 1) await evaluate(send, 'window.__v2.buildMirror(); true');
+      const picked = await evaluateJson(
+        send,
+        '({ ghost: window.__v2.buildState().ghost, items: window.__v2.buildGhostItems() })',
+      );
+      const confirmed = await evaluateJson(send, 'window.__v2.buildConfirm(false)');
+      await evaluate(send, `window.__v2.buildTick(${Date.now() + 5000}); true`);
+      const wx = (s.cx - s.cy) * 16;
+      const wy = (s.cx + s.cy) * 8;
+      // setCamera 先 setCenter 再 setZoom，低缩放时中心会被夹到地图中心；
+      // 连续调用两次让第二次在目标缩放下重新夹取，才能对准北侧目标。
+      await evaluate(
+        send,
+        `window.__v2.setCamera(${wx}, ${wy}, 1.6); window.__v2.setCamera(${wx}, ${wy}, 1.6); true`,
+      );
+      // 相机是缓动的：等动画结束再截，否则会截到半路的目标
+      await sleep(900);
+      await capture(send, path.join(outDir, `c03-07-${s.name}.png`));
+      const dbg = await evaluateJson(
+        send,
+        `(() => { const cam = window.__v2.cameraState(); const p = window.__v2.buildProps().find(q => q.fx === ${s.fx} && q.fy === ${s.fy}); return { cam: { x: cam.x, y: cam.y, zoom: cam.zoom, animating: cam.animating }, prop: p ? { sprite: p.sprite, gx: p.gx, gy: p.gy, w: p.w, h: p.h, ax: p.ax, ay: p.ay, sign: p.signSprite, dx: p.signDx, dy: p.signDy } : null }; })()`,
+      );
+      const placed = await evaluateJson(
+        send,
+        `window.__v2.buildState().placements.find(p => p.fx === ${s.fx} && p.fy === ${s.fy})`,
+      );
+      result.states.push({
+        state: s.name,
+        def: s.def,
+        ghostDir: picked.ghost?.orientation?.dir,
+        ghostMirror: picked.ghost?.orientation?.mirror,
+        signItems: picked.items.filter((it) => String(it.sprite).startsWith('sign-')).length,
+        confirmed: confirmed.ok,
+        placement: placed,
+        dbg,
+      });
+    }
+    await evaluate(send, "document.querySelector('.build-panel').style.visibility = ''; true");
+    await evaluate(send, 'window.__v2.setCamera(140, 180, 0.8); true');
+    await sleep(250);
+    await capture(send, path.join(outDir, 'c03-07-states.png'));
+
+    // 幽灵：客栈（5×5），占地 + 入口箭头 + 匾额
     await evaluate(send, "window.__v2.buildSelect('inn'); true");
-    await evaluate(send, 'window.__v2.buildMove(5, 5); true');
+    await evaluate(send, 'window.__v2.buildMove(6, 17); true');
     await sleep(500);
     result.ghostInn = await evaluateJson(
       send,
@@ -192,9 +264,9 @@ async function main() {
       'window.__v2.buildState().placements.filter(p => p.state === "done").length',
     );
 
-    // 4 个同套系景致 → 环境 +X
-    for (const gx of [5, 6, 7, 8]) {
-      await evaluate(send, `window.__v2.buildSelect('bamboo', 'decor'); window.__v2.buildMove(${gx}, 9); true`);
+    // 4 个同套系景致（2×2）→ 环境 +X
+    for (const gx of [5, 7, 9, 11]) {
+      await evaluate(send, `window.__v2.buildSelect('bamboo', 'decor'); window.__v2.buildMove(${gx}, 15); true`);
       await evaluate(send, 'window.__v2.buildConfirm(false); true');
     }
     await sleep(400);
@@ -247,6 +319,8 @@ async function main() {
       send,
       `({ state: window.__v2.buildState(), summary: window.__v2.sceneSummary(), diag: window.__v2.diagnostics() })`,
     );
+    await evaluate(send, 'window.__v2.enterOverview(); true');
+    await sleep(400);
     await capture(send, path.join(outDir, 'c03-05-stress60.png'));
 
     const sha = await evaluate(send, 'document.title').catch(() => '');

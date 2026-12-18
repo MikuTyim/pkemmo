@@ -102,9 +102,9 @@
 
 ## 8. 未完成 / 待接
 
-1. A-02/A-04a 真图未接入：当前为 `build-*` 程序化占位，按 manifest 尺寸生成；真图替换同名精灵即可，无需改校验/UI。
+1. ~~A-02/A-04a 真图未接入~~：已完成（10 类建筑 + 5 套景致改用交付图集，见 §10）；桥仍为程序化占位。
 2. 契兽/居民自由站位已开放（角色页签、小数坐标、随存档恢复）；入住/寻路等玩法逻辑未接。
-3. 匾额/建筑名仍是占位层，真实字形未接；但“永不翻转 + 锚点重算”的接口与测试已就位。
+3. ~~匾额/建筑名仍是占位层~~：已完成 A-02 歇山/兽舍 + A-04a 面/仓/茶/闲山匾额与竖幌；匾额层独立绘制、flipX 恒为 1。
 4. 桥、田圃等为占位美术；桥两端校验与桥精灵预出已完成。
 5. 刷新后恢复建造结果、施工计时与角色位置，但撤销历史不跨刷新保留。
 6. 真机 FPS/发热/触控手感待验；桌面软件光栅数据不作验收结论。
@@ -122,3 +122,42 @@ node scripts/build-cdp.mjs
 页面内点底部「建造」打开工坊；`window.__v2` 暴露
 `buildState / buildSelect / buildMove / buildConfirm / buildUndo / buildTick / buildStress / buildGhostItems /
 actorSelect / actorPlace / actorState / manifestAssets / setAssetPacks`。
+
+## 10. A-04a / A-02 真图接入（本轮）
+
+### 10.1 数据源与产物
+
+| 来源 | 用途 | 产物 |
+| --- | --- | --- |
+| A-04a `atlas_a04_world@2x` 2048²（78 帧） | 6 类建筑分层 + 景致单件 | `public/assets/buildings/build-<id>-{nw,ne}.png`（1x 裁剪） |
+| A-04a `atlas_a04_scenery@2x` 1024²（10 帧） | 5 套景致 2×2 | `public/assets/scenery/deco-<set>.png` |
+| A-02 `atlas_buildings_a02` | 客栈/兽舍/田圃/灯台 | 同上 |
+| A-04a/A-02 `signs/sign_*@1x.png` | 4 类匾额 + 2 类竖幌 | `public/assets/buildings/sign-*.png` |
+
+导入脚本：`scripts/import-build-assets.py`（Pillow，只读共享盘，只写本仓库）。
+先按 @2x 图层合成（跳过 shadow），再 NEAREST 降到 1x 并裁透明边；锚点 = per-state pivot − trim 偏移；
+镜像态锚点与 `signDx/signDy` 一律取 `buildings.json` 的 per-state 值，不按 `flip_x` 反推。
+生成元数据：`src/core/buildArt.generated.ts`（`BUILD_ART` / `DECOR_ART`）。
+
+### 10.2 运行时口径
+
+- 10 类建筑精灵 key = `build-<id>-{nw,ne}`，与 manifest 同名；匾额层 key = `sign-<词表>`；
+- 匾额/竖幌是独立 DrawItem，`scaleX` 恒为 1，位置 = 建筑锚点 + per-state `(signDx, signDy)`；
+- 四态锚点通过 `DrawItem.ax/ay` 逐项覆盖，PixiRenderer 只在锚点变化时 set，避免每帧写；
+- 启动仍只有 **1 张 1024² 运行时图集**：真图 PNG 解码后与地砖/角色/桥占位一起打包，draw call 保持 **8**；
+- manifest 资产校验：70 帧，`missing=[]`；茶棚只引用 `sign-cha-compact`，未预出的 standard 不会被隐式要求。
+
+### 10.3 验收实测（`docs/shots/c03-acceptance.json`）
+
+| 项 | 实测 |
+| --- | --- |
+| manifest 资产 | 70 帧，缺失 **0** |
+| 运行时图集 | 307,268 px / 1,048,576 px = **29.3%**；RGBA8 4.0 MiB（ASTC 4×4+mip ≈ **1.33 MiB**） |
+| 交付源页口径 | world 2048² 5.33 MiB + scenery 1024² 1.33 MiB = **6.67 MiB ≤ 12MB** |
+| draw call | **8**（60 栋压力场景，与接入前一致） |
+| 四态 | nw/ne/nw_m/ne_m 全部落位；茶棚竖幌 dx = −44/+44/+44/−44，noodle 匾额 dx = −21.12/+21.12/+21.12/−21.12 |
+| 单测 | **54 pass / 0 fail** |
+| 截图 | `c03-07-state-{nw,ne,nw_m,ne_m}.png`、`c03-07-plaque-{ne,ne_m}.png`、`c03-07-states.png`、`c03-05-stress60.png` |
+
+> 截图时临时隐藏建造面板并把 3 个角色移到地图右下，避免「角色遮挡淡出」把目标建筑压到 0.35 alpha，影响匾额判读；这是既有遮挡淡出逻辑，不是渲染缺失。
+> 60 栋总览的 headless SwiftShader 帧率约 17–19fps，仅记录，不作真机结论。
