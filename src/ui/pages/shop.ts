@@ -149,7 +149,6 @@ export class ShopPage implements PageView {
     this.grids.set('pattern', this.buildPatternGrid());
     this.grids.set('dye', this.buildDyeGrid());
     for (const grid of this.grids.values()) panel.appendChild(grid);
-    panel.appendChild(h('p', 'dress-note', SHOP.cardHint));
     this.el.appendChild(panel);
 
     this.syncTabs();
@@ -299,7 +298,7 @@ export class ShopPage implements PageView {
   update(): void {
     const wardrobe = this.store.data.wardrobe;
     const ownedCount = this.data.parts.filter((part) => wardrobe.owned.includes(part.id)).length;
-    const patternCount = this.data.patterns.filter((pattern) => this.store.hasPattern(pattern.id)).length;
+    const patternCount = this.data.patterns.filter((pattern) => wardrobe.owned.includes(pattern.id)).length;
     const dyeCount = DYE_NAMES.filter((_, index) => this.store.hasDye(index)).length;
     this.countChip.textContent =
       this.category === 'part'

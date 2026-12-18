@@ -2743,7 +2743,13 @@ body {
   overflow-y: auto;
 }
 
+.page-codex > * {
+  flex: none;
+}
+
 .codex-tabs {
+  flex: none;
+  min-height: 48px;
   display: flex;
   gap: 6px;
   overflow-x: auto;

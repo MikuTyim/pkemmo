@@ -454,9 +454,9 @@ export const DAILY = {
   feedLeft: '今日剩余',
   again: '再做一次',
   activityMeta: {
-    study: '记忆配对 · 聪慧',
-    play: '节奏接取 · 活力',
-    feed: '挑一份食物 · 饱食',
+    study: '聪慧',
+    play: '活力',
+    feed: '饱食',
   },
 };
 

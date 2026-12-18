@@ -137,6 +137,81 @@ function faceKeys(state: PuppetState, pose: PuppetPose, t: number): {
   };
 }
 
+function ptPatternIndex(id: string | null | undefined): number {
+  if (!id || !id.startsWith('PT-')) return 0;
+  const n = Number(id.slice(3));
+  return Number.isFinite(n) && n >= 1 && n <= 6 ? n : 0;
+}
+
+/** PT-01…06 的纹样直接画在纸偶上，不再借用族基线花纹图 */
+function paintPtPattern(index: number, bodyImg: HTMLImageElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = FRAME_W;
+  canvas.height = FRAME_H;
+  const g = canvas.getContext('2d');
+  if (!g) return canvas;
+  g.strokeStyle = 'rgba(43, 42, 40, 0.68)';
+  g.fillStyle = 'rgba(43, 42, 40, 0.68)';
+  g.lineWidth = 6;
+  g.lineCap = 'round';
+  const w = FRAME_W;
+  const h = FRAME_H;
+  if (index === 1) {
+    for (let y = 24; y < h; y += 30) {
+      for (let x = 18 + ((y / 30) % 2) * 15; x < w; x += 30) {
+        g.beginPath();
+        g.arc(x, y, 3 + ((x + y) % 3), 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  } else if (index === 2) {
+    for (let r = 22; r <= 110; r += 22) {
+      g.beginPath();
+      g.arc(w / 2, h * 0.56, r, 0.15 * Math.PI, 0.85 * Math.PI);
+      g.stroke();
+      g.beginPath();
+      g.arc(w / 2, h * 0.56, r * 0.72, 1.15 * Math.PI, 1.85 * Math.PI);
+      g.stroke();
+    }
+  } else if (index === 3) {
+    for (let x = -h; x < w + h; x += 26) {
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x + h, h);
+      g.stroke();
+    }
+  } else if (index === 4) {
+    for (const dir of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(w / 2 + dir * 34, h * 0.56, 24, 52, dir * 0.55, 0, Math.PI * 2);
+      g.stroke();
+    }
+  } else if (index === 5) {
+    for (let arm = 0; arm < 3; arm++) {
+      g.beginPath();
+      for (let a = 0; a < Math.PI * 2.4; a += 0.12) {
+        const r = 8 + a * 8;
+        const x = w / 2 + Math.cos(a + arm * 2.1) * r * 0.6;
+        const y = h * 0.56 + Math.sin(a + arm * 2.1) * r * 0.6;
+        if (a === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  } else {
+    for (let i = 0; i < 46; i++) {
+      const x = 14 + ((i * 71) % (w - 28));
+      const y = 14 + ((i * 131) % (h - 28));
+      g.beginPath();
+      g.arc(x, y, i % 4 === 0 ? 3 : 1.8, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(bodyImg, 0, 0, w, h);
+  return canvas;
+}
+
 function pickFace(part: Record<string, string>, key: string, fallback: string): string {
   return part[key] ?? part[fallback] ?? Object.values(part)[0] ?? '';
 }
@@ -190,7 +265,7 @@ function tinted(
   img: HTMLImageElement,
   piece: ArtPiece,
   color: string,
-  alpha = 0.18
+  alpha = 0.55
 ): HTMLCanvasElement {
   const [x0, y0, x1, y1] = piece.box;
   const w = Math.max(1, Math.round((x1 - x0) / 2));
@@ -267,23 +342,24 @@ function buildFrame(state: PuppetState, pose: PuppetPose): HTMLCanvasElement | n
     layers.bodyWear.box[0] / 2,
     layers.bodyWear.box[1] / 2
   );
-  // 5 wear_pattern：矩形花纹按素体 alpha 裁切后乘上去
+  // 5 wear_pattern：PT 花纹按纹样程序化绘制，素材花纹按矩形平铺，再按素体 alpha 裁切
   if (layers.pattern) {
+    const pt = ptPatternIndex(state.patternId);
     const pat = document.createElement('canvas');
     pat.width = FRAME_W;
     pat.height = FRAME_H;
     const pg = pat.getContext('2d');
-    if (pg && patternImg) {
-      for (let y = 0; y < FRAME_H; y += 256) {
-        pg.drawImage(patternImg, 0, y, 256, 256);
+    if (pg) {
+      if (pt > 0) {
+        pat.getContext('2d')?.drawImage(paintPtPattern(pt, bodyImg), 0, 0);
+      } else if (patternImg) {
+        for (let y = 0; y < FRAME_H; y += 256) {
+          pg.drawImage(patternImg, 0, y, 256, 256);
+        }
+        pg.globalCompositeOperation = 'destination-in';
+        pg.drawImage(bodyImg, 0, 0, FRAME_W, FRAME_H);
       }
-      pg.globalCompositeOperation = 'destination-in';
-      pg.drawImage(bodyImg, 0, 0, FRAME_W, FRAME_H);
-      g.globalAlpha = state.patternId
-        ? 0.46
-        : state.pattern === 2
-          ? 0.42
-          : 0.28;
+      g.globalAlpha = pt > 0 ? 1 : state.patternId ? 0.46 : state.pattern === 2 ? 0.42 : 0.28;
       g.globalCompositeOperation = 'multiply';
       g.drawImage(pat, 0, 0);
       g.globalCompositeOperation = 'source-over';

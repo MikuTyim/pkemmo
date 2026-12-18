@@ -130,11 +130,15 @@ export interface TierLock {
 }
 
 export function tierLock(tier: AdventureTierDef, data: SaveData): TierLock {
-  if (data.level < tier.unlockLevel) {
-    return { ok: false, reason: 'level', text: `等级 ${tier.unlockLevel} 解锁` };
-  }
-  if (data.creature.bond < tier.unlockBond) {
-    return { ok: false, reason: 'bond', text: `羁绊 ${tier.unlockBond} 解锁` };
+  const missing: string[] = [];
+  if (data.level < tier.unlockLevel) missing.push(`等级 ${tier.unlockLevel}`);
+  if (data.creature.bond < tier.unlockBond) missing.push(`羁绊 ${tier.unlockBond}`);
+  if (missing.length > 0) {
+    return {
+      ok: false,
+      reason: data.level < tier.unlockLevel ? 'level' : 'bond',
+      text: `${missing.join(' · ')} 解锁`,
+    };
   }
   return { ok: true, reason: 'ok', text: '' };
 }
