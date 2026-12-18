@@ -1,6 +1,7 @@
 import { COLORS, INK } from '../core/constants.ts';
 import { dayKey } from '../core/time.ts';
 import { drawCreature, drawShadow, type CreatureLook } from './creature.ts';
+import { drawPuppet, type PuppetState } from './sprite.ts';
 import type { Viewport } from './viewport.ts';
 
 export interface MiniGame {
@@ -29,6 +30,8 @@ function rgba(hex: string, a: number): string {
 
 export class Scene {
   look: CreatureLook | null = null;
+  /** 纸偶图层状态；资源就绪后优先于程序化绘制 */
+  puppet: PuppetState | null = null;
   mode: SceneMode = 'create';
   game: MiniGame | null = null;
   happy = 0;
@@ -90,6 +93,10 @@ export class Scene {
 
   setLook(look: CreatureLook | null): void {
     this.look = look;
+  }
+
+  setPuppet(puppet: PuppetState | null): void {
+    this.puppet = puppet;
   }
 
   setMode(mode: SceneMode): void {
@@ -188,13 +195,30 @@ export class Scene {
   private drawCreatureAt(
     ctx: CanvasRenderingContext2D,
     x: number,
-    y: number,
+    groundY: number,
     radius: number
   ): void {
     if (!this.look) return;
+    if (this.puppet) {
+      const drawn = drawPuppet(
+        ctx,
+        this.puppet,
+        {
+          t: this.t,
+          happy: this.happy,
+          entrance: this.entrance,
+          mood: this.mood,
+        },
+        x,
+        groundY,
+        { height: radius * 2.6 }
+      );
+      if (drawn) return;
+    }
+    // 资源未就绪时回退到程序化绘制，避免角色闪空
     const s = radius / BASE_RADIUS;
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(x, groundY - radius);
     ctx.scale(s, s);
     drawCreature(
       ctx,
@@ -218,7 +242,7 @@ export class Scene {
     const r = this.creatureRadius();
     const y = vp.y(0.44);
     drawShadow(ctx, vp.x(0.5), y + r, r / BASE_RADIUS, 0.12);
-    this.drawCreatureAt(ctx, vp.x(0.5), y, r);
+    this.drawCreatureAt(ctx, vp.x(0.5), y + r, r);
     if (this.entrance < 1) this.drawEntranceBurst(ctx, vp.x(0.5), y, r);
   }
 
@@ -227,7 +251,6 @@ export class Scene {
     const vp = this.viewport;
     const r = this.creatureRadius();
     const ground = Math.min(vp.y(0.71), vp.contentBottom - vp.px(0.06));
-    const y = ground - r * 1.15;
     drawShadow(ctx, vp.x(0.5), ground, (r / BASE_RADIUS) * 1.04, 0.16);
     ctx.save();
     ctx.strokeStyle = rgba(INK, 0.12);
@@ -243,8 +266,8 @@ export class Scene {
     ctx.setLineDash([]);
     ctx.restore();
 
-    this.drawCreatureAt(ctx, vp.x(0.5), y, r);
-    if (this.entrance < 1) this.drawEntranceBurst(ctx, vp.x(0.5), y, r);
+    this.drawCreatureAt(ctx, vp.x(0.5), ground - r * 0.12, r);
+    if (this.entrance < 1) this.drawEntranceBurst(ctx, vp.x(0.5), ground - r, r);
   }
 
   private drawEntranceBurst(

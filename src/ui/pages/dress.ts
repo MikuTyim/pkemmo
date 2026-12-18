@@ -1,13 +1,31 @@
-import { COLORS, SECONDARY_COLORS, type SlotId } from '../../core/constants.ts';
+import {
+  COLORS,
+  SECONDARY_COLORS,
+  SLOT_IDS,
+  type SlotId,
+} from '../../core/constants.ts';
 import type { Store } from '../../core/store.ts';
-import { DRESS, COLOR_NAMES } from '../../core/strings.ts';
+import { COLOR_NAMES, DRESS, SLOT_TEXT } from '../../core/strings.ts';
 import { findPart, findPattern, type GameData } from '../../data/index.ts';
+import { stageForLevel, type BodyGroup } from '../../data/outfits.ts';
+import { drawPuppetPreview, puppetSlots, type PuppetState } from '../../render/sprite.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
 
 interface SlotRef {
   value: HTMLElement;
   card: HTMLDivElement;
+}
+
+const STAGE_TABS: Array<{ key: BodyGroup | null; label: string }> = [
+  { key: null, label: DRESS.stageAuto },
+  { key: 's1', label: DRESS.stages[0] },
+  { key: 's2', label: DRESS.stages[1] },
+  { key: 's3', label: DRESS.stages[2] },
+];
+
+function isWearSlot(slot: SlotId): slot is 'head' | 'body' | 'hand' | 'foot' | 'back' | 'accessory' {
+  return slot !== 'pattern' && slot !== 'palette';
 }
 
 export class DressPage implements PageView {
@@ -19,30 +37,79 @@ export class DressPage implements PageView {
   private secondaryDot: HTMLSpanElement;
   private primaryText: HTMLSpanElement;
   private secondaryText: HTMLSpanElement;
+  private previewCanvas: HTMLCanvasElement;
+  private previewLabel: HTMLSpanElement;
+  private stageButtons = new Map<BodyGroup | null, HTMLButtonElement>();
+  private picker: HTMLDivElement;
+  private pickerSlot: SlotId | null = null;
+  private pickerKey = '';
+  private stageOverride: BodyGroup | null = null;
 
-  constructor(store: Store, data: GameData) {
+  constructor(store: Store, data: GameData, private readonly onShop: () => void) {
     this.store = store;
     this.data = data;
     this.el = h('div', 'page-dress');
 
     const head = h('div', 'page-head');
     head.appendChild(h('h1', 'page-title', DRESS.title));
-    head.appendChild(h('p', 'page-sub', DRESS.structureHint));
+    head.appendChild(h('p', 'page-sub', DRESS.wearHint));
     this.el.appendChild(head);
+
+    const preview = h('div', 'preview-card');
+    const previewTop = h('div', 'preview-top');
+    previewTop.appendChild(h('span', 'section-title', DRESS.preview));
+    this.previewLabel = h('span', 'preview-stage', '');
+    previewTop.appendChild(this.previewLabel);
+    preview.appendChild(previewTop);
+    this.previewCanvas = document.createElement('canvas');
+    this.previewCanvas.className = 'puppet-preview';
+    preview.appendChild(this.previewCanvas);
+    const tabs = h('div', 'stage-tabs');
+    for (const tab of STAGE_TABS) {
+      const button = h('button', 'stage-tab', tab.label);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        this.stageOverride = tab.key;
+        this.update();
+      });
+      tabs.appendChild(button);
+      this.stageButtons.set(tab.key, button);
+    }
+    preview.appendChild(tabs);
+    this.el.appendChild(preview);
 
     const panel = h('div', 'dress-panel');
     panel.appendChild(h('div', 'section-title', DRESS.slotsTitle));
     const grid = h('div', 'slot-grid');
     for (const slot of data.slots) {
       const card = h('div', `slot-card slot-${slot.id}`);
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
       card.appendChild(h('span', 'slot-name', slot.name));
       const value = h('span', 'slot-value', DRESS.emptySlot);
       card.appendChild(value);
+      if (isWearSlot(slot.id)) {
+        card.classList.add('is-pickable');
+        const pick = (): void => {
+          this.pickerSlot = this.pickerSlot === slot.id ? null : slot.id;
+          this.renderPicker(true);
+        };
+        card.addEventListener('click', pick);
+        card.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            pick();
+          }
+        });
+      }
       grid.appendChild(card);
       this.slots.set(slot.id, { value, card });
     }
     panel.appendChild(grid);
     this.el.appendChild(panel);
+
+    this.picker = h('div', 'picker');
+    this.el.appendChild(this.picker);
 
     const palette = h('div', 'palette-card');
     palette.appendChild(h('div', 'section-title', DRESS.palette));
@@ -63,14 +130,33 @@ export class DressPage implements PageView {
     palette.appendChild(secondaryRow);
     this.el.appendChild(palette);
 
-    const empty = h('div', 'dress-empty');
-    empty.appendChild(h('div', 'empty-title', DRESS.emptyTitle));
-    empty.appendChild(h('p', 'empty-hint', DRESS.emptyHint));
-    this.el.appendChild(empty);
+    const actions = h('div', 'dress-actions');
+    const shopButton = h('button', 'btn btn-small btn-primary', DRESS.toShop);
+    shopButton.type = 'button';
+    shopButton.addEventListener('click', () => this.onShop());
+    actions.appendChild(shopButton);
+    this.el.appendChild(actions);
 
     this.el.appendChild(h('p', 'dress-note', DRESS.mallHint));
-
     this.update();
+  }
+
+  private currentStage(): BodyGroup {
+    return this.stageOverride ?? stageForLevel(this.store.data.level);
+  }
+
+  private buildState(): PuppetState {
+    const save = this.store.data;
+    return {
+      family: save.species,
+      stage: this.currentStage(),
+      slots: puppetSlots(save.wardrobe),
+      palettePrimary: save.wardrobe.palette.primary,
+      pattern: save.appearance.pattern,
+      back: save.appearance.back,
+      eyes: save.appearance.eyes,
+      mood: save.creature.needs.mood,
+    };
   }
 
   update(): void {
@@ -87,12 +173,18 @@ export class DressPage implements PageView {
       }
       ref.value.textContent = text;
       ref.card.classList.toggle('is-filled', text !== DRESS.emptySlot);
+      ref.card.classList.toggle('is-open', this.pickerSlot === slot.id);
     }
 
     const primary = wardrobe.palette.primary;
     this.primaryDot.style.background = COLORS[primary] ?? COLORS[0];
     this.primaryDot.classList.remove('is-empty');
     this.primaryText.textContent = COLOR_NAMES[primary] ?? `${primary + 1} 号主色`;
+    const paletteRef = this.slots.get('palette');
+    if (paletteRef) {
+      paletteRef.value.textContent = COLOR_NAMES[primary] ?? `${primary + 1} 号主色`;
+      paletteRef.card.classList.add('is-filled');
+    }
 
     const secondary = wardrobe.palette.secondary;
     if (secondary === null) {
@@ -104,5 +196,81 @@ export class DressPage implements PageView {
       this.secondaryDot.classList.remove('is-empty');
       this.secondaryText.textContent = `辅色 ${secondary + 1}`;
     }
+
+    const stage = this.currentStage();
+    const stageIndex = stage === 's1' ? 0 : stage === 's2' ? 1 : 2;
+    this.previewLabel.textContent = `${DRESS.stages[stageIndex]} · ${stage}`;
+    for (const [key, button] of this.stageButtons) {
+      button.classList.toggle('is-current', key === this.stageOverride);
+    }
+
+    const state = this.buildState();
+    drawPuppetPreview(
+      this.previewCanvas,
+      state,
+      { t: performance.now(), happy: 0, entrance: 1, mood: state.mood },
+      180
+    );
+    this.renderPicker(false);
+  }
+
+  private renderPicker(force: boolean): void {
+    const slot = this.pickerSlot;
+    if (slot === null) {
+      this.picker.replaceChildren();
+      this.picker.classList.remove('is-open');
+      this.pickerKey = '';
+      return;
+    }
+    const wardrobe = this.store.data.wardrobe;
+    const equipped = wardrobe.slots[slot] ?? '';
+    const owned = this.data.parts.filter((part) => part.slot === slot && wardrobe.owned.includes(part.id));
+    const key = `${slot}|${equipped}|${owned.map((part) => part.id).join(',')}`;
+    if (!force && key === this.pickerKey) return;
+    this.pickerKey = key;
+
+    const list = h('div', 'picker-list');
+    const head = h('div', 'picker-head');
+    head.appendChild(h('span', 'section-title', `${SLOT_TEXT[slot]} · ${DRESS.pickerTitle}`));
+    const off = h('button', 'btn btn-small btn-ghost picker-off', DRESS.takeOff);
+    off.type = 'button';
+    off.disabled = !equipped;
+    off.addEventListener('click', () => {
+      this.store.equipPart(slot, null);
+      this.update();
+    });
+    head.appendChild(off);
+    list.appendChild(head);
+
+    const grid = h('div', 'picker-grid');
+    if (owned.length === 0) {
+      const empty = h('div', 'picker-empty');
+      empty.appendChild(h('span', '', '这个槽位还没有可穿的装扮。'));
+      const go = h('button', 'btn btn-small btn-primary', DRESS.toShop);
+      go.type = 'button';
+      go.addEventListener('click', () => this.onShop());
+      empty.appendChild(go);
+      grid.appendChild(empty);
+    } else {
+      for (const part of owned) {
+        const item = h(
+          'button',
+          `picker-item${part.id === equipped ? ' is-equipped' : ''}`,
+          part.name
+        );
+        item.type = 'button';
+        item.addEventListener('click', () => {
+          this.store.equipPart(slot, part.id);
+          this.update();
+        });
+        grid.appendChild(item);
+      }
+    }
+    list.appendChild(grid);
+    this.picker.replaceChildren(list);
+    this.picker.classList.add('is-open');
   }
 }
+
+// 供测试与静态检查：8 槽位常量保持顺序
+export const DRESS_SLOT_IDS = [...SLOT_IDS];

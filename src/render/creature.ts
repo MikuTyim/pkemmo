@@ -8,6 +8,8 @@ export interface CreatureLook {
   showAccent: boolean;
   appearance: Appearance;
   level: number;
+  /** 主色索引，纸偶图层染色用 */
+  colorIndex: number;
 }
 
 export interface CreaturePose {

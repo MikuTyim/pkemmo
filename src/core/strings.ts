@@ -425,6 +425,7 @@ export const NAV = {
   daily: '日常',
   codex: '图鉴',
   dress: '装扮',
+  shop: '商城',
   journal: '手帐',
 };
 
@@ -492,6 +493,35 @@ export const DRESS = {
   coins: '绒币',
   mallHint: '商城会摆上部位装扮与道具，用绒币兑换。',
   structureHint: '8 个槽位各自独立，可以混搭。',
+  preview: '当前穿态',
+  stages: ['幼体', '成长体', '成熟体'],
+  stageAuto: '跟随等级',
+  pickerTitle: '选择装扮',
+  takeOff: '脱下',
+  toShop: '去商城',
+  wearHint: '点槽位换装，六槽位各穿一件，脱下后回到本族默认件。',
+  ownedCount: '已拥有',
+  pieces: '件',
+};
+
+export const SHOP = {
+  title: '商城',
+  sub: '绒币兑换部位装扮，买完可以直接穿上。',
+  section: '部位装扮',
+  owned: '已拥有',
+  equipped: '已穿戴',
+  buy: '购买',
+  equip: '穿上',
+  freeClaim: '免费领取',
+  priceUnit: '绒币',
+  empty: '暂无可兑换内容',
+  coinsShort: '绒币不够',
+  bought: '已入手',
+  claimed: '条件达成，免费入手',
+  equippedToast: '已换上新装扮',
+  outfitCount: '24 件独立装扮',
+  conditionFree: '条件免费',
+  cardHint: '卡面来自美术交付的 thumbs（256×256）',
 };
 
 export const JOURNAL = {

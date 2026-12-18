@@ -21,7 +21,10 @@ import {
   TOUCH_HEAD_MOOD,
   TOUCH_TEASE_MOOD,
   TOUCH_TEASE_RESONANCE,
+  PURCHASE_LOG_LIMIT,
+  type SlotId,
 } from './constants.ts';
+import { PART_CATALOG } from '../data/wardrobe.ts';
 import {
   adventureRisk,
   applyOfflinePlan,
@@ -110,6 +113,10 @@ export interface AdventureClaimResult {
   rareId: string | null;
   levels: number[];
 }
+
+export type BuyResult =
+  | { ok: true; free: boolean }
+  | { ok: false; reason: 'missing' | 'owned' | 'coins' };
 
 export class Store {
   data: SaveData;
@@ -645,6 +652,80 @@ export class Store {
     return { adventure: returned, offline, slices };
   }
 
+
+  /* ---------------- P-06 商城与换装 ---------------- */
+
+  private partDef(id: string) {
+    return PART_CATALOG.find((part) => part.id === id) ?? null;
+  }
+
+  ownsPart(id: string): boolean {
+    return this.data.wardrobe.owned.includes(id);
+  }
+
+  /** 条件免费：等级/羁绊/图鉴/访客朋友达成后按 0 绒币入手 */
+  isPartFree(id: string): boolean {
+    const part = this.partDef(id);
+    if (!part || !part.freeWhenUnlocked) return false;
+    const unlock = part.unlock;
+    switch (unlock.kind) {
+      case 'level':
+        return this.data.level >= Number(unlock.value ?? 0);
+      case 'bond':
+        return this.data.creature.bond >= Number(unlock.value ?? 0);
+      case 'codex':
+        if (!unlock.category) return false;
+        return this.codexCount(unlock.category) >= (unlock.target ?? 0);
+      case 'visitorFriend':
+        return this.data.visitors.friends.length >= Number(unlock.value ?? 0);
+      default:
+        return false;
+    }
+  }
+
+  private codexCount(category: string): number {
+    const list = (this.data.codex as unknown as Record<string, string[]>)[category];
+    return Array.isArray(list) ? list.length : 0;
+  }
+
+  /** 购买装扮：条件免费直接入手，否则扣绒币并记入购买流水；重复购买不扣钱 */
+  buyPart(id: string, now = Date.now()): BuyResult {
+    const part = this.partDef(id);
+    if (!part) return { ok: false, reason: 'missing' };
+    if (this.ownsPart(id)) return { ok: false, reason: 'owned' };
+    const free = this.isPartFree(id);
+    if (!free) {
+      if (this.data.wallet.coins < part.price) return { ok: false, reason: 'coins' };
+      this.data.wallet.coins -= part.price;
+      this.data.wallet.spentTotal += part.price;
+      this.data.wallet.purchases.push({ itemId: id, price: part.price, at: now });
+      if (this.data.wallet.purchases.length > PURCHASE_LOG_LIMIT) {
+        this.data.wallet.purchases.splice(
+          0,
+          this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT
+        );
+      }
+    }
+    this.data.wardrobe.owned.push(id);
+    this.persistImmediate(now);
+    this.emit();
+    return { ok: true, free };
+  }
+
+  /** 穿戴：只能穿已拥有且槽位匹配的装扮；null 表示脱下 */
+  equipPart(slot: SlotId, id: string | null, now = Date.now()): boolean {
+    const wearSlots: SlotId[] = ['head', 'body', 'hand', 'foot', 'back', 'accessory'];
+    if (!wearSlots.includes(slot)) return false;
+    if (id !== null) {
+      const part = this.partDef(id);
+      if (!part || part.slot !== slot || !this.ownsPart(id)) return false;
+    }
+    if (this.data.wardrobe.slots[slot] === id) return true;
+    this.data.wardrobe.slots[slot] = id;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
 
   grantCoins(amount: number): void {
     const gain = Math.max(0, Math.round(amount));

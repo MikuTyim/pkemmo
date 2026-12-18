@@ -1,8 +1,8 @@
 /** 5 页签 + 最多 1 层详情的返回栈；页面实例常驻，切页不丢状态 */
 
-export type PageId = 'yard' | 'daily' | 'codex' | 'dress' | 'journal';
+export type PageId = 'yard' | 'daily' | 'codex' | 'dress' | 'shop' | 'journal';
 
-export const PAGE_IDS: PageId[] = ['yard', 'daily', 'codex', 'dress', 'journal'];
+export const PAGE_IDS: PageId[] = ['yard', 'daily', 'codex', 'dress', 'shop', 'journal'];
 
 export interface RouteState {
   page: PageId;

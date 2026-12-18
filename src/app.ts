@@ -31,12 +31,13 @@ import { CreateFlow, type CreateDraft } from './ui/create.ts';
 import { h } from './ui/dom.ts';
 import { downloadText } from './ui/download.ts';
 import { mountErrorScreen, type ErrorAction } from './ui/errorScreen.ts';
-import { lookFromSave } from './ui/look.ts';
+import { lookFromSave, puppetFromLook, puppetFromSave } from './ui/look.ts';
 import { OverlayHost, paintFood } from './ui/overlays.ts';
 import { CodexPage } from './ui/pages/codex.ts';
 import { DailyPage } from './ui/pages/daily.ts';
 import { DressPage } from './ui/pages/dress.ts';
 import { JournalPage } from './ui/pages/journal.ts';
+import { ShopPage } from './ui/pages/shop.ts';
 import { YardPage } from './ui/pages/yard.ts';
 import { Router } from './ui/router.ts';
 import { Shell } from './ui/shell.ts';
@@ -322,7 +323,19 @@ export class App {
       })
     );
     this.shell.registerPage('codex', new CodexPage(store, this.data));
-    this.shell.registerPage('dress', new DressPage(store, this.data));
+    this.shell.registerPage(
+      'dress',
+      new DressPage(store, this.data, () => this.router.select('shop'))
+    );
+    this.shell.registerPage(
+      'shop',
+      new ShopPage(
+        store,
+        this.data,
+        (text) => this.overlays.toast(text),
+        () => this.router.select('dress')
+      )
+    );
     this.shell.registerPage('journal', new JournalPage(store));
 
     this.screenLayer.replaceChildren(this.shell.el);
@@ -334,6 +347,7 @@ export class App {
     if (!this.store) return;
     const look = lookFromSave(this.store.data);
     this.scene.setLook(look);
+    this.scene.setPuppet(puppetFromSave(this.store.data));
     this.scene.mood = this.store.data.creature.needs.mood;
     this.setAccent(look.color);
   }
@@ -373,6 +387,7 @@ export class App {
   private showCreate(): void {
     this.scene.setMode('create');
     this.scene.setLook(null);
+    this.scene.setPuppet(null);
     this.scene.entrance = 1;
     this.scene.game = null;
     this.setAccent(null);
@@ -381,6 +396,7 @@ export class App {
       (look) => {
         this.scene.setMode('create');
         this.scene.setLook(look);
+        this.scene.setPuppet(look ? puppetFromLook(look, look.colorIndex) : null);
         this.scene.entrance = 1;
         this.setAccent(look ? look.color : null);
       },
@@ -414,6 +430,7 @@ export class App {
     this.busy = true;
 
     this.scene.setLook(lookFromSave(data));
+    this.scene.setPuppet(puppetFromSave(data));
     this.scene.mood = data.creature.needs.mood;
     this.setAccent(lookFromSave(data).color);
     this.scene.setMode('home');
@@ -755,6 +772,7 @@ export class App {
     this.lastLocked = false;
     this.scene.game = null;
     this.scene.setLook(null);
+    this.scene.setPuppet(null);
     this.scene.setMode('create');
     this.setAccent(null);
     this.overlays.closeAll();
