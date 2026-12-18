@@ -19,8 +19,10 @@ export function buildShopCatalog(data: GameData): ShopCatalog {
       source: 'part',
       category: 'part',
       name: part.name,
+      description: part.description,
       price: part.price,
       currency: 'coin',
+      freeWhenUnlocked: part.freeWhenUnlocked,
       unlock: part.unlock,
     });
   }
@@ -31,8 +33,10 @@ export function buildShopCatalog(data: GameData): ShopCatalog {
       source: 'consumable',
       category: item.category,
       name: item.name,
+      description: item.description,
       price: item.price,
       currency: 'coin',
+      freeWhenUnlocked: item.freeWhenUnlocked,
       unlock: item.unlock,
     });
   }

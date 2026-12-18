@@ -32,7 +32,7 @@ export const CONTENT_TARGETS: ContentTargets = {
 };
 
 export const GAME_DATA: GameData = {
-  revision: 'v3.1-scaffold',
+  revision: 'v3.1-content',
   species: SPECIES_CATALOG,
   slots: SLOT_CATALOG,
   parts: PART_CATALOG,

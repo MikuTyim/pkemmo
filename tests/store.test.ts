@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COINS_GOAL_REWARD, COINS_INITIAL, FEED_DAILY_LIMIT } from '../src/core/constants.ts';
+import {
+  COINS_ACHIEVEMENT,
+  COINS_GOAL_REWARD,
+  COINS_INITIAL,
+  COINS_JOURNAL_REWARD,
+  COINS_VISITOR_FIRST,
+  COINS_VISITOR_FRIEND,
+  FEED_DAILY_LIMIT,
+} from '../src/core/constants.ts';
 import { newSave } from '../src/core/save.ts';
 import { Store } from '../src/core/store.ts';
 
@@ -19,6 +27,12 @@ function makeStore(): Store {
 }
 
 test('新档绒币 60，领取每日目标后 +30', () => {
+  assert.equal(COINS_INITIAL, 60);
+  assert.equal(COINS_GOAL_REWARD, 30);
+  assert.equal(COINS_JOURNAL_REWARD, 5);
+  assert.equal(COINS_VISITOR_FIRST, 10);
+  assert.equal(COINS_VISITOR_FRIEND, 10);
+  assert.equal(COINS_ACHIEVEMENT, 20);
   const store = makeStore();
   assert.equal(store.data.wallet.coins, COINS_INITIAL);
   store.data.dailyExp = 100;

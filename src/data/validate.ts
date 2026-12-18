@@ -39,9 +39,38 @@ const FURNITURE_CATEGORIES = ['seat', 'table', 'plant', 'lamp', 'decor'];
 const MATERIAL_IDS = ['wood', 'fiber', 'dew', 'ore'];
 const JOURNAL_TIMES = ['morning', 'day', 'night', 'any'];
 const WEATHERS = ['sunny', 'rainy', 'foggy', 'any'];
-const DIALOGUE_GROUPS = ['greeting', 'personality', 'mood', 'time', 'weather', 'visitor'];
+const DIALOGUE_GROUPS = [
+  'greeting',
+  'personality',
+  'mood',
+  'time',
+  'weather',
+  'visitor',
+  'interact',
+  'activity',
+  'wardrobe',
+];
 const CONSUMABLE_CATEGORIES = ['food', 'material', 'sticker', 'postcard'];
-const UNLOCK_KINDS = ['default', 'level', 'bond', 'codex', 'visitorFriend', 'shop', 'guide'];
+const UNLOCK_KINDS = [
+  'default',
+  'level',
+  'bond',
+  'codex',
+  'visitorFriend',
+  'shop',
+  'guide',
+  'craft',
+  'condition',
+];
+const VISITOR_PERIODS = ['morning', 'day', 'dusk', 'night'];
+const UNLOCK_CODEX_CATEGORIES = [
+  'creatures',
+  'visitors',
+  'recipes',
+  'furniture',
+  'mementos',
+  'achievements',
+];
 
 export class DataValidationError extends Error {
   readonly issues: DataIssue[];
@@ -92,13 +121,25 @@ function isNonEmpty(value: unknown): value is string {
 }
 
 function checkUnlock(
-  unlock: { kind?: string } | undefined,
+  unlock: { kind?: string; note?: string; category?: string; target?: number } | undefined,
   table: DataTableId,
   id: string,
   issues: DataIssue[]
 ): void {
   if (!unlock || typeof unlock.kind !== 'string' || !UNLOCK_KINDS.includes(unlock.kind)) {
     error(issues, table, `解锁条件无效（${id}）`, id);
+    return;
+  }
+  if (!isNonEmpty(unlock.note)) {
+    error(issues, table, `缺少一句人话解锁条件（${id}）`, id);
+  }
+  if (unlock.kind === 'codex') {
+    if (!unlock.category || !UNLOCK_CODEX_CATEGORIES.includes(unlock.category)) {
+      error(issues, table, `图鉴解锁缺少有效页签（${id}）`, id);
+    }
+    if (!(typeof unlock.target === 'number' && unlock.target > 0)) {
+      error(issues, table, `图鉴解锁缺少目标数量（${id}）`, id);
+    }
   }
 }
 
@@ -153,8 +194,11 @@ function checkParts(rows: PartDef[], slots: SlotDef[], issues: DataIssue[]): voi
         row.id
       );
     }
-    if (!isNonEmpty(row.name) || !isNonEmpty(row.artKey)) {
-      error(issues, 'parts', `名称或资源键为空（${row.id}）`, row.id);
+    if (!isNonEmpty(row.name) || !isNonEmpty(row.artKey) || !isNonEmpty(row.description)) {
+      error(issues, 'parts', `名称、描述或资源键为空（${row.id}）`, row.id);
+    }
+    if (typeof row.freeWhenUnlocked !== 'boolean') {
+      error(issues, 'parts', `缺少条件免费标记（${row.id}）`, row.id);
     }
     checkUnlock(row.unlock, 'parts', row.id, issues);
   }
@@ -163,8 +207,8 @@ function checkParts(rows: PartDef[], slots: SlotDef[], issues: DataIssue[]): voi
 function checkPatterns(rows: PatternDef[], issues: DataIssue[]): void {
   checkUnique(rows, 'patterns', issues);
   for (const row of rows) {
-    if (!isNonEmpty(row.name) || !isNonEmpty(row.artKey)) {
-      error(issues, 'patterns', `名称或资源键为空（${row.id}）`, row.id);
+    if (!isNonEmpty(row.name) || !isNonEmpty(row.artKey) || !isNonEmpty(row.description)) {
+      error(issues, 'patterns', `名称、描述或资源键为空（${row.id}）`, row.id);
     }
     if (row.price < 0) error(issues, 'patterns', `价格不能为负（${row.id}）`, row.id);
     checkUnlock(row.unlock, 'patterns', row.id, issues);
@@ -176,12 +220,49 @@ function checkVisitors(rows: VisitorDef[], issues: DataIssue[]): void {
   for (const row of rows) {
     if (!isNonEmpty(row.name) || !isNonEmpty(row.intro) || !isNonEmpty(row.story)) {
       error(issues, 'visitors', `名称、介绍或故事为空（${row.id}）`, row.id);
+    } else {
+      const storyLength = Array.from(row.story).length;
+      if (storyLength < 90 || storyLength > 150) {
+        warn(issues, 'visitors', `故事 ${storyLength} 字，应在 90–150 字（${row.id}）`, row.id);
+      }
     }
     if (!Array.isArray(row.tags) || row.tags.length === 0) {
       error(issues, 'visitors', `缺少小院标签（${row.id}）`, row.id);
     }
-    if (row.from < 0 || row.to > 24 || row.from >= row.to) {
-      error(issues, 'visitors', `到访时段不合法 ${row.from}–${row.to}（${row.id}）`, row.id);
+    if (!Array.isArray(row.periods) || row.periods.length === 0) {
+      error(issues, 'visitors', `缺少到访时段（${row.id}）`, row.id);
+    } else if (row.periods.some((period) => !VISITOR_PERIODS.includes(period))) {
+      error(issues, 'visitors', `到访时段不合法（${row.id}）`, row.id);
+    }
+    if (!Array.isArray(row.arrivalLines) || row.arrivalLines.length === 0) {
+      error(issues, 'visitors', `缺少到访台词（${row.id}）`, row.id);
+    }
+    if (!isNonEmpty(row.friendLine) || !isNonEmpty(row.giftLine) || !isNonEmpty(row.friendGiftId)) {
+      error(issues, 'visitors', `朋友文案或礼物为空（${row.id}）`, row.id);
+    }
+    if (!(row.firstMeetCoins >= 0) || !(row.friendCoins >= 0)) {
+      error(issues, 'visitors', `绒币奖励不能为负（${row.id}）`, row.id);
+    }
+  }
+}
+
+function checkVisitorGifts(
+  visitors: VisitorDef[],
+  furniture: FurnitureDef[],
+  recipes: RecipeDef[],
+  issues: DataIssue[]
+): void {
+  const furnitureIds = new Set(furniture.map((row) => row.id));
+  const recipeIds = new Set(recipes.map((row) => row.id));
+  for (const visitor of visitors) {
+    if (!visitor.friendGiftId) continue;
+    if (!furnitureIds.has(visitor.friendGiftId) && !recipeIds.has(visitor.friendGiftId)) {
+      error(
+        issues,
+        'visitors',
+        `朋友礼物「${visitor.friendGiftId}」不在家具或食谱表中（${visitor.id}）`,
+        visitor.id
+      );
     }
   }
 }
@@ -195,11 +276,22 @@ function checkFurniture(rows: FurnitureDef[], issues: DataIssue[]): void {
     if (!Array.isArray(row.tags) || row.tags.length === 0) {
       error(issues, 'furniture', `缺少标签（${row.id}）`, row.id);
     }
-    const material = row.cost?.material;
-    if (typeof material !== 'string' || !MATERIAL_IDS.includes(material)) {
-      error(issues, 'furniture', `材料「${material}」不在 4 类之内（${row.id}）`, row.id);
-    } else if (row.cost.amount < 3 || row.cost.amount > 12) {
-      warn(issues, 'furniture', `材料成本 ${row.cost.amount} 超出 3–12（${row.id}）`, row.id);
+    if (!Array.isArray(row.costs) || row.costs.length === 0) {
+      error(issues, 'furniture', `缺少合成材料（${row.id}）`, row.id);
+    } else {
+      for (const cost of row.costs) {
+        if (typeof cost.material !== 'string' || !MATERIAL_IDS.includes(cost.material)) {
+          error(issues, 'furniture', `材料「${cost.material}」不在 4 类之内（${row.id}）`, row.id);
+        }
+        if (!(cost.amount > 0)) {
+          error(issues, 'furniture', `材料数量应大于 0（${row.id}）`, row.id);
+        } else if (cost.amount > 12) {
+          warn(issues, 'furniture', `材料成本 ${cost.amount} 超出 1–12（${row.id}）`, row.id);
+        }
+      }
+    }
+    if (typeof row.extraSource !== 'string') {
+      error(issues, 'furniture', `缺少额外获得途径字段（${row.id}）`, row.id);
     }
     if (!isNonEmpty(row.artKey)) error(issues, 'furniture', `资源键为空（${row.id}）`, row.id);
     checkUnlock(row.unlock, 'furniture', row.id, issues);
@@ -209,20 +301,28 @@ function checkFurniture(rows: FurnitureDef[], issues: DataIssue[]): void {
 function checkRecipes(rows: RecipeDef[], issues: DataIssue[]): void {
   checkUnique(rows, 'recipes', issues);
   for (const row of rows) {
-    if (!isNonEmpty(row.name) || !isNonEmpty(row.note)) {
-      error(issues, 'recipes', `名称或说明为空（${row.id}）`, row.id);
+    if (!isNonEmpty(row.name) || !isNonEmpty(row.description) || !isNonEmpty(row.reaction)) {
+      error(issues, 'recipes', `名称、描述或契兽反应为空（${row.id}）`, row.id);
     }
     if (!Array.isArray(row.ingredients) || row.ingredients.length === 0) {
       error(issues, 'recipes', `缺少食材（${row.id}）`, row.id);
+    } else {
+      for (const ingredient of row.ingredients) {
+        if (!isNonEmpty(ingredient.itemId) || !(ingredient.qty > 0)) {
+          error(issues, 'recipes', `食材条目无效（${row.id}）`, row.id);
+        }
+      }
     }
     checkUnlock(row.unlock, 'recipes', row.id, issues);
   }
 }
 
-function checkMementos(rows: { id: string; name: string; kind: string }[], issues: DataIssue[]): void {
+function checkMementos(rows: { id: string; name: string; kind: string; flavor: string }[], issues: DataIssue[]): void {
   checkUnique(rows, 'mementos', issues);
   for (const row of rows) {
-    if (!isNonEmpty(row.name)) error(issues, 'mementos', `名称为空（${row.id}）`, row.id);
+    if (!isNonEmpty(row.name) || !isNonEmpty(row.flavor)) {
+      error(issues, 'mementos', `名称或文案为空（${row.id}）`, row.id);
+    }
     if (row.kind !== 'decor' && row.kind !== 'sticker') {
       error(issues, 'mementos', `类别「${row.kind}」无效（${row.id}）`, row.id);
     }
@@ -232,7 +332,11 @@ function checkMementos(rows: { id: string; name: string; kind: string }[], issue
 function checkJournal(rows: JournalTemplate[], issues: DataIssue[]): void {
   checkUnique(rows, 'journalTemplates', issues);
   for (const row of rows) {
-    if (!isNonEmpty(row.text)) error(issues, 'journalTemplates', `文案为空（${row.id}）`, row.id);
+    if (!isNonEmpty(row.text) || !isNonEmpty(row.trigger)) {
+      error(issues, 'journalTemplates', `文案或触发条件为空（${row.id}）`, row.id);
+    } else if (Array.from(row.text).length > 40) {
+      warn(issues, 'journalTemplates', `文案超过 40 字（${row.id}）`, row.id);
+    }
     if (!JOURNAL_TIMES.includes(row.time)) {
       error(issues, 'journalTemplates', `时段「${row.time}」无效（${row.id}）`, row.id);
     }
@@ -245,8 +349,13 @@ function checkJournal(rows: JournalTemplate[], issues: DataIssue[]): void {
 function checkAchievements(rows: AchievementDef[], issues: DataIssue[]): void {
   checkUnique(rows, 'achievements', issues);
   for (const row of rows) {
-    if (!isNonEmpty(row.name) || !isNonEmpty(row.description) || !isNonEmpty(row.metric)) {
-      error(issues, 'achievements', `名称、描述或指标为空（${row.id}）`, row.id);
+    if (
+      !isNonEmpty(row.name) ||
+      !isNonEmpty(row.description) ||
+      !isNonEmpty(row.condition) ||
+      !isNonEmpty(row.metric)
+    ) {
+      error(issues, 'achievements', `名称、条件、描述或指标为空（${row.id}）`, row.id);
     }
     if (!(row.target > 0)) error(issues, 'achievements', `目标值应大于 0（${row.id}）`, row.id);
     if (!(row.coins >= 0)) error(issues, 'achievements', `绒币奖励不能为负（${row.id}）`, row.id);
@@ -256,7 +365,11 @@ function checkAchievements(rows: AchievementDef[], issues: DataIssue[]): void {
 function checkDialogue(rows: DialogueLine[], issues: DataIssue[]): void {
   checkUnique(rows, 'dialogue', issues);
   for (const row of rows) {
-    if (!isNonEmpty(row.text)) error(issues, 'dialogue', `台词为空（${row.id}）`, row.id);
+    if (!isNonEmpty(row.text) || !isNonEmpty(row.trigger)) {
+      error(issues, 'dialogue', `台词或触发为空（${row.id}）`, row.id);
+    } else if (Array.from(row.text).length > 24) {
+      warn(issues, 'dialogue', `台词超过 24 字（${row.id}）`, row.id);
+    }
     if (!DIALOGUE_GROUPS.includes(row.group)) {
       error(issues, 'dialogue', `分组「${row.group}」无效（${row.id}）`, row.id);
     }
@@ -269,7 +382,12 @@ function checkDailyGoals(rows: DailyGoalDef[], issues: DataIssue[]): void {
     if (!isNonEmpty(row.text) || !isNonEmpty(row.metric)) {
       error(issues, 'dailyGoals', `文案或指标为空（${row.id}）`, row.id);
     }
-    if (!(row.target > 0)) error(issues, 'dailyGoals', `目标值应大于 0（${row.id}）`, row.id);
+    if (row.kind !== 'always' && row.kind !== 'conditional') {
+      error(issues, 'dailyGoals', `类型「${row.kind}」无效（${row.id}）`, row.id);
+    }
+    if (!(row.target > 0)) {
+      error(issues, 'dailyGoals', `目标值应大于 0（${row.id}）`, row.id);
+    }
   }
 }
 
@@ -282,9 +400,22 @@ function checkConsumables(rows: ConsumableDef[], issues: DataIssue[]): void {
     if (row.price < 10 || row.price > 60) {
       warn(issues, 'consumables', `价格 ${row.price} 超出 10–60 绒币（${row.id}）`, row.id);
     }
-    if (!row.grant || !isNonEmpty(row.grant.itemId) || !(row.grant.qty > 0)) {
-      error(issues, 'consumables', `发放内容无效（${row.id}）`, row.id);
+    if (!isNonEmpty(row.name) || !isNonEmpty(row.description) || !isNonEmpty(row.effect)) {
+      error(issues, 'consumables', `名称、描述或效果为空（${row.id}）`, row.id);
     }
+    if (!Array.isArray(row.grants) || row.grants.length === 0) {
+      error(issues, 'consumables', `发放内容为空（${row.id}）`, row.id);
+    } else {
+      for (const grant of row.grants) {
+        if (!isNonEmpty(grant.itemId) || !(grant.qty > 0)) {
+          error(issues, 'consumables', `发放条目无效（${row.id}）`, row.id);
+        }
+      }
+    }
+    if (typeof row.repeatable !== 'boolean' || typeof row.freeWhenUnlocked !== 'boolean') {
+      error(issues, 'consumables', `缺少可重复购买或条件免费标记（${row.id}）`, row.id);
+    }
+    if (!isNonEmpty(row.artKey)) error(issues, 'consumables', `资源键为空（${row.id}）`, row.id);
     checkUnlock(row.unlock, 'consumables', row.id, issues);
   }
 }
@@ -366,6 +497,7 @@ export function validateGameData(data: GameData): DataIssue[] {
   checkVisitors(visitors, issues);
   checkFurniture(furniture, issues);
   checkRecipes(recipes, issues);
+  checkVisitorGifts(visitors, furniture, recipes, issues);
   checkMementos(mementos, issues);
   checkJournal(journal, issues);
   checkAchievements(achievements, issues);

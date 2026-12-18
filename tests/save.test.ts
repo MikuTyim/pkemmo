@@ -79,7 +79,7 @@ test('V1 档迁移到 V3：核心字段保留，AP 与冷却丢弃', () => {
   assert.deepEqual(data.stats, { vigor: 12, wit: 9, bond: 15 });
   assert.equal(data.appearance.seed, 4242);
   assert.equal(data.colorIndex, 3);
-  assert.deepEqual(data.collection, ['d1']);
+  assert.deepEqual(data.collection, ['ME-01']);
   assert.equal('ap' in data, false);
   assert.equal('cooldowns' in data, false);
   assert.equal(data.dailyExp, 77);
@@ -104,7 +104,7 @@ test('V1 迁移补齐 V3 分片：需求、羁绊、绒币、8 槽位、契谱',
   for (const slot of SLOT_IDS) assert.equal(data.wardrobe.slots[slot], null);
   assert.equal(data.wardrobe.palette.primary, 3);
   assert.deepEqual(data.codex.creatures, ['bud']);
-  assert.deepEqual(data.codex.mementos, ['d1']);
+  assert.deepEqual(data.codex.mementos, ['ME-01']);
   assert.equal(data.offline.lastLeftAt, NOW - 3600_000);
   assert.deepEqual(data.journal, []);
   assert.deepEqual(data.visitors.today, []);

@@ -1,13 +1,35 @@
 import type { SlotId, SpeciesId } from '../core/constants.ts';
 import type { Stats, WeatherId } from '../core/save.ts';
 
-export type UnlockKind = 'default' | 'level' | 'bond' | 'codex' | 'visitorFriend' | 'shop' | 'guide';
+export type CodexCategory =
+  | 'creatures'
+  | 'visitors'
+  | 'recipes'
+  | 'furniture'
+  | 'mementos'
+  | 'achievements';
 
+export type UnlockKind =
+  | 'default'
+  | 'level'
+  | 'bond'
+  | 'codex'
+  | 'visitorFriend'
+  | 'shop'
+  | 'guide'
+  | 'craft'
+  | 'condition';
+
+/** 所有解锁条件都带一句人话，直接用于详情页展示 */
 export interface UnlockCondition {
   kind: UnlockKind;
-  /** 等级、羁绊值、图鉴数量或访客 id */
+  /** codex 类条件对应的图鉴页签 */
+  category?: CodexCategory;
+  /** 等级、羁绊值、朋友人数、访客 id 或条件键 */
   value?: number | string;
-  note?: string;
+  /** 图鉴类条件的达成目标 */
+  target?: number;
+  note: string;
 }
 
 export interface SpeciesDef {
@@ -31,6 +53,9 @@ export interface PartDef {
   name: string;
   slot: SlotId;
   price: number;
+  description: string;
+  /** 条件达成后自动拥有，也可在商城原价购买 */
+  freeWhenUnlocked: boolean;
   unlock: UnlockCondition;
   artKey: string;
 }
@@ -39,6 +64,7 @@ export interface PatternDef {
   id: string;
   name: string;
   price: number;
+  description: string;
   unlock: UnlockCondition;
   artKey: string;
 }
@@ -51,29 +77,37 @@ export interface FurnitureDef {
   name: string;
   category: FurnitureCategory;
   tags: string[];
-  cost: { material: MaterialId; amount: number };
+  costs: Array<{ material: MaterialId; amount: number }>;
+  /** 访客/引导/图鉴奖励等额外获得途径 */
+  extraSource: string;
   unlock: UnlockCondition;
   artKey: string;
 }
+
+export type VisitorPeriod = 'morning' | 'day' | 'dusk' | 'night';
 
 export interface VisitorDef {
   id: string;
   name: string;
   tags: string[];
+  periods: VisitorPeriod[];
   intro: string;
   story: string;
-  giftItemId: string;
-  friendPartId: string;
-  /** 到访时段，0–24 点 */
-  from: number;
-  to: number;
+  arrivalLines: string[];
+  friendLine: string;
+  giftLine: string;
+  /** FU-xx 或 RC-xx，朋友阶段直接入库 */
+  friendGiftId: string;
+  firstMeetCoins: number;
+  friendCoins: number;
 }
 
 export interface RecipeDef {
   id: string;
   name: string;
   ingredients: Array<{ itemId: string; qty: number }>;
-  note: string;
+  description: string;
+  reaction: string;
   unlock: UnlockCondition;
 }
 
@@ -81,12 +115,14 @@ export interface MementoDef {
   id: string;
   name: string;
   kind: 'decor' | 'sticker';
+  flavor: string;
 }
 
 export type JournalTime = 'morning' | 'day' | 'night' | 'any';
 
 export interface JournalTemplate {
   id: string;
+  trigger: string;
   text: string;
   tags: string[];
   time: JournalTime;
@@ -96,23 +132,35 @@ export interface JournalTemplate {
 export interface AchievementDef {
   id: string;
   name: string;
+  condition: string;
   description: string;
   metric: string;
   target: number;
   coins: number;
 }
 
-export type DialogueGroup = 'greeting' | 'personality' | 'mood' | 'time' | 'weather' | 'visitor';
+export type DialogueGroup =
+  | 'greeting'
+  | 'personality'
+  | 'mood'
+  | 'time'
+  | 'weather'
+  | 'visitor'
+  | 'interact'
+  | 'activity'
+  | 'wardrobe';
 
 export interface DialogueLine {
   id: string;
   group: DialogueGroup;
+  trigger: string;
   text: string;
 }
 
 export interface DailyGoalDef {
   id: string;
   text: string;
+  kind: 'always' | 'conditional';
   metric: string;
   target: number;
 }
@@ -125,8 +173,14 @@ export interface ConsumableDef {
   name: string;
   category: ConsumableCategory;
   price: number;
-  grant: { itemId: string; qty: number };
+  description: string;
+  effect: string;
+  grants: Array<{ itemId: string; qty: number }>;
+  /** 食物、材料包、贴纸可重复购买；边框为永久 */
+  repeatable: boolean;
+  freeWhenUnlocked: boolean;
   unlock: UnlockCondition;
+  artKey: string;
 }
 
 /** 商城统一目录：只收绒币，不接真实付费 */
@@ -136,8 +190,10 @@ export interface ShopEntry {
   source: 'part' | 'consumable';
   category: ShopCategory;
   name: string;
+  description: string;
   price: number;
   currency: 'coin';
+  freeWhenUnlocked: boolean;
   unlock: UnlockCondition;
 }
 

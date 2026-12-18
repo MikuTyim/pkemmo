@@ -62,9 +62,13 @@ export const RHYTHM_PHASES = [
 /** 进食演出 */
 export const FEED_ANIM_MS = 1500;
 
-/** 绒币：新档与 V1 迁移各补 60；每日目标奖励 30 */
+/** 绒币口径（P-06 §2）：只从游戏内行为产出，不接真实付费 */
 export const COINS_INITIAL = 60;
 export const COINS_GOAL_REWARD = 30;
+export const COINS_JOURNAL_REWARD = 5;
+export const COINS_VISITOR_FIRST = 10;
+export const COINS_VISITOR_FRIEND = 10;
+export const COINS_ACHIEVEMENT = 20;
 /** 最近购买记录条数 */
 export const PURCHASE_LOG_LIMIT = 20;
 /** 最近备份天数 */
@@ -123,6 +127,31 @@ export type SlotId = (typeof SLOT_IDS)[number];
 /** 解锁节点 */
 export const UNLOCK_LEVELS = [2, 3, 4, 5, 7, 10] as const;
 
+/** 12 件纪念（P-03 §7 / P-05 §11） */
+export const MEMENTO_IDS = [
+  'ME-01',
+  'ME-02',
+  'ME-03',
+  'ME-04',
+  'ME-05',
+  'ME-06',
+  'ME-07',
+  'ME-08',
+  'ME-09',
+  'ME-10',
+  'ME-11',
+  'ME-12',
+] as const;
+/** V1 纪念 ID → V3 纪念 ID */
+export const LEGACY_MEMENTO_MAP: Record<string, string> = {
+  d1: 'ME-01',
+  d2: 'ME-02',
+  d3: 'ME-03',
+  d4: 'ME-04',
+  d5: 'ME-05',
+  d6: 'ME-06',
+};
+
 /** 每日目标奖励候选池 */
-export const REWARD_POOL = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'];
+export const REWARD_POOL = [...MEMENTO_IDS];
 export const GOAL_PICK_COUNT = 3;

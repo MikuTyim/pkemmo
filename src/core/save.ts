@@ -1,6 +1,7 @@
 import {
   COINS_INITIAL,
   FULLNESS_MAX,
+  LEGACY_MEMENTO_MAP,
   NEEDS_DEFAULT,
   PURCHASE_LOG_LIMIT,
   SAVE_VERSION,
@@ -523,7 +524,10 @@ function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collecti
     visitors: stringList(raw.visitors),
     recipes: stringList(raw.recipes),
     furniture: stringList(raw.furniture),
-    mementos: stringList(raw.mementos).length > 0 ? stringList(raw.mementos) : collection.slice(),
+    mementos:
+      stringList(raw.mementos).length > 0
+        ? stringList(raw.mementos).map((id) => LEGACY_MEMENTO_MAP[id] ?? id)
+        : collection.slice(),
   };
 }
 
@@ -592,7 +596,7 @@ function normalizeOffline(p: Record<string, unknown>, lastSeenAt: number): Offli
 function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: number | null): SaveData {
   const core = normalizeCore(p);
   if (!core) throw new Error('core');
-  const collection = stringList(p.collection);
+  const collection = stringList(p.collection).map((id) => LEGACY_MEMENTO_MAP[id] ?? id);
   const legacyMood = p.mood;
   const legacyFullness = p.fullness;
   const lastSeenAt = Math.max(0, num(p.lastSeenAt, now));
@@ -603,7 +607,8 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     dailyExp: clamp(num(p.dailyExp, 0), 0, 180),
     feedCount: roundInt(num(p.feedCount, 0), 0, 3),
     goalClaimed: bool(p.goalClaimed),
-    goalPicked: typeof p.goalPicked === 'string' ? p.goalPicked : null,
+    goalPicked:
+      typeof p.goalPicked === 'string' ? (LEGACY_MEMENTO_MAP[p.goalPicked] ?? p.goalPicked) : null,
     collection,
     dayKey: typeof p.dayKey === 'string' && p.dayKey ? p.dayKey : dayKey(now),
     lastSeenAt,

@@ -201,15 +201,34 @@ export const GOAL = {
 };
 
 export const REWARDS: Record<string, { name: string; kind: string }> = {
-  d1: { name: '苔纹挂坠', kind: '装饰件' },
-  d2: { name: '星屑贴纸', kind: '贴纸' },
-  d3: { name: '潮声贝壳', kind: '装饰件' },
-  d4: { name: '棱光碎晶', kind: '贴纸' },
-  d5: { name: '绒羽绒球', kind: '装饰件' },
-  d6: { name: '琥珀纽扣', kind: '贴纸' },
+  'ME-01': { name: '苔纹挂坠', kind: '装饰件' },
+  'ME-02': { name: '星屑贴纸', kind: '贴纸' },
+  'ME-03': { name: '潮声贝壳', kind: '装饰件' },
+  'ME-04': { name: '棱光碎晶', kind: '贴纸' },
+  'ME-05': { name: '绒羽绒球', kind: '装饰件' },
+  'ME-06': { name: '琥珀纽扣', kind: '贴纸' },
+  'ME-07': { name: '铃兰书签', kind: '贴纸' },
+  'ME-08': { name: '月白小灯', kind: '装饰件' },
+  'ME-09': { name: '藤编小篮', kind: '装饰件' },
+  'ME-10': { name: '雾色玻璃珠', kind: '装饰件' },
+  'ME-11': { name: '蜜栗印章', kind: '贴纸' },
+  'ME-12': { name: '旧木门牌', kind: '装饰件' },
 };
 
-export const REWARD_ORDER = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'];
+export const REWARD_ORDER = [
+  'ME-01',
+  'ME-02',
+  'ME-03',
+  'ME-04',
+  'ME-05',
+  'ME-06',
+  'ME-07',
+  'ME-08',
+  'ME-09',
+  'ME-10',
+  'ME-11',
+  'ME-12',
+];
 
 export const SETTINGS = {
   title: '设置',
