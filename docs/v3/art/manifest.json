@@ -1,0 +1,92 @@
+{
+  "pack": "bud-style-validation-v1",
+  "status": "style-validation",
+  "spec": "../A-06-STYLE-GUIDE.md",
+  "frame": {
+    "logical": {
+      "w": 256,
+      "h": 320
+    },
+    "export": {
+      "w": 512,
+      "h": 640
+    },
+    "scale": 2
+  },
+  "anchor": {
+    "x": 128,
+    "y": 300,
+    "note": "foot contact point in logical frame"
+  },
+  "colorSpace": "sRGB",
+  "stages": [
+    {
+      "id": "s1",
+      "name": "幼体",
+      "lv": "1-4",
+      "file": "actor/bud/s1/actor-bud-s1-body@2x.png",
+      "displayHeightPx": 450,
+      "headBodyRatio": 2.27
+    },
+    {
+      "id": "s2",
+      "name": "成长体",
+      "lv": "5-9",
+      "file": "actor/bud/s2/actor-bud-s2-body@2x.png",
+      "displayHeightPx": 516,
+      "headBodyRatio": 2.5
+    },
+    {
+      "id": "s3",
+      "name": "成熟体",
+      "lv": "10",
+      "file": "actor/bud/s3/actor-bud-s3-body@2x.png",
+      "displayHeightPx": 580,
+      "headBodyRatio": 2.74
+    }
+  ],
+  "expressions": {
+    "status": "direction-sheet",
+    "stage": "s2",
+    "sheet": "preview/bud-expression-sheet-v1.png",
+    "portraits": [
+      {
+        "id": "calm",
+        "name": "平静",
+        "file": "actor/bud/s2/face/face-bud-s2-calm-portrait@2x.png"
+      },
+      {
+        "id": "happy",
+        "name": "开心",
+        "file": "actor/bud/s2/face/face-bud-s2-happy-portrait@2x.png"
+      },
+      {
+        "id": "sleepy",
+        "name": "困",
+        "file": "actor/bud/s2/face/face-bud-s2-sleepy-portrait@2x.png"
+      },
+      {
+        "id": "hungry",
+        "name": "饿",
+        "file": "actor/bud/s2/face/face-bud-s2-hungry-portrait@2x.png"
+      }
+    ],
+    "productionNote": "当前为表情方向稿；量产按 A-06 §2.4 拆为眉/眼/嘴面部层，以 s2 头部为准重绘，并回挂 s1-s3。"
+  },
+  "idle": {
+    "stage": "s2",
+    "frames": 24,
+    "fps": 12,
+    "loop": true,
+    "blink": false,
+    "pattern": "fx/idle/fx-idle-bud-s2-%02d@2x.png",
+    "preview": "preview/bud-idle-s2.gif",
+    "note": "呼吸 + 微摆；眨眼待面部层定稿后加入。"
+  },
+  "preview": "preview/bud-stage-preview-v1.png",
+  "notes": [
+    "风格验证稿，不是最终量产资源。",
+    "待机为整帧变换，用于验证节奏；量产建议拆层做呼吸/摆尾/眨眼。",
+    "参考图与生成源不入库；本包只含处理后的透明 PNG。"
+  ]
+}
