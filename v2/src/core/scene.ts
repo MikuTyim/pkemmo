@@ -18,6 +18,12 @@ import type { Camera } from './camera.ts';
 import type { Palette } from './palette.ts';
 import { mulberry32, hash2, shuffle, type Rng } from './rng.ts';
 import { ACTOR_LAYERS, ACTOR_ANCHOR_X, ACTOR_ANCHOR_Y, ACTOR_SCALE } from './actorGeometry.ts';
+import {
+  COSTUME_SLOT_ORDER,
+  actorDrawSequence,
+  type ActorPart,
+  type CollarState,
+} from './costume.ts';
 import { ActorAnimator, type LayerSample } from './rig.ts';
 import { LIMITS, assertSceneLimits } from './limits.ts';
 
@@ -90,6 +96,8 @@ export interface PropData {
   depth: number;
   /** 建筑/景致/基础设施；初始演示场景默认 building */
   kind?: 'building' | 'decor' | 'infra';
+  /** 装饰所属美术包；D1 整组关闭按 A-04b 组处理 */
+  decorGroup?: 'A-04a' | 'A-04b';
   /** 文字层占位与调试用 */
   label?: string;
   /** 装饰微旋（弧度）；建筑默认 0 */
@@ -119,6 +127,8 @@ export interface ActorData {
   scale: number;
   animator: ActorAnimator;
   depth: number;
+  /** A-05 换装变体（v1–v8）；未指定时由 FrameBuilder 按 id 轮换 */
+  costumeVariant?: string;
 }
 
 export interface SceneData {
@@ -256,6 +266,29 @@ const CULL_PAD = 96;
 /** 未解锁地块的压暗 tint：保留地砖纹理，但明显区别于可建区，也不是画布空白 */
 const LOCKED_TINT = 0x9ba295;
 
+/**
+ * 运行时换装状态。enabled=false 时不叠加 R-WEAR，保留 19 层素体路径用于接入前后对比；
+ * 19 层 Rig / 几何契约本身不因换装改变。
+ */
+export interface CostumeRuntimeState {
+  enabled: boolean;
+  /** 图集 layerOrder；启动时从 costume-atlas@2x.json 读入 */
+  layerOrder: readonly string[];
+  /** 图集可用变体（v1–v8） */
+  variants: readonly string[];
+  /** 全局变体覆盖；null = 按角色自身 costumeVariant / id 轮换 */
+  variant: string | null;
+  collarState: CollarState;
+}
+
+const DEFAULT_COSTUME: CostumeRuntimeState = {
+  enabled: false,
+  layerOrder: COSTUME_SLOT_ORDER,
+  variants: [],
+  variant: null,
+  collarState: 'collarClasp',
+};
+
 /** 幽灵预览的绘制项：不参与地图深度归并，统一压在最上层 */
 export interface GhostItem {
   sprite: string;
@@ -290,6 +323,14 @@ export class FrameBuilder {
   private ghost: readonly GhostItem[] = [];
   private readonly headBoxes: Array<{ x0: number; y0: number; x1: number; y1: number; depth: number }> =
     [];
+  private costume: CostumeRuntimeState = {
+    ...DEFAULT_COSTUME,
+    layerOrder: [...COSTUME_SLOT_ORDER],
+    variants: [],
+  };
+  private readonly sequenceCache = new Map<CollarState, ActorPart[]>();
+  private bodyOnlySequence: ActorPart[] | null = null;
+  private decorGroupVisible = true;
 
   constructor(scene: SceneData) {
     this.scene = scene;
@@ -311,6 +352,63 @@ export class FrameBuilder {
   /** 幽灵预览：BuildSession 只在光标/朝向变化时重设，不每帧新建 */
   setGhost(items: readonly GhostItem[]): void {
     this.ghost = items;
+  }
+
+  /** 换装接入：layerOrder / variants 由启动阶段从图集 JSON 读入后注入 */
+  setCostume(next: Partial<CostumeRuntimeState>): void {
+    this.costume = {
+      ...this.costume,
+      ...next,
+      layerOrder: next.layerOrder ? [...next.layerOrder] : this.costume.layerOrder,
+      variants: next.variants ? [...next.variants] : this.costume.variants,
+    };
+    this.sequenceCache.clear();
+  }
+
+  setCostumeVariant(variant: string | null): void {
+    this.costume = { ...this.costume, variant };
+  }
+
+  setCollarState(state: CollarState): void {
+    this.costume = { ...this.costume, collarState: state };
+  }
+
+  get costumeState(): CostumeRuntimeState {
+    return {
+      ...this.costume,
+      layerOrder: [...this.costume.layerOrder],
+      variants: [...this.costume.variants],
+    };
+  }
+
+  /** D1：A-04b 三十件同属一个 DECOR 组，支持一次性关闭 */
+  setDecorGroupVisible(visible: boolean): void {
+    this.decorGroupVisible = visible;
+  }
+
+  get decorVisible(): boolean {
+    return this.decorGroupVisible;
+  }
+
+  private drawSequence(): ActorPart[] {
+    if (!this.costume.enabled) {
+      if (!this.bodyOnlySequence) {
+        this.bodyOnlySequence = ACTOR_LAYERS.map((_, index) => ({ kind: 'body', index }));
+      }
+      return this.bodyOnlySequence;
+    }
+    const cached = this.sequenceCache.get(this.costume.collarState);
+    if (cached) return cached;
+    const seq = actorDrawSequence(this.costume.layerOrder, ACTOR_LAYERS, this.costume.collarState);
+    this.sequenceCache.set(this.costume.collarState, seq);
+    return seq;
+  }
+
+  private variantOf(a: ActorData): string {
+    if (this.costume.variant) return this.costume.variant;
+    if (a.costumeVariant) return a.costumeVariant;
+    const list = this.costume.variants;
+    return list.length > 0 ? list[a.id % list.length] : 'v1';
   }
 
   build(camera: Camera, nowMs: number, palette: Palette, viewport: Viewport): Frame {
@@ -337,6 +435,7 @@ export class FrameBuilder {
 
     for (let i = 0; i < this.scene.props.length; i += 1) {
       const p = this.scene.props[i];
+      if (p.decorGroup === 'A-04b' && !this.decorGroupVisible) continue;
       const c = tileToWorld(p.gx, p.gy);
       const x0 = c.x - p.w / 2;
       const x1 = c.x + p.w / 2;
@@ -544,23 +643,41 @@ export class FrameBuilder {
     shadow.ay = undefined;
 
     const samples = a.animator.sample(nowMs);
-    for (let i = 0; i < ACTOR_LAYERS.length; i += 1) {
-      const spec = ACTOR_LAYERS[i];
-      const smp: LayerSample = samples[i];
+    const seq = this.drawSequence();
+    const variant = this.variantOf(a);
+    for (let step = 0; step < seq.length; step += 1) {
+      const part = seq[step];
+      const item = this.nextItem();
+      item.depth = a.depth + step * 0.002;
+      item.kind = 'actor';
+      item.ax = undefined;
+      item.ay = undefined;
+
+      if (part.kind === 'wear') {
+        // R-WEAR 是独立换装层：只跟随角色根锚点与缩放，不参与 19 层轨道采样
+        item.sprite = `${part.slot}_${variant}`;
+        item.x = c.x;
+        item.y = c.y;
+        item.scaleX = s;
+        item.scaleY = s;
+        item.rotation = 0;
+        item.alpha = 1;
+        item.hasTint = false;
+        item.blend = 'normal';
+        continue;
+      }
+
+      const spec = ACTOR_LAYERS[part.index];
+      const smp: LayerSample = samples[part.index];
       const px = c.x + (spec.pivotX - ACTOR_ANCHOR_X) * s;
       const py = c.y + (spec.pivotY - ACTOR_ANCHOR_Y) * s;
 
-      const item = this.nextItem();
       item.sprite = spec.sprite;
       item.x = px + smp.dx * s;
       item.y = py + smp.dy * s;
       item.scaleX = smp.sx * s;
       item.scaleY = smp.sy * s;
       item.rotation = smp.rot;
-      item.depth = a.depth + i * 0.002;
-      item.kind = 'actor';
-      item.ax = undefined;
-      item.ay = undefined;
       if (spec.role === 'rim') {
         item.alpha = smp.alpha * palette.rimAlpha;
         item.tint = palette.rimLight;
