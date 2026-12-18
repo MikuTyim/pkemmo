@@ -1,11 +1,11 @@
 {
-  "capturedAt": "2026-12-17T17:27:28.144Z",
+  "capturedAt": "2026-12-17T17:49:46.146Z",
   "conditions": {
     "viewport": "390×844 @DPR2",
     "renderer": "WebGL2 · SwiftShader 软件光栅",
     "url": "http://127.0.0.1:5180/v2/?dpr=2",
     "note": "headless Chrome + SwiftShader 软件 WebGL；截图 780×1688 像素",
-    "framePacing": "headless 下 rAF 约 3fps，150ms 交叉淡入时序由 tests/discernibility.test.ts 断言；浏览器采样只验证目标切换与最终态"
+    "fadeEvidence": "window.__v2.replayFade([0,75,150,300]) 注入 dt 驱动 tick；现场 liveFade 仅记录 __fadeDebug 计数"
   },
   "zooms": {
     "0.55": {
@@ -245,9 +245,9 @@
         ]
       },
       "diag": {
-        "fps": 24.43791452944844,
-        "buildMs": 2.9393899249003135,
-        "drawMs": 7.60028974549916,
+        "fps": 16.932419188460305,
+        "buildMs": 1.066792325553151,
+        "drawMs": 12.591807623942483,
         "drawCalls": 8,
         "items": 2850,
         "renderer": "pixi",
@@ -485,9 +485,9 @@
         ]
       },
       "diag": {
-        "fps": 17.20476817155288,
-        "buildMs": 1.315529325346678,
-        "drawMs": 3.402133233752384,
+        "fps": 16.706166082891887,
+        "buildMs": 1.149980252053839,
+        "drawMs": 5.9199300717196,
         "drawCalls": 8,
         "items": 2372,
         "renderer": "pixi",
@@ -731,9 +731,9 @@
         ]
       },
       "diag": {
-        "fps": 19.783029047695173,
-        "buildMs": 0.6252764377203529,
-        "drawMs": 1.81555192618297,
+        "fps": 17.72430974134702,
+        "buildMs": 1.3331324646265004,
+        "drawMs": 3.0503598103161185,
         "drawCalls": 8,
         "items": 3274,
         "renderer": "pixi",
@@ -984,9 +984,9 @@
       "propsInView": 59
     },
     "diag": {
-      "fps": 19.783029047695173,
-      "buildMs": 0.5827487939436611,
-      "drawMs": 1.8439967335739862,
+      "fps": 17.72430974134702,
+      "buildMs": 1.2198192181824767,
+      "drawMs": 2.8853238292751935,
       "drawCalls": 8,
       "items": 2372,
       "renderer": "pixi",
@@ -1139,41 +1139,100 @@
       }
     }
   ],
-  "crossfade": [
+  "fadeReplay": [
     {
       "atMs": 0,
-      "mix": {
-        "value": 0,
-        "normal": 1,
-        "overview": 0,
-        "target": "overview"
+      "mix": 0,
+      "normal": 1,
+      "overview": 0,
+      "elapsedMs": 0,
+      "target": "overview",
+      "updates": 2
+    },
+    {
+      "atMs": 75,
+      "mix": 0.5,
+      "normal": 0.5,
+      "overview": 0.5,
+      "elapsedMs": 75,
+      "target": "overview",
+      "updates": 3
+    },
+    {
+      "atMs": 150,
+      "mix": 1,
+      "normal": 0,
+      "overview": 1,
+      "elapsedMs": 150,
+      "target": "overview",
+      "updates": 4
+    },
+    {
+      "atMs": 300,
+      "mix": 1,
+      "normal": 0,
+      "overview": 1,
+      "elapsedMs": 300,
+      "target": "overview",
+      "updates": 5
+    }
+  ],
+  "liveFade": [
+    {
+      "atMs": 0,
+      "debug": {
+        "threshold": 0.55,
+        "durationMs": 150,
+        "target": "overview",
+        "from": 0,
+        "mix": 0,
+        "elapsedMs": 0,
+        "lastDtMs": 0,
+        "updates": 30,
+        "rafFrames": 24,
+        "lastRafTs": 72685.2,
+        "lastFadeDtMs": 1237.2999999998137,
+        "clockNow": 72712.1000000001,
+        "normalOpacity": 1,
+        "overviewOpacity": 0
       }
     },
     {
-      "atMs": 401,
-      "mix": {
-        "value": 0,
-        "normal": 1,
-        "overview": 0,
-        "target": "overview"
+      "atMs": 151,
+      "debug": {
+        "threshold": 0.55,
+        "durationMs": 150,
+        "target": "overview",
+        "from": 0,
+        "mix": 0,
+        "elapsedMs": 0,
+        "lastDtMs": 0,
+        "updates": 30,
+        "rafFrames": 24,
+        "lastRafTs": 72685.2,
+        "lastFadeDtMs": 1237.2999999998137,
+        "clockNow": 72863.20000000019,
+        "normalOpacity": 1,
+        "overviewOpacity": 0
       }
     },
     {
-      "atMs": 800,
-      "mix": {
-        "value": 0,
-        "normal": 1,
-        "overview": 0,
-        "target": "overview"
-      }
-    },
-    {
-      "atMs": 1201,
-      "mix": {
-        "value": 0,
-        "normal": 1,
-        "overview": 0,
-        "target": "overview"
+      "atMs": 1202,
+      "debug": {
+        "threshold": 0.55,
+        "durationMs": 150,
+        "target": "overview",
+        "from": 0,
+        "mix": 1,
+        "elapsedMs": 897.3999999999069,
+        "lastDtMs": 897.3999999999069,
+        "updates": 31,
+        "rafFrames": 25,
+        "lastRafTs": 73585.2,
+        "lastFadeDtMs": 897.3999999999069,
+        "clockNow": 73914.70000000019,
+        "normalOpacity": 0,
+        "overviewOpacity": 1
       }
     }
   ],
@@ -1209,16 +1268,365 @@
     {
       "atMs": 804,
       "state": {
-        "zoom": 0.8,
-        "readOnly": false,
-        "animating": false,
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
         "mix": {
           "value": 1,
           "normal": 0,
           "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 1205,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 1607,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 2009,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 2410,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 2812,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 3214,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 3615,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 4016,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 4418,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 4820,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 5221,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 5623,
+      "state": {
+        "zoom": 0.4,
+        "readOnly": true,
+        "animating": true,
+        "mix": {
+          "value": 1,
+          "normal": 0,
+          "overview": 1,
+          "target": "overview"
+        }
+      }
+    },
+    {
+      "atMs": 6026,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0.9963428900743281,
+          "normal": 0.0036571099256719197,
+          "overview": 0.9963428900743281,
+          "target": "operable"
+        }
+      }
+    },
+    {
+      "atMs": 6427,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0.9963428900743281,
+          "normal": 0.0036571099256719197,
+          "overview": 0.9963428900743281,
+          "target": "operable"
+        }
+      }
+    },
+    {
+      "atMs": 6829,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0.9963428900743281,
+          "normal": 0.0036571099256719197,
+          "overview": 0.9963428900743281,
+          "target": "operable"
+        }
+      }
+    },
+    {
+      "atMs": 7231,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0.9963428900743281,
+          "normal": 0.0036571099256719197,
+          "overview": 0.9963428900743281,
+          "target": "operable"
+        }
+      }
+    },
+    {
+      "atMs": 7632,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0.9963428900743281,
+          "normal": 0.0036571099256719197,
+          "overview": 0.9963428900743281,
+          "target": "operable"
+        }
+      }
+    },
+    {
+      "atMs": 8034,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0.9963428900743281,
+          "normal": 0.0036571099256719197,
+          "overview": 0.9963428900743281,
+          "target": "operable"
+        }
+      }
+    },
+    {
+      "atMs": 8436,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0.9963428900743281,
+          "normal": 0.0036571099256719197,
+          "overview": 0.9963428900743281,
+          "target": "operable"
+        }
+      }
+    },
+    {
+      "atMs": 8838,
+      "state": {
+        "zoom": 0.8,
+        "readOnly": false,
+        "animating": false,
+        "mix": {
+          "value": 0,
+          "normal": 1,
+          "overview": 0,
           "target": "operable"
         }
       }
     }
-  ]
+  ],
+  "d2Night": {
+    "camera": {
+      "x": 0,
+      "y": 472,
+      "zoom": 0.4,
+      "readOnly": true,
+      "canPlace": false,
+      "animating": false,
+      "bounds": {
+        "x0": -960,
+        "y0": -8,
+        "x1": 960,
+        "y1": 952
+      },
+      "viewRect": {
+        "x0": -487.5,
+        "y0": -583,
+        "x1": 487.5,
+        "y1": 1527
+      },
+      "coverage": {
+        "horizontal": "inside",
+        "vertical": "centered",
+        "ok": true
+      },
+      "home": {
+        "x": 0,
+        "y": 472,
+        "zoom": 0.8
+      }
+    },
+    "time": {
+      "from": "night",
+      "to": "night",
+      "mix": 1
+    },
+    "fade": {
+      "threshold": 0.55,
+      "durationMs": 150,
+      "target": "overview",
+      "from": 0,
+      "mix": 1,
+      "elapsedMs": 12611.200000000186,
+      "lastDtMs": 983.3999999999069,
+      "updates": 43,
+      "rafFrames": 35,
+      "lastRafTs": 97784.2,
+      "lastFadeDtMs": 983.3999999999069,
+      "clockNow": 98081.20000000019,
+      "normalOpacity": 0,
+      "overviewOpacity": 1
+    },
+    "mix": {
+      "value": 1,
+      "normal": 0,
+      "overview": 1,
+      "target": "overview"
+    },
+    "diag": {
+      "fps": 7.983506594633529,
+      "buildMs": 0.4585841251469149,
+      "drawMs": 1.5998072604841143,
+      "drawCalls": 9,
+      "items": 3274,
+      "renderer": "pixi",
+      "info": "WebGL2 · SwiftShader 软件光栅"
+    }
+  },
+  "nightShot": "docs/shots/iso-z040-night.png"
 }

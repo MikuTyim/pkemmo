@@ -175,20 +175,19 @@ async function main() {
     // 边界自测：4 档 z × 4 方向推极限
     const boundaryProbe = await evaluateJson(send, 'window.__v2.boundaryProbe()');
 
-    // 交叉淡入：headless SwiftShader 下 rAF 仅约 3fps，无法按 150ms 采样；
-    // 这里只验证「目标先切换、透明度随后到 1」没有硬切，精确时序由 node:test 覆盖。
+    // 150ms 证据：显式注入 dt 序列驱动 tick，不依赖 rAF 帧率
+    const fadeReplay = await evaluateJson(send, 'window.__v2.replayFade([0, 75, 150, 300])');
+
+    // 现场实例诊断：只记录 __fadeDebug（mix/elapsed/updates/rafFrames），不作为 150ms 计时证据
     await evaluate(send, 'window.__v2.setZoom(0.8); true');
-    await sleep(500);
-    const crossfade = [];
+    await sleep(400);
+    const liveFade = [];
     await evaluate(send, 'window.__v2.setZoom(0.4); true');
     const t0 = Date.now();
-    for (const at of [0, 400, 800, 1200]) {
+    for (const at of [0, 150, 1200]) {
       const wait = at - (Date.now() - t0);
       if (wait > 0) await sleep(wait);
-      crossfade.push({
-        atMs: Date.now() - t0,
-        mix: await evaluateJson(send, 'window.__v2.overviewMix()'),
-      });
+      liveFade.push({ atMs: Date.now() - t0, debug: await evaluateJson(send, 'window.__fadeDebug') });
     }
 
     // 建造入口：总览态触发，确认最终平滑回到 0.80 并解除只读
@@ -203,9 +202,20 @@ async function main() {
         `({ zoom: window.__v2.cameraState().zoom, readOnly: window.__v2.cameraState().readOnly, animating: window.__v2.cameraState().animating, mix: window.__v2.overviewMix() })`,
       );
       buildEntry.push({ atMs: Date.now() - b0, state });
-      if (state.zoom >= 0.799 && !state.animating) break;
+      if (state.zoom >= 0.799 && !state.animating && state.mix.value <= 0.001) break;
       await sleep(400);
     }
+
+    // D2 验收图：最远视野 z_min(0.40) + 夜间，验证背景是美术层而非兜底
+    await evaluate(send, "window.__v2.setTimeOfDay('night'); true");
+    await sleep(2600);
+    await evaluate(send, 'window.__v2.setZoom(0.4); true');
+    await sleep(1200);
+    await capture(send, path.join(outDir, 'iso-z040-night.png'));
+    const d2Night = await evaluateJson(
+      send,
+      `({ camera: window.__v2.cameraState(), time: window.__v2.timeState(), fade: window.__fadeDebug, mix: window.__v2.overviewMix(), diag: window.__v2.diagnostics() })`,
+    );
 
     const payload = {
       capturedAt: new Date().toISOString(),
@@ -214,13 +224,16 @@ async function main() {
         renderer: at080.diag.info,
         url,
         note: 'headless Chrome + SwiftShader 软件 WebGL；截图 780×1688 像素',
-        framePacing: 'headless 下 rAF 约 3fps，150ms 交叉淡入时序由 tests/discernibility.test.ts 断言；浏览器采样只验证目标切换与最终态',
+        fadeEvidence: 'window.__v2.replayFade([0,75,150,300]) 注入 dt 驱动 tick；现场 liveFade 仅记录 __fadeDebug 计数',
       },
       zooms,
       at080,
       boundaryProbe,
-      crossfade,
+      fadeReplay,
+      liveFade,
       buildEntry,
+      d2Night,
+      nightShot: 'docs/shots/iso-z040-night.png',
     };
     await writeFile(path.join(outDir, 'measurements.json'), JSON.stringify(payload, null, 2), 'utf8');
     process.stdout.write('✓ 实测数据 → docs/shots/measurements.json\n');

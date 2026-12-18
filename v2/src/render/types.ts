@@ -25,6 +25,10 @@ export interface SkySet {
   dawn: HTMLCanvasElement;
   day: HTMLCanvasElement;
   night: HTMLCanvasElement;
+  /** 地图外沿软雾环（白色 alpha，渲染时按昼夜 tint） */
+  edgeFog: HTMLCanvasElement;
+  /** 地图下方软汀线/水面光晕（白色 alpha，渲染时按昼夜 tint） */
+  shore: HTMLCanvasElement;
   white: HTMLCanvasElement;
 }
 

@@ -196,6 +196,22 @@ export class Hud {
     `;
   }
 
+  /** manifest 资产校验失败：启动即失败，并把缺失 key 原样展示出来 */
+  showFatal(title: string, reason: string): void {
+    this.root.innerHTML = `
+      <div class="unsupported">
+        <div class="unsupported-card">
+          <div class="unsupported-title">${title}</div>
+          <div class="unsupported-body">
+            manifest 引用的资产必须存在，或在条目里显式标 <code>lazy: true</code>。<br />
+            请补齐资产，或把未预出的变体标为懒加载后重试。
+          </div>
+          <div class="unsupported-reason">${reason}</div>
+        </div>
+      </div>
+    `;
+  }
+
   private renderTable(): void {
     if (this.results.length === 0) {
       this.el.table.innerHTML = '<div class="empty">尚无数据：点「运行 60s 基准」（D7 前后各跑一次，两次达标才允许上调规模）</div>';

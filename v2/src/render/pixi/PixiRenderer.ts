@@ -3,6 +3,8 @@
 
 import { Application, CanvasSource, Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import { LOGICAL_H, LOGICAL_W } from '../../core/types.ts';
+import { fullMapWorldBounds } from '../../core/iso.ts';
+import { lerpColor } from '../../core/palette.ts';
 import type { DrawItem, Frame } from '../../core/types.ts';
 import type { Renderer, RenderView, SkySet, SpriteAtlas } from '../types.ts';
 import { installGLCounter, readGLCounter, resetGLCounter } from '../../bench/drawcalls.ts';
@@ -21,12 +23,19 @@ export class PixiRenderer implements Renderer {
 
   private worldRoot: Container | null = null;
   private worldContent: Container | null = null;
+  private shoreLayer: Container | null = null;
+  private shore: Sprite | null = null;
+  private shoreTexture: Texture | null = null;
+  private fogLayer: Container | null = null;
+  private edgeFog: Sprite | null = null;
+  private edgeFogTexture: Texture | null = null;
   private skySprites: [Sprite, Sprite] | null = null;
   private ambient: Sprite | null = null;
   private glow: Sprite | null = null;
 
   private pool: Sprite[] = [];
   private poolTextures: Array<Texture | null> = [];
+  private poolAnchors: Array<[number, number] | null> = [];
   private textures = new Map<string, Texture>();
   private skyTextures: { dawn: Texture; day: Texture; night: Texture } | null = null;
   private whiteTexture: Texture | null = null;
@@ -97,10 +106,44 @@ export class PixiRenderer implements Renderer {
 
     const worldRoot = new Container();
     worldRoot.position.set(LOGICAL_W / 2, LOGICAL_H / 2);
+
+    // 地图下方软汀线：先于地块绘制，让地图坐在浅滩上而不是浮空
+    const bounds = fullMapWorldBounds();
+    const shoreLayer = new Container();
+    const shoreTexture = skySource(sky.shore, 'shore');
+    const shore = new Sprite(shoreTexture);
+    shore.anchor.set(0.5);
+    shore.position.set((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2);
+    shore.width = (bounds.x1 - bounds.x0) * 1.18;
+    shore.height = (bounds.y1 - bounds.y0) * 1.18;
+    shore.alpha = 0.4;
+    shoreLayer.addChild(shore);
+    worldRoot.addChild(shoreLayer);
+
     const worldContent = new Container();
     worldRoot.addChild(worldContent);
+
+    // 地图外沿软雾：世界坐标、跟随相机，盖在地图之上、UI 之下。
+    // 拉伸 1.08 倍让雾环越过地砖边界，遮住半截瓦片与背景的硬切。
+    const fogLayer = new Container();
+    const edgeFogTexture = skySource(sky.edgeFog, 'edge-fog');
+    const edgeFog = new Sprite(edgeFogTexture);
+    edgeFog.anchor.set(0.5);
+    edgeFog.position.set((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2);
+    edgeFog.width = (bounds.x1 - bounds.x0) * 1.08;
+    edgeFog.height = (bounds.y1 - bounds.y0) * 1.08;
+    edgeFog.alpha = 0.3;
+    fogLayer.addChild(edgeFog);
+    worldRoot.addChild(fogLayer);
+
     this.worldRoot = worldRoot;
     this.worldContent = worldContent;
+    this.shoreLayer = shoreLayer;
+    this.shore = shore;
+    this.shoreTexture = shoreTexture;
+    this.fogLayer = fogLayer;
+    this.edgeFog = edgeFog;
+    this.edgeFogTexture = edgeFogTexture;
 
     const ambient = new Sprite(this.whiteTexture);
     ambient.width = LOGICAL_W;
@@ -157,6 +200,17 @@ export class PixiRenderer implements Renderer {
 
     worldRoot.scale.set(view.camera.zoom);
     worldContent.position.set(-view.camera.x, -view.camera.y);
+    if (this.fogLayer) this.fogLayer.position.set(-view.camera.x, -view.camera.y);
+    if (this.shoreLayer) this.shoreLayer.position.set(-view.camera.x, -view.camera.y);
+    if (this.shore) {
+      this.shore.tint = lerpColor(view.palette.skyBottom, view.palette.glowColor, 0.3);
+      this.shore.alpha = 0.36 + view.palette.ambientAlpha * 0.12;
+    }
+    if (this.edgeFog) {
+      const mist = lerpColor(view.palette.skyBottom, view.palette.glowColor, 0.4);
+      this.edgeFog.tint = mist;
+      this.edgeFog.alpha = 0.24 + view.palette.ambientAlpha * 0.14;
+    }
 
     this.ensurePool(frame.count);
     const pool = this.pool;
@@ -170,9 +224,17 @@ export class PixiRenderer implements Renderer {
       }
       if (this.poolTextures[i] !== tex) {
         sprite.texture = tex;
-        const f = this.atlas!.frames.get(item.sprite)!;
-        sprite.anchor.set(f.ax / f.w, f.ay / f.h);
         this.poolTextures[i] = tex;
+        this.poolAnchors[i] = null;
+      }
+      // 建筑四态 pivot 不同：优先用绘制项给定的锚点，其次用图集帧默认值
+      const f = this.atlas!.frames.get(item.sprite)!;
+      const ax = item.ax ?? f.ax;
+      const ay = item.ay ?? f.ay;
+      const cached = this.poolAnchors[i];
+      if (!cached || cached[0] !== ax || cached[1] !== ay) {
+        sprite.anchor.set(ax / f.w, ay / f.h);
+        this.poolAnchors[i] = [ax, ay];
       }
       sprite.visible = true;
       sprite.position.set(item.x, item.y);
@@ -210,6 +272,7 @@ export class PixiRenderer implements Renderer {
       content.addChild(s);
       this.pool.push(s);
       this.poolTextures.push(null);
+      this.poolAnchors.push(null);
     }
   }
 
@@ -227,8 +290,21 @@ export class PixiRenderer implements Renderer {
       this.whiteTexture.destroy(true);
       this.whiteTexture = null;
     }
+    if (this.edgeFogTexture) {
+      this.edgeFogTexture.destroy(true);
+      this.edgeFogTexture = null;
+    }
+    if (this.shoreTexture) {
+      this.shoreTexture.destroy(true);
+      this.shoreTexture = null;
+    }
+    this.shoreLayer = null;
+    this.shore = null;
+    this.fogLayer = null;
+    this.edgeFog = null;
     this.pool = [];
     this.poolTextures = [];
+    this.poolAnchors = [];
     this.skySprites = null;
     this.ambient = null;
     this.glow = null;

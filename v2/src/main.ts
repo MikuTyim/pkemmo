@@ -3,12 +3,23 @@ import { Camera, DEFAULT_ZOOM, OVERVIEW_THRESHOLD, OVERVIEW_ZOOM } from './core/
 import {
   BUILDING_VARIANTS,
   FrameBuilder,
-  createScene,
+  type GhostItem,
+  type PropData,
   type SceneData,
 } from './core/scene.ts';
+import { createBuildScene, moveActorFree } from './core/buildScene.ts';
+import {
+  BuildSession,
+  type BuildSnapshot,
+  type Placement,
+  type UndoResult,
+} from './core/buildState.ts';
+import type { AssetPack } from './core/buildManifest.ts';
+import { loadBuildManifestAssets, missingAssetKeys } from './core/buildManifest.ts';
+import { worldToTile } from './core/iso.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
 import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
-import { LayerFade } from './core/layers.ts';
+import { LayerFade, type LayerFadeDebug } from './core/layers.ts';
 import {
   countDiscernibleInView,
   evaluateDiscern,
@@ -19,6 +30,7 @@ import {
 import type { CameraCoverage } from './core/camera.ts';
 import { PointerInput } from './input/pointer.ts';
 import { buildSkySet, buildSprites } from './render/sprites.ts';
+import { loadBuildArtSprites } from './render/buildArt.ts';
 import { packAtlas } from './render/atlas.ts';
 import { createRenderer, detectWebGL } from './render/factory.ts';
 import type { Renderer, RenderView, SkySet, SpriteAtlas } from './render/types.ts';
@@ -31,21 +43,25 @@ import {
 import { resultsToCsv } from './bench/format.ts';
 import { Hud, type LiveStats } from './ui/hud.ts';
 import { SceneUi } from './ui/sceneUi.ts';
+import { BuildPanel } from './ui/buildPanel.ts';
 import type { TextBlock } from './ui/textLayer.ts';
 
 /** 模块求值即视为「导航开始」之后的第一刻，用于统计首屏可交互时间 */
 const bootStart = performance.now();
 
 const TOD_TRANSITION_MS = 450;
+const BUILD_SAVE_KEY = 'pkemmo-c03-build-v1';
 
 class BenchApp implements BenchHost {
   readonly camera = new Camera();
   private readonly host: HTMLElement;
   private readonly hud: Hud;
   private readonly sceneUi: SceneUi;
+  private readonly buildPanel: BuildPanel;
   private readonly layers = new LayerFade(OVERVIEW_THRESHOLD);
   private readonly scene: SceneData;
   private readonly builder: FrameBuilder;
+  private readonly build: BuildSession;
   private atlas: SpriteAtlas | null = null;
   private sky: SkySet | null = null;
   private skyCanvases: Record<TimeOfDay, HTMLCanvasElement> | null = null;
@@ -68,10 +84,17 @@ class BenchApp implements BenchHost {
   private drawMsEma = 0;
   private lastLiveAt = 0;
   private lastLabelAt = 0;
+  private lastFadeAt = 0;
+  private lastFadeDt = 0;
+  private rafFrames = 0;
+  private lastRafTs = 0;
   private lastOverview = false;
   private lastBuildMode = false;
   private pendingBuild = false;
   private buildMode = false;
+  /** 当前选中的契兽/居民；非 null 时点/拖地面为自由站位，不吸附格 */
+  private actorPick: number | null = null;
+  private lastActorSaveAt = 0;
   private lastSample: BenchSample = {
     drawCalls: 0,
     items: 0,
@@ -84,13 +107,34 @@ class BenchApp implements BenchHost {
   constructor(host: HTMLElement, hud: Hud, hudRoot: HTMLElement) {
     this.host = host;
     this.hud = hud;
-    this.scene = createScene(20261218);
+    const bs = createBuildScene(20261218);
+    this.scene = bs.scene;
+    this.build = new BuildSession({
+      initialProps: bs.scene.props,
+      water: bs.water,
+      road: bs.road,
+    });
     this.builder = new FrameBuilder(this.scene);
     this.sceneUi = new SceneUi(hudRoot, {
       onBuildEntry: () => this.requestBuild(),
       onOverview: () => this.enterOverview(),
     });
     this.sceneUi.setVisible(false);
+    this.buildPanel = new BuildPanel(hudRoot, {
+      onSelectBuilding: (id) => this.selectBuild(id, 'building'),
+      onSelectDecor: (id) => this.selectBuild(id, 'decor'),
+      onSelectActor: (id) => this.selectActor(id),
+      onRotate: () => this.rotateBuild(),
+      onMirror: () => this.mirrorBuild(),
+      onMicroRotate: () => this.microRotateBuild(),
+      onConfirm: (force) => this.confirmBuild(force),
+      onUndo: () => this.undoBuild(),
+      onCancel: () => this.cancelBuild(),
+      onClose: () => this.closeBuild(),
+      onTogglePack: () => this.toggleAssetPack(),
+      onStress: () => this.stressFill(60),
+    });
+    this.buildPanel.close();
   }
 
   get rendererInfo(): string {
@@ -130,6 +174,19 @@ class BenchApp implements BenchHost {
     }
 
     const sprites = buildSprites();
+    try {
+      // A-02/A-04a 真图：解码后与程序化精灵打进同一张图集（单纹理，draw call 不回退）
+      sprites.push(...(await loadBuildArtSprites()));
+      // manifest 加载器的资产校验：匾额/建筑引用的 key 必须在启动资产里，否则启动即失败
+      loadBuildManifestAssets(sprites.map((s) => s.name));
+    } catch (err) {
+      document.title = 'MANIFEST_ASSET_MISSING';
+      this.hud.showFatal(
+        '资源清单校验失败',
+        err instanceof Error ? err.message : String(err),
+      );
+      return false;
+    }
     this.atlas = packAtlas(sprites, 1024);
     this.sky = buildSkySet();
     this.skyCanvases = { dawn: this.sky.dawn, day: this.sky.day, night: this.sky.night };
@@ -149,8 +206,11 @@ class BenchApp implements BenchHost {
     this.sceneUi.setOverview(false);
     this.sceneUi.setMix(1, 0);
     this.sceneUi.setCameraInfo(this.camera.zoom, false);
-    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中');
+    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
 
+    this.loadBuild();
+    this.build.tick(Date.now());
+    this.syncBuildScene();
     this.bindInput();
     this.renderOnce(performance.now());
     this.updateLabels();
@@ -182,8 +242,11 @@ class BenchApp implements BenchHost {
   resetCamera(): void {
     this.buildMode = false;
     this.sceneUi.setBuildMode(false);
+    this.buildPanel.close();
+    this.build.clearSelection();
+    this.builder.setGhost([]);
     this.camera.reset(performance.now());
-    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中');
+    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
   }
 
   /** 基准用：立即切到目标态并强制出一帧，返回耗时（含一帧渲染） */
@@ -247,28 +310,56 @@ class BenchApp implements BenchHost {
     this.pointer?.dispose();
     this.host.style.touchAction = 'none';
     this.pointer = new PointerInput(this.host, {
-      onPan: (dx, dy) => this.camera.panScreen(dx, dy),
+      // 建造模式且已选中建筑/景致/角色时，单指拖动移动对象；双指仍走缩放
+      onPan: (dx, dy) => {
+        const holding = this.buildMode && (this.actorPick !== null || this.build.ghostState);
+        if (!holding) this.camera.panScreen(dx, dy);
+      },
       onPinch: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
       onWheel: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
       onDoubleTap: () => this.resetCamera(),
+      onTap: (x, y) => {
+        if (!this.buildMode) return;
+        if (this.actorPick !== null) this.updateActorFromScreen(x, y);
+        else this.updateGhostFromScreen(x, y);
+      },
+      onDrag: (x, y) => {
+        if (!this.buildMode) return;
+        if (this.actorPick !== null) this.updateActorFromScreen(x, y);
+        else if (this.build.ghostState) this.updateGhostFromScreen(x, y);
+      },
     });
   }
 
   private startLoop(): void {
     this.lastFrameAt = performance.now();
+    this.lastFadeAt = performance.now();
     const tick = (now: number): void => {
       requestAnimationFrame(tick);
+      this.rafFrames += 1;
+      this.lastRafTs = now;
       if (this.paused) return;
-      const moving = this.camera.advance(now);
+      // 相机与交叉淡入统一使用 performance.now 的真实 elapsed，避免 rAF 时间戳回退；
+      // 渲染动画仍使用 rAF 的 now，保证帧内采样一致。
+      const clock = performance.now();
+      const dt = Math.max(0, clock - this.lastFadeAt);
+      this.lastFadeAt = clock;
+      this.lastFadeDt = dt;
+      const moving = this.camera.advance(clock);
       if (!moving && this.pendingBuild) {
         this.pendingBuild = false;
         this.openBuild();
       }
-      this.advanceTime(now);
+      this.advanceTime(clock);
+      // 施工计时按绝对 endsAt，与帧率无关；完工后同步场景与存档
+      if (this.build.tick(Date.now())) {
+        this.saveBuild();
+        this.syncBuildScene();
+      }
       const t0 = performance.now();
       this.renderOnce(now);
       this.lastRenderMs = performance.now() - t0;
-      this.updateSceneUi(now);
+      this.updateSceneUi(clock, dt);
       this.updateLiveStats(now);
     };
     requestAnimationFrame(tick);
@@ -283,9 +374,9 @@ class BenchApp implements BenchHost {
     }
   }
 
-  /** 每帧驱动总览交叉淡入；200ms 更新一次相机读数与建筑名占位墨块 */
-  private updateSceneUi(now: number): void {
-    this.layers.update(this.camera.zoom, now);
+  /** 每帧注入真实 dt 推进总览交叉淡入；200ms 更新一次相机读数与建筑名占位墨块 */
+  private updateSceneUi(now: number, dtMs: number): void {
+    this.layers.tick(this.camera.zoom, dtMs);
     this.sceneUi.setMix(this.layers.normalOpacity, this.layers.overviewOpacity);
 
     const overview = this.layers.overviewTarget;
@@ -306,15 +397,20 @@ class BenchApp implements BenchHost {
     } else if (this.pendingBuild) {
       this.sceneUi.showHint('返回操作视角…');
     } else if (this.buildMode) {
-      this.sceneUi.showHint('建造模式（占位）：建造入口已开启 · 本轮不实现完整玩法');
+      this.sceneUi.showHint(
+        this.actorPick !== null
+          ? '角色自由站位：点/拖地面，不吸附格'
+          : '建造模式：点/拖地面移动幽灵 · 旋转/镜像后放置',
+      );
     } else {
-      this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中');
+      this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
     }
 
     if (now - this.lastLabelAt < 200) return;
     this.lastLabelAt = now;
     this.sceneUi.setCameraInfo(this.camera.zoom, this.camera.isOverview);
     this.updateLabels();
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
   }
 
   /** 建筑名占位墨块：取离屏幕中心最近的三栋，真实文字层接入后替换 setLabels 实现 */
@@ -332,7 +428,7 @@ class BenchApp implements BenchHost {
         d: dx * dx + dy * dy,
         block: {
           id: `bld-${p.id}`,
-          text: BUILDING_VARIANTS[p.variant].label,
+          text: p.label ?? BUILDING_VARIANTS[p.variant].label,
           x: s.x,
           y: labelY,
           alpha: 0.72,
@@ -346,6 +442,11 @@ class BenchApp implements BenchHost {
   enterOverview(): void {
     this.buildMode = false;
     this.sceneUi.setBuildMode(false);
+    this.buildPanel.close();
+    this.build.clearSelection();
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
+    this.builder.setGhost([]);
     this.camera.moveZoomTo(OVERVIEW_ZOOM, performance.now(), 360);
     this.sceneUi.showHint('总览态：只读，建造 / 摆放已禁用');
   }
@@ -366,20 +467,279 @@ class BenchApp implements BenchHost {
     this.buildMode = true;
     this.lastBuildMode = true;
     this.sceneUi.setBuildMode(true);
-    this.sceneUi.showHint('建造模式（占位）：建造入口已开启 · 本轮不实现完整玩法');
+    this.buildPanel.open();
+    this.buildPanel.refresh(this.build.snapshot());
+    this.sceneUi.showHint('建造模式：点/拖地面移动幽灵 · 旋转/镜像后放置');
+  }
+
+  /** 建造数据变化后同步场景 props、幽灵、面板与标签 */
+  private syncBuildScene(render = false): void {
+    this.scene.props = this.build.allProps();
+    this.builder.setGhost(this.build.ghostItems());
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+    this.updateLabels();
+    if (render) this.renderOnce(performance.now());
+  }
+
+  private updateGhostFromScreen(sx: number, sy: number): void {
+    const w = this.camera.screenToWorld(sx, sy);
+    const t = worldToTile(w.x, w.y);
+    this.build.moveGhost(t.gx, t.gy);
+    this.builder.setGhost(this.build.ghostItems());
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+  }
+
+  /** 选中契兽/居民：清掉建筑幽灵，进入自由站位 */
+  selectActor(id: number): void {
+    if (!this.scene.actors.some((a) => a.id === id)) return;
+    this.build.clearSelection();
+    this.builder.setGhost([]);
+    this.actorPick = id;
+    this.buildPanel.setActorPick(id);
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+    this.sceneUi.showHint('角色自由站位：点/拖地面，不吸附格');
+  }
+
+  /** 世界坐标 → 小数格坐标，不做整格/半格吸附 */
+  private updateActorFromScreen(sx: number, sy: number): void {
+    if (this.actorPick === null) return;
+    const w = this.camera.screenToWorld(sx, sy);
+    const t = worldToTile(w.x, w.y);
+    if (!moveActorFree(this.scene.actors, this.actorPick, t.gx, t.gy)) return;
+    const now = Date.now();
+    if (now - this.lastActorSaveAt > 200) {
+      this.lastActorSaveAt = now;
+      this.saveBuild();
+    }
+    this.updateLabels();
+    this.renderOnce(performance.now());
+  }
+
+  selectBuild(id: string, kind: 'building' | 'decor' = 'building'): void {
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
+    const g = kind === 'decor' ? this.build.selectDecor(id) : this.build.selectDef(id);
+    if (!g) {
+      this.buildPanel.setStatus('该资产包尚未到位或清单中没有此项', 'bad');
+      return;
+    }
+    this.builder.setGhost(this.build.ghostItems());
+    this.buildPanel.refresh(this.build.snapshot());
+    this.sceneUi.showHint(
+      g.validation.ok ? '幽灵预览：点/拖地面移动，旋转/镜像后放置' : g.validation.reason,
+    );
+  }
+
+  rotateBuild(): void {
+    this.build.rotate();
+    this.builder.setGhost(this.build.ghostItems());
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+  }
+
+  mirrorBuild(): void {
+    this.build.mirror();
+    this.builder.setGhost(this.build.ghostItems());
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+  }
+
+  microRotateBuild(): void {
+    this.build.microRotate();
+    this.builder.setGhost(this.build.ghostItems());
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+  }
+
+  confirmBuild(force = false): void {
+    const r = this.build.confirm(Date.now(), force);
+    if (r.needsConfirm) {
+      this.buildPanel.showConfirm(true);
+      return;
+    }
+    if (!r.ok) {
+      this.buildPanel.setStatus(r.reason, 'bad');
+      return;
+    }
+    this.buildPanel.showConfirm(false);
+    this.saveBuild();
+    this.syncBuildScene(true);
+  }
+
+  undoBuild(): void {
+    const r: UndoResult = this.build.undo(Date.now());
+    if (!r.ok) {
+      this.buildPanel.setStatus(r.reason, 'bad');
+      return;
+    }
+    this.saveBuild();
+    this.syncBuildScene(true);
+    this.buildPanel.setStatus(
+      `${r.reason} · 返还 木${r.refund.wood}/石${r.refund.stone}/稀有${r.refund.rare}`,
+      'ok',
+    );
+  }
+
+  cancelBuild(): void {
+    this.build.clearSelection();
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
+    this.builder.setGhost([]);
+    this.buildPanel.showConfirm(false);
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+  }
+
+  closeBuild(): void {
+    this.buildMode = false;
+    this.sceneUi.setBuildMode(false);
+    this.buildPanel.close();
+    this.build.clearSelection();
+    this.actorPick = null;
+    this.buildPanel.setActorPick(null);
+    this.builder.setGhost([]);
+    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
+    this.renderOnce(performance.now());
+  }
+
+  toggleAssetPack(): void {
+    const has = this.build.packsState.includes('A-04a');
+    this.build.setPacks(has ? ['A-02'] : ['A-02', 'A-04a']);
+    this.buildPanel.refresh(this.build.snapshot());
+    this.buildPanel.setStatus(
+      has ? '已回到 A-02（4 类）' : '已启用 A-04a（10 类，manifest 驱动）',
+      'ok',
+    );
+  }
+
+  buildPackSet(packs: readonly AssetPack[]): void {
+    this.build.setPacks(packs);
+    this.buildPanel.refresh(this.build.snapshot());
+  }
+
+  stressFill(total = 60): number {
+    const added = this.build.stressFill(total, Date.now());
+    this.syncBuildScene(true);
+    this.buildPanel.setStatus(`压力填充 +${added} 栋，当前 ${this.scene.props.length} 栋`, 'ok');
+    return added;
+  }
+
+  buildSnapshot(): BuildSnapshot {
+    return this.build.snapshot();
+  }
+
+  buildGhostItems(): GhostItem[] {
+    return this.build.ghostItems();
+  }
+
+  buildProps(): PropData[] {
+    return this.build.placedProps();
+  }
+
+  buildMove(gx: number, gy: number): void {
+    this.build.moveGhost(gx, gy);
+    this.builder.setGhost(this.build.ghostItems());
+    if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
+  }
+
+  /** 自动化：选中角色并直接设自由坐标（保留小数，不吸附） */
+  actorSelect(id: number): void {
+    this.selectActor(id);
+  }
+
+  actorPlace(id: number, gx: number, gy: number): void {
+    moveActorFree(this.scene.actors, id, gx, gy);
+    this.saveBuild();
+    this.renderOnce(performance.now());
+  }
+
+  actorState(): Array<{ id: number; gx: number; gy: number; depth: number }> {
+    return this.scene.actors.map((a) => ({ id: a.id, gx: a.gx, gy: a.gy, depth: a.depth }));
+  }
+
+  /** manifest 资产校验结果：atlas 帧即启动预出资产，缺失 key 会在启动时被拦截 */
+  manifestAssets(): { total: number; missing: string[]; usedPx: number; pagePx: number } {
+    const frames = this.atlas ? [...this.atlas.frames.keys()] : [];
+    const usedPx = this.atlas
+      ? [...this.atlas.frames.values()].reduce((n, f) => n + f.w * f.h, 0)
+      : 0;
+    const pagePx = this.atlas ? this.atlas.size * this.atlas.size : 0;
+    return { total: frames.length, missing: missingAssetKeys(frames), usedPx, pagePx };
+  }
+
+  buildConfirm(force = false): ReturnType<BuildSession['confirm']> {
+    const r = this.build.confirm(Date.now(), force);
+    if (r.ok) {
+      this.saveBuild();
+      this.syncBuildScene(true);
+    }
+    return r;
+  }
+
+  buildUndo(): UndoResult {
+    const r = this.build.undo(Date.now());
+    if (r.ok) {
+      this.saveBuild();
+      this.syncBuildScene(true);
+    }
+    return r;
+  }
+
+  /** 离线计时入口：页面重新可见/回到前台时推进施工；headless 验收也用它强制结算 */
+  buildTick(now = Date.now()): number {
+    const n = this.build.tick(now);
+    if (n > 0) {
+      this.saveBuild();
+      this.syncBuildScene(true);
+    }
+    return n;
+  }
+
+  private saveBuild(): void {
+    try {
+      const snap = this.build.snapshot();
+      localStorage.setItem(
+        BUILD_SAVE_KEY,
+        JSON.stringify({
+          resources: snap.resources,
+          placements: snap.placements,
+          // 角色是自由站位（小数坐标），单独存档，刷新后保持位置
+          actors: this.scene.actors.map((a) => ({ id: a.id, gx: a.gx, gy: a.gy })),
+        }),
+      );
+    } catch {
+      // 隐私模式 / 存储满：不影响本次会话
+    }
+  }
+
+  private loadBuild(): void {
+    try {
+      const raw = localStorage.getItem(BUILD_SAVE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw) as {
+        placements?: Placement[];
+        resources?: BuildSnapshot['resources'];
+        actors?: Array<{ id: number; gx: number; gy: number }>;
+      };
+      if (Array.isArray(data.placements)) this.build.restore(data.placements, data.resources);
+      if (Array.isArray(data.actors)) {
+        for (const saved of data.actors) {
+          moveActorFree(this.scene.actors, saved.id, saved.gx, saved.gy);
+        }
+      }
+    } catch {
+      // 存档损坏时从空场景开始
+    }
   }
 
   setZoom(zoom: number): void {
     this.camera.setZoom(zoom);
     this.renderOnce(performance.now());
-    this.updateSceneUi(performance.now());
+    // dt=0：只登记是否跨阈值，不把调用前的时间算进过渡；后续帧注入真实 dt
+    this.updateSceneUi(performance.now(), 0);
   }
 
   setCamera(x: number, y: number, zoom: number): void {
     this.camera.setCenter(x, y);
     this.camera.setZoom(zoom);
     this.renderOnce(performance.now());
-    this.updateSceneUi(performance.now());
+    this.updateSceneUi(performance.now(), 0);
   }
 
   cameraState(): CameraSnapshot {
@@ -405,6 +765,50 @@ class BenchApp implements BenchHost {
       overview: this.layers.overviewOpacity,
       target: this.layers.overviewTarget ? 'overview' : 'operable',
     };
+  }
+
+  timeState(): { from: TimeOfDay; to: TimeOfDay; mix: number } {
+    return { from: this.time.from, to: this.time.to, mix: round4(this.time.mix) };
+  }
+
+  /** 供 __fadeDebug 读取：淡化内部状态 + rAF 帧计数（用于区分“没帧”与“算了没推进”） */
+  fadeDebug(): FadeDebugSnapshot {
+    return {
+      ...this.layers.debug(),
+      rafFrames: this.rafFrames,
+      lastRafTs: this.lastRafTs,
+      lastFadeDtMs: this.lastFadeDt,
+      clockNow: performance.now(),
+      normalOpacity: this.layers.normalOpacity,
+      overviewOpacity: this.layers.overviewOpacity,
+    };
+  }
+
+  /**
+   * 确定性回放：注入显式 dt 序列，不依赖 rAF。
+   * 默认 [0, 75, 150] → mix 0 / 0.5 / 1。
+   */
+  replayFade(times: readonly number[] = [0, 75, 150], targetZoom = OVERVIEW_ZOOM): FadeReplaySample[] {
+    const fade = new LayerFade(OVERVIEW_THRESHOLD);
+    fade.tick(DEFAULT_ZOOM, 0);
+    let prev = 0;
+    const out: FadeReplaySample[] = [];
+    for (const raw of times) {
+      const at = Math.max(prev, raw);
+      fade.tick(targetZoom, at - prev);
+      prev = at;
+      const d = fade.debug();
+      out.push({
+        atMs: at,
+        mix: round4(d.mix),
+        normal: round4(1 - d.mix),
+        overview: round4(d.mix),
+        elapsedMs: round2(d.elapsedMs),
+        target: d.target,
+        updates: d.updates,
+      });
+    }
+    return out;
   }
 
   /** 建筑可辨像素实测：图集 trim 后宽度 × 当前 zoom */
@@ -512,6 +916,8 @@ class BenchApp implements BenchHost {
 
   async runBenchNow(seconds = 60, stress = true): Promise<BenchResult | null> {
     if (this.benchRunning || !this.renderer) return null;
+    // 验收口径是 60 建筑场景；不足时先压力填充（不影响单次建造流程）
+    if (this.scene.props.length < 60) this.stressFill(60);
     this.benchRunning = true;
     this.paused = true;
     this.hud.setBusy(true);
@@ -529,6 +935,7 @@ class BenchApp implements BenchHost {
       this.benchRunning = false;
       this.hud.setBusy(false);
       this.lastFrameAt = performance.now();
+      this.lastFadeAt = performance.now();
     }
   }
 }
@@ -551,6 +958,29 @@ function download(name: string, text: string, mime: string): void {
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+function round4(n: number): number {
+  return Math.round(n * 10000) / 10000;
+}
+
+interface FadeDebugSnapshot extends LayerFadeDebug {
+  rafFrames: number;
+  lastRafTs: number;
+  lastFadeDtMs: number;
+  clockNow: number;
+  normalOpacity: number;
+  overviewOpacity: number;
+}
+
+interface FadeReplaySample {
+  atMs: number;
+  mix: number;
+  normal: number;
+  overview: number;
+  elapsedMs: number;
+  target: string;
+  updates: number;
 }
 
 interface BuildingMeasure {
@@ -612,12 +1042,31 @@ interface V2Api {
   setCamera(x: number, y: number, zoom: number): void;
   cameraState(): CameraSnapshot;
   overviewMix(): { value: number; normal: number; overview: number; target: string };
+  timeState(): { from: TimeOfDay; to: TimeOfDay; mix: number };
+  fadeDebug(): FadeDebugSnapshot;
+  replayFade(times?: readonly number[], targetZoom?: number): FadeReplaySample[];
   measure(zoom?: number): BuildingMeasure[];
   firstScreen(): FirstScreenReport;
   boundaryProbe(): BoundaryProbe[];
   sceneSummary(): SceneSummary;
   requestBuild(): void;
   enterOverview(): void;
+  buildState(): BuildSnapshot;
+  buildSelect(id: string, kind?: 'building' | 'decor'): void;
+  buildMove(gx: number, gy: number): void;
+  buildRotate(): void;
+  buildMirror(): void;
+  buildConfirm(force?: boolean): { ok: boolean; reason: string; needsConfirm: boolean; placement: Placement | null };
+  buildUndo(): UndoResult;
+  buildTick(now?: number): number;
+  buildProps(): PropData[];
+  buildStress(total?: number): number;
+  buildGhostItems(): GhostItem[];
+  actorSelect(id: number): void;
+  actorPlace(id: number, gx: number, gy: number): void;
+  actorState(): Array<{ id: number; gx: number; gy: number; depth: number }>;
+  manifestAssets(): { total: number; missing: string[]; usedPx: number; pagePx: number };
+  setAssetPacks(packs: readonly AssetPack[]): void;
   diagnostics(): {
     fps: number;
     buildMs: number;
@@ -633,6 +1082,7 @@ declare global {
   interface Window {
     __v2?: V2Api;
     __v2Result?: BenchResult;
+    readonly __fadeDebug?: FadeDebugSnapshot;
   }
 }
 
@@ -672,7 +1122,8 @@ async function main(): Promise<void> {
   app = new BenchApp(host, hud, hudRoot);
   const ready = await app.boot(initialDpr);
   if (!ready) {
-    document.title = 'BENCH_UNSUPPORTED';
+    // 保留 boot 阶段更具体的失败标记（如 MANIFEST_ASSET_MISSING），不要覆盖成设备不支持
+    if (document.title !== 'MANIFEST_ASSET_MISSING') document.title = 'BENCH_UNSUPPORTED';
     return;
   }
   hud.setDpr(initialDpr);
@@ -690,12 +1141,33 @@ async function main(): Promise<void> {
     setCamera: (x, y, zoom) => app!.setCamera(x, y, zoom),
     cameraState: () => app!.cameraState(),
     overviewMix: () => app!.overviewMix(),
+    timeState: () => app!.timeState(),
+    fadeDebug: () => app!.fadeDebug(),
+    replayFade: (times, targetZoom) => app!.replayFade(times, targetZoom),
     measure: (zoom) => app!.measure(zoom),
     firstScreen: () => app!.firstScreen(),
     boundaryProbe: () => app!.boundaryProbe(),
     sceneSummary: () => app!.sceneSummary(),
     requestBuild: () => app!.requestBuild(),
     enterOverview: () => app!.enterOverview(),
+    buildState: () => app!.buildSnapshot(),
+    buildSelect: (id, kind) => app!.selectBuild(id, kind),
+    buildMove: (gx, gy) => app!.buildMove(gx, gy),
+    buildRotate: () => app!.rotateBuild(),
+    buildMirror: () => app!.mirrorBuild(),
+    buildConfirm: (force) => app!.buildConfirm(force),
+    buildUndo: () => app!.buildUndo(),
+    buildTick: (now) => app!.buildTick(now),
+    buildStress: (total) => app!.stressFill(total),
+    buildGhostItems: () => app!.buildGhostItems(),
+    buildProps: () => app!.buildProps(),
+    actorSelect: (id) => app!.actorSelect(id),
+    actorPlace: (id, gx, gy) => app!.actorPlace(id, gx, gy),
+    actorState: () => app!.actorState(),
+    manifestAssets: () => app!.manifestAssets(),
+    setAssetPacks: (packs) => {
+      app!.buildPackSet(packs);
+    },
     diagnostics: () => ({
       fps: app!.fpsValue,
       buildMs: app!.buildMs,
@@ -706,6 +1178,12 @@ async function main(): Promise<void> {
       info: app!.rendererInfo,
     }),
   };
+
+  // 可读的实时淡化状态：window.__fadeDebug.{target,mix,elapsedMs,updates,rafFrames,...}
+  Object.defineProperty(window, '__fadeDebug', {
+    configurable: true,
+    get: () => app!.fadeDebug(),
+  });
 
   // 自动化：?auto=1&dpr=2&seconds=60&stress=1
   if (params.get('auto') === '1') {

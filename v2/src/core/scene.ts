@@ -5,6 +5,7 @@
 import type { DrawItem, Frame, Viewport } from './types.ts';
 import {
   HALF_TILE_H,
+  HALF_TILE_W,
   UNLOCKED_SIZE,
   GRID_SIZE,
   isUnlocked,
@@ -57,8 +58,8 @@ export const BUILDING_VARIANTS: readonly BuildingVariant[] = [
 export const BUILDING_COUNT = LIMITS.maxOnscreenBuildings;
 export const ACTOR_COUNT = LIMITS.maxOnscreenActors;
 
-/** 地砖变体：0 草、1 深草、2 土路、3 石板 */
-export const TILE_VARIANTS = 4;
+/** 地砖变体：0 草、1 深草、2 土路、3 石板、4 水面 */
+export const TILE_VARIANTS = 5;
 
 export interface TileData {
   gx: number;
@@ -83,9 +84,31 @@ export interface PropData {
   discern: DiscernClass | null;
   variant: number;
   sprite: string;
+  /** 精灵宽/高（世界像素，已含外挑；碰撞仍按 fw×fh） */
   w: number;
   h: number;
   depth: number;
+  /** 建筑/景致/基础设施；初始演示场景默认 building */
+  kind?: 'building' | 'decor' | 'infra';
+  /** 文字层占位与调试用 */
+  label?: string;
+  /** 装饰微旋（弧度）；建筑默认 0 */
+  rotation?: number;
+  /** 镜像；只有精灵翻转，匾额层另行处理 */
+  flipX?: boolean;
+  /** 施工中 < 1，完成 = 1 */
+  alpha?: number;
+  /** manifest 的外挑像素，供 QA/渲染核对 */
+  overhangPx?: number;
+  /** 建造会话 id，用于撤销/施工态回溯 */
+  sourceId?: string;
+  /** per-state 锚点覆盖（真图裁剪图内像素） */
+  ax?: number;
+  ay?: number;
+  /** 匾额/竖幌层：独立精灵 + 相对锚点偏移，永不随建筑翻转 */
+  signSprite?: string;
+  signDx?: number;
+  signDy?: number;
 }
 
 export interface ActorData {
@@ -107,7 +130,7 @@ export interface SceneData {
   grid: number;
 }
 
-export function createScene(seed = 20261218): SceneData {
+export function createScene(seed = 20261218, buildingCount = BUILDING_COUNT): SceneData {
   const rng = mulberry32(seed);
   const tiles: TileData[] = [];
   // 60×60 全图都铺地砖：解锁区正常着色，锁区压暗，保证相机边界内不出现画布空白
@@ -146,7 +169,7 @@ export function createScene(seed = 20261218): SceneData {
   const used = new Set<number>(blocked);
   const props: PropData[] = [];
   for (const cell of cells) {
-    if (props.length >= BUILDING_COUNT) break;
+    if (props.length >= buildingCount) break;
     const fx = cell % UNLOCKED_SIZE;
     const fy = Math.floor(cell / UNLOCKED_SIZE);
     // 前两栋固定为 3×3 客栈与 3×1 长摊，保证可辨阈值一定有实测样本
@@ -187,10 +210,13 @@ export function createScene(seed = 20261218): SceneData {
       w: v.w,
       h: v.h,
       depth: tileDepth(ax, ay) + 1,
+      kind: 'building',
+      label: v.label,
+      overhangPx: 0,
     });
   }
-  if (props.length < BUILDING_COUNT) {
-    throw new Error(`解锁区容纳不下 ${BUILDING_COUNT} 栋建筑（已放 ${props.length} 栋）`);
+  if (props.length < buildingCount) {
+    throw new Error(`解锁区容纳不下 ${buildingCount} 栋建筑（已放 ${props.length} 栋）`);
   }
   props.sort((a, b) => a.depth - b.depth || a.gx - b.gx);
 
@@ -230,6 +256,23 @@ const CULL_PAD = 96;
 /** 未解锁地块的压暗 tint：保留地砖纹理，但明显区别于可建区，也不是画布空白 */
 const LOCKED_TINT = 0x9ba295;
 
+/** 幽灵预览的绘制项：不参与地图深度归并，统一压在最上层 */
+export interface GhostItem {
+  sprite: string;
+  x: number;
+  y: number;
+  scaleX: number;
+  scaleY: number;
+  rotation: number;
+  alpha: number;
+  tint: number;
+  hasTint: boolean;
+  blend: 'normal' | 'add';
+  /** per-state 锚点覆盖（真图四态 pivot 不同） */
+  ax?: number;
+  ay?: number;
+}
+
 /**
  * 每帧构建绘制列表：
  * 1) 视锥裁剪（地砖 / 建筑 / 角色按世界包围盒剔除）
@@ -244,6 +287,7 @@ export class FrameBuilder {
   private readonly visibleTiles: TileData[] = [];
   private readonly visibleProps: PropData[] = [];
   private readonly visibleActors: ActorData[] = [];
+  private ghost: readonly GhostItem[] = [];
   private readonly headBoxes: Array<{ x0: number; y0: number; x1: number; y1: number; depth: number }> =
     [];
 
@@ -262,6 +306,11 @@ export class FrameBuilder {
         fadedProps: 0,
       },
     };
+  }
+
+  /** 幽灵预览：BuildSession 只在光标/朝向变化时重设，不每帧新建 */
+  setGhost(items: readonly GhostItem[]): void {
+    this.ghost = items;
   }
 
   build(camera: Camera, nowMs: number, palette: Palette, viewport: Viewport): Frame {
@@ -340,6 +389,26 @@ export class FrameBuilder {
     const stats = this.frame.stats;
     stats.tilesVisible = this.visibleTiles.length;
     stats.propsVisible = this.visibleProps.length;
+
+    for (let i = 0; i < this.ghost.length; i += 1) {
+      const g = this.ghost[i];
+      const item = this.nextItem();
+      item.sprite = g.sprite;
+      item.x = g.x;
+      item.y = g.y;
+      item.scaleX = g.scaleX;
+      item.scaleY = g.scaleY;
+      item.rotation = g.rotation;
+      item.alpha = g.alpha;
+      item.tint = g.tint;
+      item.hasTint = g.hasTint;
+      item.blend = g.blend;
+      item.depth = 1e9;
+      item.kind = 'prop';
+      item.ax = g.ax;
+      item.ay = g.ay;
+    }
+
     stats.items = this.count;
     stats.fadedProps = faded;
     this.frame.count = this.count;
@@ -385,6 +454,8 @@ export class FrameBuilder {
     item.blend = 'normal';
     item.depth = t.depth;
     item.kind = 'tile';
+    item.ax = undefined;
+    item.ay = undefined;
   }
 
   /** @returns 是否触发遮挡淡化 */
@@ -407,27 +478,49 @@ export class FrameBuilder {
     shadow.sprite = 'shadow';
     shadow.x = c.x;
     shadow.y = c.y + 2;
-    shadow.scaleX = p.w / 64;
-    shadow.scaleY = (p.w * 0.34) / 20;
+    shadow.scaleX = ((p.fw + p.fh) * HALF_TILE_W) / 64;
+    shadow.scaleY = ((p.fw + p.fh) * HALF_TILE_W * 0.34) / 20;
     shadow.rotation = 0;
     shadow.alpha = palette.shadowAlpha * (faded ? 0.4 : 0.85);
     shadow.hasTint = false;
     shadow.blend = 'normal';
     shadow.depth = p.depth;
     shadow.kind = 'prop';
+    shadow.ax = undefined;
+    shadow.ay = undefined;
 
     const body = this.nextItem();
     body.sprite = p.sprite;
     body.x = c.x;
     body.y = c.y;
-    body.scaleX = 1;
+    body.scaleX = p.flipX ? -1 : 1;
     body.scaleY = 1;
-    body.rotation = 0;
-    body.alpha = faded ? 0.35 : 1;
+    body.rotation = p.rotation ?? 0;
+    body.alpha = (p.alpha ?? 1) * (faded ? 0.35 : 1);
     body.hasTint = false;
     body.blend = 'normal';
     body.depth = p.depth;
     body.kind = 'prop';
+    body.ax = p.ax;
+    body.ay = p.ay;
+
+    // 匾额/竖幌层：独立精灵，flipX 恒为 1；位置随视觉态重算
+    if (p.signSprite) {
+      const sign = this.nextItem();
+      sign.sprite = p.signSprite;
+      sign.x = c.x + (p.signDx ?? 0);
+      sign.y = c.y + (p.signDy ?? 0);
+      sign.scaleX = 1;
+      sign.scaleY = 1;
+      sign.rotation = 0;
+      sign.alpha = (p.alpha ?? 1) * (faded ? 0.35 : 1);
+      sign.hasTint = false;
+      sign.blend = 'normal';
+      sign.depth = p.depth + 0.02;
+      sign.kind = 'prop';
+      sign.ax = undefined;
+      sign.ay = undefined;
+    }
     return faded;
   }
 
@@ -447,6 +540,8 @@ export class FrameBuilder {
     shadow.blend = 'normal';
     shadow.depth = a.depth;
     shadow.kind = 'actor';
+    shadow.ax = undefined;
+    shadow.ay = undefined;
 
     const samples = a.animator.sample(nowMs);
     for (let i = 0; i < ACTOR_LAYERS.length; i += 1) {
@@ -464,6 +559,8 @@ export class FrameBuilder {
       item.rotation = smp.rot;
       item.depth = a.depth + i * 0.002;
       item.kind = 'actor';
+      item.ax = undefined;
+      item.ay = undefined;
       if (spec.role === 'rim') {
         item.alpha = smp.alpha * palette.rimAlpha;
         item.tint = palette.rimLight;
