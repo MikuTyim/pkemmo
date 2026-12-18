@@ -104,6 +104,7 @@ export function createBuildScene(seed = 20261218): BuildScene {
     [16, 12],
     [21, 12],
   ];
+  const actorVariants = ['v1', 'v4', 'v6'];
   const actors: ActorData[] = actorCells.map(([gx, gy], i) => ({
     id: i,
     gx,
@@ -112,6 +113,7 @@ export function createBuildScene(seed = 20261218): BuildScene {
     scale: ACTOR_SCALE,
     animator: new ActorAnimator(seed + i * 977, 0),
     depth: tileDepth(gx, gy) + 2 + i * 0.05,
+    costumeVariant: actorVariants[i % actorVariants.length],
   }));
   actors.sort((a, b) => a.depth - b.depth);
 

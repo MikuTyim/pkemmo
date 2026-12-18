@@ -1,0 +1,891 @@
+{
+  "meta": {
+    "task": "A-04b",
+    "image": "deco-a04b-atlas@2x.png",
+    "size": {
+      "w": 1024,
+      "h": 1024
+    },
+    "frame": {
+      "w": 80,
+      "h": 96
+    },
+    "cell": {
+      "w": 160,
+      "h": 192
+    },
+    "scale": 2,
+    "anchor": {
+      "x": 40,
+      "y": 92
+    },
+    "format": "PNG RGBA8",
+    "runtime": "ASTC 4x4 / ETC2 RGB4+EACA8，8bpp，开 mipmap",
+    "layout": "6 列 × 5 行；行 = 套系，列 = 件序",
+    "note": "交付页 1024²；运行时并回 atlas-main 的 DECOR 分区，不新增图集张数"
+  },
+  "sets": {
+    "bamboo": {
+      "label": "夜竹听风",
+      "band": "#6F8F5A"
+    },
+    "moss": {
+      "label": "苔石听泉",
+      "band": "#7E8F6E"
+    },
+    "autumn": {
+      "label": "晒秋",
+      "band": "#C9712F"
+    },
+    "chess": {
+      "label": "月下棋局",
+      "band": "#7C3B45"
+    },
+    "flowers": {
+      "label": "篱边花事",
+      "band": "#B06A86"
+    }
+  },
+  "frames": {
+    "deco-bamboo-01": {
+      "x": 32,
+      "y": 32,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 62,
+        "y": 146
+      },
+      "trim": {
+        "x": 9,
+        "y": 19,
+        "w": 64,
+        "h": 73
+      },
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "set": "bamboo",
+      "label": "新篁",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-bamboo-02": {
+      "x": 192,
+      "y": 32,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 52,
+        "y": 72
+      },
+      "trim": {
+        "x": 14,
+        "y": 56,
+        "w": 53,
+        "h": 36
+      },
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "set": "bamboo",
+      "label": "竹篱",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-bamboo-03": {
+      "x": 352,
+      "y": 32,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 24,
+        "y": 128
+      },
+      "trim": {
+        "x": 28,
+        "y": 28,
+        "w": 25,
+        "h": 64
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "bamboo",
+      "label": "石笋",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-bamboo-04": {
+      "x": 512,
+      "y": 32,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 50,
+        "y": 112
+      },
+      "trim": {
+        "x": 15,
+        "y": 36,
+        "w": 51,
+        "h": 56
+      },
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "set": "bamboo",
+      "label": "竹笕",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-bamboo-05": {
+      "x": 672,
+      "y": 32,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 24,
+        "y": 116
+      },
+      "trim": {
+        "x": 28,
+        "y": 34,
+        "w": 35,
+        "h": 58
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "bamboo",
+      "label": "竹灯",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-bamboo-06": {
+      "x": 832,
+      "y": 32,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 48,
+        "y": 52
+      },
+      "trim": {
+        "x": 16,
+        "y": 66,
+        "w": 49,
+        "h": 26
+      },
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "set": "bamboo",
+      "label": "竹榻",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-moss-01": {
+      "x": 32,
+      "y": 224,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 52,
+        "y": 70
+      },
+      "trim": {
+        "x": 14,
+        "y": 57,
+        "w": 54,
+        "h": 35
+      },
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "set": "moss",
+      "label": "苔石",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-moss-02": {
+      "x": 192,
+      "y": 224,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 58,
+        "y": 52
+      },
+      "trim": {
+        "x": 11,
+        "y": 66,
+        "w": 59,
+        "h": 26
+      },
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "set": "moss",
+      "label": "涌泉",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-moss-03": {
+      "x": 352,
+      "y": 224,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 36,
+        "y": 102
+      },
+      "trim": {
+        "x": 22,
+        "y": 41,
+        "w": 40,
+        "h": 51
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "moss",
+      "label": "石臼",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-moss-04": {
+      "x": 512,
+      "y": 224,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 58,
+        "y": 60
+      },
+      "trim": {
+        "x": 11,
+        "y": 62,
+        "w": 59,
+        "h": 30
+      },
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "set": "moss",
+      "label": "汀步",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-moss-05": {
+      "x": 672,
+      "y": 224,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 26,
+        "y": 118
+      },
+      "trim": {
+        "x": 27,
+        "y": 33,
+        "w": 27,
+        "h": 59
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "moss",
+      "label": "石灯",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-moss-06": {
+      "x": 832,
+      "y": 224,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 36,
+        "y": 100
+      },
+      "trim": {
+        "x": 22,
+        "y": 42,
+        "w": 38,
+        "h": 50
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "moss",
+      "label": "水缸",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-autumn-01": {
+      "x": 32,
+      "y": 416,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 52,
+        "y": 124
+      },
+      "trim": {
+        "x": 14,
+        "y": 30,
+        "w": 53,
+        "h": 62
+      },
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "set": "autumn",
+      "label": "晒匾架",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-autumn-02": {
+      "x": 192,
+      "y": 416,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 50,
+        "y": 140
+      },
+      "trim": {
+        "x": 15,
+        "y": 22,
+        "w": 51,
+        "h": 70
+      },
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "set": "autumn",
+      "label": "辣椒串",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-autumn-03": {
+      "x": 352,
+      "y": 416,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 36,
+        "y": 118
+      },
+      "trim": {
+        "x": 22,
+        "y": 33,
+        "w": 37,
+        "h": 59
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "autumn",
+      "label": "玉米垛",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-autumn-04": {
+      "x": 512,
+      "y": 416,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 44,
+        "y": 74
+      },
+      "trim": {
+        "x": 18,
+        "y": 55,
+        "w": 45,
+        "h": 37
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "autumn",
+      "label": "南瓜堆",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-autumn-05": {
+      "x": 672,
+      "y": 416,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 34,
+        "y": 68
+      },
+      "trim": {
+        "x": 23,
+        "y": 58,
+        "w": 35,
+        "h": 34
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "autumn",
+      "label": "谷筐",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-autumn-06": {
+      "x": 832,
+      "y": 416,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 44,
+        "y": 62
+      },
+      "trim": {
+        "x": 18,
+        "y": 61,
+        "w": 45,
+        "h": 31
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "autumn",
+      "label": "簸箕",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-chess-01": {
+      "x": 32,
+      "y": 608,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 50,
+        "y": 82
+      },
+      "trim": {
+        "x": 15,
+        "y": 51,
+        "w": 51,
+        "h": 41
+      },
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "set": "chess",
+      "label": "棋桌",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-chess-02": {
+      "x": 192,
+      "y": 608,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 34,
+        "y": 46
+      },
+      "trim": {
+        "x": 23,
+        "y": 69,
+        "w": 35,
+        "h": 23
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "chess",
+      "label": "蒲团",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-chess-03": {
+      "x": 352,
+      "y": 608,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 32,
+        "y": 132
+      },
+      "trim": {
+        "x": 24,
+        "y": 26,
+        "w": 33,
+        "h": 66
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "chess",
+      "label": "茶炉",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-chess-04": {
+      "x": 512,
+      "y": 608,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 24,
+        "y": 124
+      },
+      "trim": {
+        "x": 28,
+        "y": 30,
+        "w": 37,
+        "h": 62
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "chess",
+      "label": "灯笼",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-chess-05": {
+      "x": 672,
+      "y": 608,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 36,
+        "y": 88
+      },
+      "trim": {
+        "x": 22,
+        "y": 48,
+        "w": 37,
+        "h": 44
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "chess",
+      "label": "棋谱架",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-chess-06": {
+      "x": 832,
+      "y": 608,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 32,
+        "y": 98
+      },
+      "trim": {
+        "x": 24,
+        "y": 43,
+        "w": 33,
+        "h": 49
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "chess",
+      "label": "酒瓮",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-flowers-01": {
+      "x": 32,
+      "y": 800,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 52,
+        "y": 128
+      },
+      "trim": {
+        "x": 14,
+        "y": 28,
+        "w": 53,
+        "h": 64
+      },
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "set": "flowers",
+      "label": "花架",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-flowers-02": {
+      "x": 192,
+      "y": 800,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 24,
+        "y": 104
+      },
+      "trim": {
+        "x": 28,
+        "y": 40,
+        "w": 25,
+        "h": 52
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "flowers",
+      "label": "陶盆",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-flowers-03": {
+      "x": 352,
+      "y": 800,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 30,
+        "y": 148
+      },
+      "trim": {
+        "x": 25,
+        "y": 18,
+        "w": 31,
+        "h": 74
+      },
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "set": "flowers",
+      "label": "藤蔓",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-flowers-04": {
+      "x": 512,
+      "y": 800,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 54,
+        "y": 52
+      },
+      "trim": {
+        "x": 13,
+        "y": 66,
+        "w": 55,
+        "h": 26
+      },
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "set": "flowers",
+      "label": "菜畦",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-flowers-05": {
+      "x": 672,
+      "y": 800,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 50,
+        "y": 126
+      },
+      "trim": {
+        "x": 15,
+        "y": 29,
+        "w": 51,
+        "h": 63
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "flowers",
+      "label": "香草束",
+      "layer": "ground",
+      "scale": 2
+    },
+    "deco-flowers-06": {
+      "x": 832,
+      "y": 800,
+      "w": 160,
+      "h": 192,
+      "pivot": {
+        "x": 80,
+        "y": 184
+      },
+      "pivotTrimmed": {
+        "x": 38,
+        "y": 114
+      },
+      "trim": {
+        "x": 21,
+        "y": 35,
+        "w": 39,
+        "h": 57
+      },
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "set": "flowers",
+      "label": "蜂箱",
+      "layer": "ground",
+      "scale": 2
+    }
+  }
+}

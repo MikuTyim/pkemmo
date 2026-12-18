@@ -7,6 +7,13 @@ import {
   type PropData,
   type SceneData,
 } from './core/scene.ts';
+import { DECOR_MANIFEST } from './core/buildManifest.ts';
+import {
+  COLLAR_STATES,
+  type CollarMeasurement,
+  type CollarState,
+  type CostumeVariantId,
+} from './core/costume.ts';
 import { createBuildScene, moveActorFree } from './core/buildScene.ts';
 import {
   BuildSession,
@@ -31,6 +38,8 @@ import type { CameraCoverage } from './core/camera.ts';
 import { PointerInput } from './input/pointer.ts';
 import { buildSkySet, buildSprites } from './render/sprites.ts';
 import { loadBuildArtSprites } from './render/buildArt.ts';
+import { loadCostumeAtlas, measureCollar, type CostumeAtlas } from './render/costumeArt.ts';
+import { loadDecorA04bSprites } from './render/decorArt.ts';
 import { packAtlas } from './render/atlas.ts';
 import { createRenderer, detectWebGL } from './render/factory.ts';
 import type { Renderer, RenderView, SkySet, SpriteAtlas } from './render/types.ts';
@@ -63,6 +72,7 @@ class BenchApp implements BenchHost {
   private readonly builder: FrameBuilder;
   private readonly build: BuildSession;
   private atlas: SpriteAtlas | null = null;
+  private costume: CostumeAtlas | null = null;
   private sky: SkySet | null = null;
   private skyCanvases: Record<TimeOfDay, HTMLCanvasElement> | null = null;
   private renderer: Renderer | null = null;
@@ -174,20 +184,38 @@ class BenchApp implements BenchHost {
     }
 
     const sprites = buildSprites();
+    // ?wear=0 时保留接入前的 19 层素体路径，用于截图对比；默认接入 A-05 R-WEAR
+    const wearEnabled = new URLSearchParams(location.search).get('wear') !== '0';
     try {
       // A-02/A-04a 真图：解码后与程序化精灵打进同一张图集（单纹理，draw call 不回退）
       sprites.push(...(await loadBuildArtSprites()));
+      // A-04b 三十件装饰：按 trim 降到 1x 并入同一页的 DECOR 分区
+      const decor = await loadDecorA04bSprites();
+      sprites.push(...decor.sprites);
+      // A-05 R-WEAR：5 部件 × 8 变体，挂进 atlas-actor 分区
+      if (wearEnabled) {
+        this.costume = await loadCostumeAtlas();
+        sprites.push(...this.costume.sprites);
+      }
       // manifest 加载器的资产校验：匾额/建筑引用的 key 必须在启动资产里，否则启动即失败
       loadBuildManifestAssets(sprites.map((s) => s.name));
     } catch (err) {
       document.title = 'MANIFEST_ASSET_MISSING';
       this.hud.showFatal(
-        '资源清单校验失败',
+        '启动资源加载 / 校验失败',
         err instanceof Error ? err.message : String(err),
       );
       return false;
     }
     this.atlas = packAtlas(sprites, 1024);
+    if (this.costume) {
+      this.builder.setCostume({
+        enabled: true,
+        layerOrder: this.costume.meta.layerOrder,
+        variants: this.costume.meta.variants.map((v) => v.id),
+        collarState: 'collarClasp',
+      });
+    }
     this.sky = buildSkySet();
     this.skyCanvases = { dawn: this.sky.dawn, day: this.sky.day, night: this.sky.night };
 
@@ -663,6 +691,90 @@ class BenchApp implements BenchHost {
     return { total: frames.length, missing: missingAssetKeys(frames), usedPx, pagePx };
   }
 
+  /** A-05 换装：variant 只接受图集 JSON 里登记过的 v1–v8 */
+  setCostumeVariant(variant: string): boolean {
+    if (!this.costume || !this.costume.meta.variants.some((v) => v.id === variant)) return false;
+    this.builder.setCostumeVariant(variant);
+    this.renderOnce(performance.now());
+    return true;
+  }
+
+  /** 领扣四档：void / body / collarBand / collarClasp 对应 S0–S3 */
+  setCollarState(state: CollarState): boolean {
+    if (!COLLAR_STATES.includes(state)) return false;
+    this.builder.setCollarState(state);
+    this.renderOnce(performance.now());
+    return true;
+  }
+
+  costumeState(): CostumeSnapshot {
+    const state = this.builder.costumeState;
+    const meta = this.costume?.meta;
+    return {
+      enabled: state.enabled,
+      variant: state.variant,
+      collarState: state.collarState,
+      layerOrder: [...state.layerOrder],
+      variants: meta ? meta.variants.map((v) => ({ ...v })) : [],
+      frameCount: this.costume?.frameKeys.length ?? 0,
+      frame: meta ? { ...meta.frame } : { w: 0, h: 0 },
+      anchor: meta ? { ...meta.anchor } : { x: 0, y: 0 },
+      scale: meta?.scale ?? 1,
+      bodyLayers: 19,
+    };
+  }
+
+  /** 38px 四档实测；未接入 R-WEAR（?wear=0）时返回 null */
+  collarMeasure(): CollarMeasurement | null {
+    if (!this.atlas || !this.costume) return null;
+    const state = this.builder.costumeState;
+    const variant = (state.variant ?? state.variants[0] ?? 'v1') as CostumeVariantId;
+    return measureCollar(this.atlas, variant);
+  }
+
+  /** A-04b 展示：5 套 × 6 件按套系分行铺开，供截图与 draw call 复测 */
+  decorShowcase(): number {
+    const ids = DECOR_MANIFEST.filter((d) => d.pack === 'A-04b').map((d) => d.id);
+    const sets = ['bamboo', 'moss', 'autumn', 'chess', 'flowers'];
+    const rowForSet = [15, 18, 20, 25, 28];
+    const now = Date.now();
+    let placed = 0;
+    for (let s = 0; s < sets.length; s += 1) {
+      for (let i = 0; i < 6; i += 1) {
+        const id = `${sets[s]}-${String(i + 1).padStart(2, '0')}`;
+        if (!ids.includes(id)) continue;
+        const gx = 1 + i * 4;
+        const gy = rowForSet[s];
+        this.build.selectDecor(id);
+        const ghost = this.build.moveGhost(gx, gy);
+        if (!ghost || !ghost.validation.ok) continue;
+        const r = this.build.confirm(now, true);
+        if (r.ok) placed += 1;
+      }
+    }
+    this.build.clearSelection();
+    this.syncBuildScene(true);
+    this.buildPanel.setStatus(`A-04b 展示：${placed}/30 件`, placed === 30 ? 'ok' : 'bad');
+    return placed;
+  }
+
+  /** D1：A-04b 整组关闭，只影响渲染，不删除 placements */
+  setDecorGroupVisible(visible: boolean): void {
+    this.builder.setDecorGroupVisible(visible);
+    this.renderOnce(performance.now());
+  }
+
+  decorState(): DecorGroupSnapshot {
+    const a04b = DECOR_MANIFEST.filter((d) => d.pack === 'A-04b');
+    const inScene = this.scene.props.filter((p) => p.decorGroup === 'A-04b').length;
+    return {
+      visible: this.builder.decorVisible,
+      total: a04b.length,
+      inScene,
+      sets: [...new Set(a04b.map((d) => d.set))],
+    };
+  }
+
   buildConfirm(force = false): ReturnType<BuildSession['confirm']> {
     const r = this.build.confirm(Date.now(), force);
     if (r.ok) {
@@ -1032,6 +1144,26 @@ interface SceneSummary {
   propsInView: number;
 }
 
+interface CostumeSnapshot {
+  enabled: boolean;
+  variant: string | null;
+  collarState: CollarState;
+  layerOrder: string[];
+  variants: Array<{ id: string; paletteIndex: number; name: string; coat: string }>;
+  frameCount: number;
+  frame: { w: number; h: number };
+  anchor: { x: number; y: number };
+  scale: number;
+  bodyLayers: number;
+}
+
+interface DecorGroupSnapshot {
+  visible: boolean;
+  total: number;
+  inScene: number;
+  sets: string[];
+}
+
 interface V2Api {
   setTimeOfDay(tod: TimeOfDay): void;
   setDpr(dpr: number): void;
@@ -1067,6 +1199,13 @@ interface V2Api {
   actorState(): Array<{ id: number; gx: number; gy: number; depth: number }>;
   manifestAssets(): { total: number; missing: string[]; usedPx: number; pagePx: number };
   setAssetPacks(packs: readonly AssetPack[]): void;
+  setCostumeVariant(variant: string): boolean;
+  setCollarState(state: CollarState): boolean;
+  costumeState(): CostumeSnapshot;
+  collarMeasure(): CollarMeasurement | null;
+  decorShowcase(): number;
+  setDecorGroupVisible(visible: boolean): void;
+  decorState(): DecorGroupSnapshot;
   diagnostics(): {
     fps: number;
     buildMs: number;
@@ -1168,6 +1307,13 @@ async function main(): Promise<void> {
     setAssetPacks: (packs) => {
       app!.buildPackSet(packs);
     },
+    setCostumeVariant: (variant) => app!.setCostumeVariant(variant),
+    setCollarState: (state) => app!.setCollarState(state),
+    costumeState: () => app!.costumeState(),
+    collarMeasure: () => app!.collarMeasure(),
+    decorShowcase: () => app!.decorShowcase(),
+    setDecorGroupVisible: (visible) => app!.setDecorGroupVisible(visible),
+    decorState: () => app!.decorState(),
     diagnostics: () => ({
       fps: app!.fpsValue,
       buildMs: app!.buildMs,
