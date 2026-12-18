@@ -1,7 +1,10 @@
 {
-  "pack": "bud-style-validation-v1",
+  "pack": "qishou-art-pack-v2",
+  "version": 2,
   "status": "style-validation",
+  "date": "2026-12-18",
   "spec": "../A-06-STYLE-GUIDE.md",
+  "layersContract": "puppet-layers.json",
   "frame": {
     "logical": {
       "w": 256,
@@ -14,81 +17,521 @@
     "scale": 2
   },
   "anchor": {
-    "x": 128,
-    "y": 300,
-    "note": "foot contact point in logical frame"
+    "logical": {
+      "x": 128,
+      "y": 300
+    },
+    "export": {
+      "x": 256,
+      "y": 600
+    }
   },
   "colorSpace": "sRGB",
-  "stages": [
+  "families": [
     {
-      "id": "s1",
-      "name": "幼体",
-      "lv": "1-4",
-      "file": "actor/bud/s1/actor-bud-s1-body@2x.png",
-      "displayHeightPx": 450,
-      "headBodyRatio": 2.27
+      "id": "bud",
+      "name": "绒芽",
+      "color": {
+        "main": "#6F8F6A",
+        "sub": "#5E7F4A",
+        "accent": "#C9A227",
+        "paper": "#EDE4D3"
+      },
+      "stages": [
+        {
+          "id": "s1",
+          "name": "幼体",
+          "lv": "Lv 1–4",
+          "heightPx": 450,
+          "headHeightPx": 247,
+          "headBodyRatio": 1.82,
+          "headHeightRatio": 0.549,
+          "sprite": "actor/bud/s1/actor-bud-s1-body@2x.png",
+          "bodyBase": "actor/bud/s1/body/actor-bud-s1-body-base@2x.png",
+          "faceDir": "actor/bud/s1/face",
+          "face": {
+            "brow": {
+              "calm": "actor/bud/s1/face/face-bud-s1-brow-calm@2x.png",
+              "happy": "actor/bud/s1/face/face-bud-s1-brow-happy@2x.png",
+              "sleepy": "actor/bud/s1/face/face-bud-s1-brow-sleepy@2x.png",
+              "hungry": "actor/bud/s1/face/face-bud-s1-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/bud/s1/face/face-bud-s1-eye-open@2x.png",
+              "half": "actor/bud/s1/face/face-bud-s1-eye-half@2x.png",
+              "closed": "actor/bud/s1/face/face-bud-s1-eye-closed@2x.png",
+              "happy": "actor/bud/s1/face/face-bud-s1-eye-happy@2x.png",
+              "sleepy": "actor/bud/s1/face/face-bud-s1-eye-sleepy@2x.png",
+              "hungry": "actor/bud/s1/face/face-bud-s1-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/bud/s1/face/face-bud-s1-mouth-calm@2x.png",
+              "happy": "actor/bud/s1/face/face-bud-s1-mouth-happy@2x.png",
+              "sleepy": "actor/bud/s1/face/face-bud-s1-mouth-sleepy@2x.png",
+              "hungry": "actor/bud/s1/face/face-bud-s1-mouth-hungry@2x.png"
+            }
+          }
+        },
+        {
+          "id": "s2",
+          "name": "成长体",
+          "lv": "Lv 5–9",
+          "heightPx": 516,
+          "headHeightPx": 198,
+          "headBodyRatio": 2.61,
+          "headHeightRatio": 0.384,
+          "sprite": "actor/bud/s2/actor-bud-s2-body@2x.png",
+          "bodyBase": "actor/bud/s2/body/actor-bud-s2-body-base@2x.png",
+          "faceDir": "actor/bud/s2/face",
+          "face": {
+            "brow": {
+              "calm": "actor/bud/s2/face/face-bud-s2-brow-calm@2x.png",
+              "happy": "actor/bud/s2/face/face-bud-s2-brow-happy@2x.png",
+              "sleepy": "actor/bud/s2/face/face-bud-s2-brow-sleepy@2x.png",
+              "hungry": "actor/bud/s2/face/face-bud-s2-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/bud/s2/face/face-bud-s2-eye-open@2x.png",
+              "half": "actor/bud/s2/face/face-bud-s2-eye-half@2x.png",
+              "closed": "actor/bud/s2/face/face-bud-s2-eye-closed@2x.png",
+              "happy": "actor/bud/s2/face/face-bud-s2-eye-happy@2x.png",
+              "sleepy": "actor/bud/s2/face/face-bud-s2-eye-sleepy@2x.png",
+              "hungry": "actor/bud/s2/face/face-bud-s2-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/bud/s2/face/face-bud-s2-mouth-calm@2x.png",
+              "happy": "actor/bud/s2/face/face-bud-s2-mouth-happy@2x.png",
+              "sleepy": "actor/bud/s2/face/face-bud-s2-mouth-sleepy@2x.png",
+              "hungry": "actor/bud/s2/face/face-bud-s2-mouth-hungry@2x.png"
+            }
+          }
+        },
+        {
+          "id": "s3",
+          "name": "成熟体",
+          "lv": "Lv 10",
+          "heightPx": 580,
+          "headHeightPx": 138,
+          "headBodyRatio": 4.2,
+          "headHeightRatio": 0.238,
+          "sprite": "actor/bud/s3/actor-bud-s3-body@2x.png",
+          "bodyBase": "actor/bud/s3/body/actor-bud-s3-body-base@2x.png",
+          "faceDir": "actor/bud/s3/face",
+          "face": {
+            "brow": {
+              "calm": "actor/bud/s3/face/face-bud-s3-brow-calm@2x.png",
+              "happy": "actor/bud/s3/face/face-bud-s3-brow-happy@2x.png",
+              "sleepy": "actor/bud/s3/face/face-bud-s3-brow-sleepy@2x.png",
+              "hungry": "actor/bud/s3/face/face-bud-s3-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/bud/s3/face/face-bud-s3-eye-open@2x.png",
+              "half": "actor/bud/s3/face/face-bud-s3-eye-half@2x.png",
+              "closed": "actor/bud/s3/face/face-bud-s3-eye-closed@2x.png",
+              "happy": "actor/bud/s3/face/face-bud-s3-eye-happy@2x.png",
+              "sleepy": "actor/bud/s3/face/face-bud-s3-eye-sleepy@2x.png",
+              "hungry": "actor/bud/s3/face/face-bud-s3-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/bud/s3/face/face-bud-s3-mouth-calm@2x.png",
+              "happy": "actor/bud/s3/face/face-bud-s3-mouth-happy@2x.png",
+              "sleepy": "actor/bud/s3/face/face-bud-s3-mouth-sleepy@2x.png",
+              "hungry": "actor/bud/s3/face/face-bud-s3-mouth-hungry@2x.png"
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "id": "calm",
+          "name": "平静"
+        },
+        {
+          "id": "happy",
+          "name": "开心"
+        },
+        {
+          "id": "sleepy",
+          "name": "困"
+        },
+        {
+          "id": "hungry",
+          "name": "饿"
+        }
+      ],
+      "idle": {
+        "stage": "s2",
+        "frames": 30,
+        "fps": 10,
+        "durationMs": 3000,
+        "loop": true,
+        "blink": true,
+        "blinkFrames": [
+          17,
+          18
+        ],
+        "dir": "fx/idle/bud",
+        "pattern": "fx/idle/bud/fx-idle-bud-s2-%02d@2x.png",
+        "preview": "preview/idle-bud-s2-v2.gif"
+      }
     },
     {
-      "id": "s2",
-      "name": "成长体",
-      "lv": "5-9",
-      "file": "actor/bud/s2/actor-bud-s2-body@2x.png",
-      "displayHeightPx": 516,
-      "headBodyRatio": 2.5
+      "id": "crystal",
+      "name": "晶簇",
+      "color": {
+        "main": "#688290",
+        "sub": "#B06A86",
+        "accent": "#C9A227",
+        "paper": "#EDE4D3"
+      },
+      "stages": [
+        {
+          "id": "s1",
+          "name": "幼体",
+          "lv": "Lv 1–4",
+          "heightPx": 450,
+          "headHeightPx": 181,
+          "headBodyRatio": 2.49,
+          "headHeightRatio": 0.402,
+          "sprite": "actor/crystal/s1/actor-crystal-s1-body@2x.png",
+          "bodyBase": "actor/crystal/s1/body/actor-crystal-s1-body-base@2x.png",
+          "faceDir": "actor/crystal/s1/face",
+          "face": {
+            "brow": {
+              "calm": "actor/crystal/s1/face/face-crystal-s1-brow-calm@2x.png",
+              "happy": "actor/crystal/s1/face/face-crystal-s1-brow-happy@2x.png",
+              "sleepy": "actor/crystal/s1/face/face-crystal-s1-brow-sleepy@2x.png",
+              "hungry": "actor/crystal/s1/face/face-crystal-s1-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/crystal/s1/face/face-crystal-s1-eye-open@2x.png",
+              "half": "actor/crystal/s1/face/face-crystal-s1-eye-half@2x.png",
+              "closed": "actor/crystal/s1/face/face-crystal-s1-eye-closed@2x.png",
+              "happy": "actor/crystal/s1/face/face-crystal-s1-eye-happy@2x.png",
+              "sleepy": "actor/crystal/s1/face/face-crystal-s1-eye-sleepy@2x.png",
+              "hungry": "actor/crystal/s1/face/face-crystal-s1-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/crystal/s1/face/face-crystal-s1-mouth-calm@2x.png",
+              "happy": "actor/crystal/s1/face/face-crystal-s1-mouth-happy@2x.png",
+              "sleepy": "actor/crystal/s1/face/face-crystal-s1-mouth-sleepy@2x.png",
+              "hungry": "actor/crystal/s1/face/face-crystal-s1-mouth-hungry@2x.png"
+            }
+          }
+        },
+        {
+          "id": "s2",
+          "name": "成长体",
+          "lv": "Lv 5–9",
+          "heightPx": 516,
+          "headHeightPx": 124,
+          "headBodyRatio": 4.16,
+          "headHeightRatio": 0.24,
+          "sprite": "actor/crystal/s2/actor-crystal-s2-body@2x.png",
+          "bodyBase": "actor/crystal/s2/body/actor-crystal-s2-body-base@2x.png",
+          "faceDir": "actor/crystal/s2/face",
+          "face": {
+            "brow": {
+              "calm": "actor/crystal/s2/face/face-crystal-s2-brow-calm@2x.png",
+              "happy": "actor/crystal/s2/face/face-crystal-s2-brow-happy@2x.png",
+              "sleepy": "actor/crystal/s2/face/face-crystal-s2-brow-sleepy@2x.png",
+              "hungry": "actor/crystal/s2/face/face-crystal-s2-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/crystal/s2/face/face-crystal-s2-eye-open@2x.png",
+              "half": "actor/crystal/s2/face/face-crystal-s2-eye-half@2x.png",
+              "closed": "actor/crystal/s2/face/face-crystal-s2-eye-closed@2x.png",
+              "happy": "actor/crystal/s2/face/face-crystal-s2-eye-happy@2x.png",
+              "sleepy": "actor/crystal/s2/face/face-crystal-s2-eye-sleepy@2x.png",
+              "hungry": "actor/crystal/s2/face/face-crystal-s2-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/crystal/s2/face/face-crystal-s2-mouth-calm@2x.png",
+              "happy": "actor/crystal/s2/face/face-crystal-s2-mouth-happy@2x.png",
+              "sleepy": "actor/crystal/s2/face/face-crystal-s2-mouth-sleepy@2x.png",
+              "hungry": "actor/crystal/s2/face/face-crystal-s2-mouth-hungry@2x.png"
+            }
+          }
+        },
+        {
+          "id": "s3",
+          "name": "成熟体",
+          "lv": "Lv 10",
+          "heightPx": 580,
+          "headHeightPx": 148,
+          "headBodyRatio": 3.92,
+          "headHeightRatio": 0.255,
+          "sprite": "actor/crystal/s3/actor-crystal-s3-body@2x.png",
+          "bodyBase": "actor/crystal/s3/body/actor-crystal-s3-body-base@2x.png",
+          "faceDir": "actor/crystal/s3/face",
+          "face": {
+            "brow": {
+              "calm": "actor/crystal/s3/face/face-crystal-s3-brow-calm@2x.png",
+              "happy": "actor/crystal/s3/face/face-crystal-s3-brow-happy@2x.png",
+              "sleepy": "actor/crystal/s3/face/face-crystal-s3-brow-sleepy@2x.png",
+              "hungry": "actor/crystal/s3/face/face-crystal-s3-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/crystal/s3/face/face-crystal-s3-eye-open@2x.png",
+              "half": "actor/crystal/s3/face/face-crystal-s3-eye-half@2x.png",
+              "closed": "actor/crystal/s3/face/face-crystal-s3-eye-closed@2x.png",
+              "happy": "actor/crystal/s3/face/face-crystal-s3-eye-happy@2x.png",
+              "sleepy": "actor/crystal/s3/face/face-crystal-s3-eye-sleepy@2x.png",
+              "hungry": "actor/crystal/s3/face/face-crystal-s3-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/crystal/s3/face/face-crystal-s3-mouth-calm@2x.png",
+              "happy": "actor/crystal/s3/face/face-crystal-s3-mouth-happy@2x.png",
+              "sleepy": "actor/crystal/s3/face/face-crystal-s3-mouth-sleepy@2x.png",
+              "hungry": "actor/crystal/s3/face/face-crystal-s3-mouth-hungry@2x.png"
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "id": "calm",
+          "name": "平静"
+        },
+        {
+          "id": "happy",
+          "name": "开心"
+        },
+        {
+          "id": "sleepy",
+          "name": "困"
+        },
+        {
+          "id": "hungry",
+          "name": "饿"
+        }
+      ],
+      "idle": {
+        "stage": "s2",
+        "frames": 30,
+        "fps": 10,
+        "durationMs": 3000,
+        "loop": true,
+        "blink": true,
+        "blinkFrames": [
+          17,
+          18
+        ],
+        "dir": "fx/idle/crystal",
+        "pattern": "fx/idle/crystal/fx-idle-crystal-s2-%02d@2x.png",
+        "preview": "preview/idle-crystal-s2-v2.gif"
+      }
     },
     {
-      "id": "s3",
-      "name": "成熟体",
-      "lv": "10",
-      "file": "actor/bud/s3/actor-bud-s3-body@2x.png",
-      "displayHeightPx": 580,
-      "headBodyRatio": 2.74
+      "id": "tide",
+      "name": "潮涌",
+      "color": {
+        "main": "#374551",
+        "sub": "#4E7A80",
+        "accent": "#C9A227",
+        "paper": "#EDE4D3"
+      },
+      "stages": [
+        {
+          "id": "s1",
+          "name": "幼体",
+          "lv": "Lv 1–4",
+          "heightPx": 450,
+          "headHeightPx": 194,
+          "headBodyRatio": 2.32,
+          "headHeightRatio": 0.431,
+          "sprite": "actor/tide/s1/actor-tide-s1-body@2x.png",
+          "bodyBase": "actor/tide/s1/body/actor-tide-s1-body-base@2x.png",
+          "faceDir": "actor/tide/s1/face",
+          "face": {
+            "brow": {
+              "calm": "actor/tide/s1/face/face-tide-s1-brow-calm@2x.png",
+              "happy": "actor/tide/s1/face/face-tide-s1-brow-happy@2x.png",
+              "sleepy": "actor/tide/s1/face/face-tide-s1-brow-sleepy@2x.png",
+              "hungry": "actor/tide/s1/face/face-tide-s1-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/tide/s1/face/face-tide-s1-eye-open@2x.png",
+              "half": "actor/tide/s1/face/face-tide-s1-eye-half@2x.png",
+              "closed": "actor/tide/s1/face/face-tide-s1-eye-closed@2x.png",
+              "happy": "actor/tide/s1/face/face-tide-s1-eye-happy@2x.png",
+              "sleepy": "actor/tide/s1/face/face-tide-s1-eye-sleepy@2x.png",
+              "hungry": "actor/tide/s1/face/face-tide-s1-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/tide/s1/face/face-tide-s1-mouth-calm@2x.png",
+              "happy": "actor/tide/s1/face/face-tide-s1-mouth-happy@2x.png",
+              "sleepy": "actor/tide/s1/face/face-tide-s1-mouth-sleepy@2x.png",
+              "hungry": "actor/tide/s1/face/face-tide-s1-mouth-hungry@2x.png"
+            }
+          }
+        },
+        {
+          "id": "s2",
+          "name": "成长体",
+          "lv": "Lv 5–9",
+          "heightPx": 516,
+          "headHeightPx": 154,
+          "headBodyRatio": 3.35,
+          "headHeightRatio": 0.298,
+          "sprite": "actor/tide/s2/actor-tide-s2-body@2x.png",
+          "bodyBase": "actor/tide/s2/body/actor-tide-s2-body-base@2x.png",
+          "faceDir": "actor/tide/s2/face",
+          "face": {
+            "brow": {
+              "calm": "actor/tide/s2/face/face-tide-s2-brow-calm@2x.png",
+              "happy": "actor/tide/s2/face/face-tide-s2-brow-happy@2x.png",
+              "sleepy": "actor/tide/s2/face/face-tide-s2-brow-sleepy@2x.png",
+              "hungry": "actor/tide/s2/face/face-tide-s2-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/tide/s2/face/face-tide-s2-eye-open@2x.png",
+              "half": "actor/tide/s2/face/face-tide-s2-eye-half@2x.png",
+              "closed": "actor/tide/s2/face/face-tide-s2-eye-closed@2x.png",
+              "happy": "actor/tide/s2/face/face-tide-s2-eye-happy@2x.png",
+              "sleepy": "actor/tide/s2/face/face-tide-s2-eye-sleepy@2x.png",
+              "hungry": "actor/tide/s2/face/face-tide-s2-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/tide/s2/face/face-tide-s2-mouth-calm@2x.png",
+              "happy": "actor/tide/s2/face/face-tide-s2-mouth-happy@2x.png",
+              "sleepy": "actor/tide/s2/face/face-tide-s2-mouth-sleepy@2x.png",
+              "hungry": "actor/tide/s2/face/face-tide-s2-mouth-hungry@2x.png"
+            }
+          }
+        },
+        {
+          "id": "s3",
+          "name": "成熟体",
+          "lv": "Lv 10",
+          "heightPx": 580,
+          "headHeightPx": 140,
+          "headBodyRatio": 4.14,
+          "headHeightRatio": 0.241,
+          "sprite": "actor/tide/s3/actor-tide-s3-body@2x.png",
+          "bodyBase": "actor/tide/s3/body/actor-tide-s3-body-base@2x.png",
+          "faceDir": "actor/tide/s3/face",
+          "face": {
+            "brow": {
+              "calm": "actor/tide/s3/face/face-tide-s3-brow-calm@2x.png",
+              "happy": "actor/tide/s3/face/face-tide-s3-brow-happy@2x.png",
+              "sleepy": "actor/tide/s3/face/face-tide-s3-brow-sleepy@2x.png",
+              "hungry": "actor/tide/s3/face/face-tide-s3-brow-hungry@2x.png"
+            },
+            "eye": {
+              "open": "actor/tide/s3/face/face-tide-s3-eye-open@2x.png",
+              "half": "actor/tide/s3/face/face-tide-s3-eye-half@2x.png",
+              "closed": "actor/tide/s3/face/face-tide-s3-eye-closed@2x.png",
+              "happy": "actor/tide/s3/face/face-tide-s3-eye-happy@2x.png",
+              "sleepy": "actor/tide/s3/face/face-tide-s3-eye-sleepy@2x.png",
+              "hungry": "actor/tide/s3/face/face-tide-s3-eye-hungry@2x.png"
+            },
+            "mouth": {
+              "calm": "actor/tide/s3/face/face-tide-s3-mouth-calm@2x.png",
+              "happy": "actor/tide/s3/face/face-tide-s3-mouth-happy@2x.png",
+              "sleepy": "actor/tide/s3/face/face-tide-s3-mouth-sleepy@2x.png",
+              "hungry": "actor/tide/s3/face/face-tide-s3-mouth-hungry@2x.png"
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "id": "calm",
+          "name": "平静"
+        },
+        {
+          "id": "happy",
+          "name": "开心"
+        },
+        {
+          "id": "sleepy",
+          "name": "困"
+        },
+        {
+          "id": "hungry",
+          "name": "饿"
+        }
+      ],
+      "idle": {
+        "stage": "s2",
+        "frames": 30,
+        "fps": 10,
+        "durationMs": 3000,
+        "loop": true,
+        "blink": true,
+        "blinkFrames": [
+          17,
+          18
+        ],
+        "dir": "fx/idle/tide",
+        "pattern": "fx/idle/tide/fx-idle-tide-s2-%02d@2x.png",
+        "preview": "preview/idle-tide-s2-v2.gif"
+      }
     }
   ],
-  "expressions": {
-    "status": "direction-sheet",
-    "stage": "s2",
-    "sheet": "preview/bud-expression-sheet-v1.png",
-    "portraits": [
-      {
-        "id": "calm",
-        "name": "平静",
-        "file": "actor/bud/s2/face/face-bud-s2-calm-portrait@2x.png"
-      },
-      {
-        "id": "happy",
-        "name": "开心",
-        "file": "actor/bud/s2/face/face-bud-s2-happy-portrait@2x.png"
-      },
-      {
-        "id": "sleepy",
-        "name": "困",
-        "file": "actor/bud/s2/face/face-bud-s2-sleepy-portrait@2x.png"
-      },
-      {
-        "id": "hungry",
-        "name": "饿",
-        "file": "actor/bud/s2/face/face-bud-s2-hungry-portrait@2x.png"
-      }
+  "wear": {
+    "slots": [
+      "head",
+      "body",
+      "hand",
+      "foot",
+      "back",
+      "acc",
+      "pattern",
+      "palette"
     ],
-    "productionNote": "当前为表情方向稿；量产按 A-06 §2.4 拆为眉/眼/嘴面部层，以 s2 头部为准重绘，并回挂 s1-s3。"
+    "pattern": {
+      "bud": "wear/pattern/pattern-bud@2x.png",
+      "crystal": "wear/pattern/pattern-crystal@2x.png",
+      "tide": "wear/pattern/pattern-tide@2x.png"
+    },
+    "palette": "wear/palette.json",
+    "status": "槽位契约见 puppet-layers.json；v1 除 pattern 与 tint 外，其余服装仍烘焙在 body_base 内"
   },
-  "idle": {
-    "stage": "s2",
-    "frames": 24,
-    "fps": 12,
-    "loop": true,
-    "blink": false,
-    "pattern": "fx/idle/fx-idle-bud-s2-%02d@2x.png",
-    "preview": "preview/bud-idle-s2.gif",
-    "note": "呼吸 + 微摆；眨眼待面部层定稿后加入。"
+  "preview": {
+    "overview": "preview/overview-3fam-9stage-v2.png",
+    "expressions": "preview/expression-sheet-3fam-v2.png",
+    "layers": "preview/layer-breakdown-bud-s2-v2.png",
+    "idle": {
+      "bud": "preview/idle-bud-s2-v2.gif",
+      "crystal": "preview/idle-crystal-s2-v2.gif",
+      "tide": "preview/idle-tide-s2-v2.gif"
+    }
   },
-  "preview": "preview/bud-stage-preview-v1.png",
+  "measurement": {
+    "method": "头部高度 = 颅顶到下颌的可见皮肤高度；头身比 = 展示高度 / 头部高度",
+    "target": {
+      "s1": [
+        2.2,
+        2.3
+      ],
+      "s2": [
+        2.45,
+        2.55
+      ],
+      "s3": [
+        2.65,
+        2.75
+      ]
+    },
+    "deviation": "s2/s3 由 AI 生成稿实测 3.0–4.3 头身，比规范更写实；量产重绘按 A-06 §2.2 校正"
+  },
+  "assets": {
+    "count": {
+      "stageSprites": 9,
+      "bodyBases": 9,
+      "faceLayers": 126,
+      "idleFrames": 90,
+      "patternTiles": 3
+    }
+  },
   "notes": [
-    "风格验证稿，不是最终量产资源。",
-    "待机为整帧变换，用于验证节奏；量产建议拆层做呼吸/摆尾/眨眼。",
-    "参考图与生成源不入库；本包只含处理后的透明 PNG。",
-    "本包为 AI 辅助风格验证稿；量产需重绘/分层，并按项目经理要求确认素材授权。"
+    "v2 相对 v1：面部改为可拆的眉/眼/嘴分层（含半睑/闭眼），九阶段统一同一套面部系统；新增晶簇/潮涌两族与三族九阶段总览。",
+    "body-raw@2x.png 是 AI 原始稿（含旧五官），仅作溯源；body-base 为擦除旧五官后的无脸基底，立绘 body@2x 由 base + calm 面部层合成。",
+    "puppet.ts 不存在：13 层顺序以 puppet-layers.json 为准，与 v2 的 19 层 rig 不同，映射表已给出。",
+    "服装 v1 仍烘焙在 body_base 内；wear_pattern 与 wear_palette 已可独立换色，其余 5 个 wear 槽位待量产拆分。",
+    "本包为 AI 辅助风格验证稿，不是最终量产资源；量产需重绘并确认素材授权。"
   ],
   "provenance": "AI-assisted style validation only; not final production art"
 }
