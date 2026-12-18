@@ -9809,7 +9809,8 @@
        "bn": "孢布",
        "worst": 0.1241,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "bud"
       },
       {
        "a": "CH-02",
@@ -9818,7 +9819,8 @@
        "bn": "孢布",
        "worst": 0.1117,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "bud"
       },
       {
        "a": "CH-04",
@@ -9827,7 +9829,8 @@
        "bn": "孢布",
        "worst": 0.1382,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "bud"
       },
       {
        "a": "CH-05",
@@ -9836,7 +9839,8 @@
        "bn": "孢布",
        "worst": 0.2369,
        "stage": "s3",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "bud"
       },
       {
        "a": "CH-06",
@@ -9845,7 +9849,8 @@
        "bn": "砂棱",
        "worst": 0.1151,
        "stage": "s1",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "crystal"
       },
       {
        "a": "CH-06",
@@ -9854,7 +9859,8 @@
        "bn": "镜芽",
        "worst": 0.1098,
        "stage": "s3",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "crystal"
       },
       {
        "a": "CH-07",
@@ -9863,7 +9869,8 @@
        "bn": "砂棱",
        "worst": 0.1684,
        "stage": "s1",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "crystal"
       },
       {
        "a": "CH-07",
@@ -9872,7 +9879,8 @@
        "bn": "镜芽",
        "worst": 0.1537,
        "stage": "s1",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "crystal"
       },
       {
        "a": "CH-10",
@@ -9881,7 +9889,8 @@
        "bn": "砂棱",
        "worst": 0.1664,
        "stage": "s1",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "crystal"
       },
       {
        "a": "CH-10",
@@ -9890,7 +9899,8 @@
        "bn": "镜芽",
        "worst": 0.1832,
        "stage": "s3",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "crystal"
       },
       {
        "a": "CH-08",
@@ -9899,7 +9909,8 @@
        "bn": "镜芽",
        "worst": 0.1464,
        "stage": "s3",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "crystal"
       },
       {
        "a": "CH-11",
@@ -9908,7 +9919,8 @@
        "bn": "汐团",
        "worst": 0.1714,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "tide"
       },
       {
        "a": "CH-11",
@@ -9917,7 +9929,8 @@
        "bn": "水膜",
        "worst": 0.1725,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "tide"
       },
       {
        "a": "CH-13",
@@ -9926,7 +9939,8 @@
        "bn": "汐团",
        "worst": 0.2136,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "tide"
       },
       {
        "a": "CH-13",
@@ -9935,7 +9949,8 @@
        "bn": "水膜",
        "worst": 0.2324,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "tide"
       },
       {
        "a": "CH-15",
@@ -9944,7 +9959,8 @@
        "bn": "汐团",
        "worst": 0.2147,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "tide"
       },
       {
        "a": "CH-15",
@@ -9953,7 +9969,8 @@
        "bn": "水膜",
        "worst": 0.2317,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "tide"
       },
       {
        "a": "CH-12",
@@ -9962,7 +9979,8 @@
        "bn": "水膜",
        "worst": 0.1266,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "tide"
       },
       {
        "a": "CH-16",
@@ -9971,7 +9989,8 @@
        "bn": "余烬",
        "worst": 0.1963,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "ember"
       },
       {
        "a": "CH-21",
@@ -9980,7 +9999,8 @@
        "bn": "纸鸢",
        "worst": 0.2415,
        "stage": "s2",
-       "verdict": "可辨"
+       "verdict": "可辨",
+       "fam": "chime"
       }
      ],
      "summary": {
