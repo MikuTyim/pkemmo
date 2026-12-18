@@ -33,7 +33,7 @@ test('manifest：A-02 4 类，A-04a 到位后 10 类，清单不写死', () => {
   assert.equal(availableBuildings(['A-02']).length, 4);
   assert.equal(availableBuildings(['A-02', 'A-04a']).length, 10);
   assert.equal(BUILDING_MANIFEST.length, 10);
-  assert.equal(DECOR_MANIFEST.length, 5);
+  assert.equal(DECOR_MANIFEST.length, 35);
   const ids = new Set(BUILDING_MANIFEST.map((d) => d.id));
   for (const id of ['inn', 'pen', 'field', 'lamp', 'noodle', 'wood', 'granary', 'tea', 'lantern', 'gate']) {
     assert.ok(ids.has(id), `缺 ${id}`);

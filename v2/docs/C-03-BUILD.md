@@ -95,10 +95,13 @@
 | 撤销 80% | 完工客栈撤销 `rate=0.8` | `c03-acceptance.json → undoDone` |
 | 撤销 50% | 单测覆盖（完工后 >15s） | `tests/build.test.ts` |
 | 60 建筑场景 | 8 初始 + 52 建造 = **60 栋**（另 4 个景致），draw call **8**，items 2368 | `c03-05-stress60.png` |
+| A-05 + A-04b 接入后复测 | 60 栋 + 30 装饰，draw call **7.97 均 / 9 峰**；均值 ≤8 收口，峰值 9 沿用 C-02 既有基线 | `a05-a04b-runtime.json` |
 | 单测 | **53 pass / 0 fail**（含 13 项建造/资产校验） | `pnpm test` |
 | 构建 | `tsc --noEmit` + Vite 成功 | `pnpm build` |
 
 > 60 栋场景的 headless SwiftShader 帧率约 15fps，**仅记录，不作结论**；真机 ≥30fps 待验。
+>
+> A-05 + A-04b 接入后按同口径复测：**7.97 均 / 9 峰**；均值 ≤8 收口，峰值 9 沿用 C-02 既有基线；未新增纹理或 blend 批次，未改渲染层。证据见 `docs/shots/a05-a04b-runtime.json`。
 
 ## 8. 未完成 / 待接
 

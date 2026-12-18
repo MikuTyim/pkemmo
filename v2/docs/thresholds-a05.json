@@ -2,7 +2,7 @@
   "schema": "pkemmo.qa.thresholds/1",
   "scope": "A-05 服饰（R-WEAR）",
   "task": "A-05",
-  "version": "1.0",
+  "version": "1.1",
   "date": "2026-12-18",
   "sourceDoc": "v2/docs/THRESHOLDS-A05.md",
   "baseline": {
@@ -131,6 +131,28 @@
       "value": "PASS",
       "dependsOn": ["THR-A05-10", "THR-A05-11", "THR-A05-12", "THR-A05-13"],
       "current": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "id": "THR-A05-20",
+      "key": "runtime.drawCalls",
+      "name": "A-05 + A-04b 接入后 draw call",
+      "metric": "average",
+      "op": "<=",
+      "value": 8,
+      "unit": "draw calls/frame",
+      "current": 7.97,
+      "peak": 9,
+      "baseline": {
+        "average": 7.8,
+        "peak": 9,
+        "source": "C-02 / BENCHMARK §3"
+      },
+      "peakPolicy": "峰值 9 沿用 C-02 接入前既有基线，不判本轮回归",
+      "textureBatchesAdded": 0,
+      "blendBatchesAdded": 0,
+      "qaSync": true,
+      "evidence": "docs/shots/a05-a04b-runtime.json → bench",
       "verdict": "PASS"
     }
   ],

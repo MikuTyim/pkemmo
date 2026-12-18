@@ -185,6 +185,7 @@ interface TextLayerApi {
 - 云沙箱无 GPU：Chrome 157 headless + `--use-angle=swiftshader`，`WebGL2 · SwiftShader 软件光栅`。
 - 截图 780×1688（DPR2），逻辑分辨率 390×844；表中像素均为逻辑像素。
 - 本轮 FPS 读数不作判定，沿用 G1 结论：软件光栅封顶，FPS 数据作废；draw call 三档为 **8**（夜间 D2 为 9），仍远低于 Canvas 2D 的 704–947。
+- A-05 + A-04b 接入后复测（60 栋 + 30 装饰）：**7.97 均 / 9 峰**；与 BENCHMARK §3 的 C-02 基线 **7.8 均 / 9 峰** 并列。验收按均值 ≤8 收口，峰值 9 沿用接入前既有基线；本轮未新增纹理或 blend 批次，未改渲染层。
 - 150ms 时序不再依赖墙钟采样：以 `tick(dt)` 注入 0/75/150ms 为准；`liveFade` 只用于记录现场实例的 `updates/rafFrames/dt`，证明首帧真实 elapsed 即可到终态。
 - 可辨像素由图集 trim 宽 × zoom 计算，与截图渲染同源；未做 OCR 或像素扫描，因为精灵边缘含抗锯齿与屋檐，按图集尺寸更稳定、可复现。
 - 文字层为占位墨块，不是最终字体排版；总览徽标属于 UI chrome，不是文字层。
