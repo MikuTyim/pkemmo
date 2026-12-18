@@ -48,6 +48,15 @@ export interface BuildResources {
   rare: number;
 }
 
+/**
+ * G-01 v1.1 §6.5：经济状态与建造同档持久化。
+ * 铜钱独立于木/石/稀有，只有客栈消耗；口碑由经营结算维护。
+ */
+export interface BuildEconomy {
+  coin: number;
+  reputation: number;
+}
+
 export interface Placement {
   id: string;
   seq: number;
@@ -71,7 +80,7 @@ export interface Placement {
 }
 
 export interface CheckItem {
-  id: 'bounds' | 'overlap' | 'water' | 'bridge' | 'entrance' | 'materials';
+  id: 'bounds' | 'overlap' | 'water' | 'bridge' | 'entrance' | 'materials' | 'route';
   ok: boolean;
   /** 阻断原因；ok=true 时为空 */
   reason: string;
@@ -122,6 +131,7 @@ export interface UndoResult {
 
 export interface BuildSnapshot {
   resources: BuildResources;
+  economy: BuildEconomy;
   packs: AssetPack[];
   placements: Placement[];
   environment: EnvironmentScore;
@@ -137,7 +147,18 @@ export interface BuildOptions {
   road: ReadonlySet<string>;
   packs?: readonly AssetPack[];
   resources?: BuildResources;
+  /** 经济初值；缺省 coin=0 / reputation=20（§6.5.4 旧档兜底口径） */
+  economy?: BuildEconomy;
   now?: number;
+  /**
+   * G-01 §4.2 建造提示：幽灵落位是否会挡住客人去路。
+   * 只追加警告，不新增阻断级校验（C-03 校验顺序不变）。
+   */
+  routeGuard?: RouteGuard;
+}
+
+export interface RouteGuard {
+  wouldBlock(cells: ReadonlyArray<{ gx: number; gy: number }>, defId: string): boolean;
 }
 
 interface DecorScore {
@@ -148,17 +169,75 @@ interface DecorScore {
 }
 
 const DEFAULT_RESOURCES: BuildResources = { wood: 220, stone: 140, rare: 2 };
+/** §6.5.4：新档 coin=0；口碑初值 20 */
+export const DEFAULT_ECONOMY: BuildEconomy = { coin: 0, reputation: 20 };
+
+/** 存档信封（§6.5.4）：经济与建造同档；客房/客人不写入 */
+export interface BuildSaveData {
+  saveVersion: number;
+  resources: BuildResources | null;
+  economy: BuildEconomy;
+  placements: Placement[];
+  actors: Array<{ id: number; gx: number; gy: number }>;
+}
+
+/**
+ * 解析建造+经济存档。
+ * - 旧档（v1，无 economy）按 coin=0 / reputation=20 兜底，不覆盖 resources/placements；
+ * - 损坏或非对象返回 null。
+ */
+export function decodeBuildSave(raw: unknown): BuildSaveData | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  const placements = Array.isArray(o.placements) ? (o.placements as Placement[]) : [];
+  const r = (o.resources ?? null) as Partial<BuildResources> | null;
+  const resources =
+    r &&
+    Number.isFinite(r.wood) &&
+    Number.isFinite(r.stone) &&
+    Number.isFinite(r.rare)
+      ? { wood: r.wood as number, stone: r.stone as number, rare: r.rare as number }
+      : null;
+  const e = (o.economy ?? null) as Partial<BuildEconomy> | null;
+  const economy: BuildEconomy = {
+    coin: Number.isFinite(e?.coin) ? Math.max(0, Math.floor(e!.coin as number)) : 0,
+    reputation: Number.isFinite(e?.reputation)
+      ? Math.max(0, Math.min(100, Math.round(e!.reputation as number)))
+      : 20,
+  };
+  const actors = Array.isArray(o.actors)
+    ? (o.actors as Array<{ id: number; gx: number; gy: number }>).filter(
+        (a) => Number.isFinite(a?.id) && Number.isFinite(a?.gx) && Number.isFinite(a?.gy),
+      )
+    : [];
+  return {
+    saveVersion: typeof o.saveVersion === 'number' ? o.saveVersion : 1,
+    resources,
+    economy,
+    placements,
+    actors,
+  };
+}
 
 export function cellKey(gx: number, gy: number): string {
   return `${gx},${gy}`;
 }
 
+export function costCoin(c: BuildCost): number {
+  return Math.max(0, Math.floor(c.coin ?? 0));
+}
+
 export function emptyCost(): BuildCost {
-  return { wood: 0, stone: 0, rare: 0 };
+  return { wood: 0, stone: 0, rare: 0, coin: 0 };
 }
 
 export function addCost(a: BuildCost, b: BuildCost): BuildCost {
-  return { wood: a.wood + b.wood, stone: a.stone + b.stone, rare: a.rare + b.rare };
+  return {
+    wood: a.wood + b.wood,
+    stone: a.stone + b.stone,
+    rare: a.rare + b.rare,
+    coin: costCoin(a) + costCoin(b),
+  };
 }
 
 export function scaleCost(a: BuildCost, k: number): BuildCost {
@@ -166,11 +245,12 @@ export function scaleCost(a: BuildCost, k: number): BuildCost {
     wood: Math.round(a.wood * k),
     stone: Math.round(a.stone * k),
     rare: Math.round(a.rare * k),
+    coin: Math.round(costCoin(a) * k),
   };
 }
 
 export function costTotal(c: BuildCost): number {
-  return c.wood + c.stone + c.rare;
+  return c.wood + c.stone + c.rare + costCoin(c);
 }
 
 export class BuildSession {
@@ -179,6 +259,7 @@ export class BuildSession {
   readonly road: ReadonlySet<string>;
   private packs: AssetPack[];
   private resources: BuildResources;
+  private economyState: BuildEconomy;
   private placements: Placement[] = [];
   private history: Placement[] = [];
   private occupied = new Map<string, string>();
@@ -188,18 +269,52 @@ export class BuildSession {
   private env: EnvironmentScore = { ya: 0, qu: 0, feng: 0, e: 0 };
   private lastPlaceMs = 0;
   private lastMessage = '';
+  private readonly routeGuard: RouteGuard | null;
 
   constructor(opts: BuildOptions) {
     this.initialProps = opts.initialProps;
     this.water = opts.water;
     this.road = opts.road;
+    this.routeGuard = opts.routeGuard ?? null;
     this.packs = [...(opts.packs ?? ['A-02'])];
     this.resources = { ...(opts.resources ?? DEFAULT_RESOURCES) };
+    this.economyState = { ...(opts.economy ?? DEFAULT_ECONOMY) };
     for (const p of opts.initialProps) this.markOccupied(p.fx, p.fy, p.fw, p.fh, `init-${p.id}`);
   }
 
   get resourceState(): BuildResources {
     return { ...this.resources };
+  }
+
+  get economy(): BuildEconomy {
+    return { ...this.economyState };
+  }
+
+  get coin(): number {
+    return this.economyState.coin;
+  }
+
+  get reputation(): number {
+    return this.economyState.reputation;
+  }
+
+  /** 铜钱只加不截断；负数由调用方保证不发生（结算恒为正） */
+  addCoin(delta: number): void {
+    if (!Number.isFinite(delta)) return;
+    this.economyState.coin = Math.max(0, Math.floor(this.economyState.coin + delta));
+  }
+
+  setReputation(value: number): void {
+    if (!Number.isFinite(value)) return;
+    this.economyState.reputation = Math.max(0, Math.min(100, Math.round(value)));
+  }
+
+  /** 铜钱扣除：返回实际扣除量；调用方先用校验保证足够，绝不产生负数 */
+  takeCoin(amount: number): number {
+    const want = Math.max(0, Math.floor(amount));
+    const taken = Math.min(this.economyState.coin, want);
+    this.economyState.coin -= taken;
+    return taken;
   }
 
   get packsState(): readonly AssetPack[] {
@@ -228,6 +343,14 @@ export class BuildSession {
 
   get message(): string {
     return this.lastMessage;
+  }
+
+  /** G-01 经营木耗：从建造资源扣除，返回实际扣除量；不改其它字段 */
+  takeWood(amount: number): number {
+    const want = Math.max(0, Math.floor(amount));
+    const taken = Math.min(this.resources.wood, want);
+    this.resources.wood -= taken;
+    return taken;
   }
 
   get catalog(): readonly BuildDef[] {
@@ -434,6 +557,15 @@ export class BuildSession {
       }
     }
     const cost = def ? def.cost : decor!.cost;
+    // §6.5.2：铜钱不足是阻断项，force 也不能绕过；confirm 前再校验一次，避免幽灵预览过期
+    if (this.economyState.coin < costCoin(cost)) {
+      return {
+        ok: false,
+        reason: `铜钱不足（需 ${costCoin(cost)}）`,
+        needsConfirm: false,
+        placement: null,
+      };
+    }
     const kind: Placement['kind'] = decor ? 'decor' : def!.bridge ? 'infra' : 'building';
     const buildMs = def ? def.buildMs : 0;
     const placement: Placement = {
@@ -501,13 +633,18 @@ export class BuildSession {
     this.resources.wood += refund.wood;
     this.resources.stone += refund.stone;
     this.resources.rare += refund.rare;
+    this.economyState.coin += costCoin(refund);
     if (p.kind === 'decor') this.recomputeNear(p.gx, p.gy);
     this.lastMessage = `${reason}（${p.defId}）`;
     return { ok: true, label: p.defId, rate, refund, reason };
   }
 
   /** 从存档恢复：重建占用与景致分，施工中的 endsAt 保留，tick() 可离线完工 */
-  restore(placements: readonly Placement[], resources?: BuildResources): void {
+  restore(
+    placements: readonly Placement[],
+    resources?: BuildResources,
+    economy?: BuildEconomy,
+  ): void {
     this.placements = [];
     this.history = [];
     this.occupied.clear();
@@ -520,6 +657,8 @@ export class BuildSession {
       this.seq = Math.max(this.seq, p.seq + 1);
     }
     if (resources) this.resources = { ...resources };
+    // §6.5.4：旧档没有 economy 时按 coin=0 / reputation=20 兜底，不覆盖已有建造数据
+    if (economy) this.economyState = { ...economy };
     this.decorScores.clear();
     this.recomputeNear(14, 14, 999);
   }
@@ -607,6 +746,7 @@ export class BuildSession {
   snapshot(): BuildSnapshot {
     return {
       resources: this.resourceState,
+      economy: this.economy,
       packs: [...this.packs],
       placements: this.placements.map((p) => ({ ...p, cost: { ...p.cost } })),
       environment: this.environment,
@@ -771,16 +911,25 @@ export class BuildSession {
     const woodEnough = this.resources.wood >= def.cost.wood;
     const stoneEnough = this.resources.stone >= def.cost.stone;
     const rareEnough = this.resources.rare >= def.cost.rare;
-    const materialsOk = woodEnough && stoneEnough;
+    const coinEnough = this.economyState.coin >= costCoin(def.cost);
+    const materialsOk = woodEnough && stoneEnough && coinEnough;
     checks.push({
       id: 'materials',
       ok: materialsOk,
-      reason: materialsOk ? '' : '木材/石料不足',
+      reason: materialsOk
+        ? ''
+        : !woodEnough || !stoneEnough
+          ? '木材/石料不足'
+          : `铜钱不足（需 ${costCoin(def.cost)}）`,
       warning: false,
     });
 
     const failedAt = checks.findIndex((c) => !c.ok);
-    const warning = checks.find((c) => c.warning)?.reason ?? null;
+    // G-01：路线警告只在不阻断时追加，排在校验顺序之后，不改变 failedAt
+    if (failedAt === -1 && this.routeGuard?.wouldBlock(cells, def.id)) {
+      checks.push({ id: 'route', ok: true, warning: true, reason: '会挡住客人去路' });
+    }
+    const warning = joinWarnings(checks);
     return {
       ok: failedAt === -1,
       checks,
@@ -810,20 +959,28 @@ export class BuildSession {
       { id: 'entrance', ok: true, reason: '', warning: false },
       {
         id: 'materials',
-        ok: this.resources.wood >= def.cost.wood && this.resources.stone >= def.cost.stone,
+        ok:
+          this.resources.wood >= def.cost.wood &&
+          this.resources.stone >= def.cost.stone &&
+          this.economyState.coin >= costCoin(def.cost),
         reason:
           this.resources.wood >= def.cost.wood && this.resources.stone >= def.cost.stone
-            ? ''
+            ? this.economyState.coin >= costCoin(def.cost)
+              ? ''
+              : `铜钱不足（需 ${costCoin(def.cost)}）`
             : '木材/石料不足',
         warning: false,
       },
     ];
     const failedAt = checks.findIndex((c) => !c.ok);
+    if (failedAt === -1 && this.routeGuard?.wouldBlock(cells, def.id)) {
+      checks.push({ id: 'route', ok: true, warning: true, reason: '会挡住客人去路' });
+    }
     return {
       ok: failedAt === -1,
       checks,
       reason: failedAt === -1 ? '' : checks[failedAt].reason,
-      warning: null,
+      warning: joinWarnings(checks),
       needsConfirm: failedAt === -1 && this.resources.rare < def.cost.rare,
       failedAt,
       cells,
@@ -864,6 +1021,8 @@ export class BuildSession {
     this.resources.wood = Math.max(0, this.resources.wood - cost.wood);
     this.resources.stone = Math.max(0, this.resources.stone - cost.stone);
     this.resources.rare = Math.max(0, this.resources.rare - cost.rare);
+    // 铜钱为阻断项：校验已保证足够；这里仍夹到 0，任何路径都不出现负铜钱
+    this.economyState.coin = Math.max(0, this.economyState.coin - costCoin(cost));
   }
 
   private markOccupied(fx: number, fy: number, fw: number, fh: number, id: string): void {
@@ -969,6 +1128,15 @@ function arrowRotation(side: BuildDef['entrance']): number {
   if (side === 'east') return -Math.PI / 2;
   if (side === 'west') return Math.PI / 2;
   return 0;
+}
+
+/** 多条只提示不阻断的警告合并成一行（去重、保持校验顺序） */
+function joinWarnings(checks: readonly CheckItem[]): string | null {
+  const out: string[] = [];
+  for (const c of checks) {
+    if (c.warning && !out.includes(c.reason)) out.push(c.reason);
+  }
+  return out.length > 0 ? out.join('；') : null;
 }
 
 function round3(n: number): number {

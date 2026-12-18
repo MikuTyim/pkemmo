@@ -765,3 +765,196 @@ td.fail {
   background: rgba(201, 162, 39, 0.3);
   color: #fff8e4;
 }
+
+/* ---------------------------------------------------------------- G-01 经营 HUD */
+
+.inn-hud {
+  position: absolute;
+  top: 62px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.inn-line {
+  padding: 4px 9px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 12, 11, 0.62);
+  color: rgba(242, 237, 228, 0.9);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.inn-sub {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(10, 12, 11, 0.5);
+  color: rgba(242, 237, 228, 0.66);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  max-width: 280px;
+  white-space: normal;
+}
+
+/* ------------------------------------------------- G-01 v1.1 玩家模式 / 手动时段 */
+
+/* 玩家模式首屏不展示渲染基准与压力入口，只保留目标提示 */
+#hud.is-player .live,
+#hud.is-player .hud-panel {
+  display: none;
+}
+
+#hud.is-player .brand-title {
+  font-size: 13px;
+}
+
+#hud.is-player .brand-sub {
+  max-width: 240px;
+}
+
+.tod-manual {
+  display: none;
+}
+
+.tod-manual.on {
+  position: absolute;
+  right: 12px;
+  bottom: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.tod-label {
+  color: rgba(242, 237, 228, 0.5);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.tod-manual button {
+  border: 1px solid rgba(201, 162, 39, 0.7);
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.66), rgba(150, 116, 22, 0.58));
+  color: #fff8e4;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.scene-ui.is-player .scene-dock {
+  bottom: 18px;
+}
+
+/* 真实文字层未接入前，玩家模式不显示占位墨块，避免压住客栈与客人 */
+.scene-ui.is-player .labels-host {
+  display: none;
+}
+
+/* 提示行下移，避开顶部经营 HUD 与事件 toast */
+.scene-ui.is-player .scene-hint {
+  top: 146px;
+}
+
+.build-panel.is-player {
+  bottom: 68px;
+  max-height: 46vh;
+}
+
+.build-panel.is-player .bp-dev {
+  display: none;
+}
+
+@media (max-width: 430px) {
+  .build-panel,
+  .build-panel.is-player {
+    left: 8px;
+    right: 8px;
+    bottom: 62px;
+    max-height: 50vh;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  /* 390 宽下目录改为两列纵向滚动，避免横向裁切 */
+  .bp-catalog {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 34vh;
+    padding-bottom: 2px;
+  }
+
+  .bp-card {
+    min-width: 0;
+  }
+
+  .bp-card b {
+    font-size: 11px;
+  }
+
+  .bp-card span {
+    font-size: 13px;
+  }
+
+  .bp-head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .bp-res {
+    transform: none;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .bp-actions {
+    flex-wrap: wrap;
+  }
+
+  .bp-actions button {
+    flex: 1 0 28%;
+  }
+
+  .inn-line {
+    font-size: 9px;
+    white-space: normal;
+    max-width: 270px;
+  }
+
+  /* 占位文字墨块缩小，避免在 390 宽下压住场景 */
+  .ink-block {
+    height: 1.05%;
+    min-height: 6px;
+  }
+}
+
+
+.inn-toast {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(201, 162, 39, 0.18);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: #f6e7b8;
+  font-size: 10px;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.inn-toast.on {
+  opacity: 1;
+  transform: translateY(0);
+}

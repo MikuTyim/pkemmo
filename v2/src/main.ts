@@ -3,6 +3,7 @@ import { Camera, DEFAULT_ZOOM, OVERVIEW_THRESHOLD, OVERVIEW_ZOOM } from './core/
 import {
   BUILDING_VARIANTS,
   FrameBuilder,
+  type ActorData,
   type GhostItem,
   type PropData,
   type SceneData,
@@ -16,14 +17,27 @@ import {
 } from './core/costume.ts';
 import { createBuildScene, moveActorFree } from './core/buildScene.ts';
 import {
+  InnSession,
+  type InnParams,
+  type InnState,
+  type InnTickResult,
+  type InnTransitionRecord,
+  type InnWorldProp,
+  type InnWorldView,
+} from './core/innLoop.ts';
+import { ActorAnimator } from './core/rig.ts';
+import { ACTOR_SCALE } from './core/actorGeometry.ts';
+import { LIMITS } from './core/limits.ts';
+import {
   BuildSession,
+  decodeBuildSave,
   type BuildSnapshot,
   type Placement,
   type UndoResult,
 } from './core/buildState.ts';
 import type { AssetPack } from './core/buildManifest.ts';
 import { loadBuildManifestAssets, missingAssetKeys } from './core/buildManifest.ts';
-import { worldToTile } from './core/iso.ts';
+import { worldToTile, GRID_SIZE, UNLOCKED_SIZE, mapWorldBounds, tileDepth } from './core/iso.ts';
 import { samplePalette, timeStateProgress, type TimeState } from './core/palette.ts';
 import { LOGICAL_H, LOGICAL_W, RENDERER_NAME, type TimeOfDay } from './core/types.ts';
 import { LayerFade, type LayerFadeDebug } from './core/layers.ts';
@@ -53,6 +67,7 @@ import { resultsToCsv } from './bench/format.ts';
 import { Hud, type LiveStats } from './ui/hud.ts';
 import { SceneUi } from './ui/sceneUi.ts';
 import { BuildPanel } from './ui/buildPanel.ts';
+import { InnHud } from './ui/innHud.ts';
 import type { TextBlock } from './ui/textLayer.ts';
 
 /** 模块求值即视为「导航开始」之后的第一刻，用于统计首屏可交互时间 */
@@ -71,6 +86,13 @@ class BenchApp implements BenchHost {
   private readonly scene: SceneData;
   private readonly builder: FrameBuilder;
   private readonly build: BuildSession;
+  private readonly inn: InnSession;
+  private readonly innHud: InnHud;
+  private readonly guestActors = new Map<number, ActorData>();
+  /** 玩家模式：默认开启；?debug=1 才显示渲染基准/压力入口（QA v1.1 P1） */
+  private readonly playerMode =
+    new URLSearchParams(location.search).get('debug') !== '1';
+  private innManual = false;
   private atlas: SpriteAtlas | null = null;
   private costume: CostumeAtlas | null = null;
   private sky: SkySet | null = null;
@@ -123,11 +145,32 @@ class BenchApp implements BenchHost {
       initialProps: bs.scene.props,
       water: bs.water,
       road: bs.road,
+      routeGuard: { wouldBlock: (cells, defId) => this.inn?.wouldBlock(cells, defId) ?? false },
     });
+    this.inn = new InnSession({
+      world: this.innWorld(),
+      now: performance.now(),
+      seed: 20261218,
+      wood: {
+        get: () => this.build.resourceState.wood,
+        take: (n) => this.build.takeWood(n),
+      },
+      // §6.5.4：经济与建造同档持久化；经营侧只通过适配器读写
+      economy: {
+        getCoin: () => this.build.coin,
+        addCoin: (n) => this.build.addCoin(n),
+        getReputation: () => this.build.reputation,
+        setReputation: (v) => this.build.setReputation(v),
+      },
+    });
+    this.innHud = new InnHud(hudRoot);
     this.builder = new FrameBuilder(this.scene);
     this.sceneUi = new SceneUi(hudRoot, {
       onBuildEntry: () => this.requestBuild(),
       onOverview: () => this.enterOverview(),
+      // §5.3.3 手动兜底：住一晚 = 切晨结算；开门迎客 = 回到昼继续接客
+      onStayNight: () => this.setTimeOfDay('dawn'),
+      onOpenDay: () => this.setTimeOfDay('day'),
     });
     this.sceneUi.setVisible(false);
     this.buildPanel = new BuildPanel(hudRoot, {
@@ -145,6 +188,9 @@ class BenchApp implements BenchHost {
       onStress: () => this.stressFill(60),
     });
     this.buildPanel.close();
+    this.sceneUi.setPlayerMode(this.playerMode);
+    this.buildPanel.setPlayerMode(this.playerMode);
+    if (this.playerMode) document.body.classList.add('player');
   }
 
   get rendererInfo(): string {
@@ -175,6 +221,8 @@ class BenchApp implements BenchHost {
   async boot(dpr: number): Promise<boolean> {
     this.dpr = dpr;
     this.camera.setViewport(LOGICAL_W, LOGICAL_H, dpr);
+    // 玩家模式只用解锁区作为相机边界，避免 60×60 全图把初始客栈顶到屏幕最上沿被 HUD 遮住
+    if (this.playerMode) this.camera.bounds = mapWorldBounds(UNLOCKED_SIZE);
 
     // 启动能力检测：失败直接展示「当前设备不支持」，不做降级
     const support = detectWebGL();
@@ -229,16 +277,18 @@ class BenchApp implements BenchHost {
       return false;
     }
     this.hud.setRendererInfo(this.renderer.info);
+    this.hud.setPlayerMode(this.playerMode);
 
     this.sceneUi.setVisible(true);
     this.sceneUi.setOverview(false);
     this.sceneUi.setMix(1, 0);
     this.sceneUi.setCameraInfo(this.camera.zoom, false);
-    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
+    this.sceneUi.showHint(this.playerHint());
 
     this.loadBuild();
     this.build.tick(Date.now());
     this.syncBuildScene();
+    if (this.playerMode) this.focusPlayer(performance.now(), false);
     this.bindInput();
     this.renderOnce(performance.now());
     this.updateLabels();
@@ -257,6 +307,8 @@ class BenchApp implements BenchHost {
 
   setTimeOfDay(tod: TimeOfDay): void {
     const now = performance.now();
+    // G-01：450ms 过渡开始即关闭到店；到期事件在 enterPeriod 统一处理
+    this.inn.beginTransition();
     this.time = {
       from: this.time.to,
       to: tod,
@@ -265,6 +317,7 @@ class BenchApp implements BenchHost {
       durationMs: TOD_TRANSITION_MS,
     };
     this.hud.setTimeOfDay(tod);
+    this.sceneUi.setManualPeriod(tod);
   }
 
   resetCamera(): void {
@@ -273,13 +326,27 @@ class BenchApp implements BenchHost {
     this.buildPanel.close();
     this.build.clearSelection();
     this.builder.setGhost([]);
-    this.camera.reset(performance.now());
-    this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
+    if (this.playerMode) this.focusPlayer(performance.now(), true);
+    else this.camera.reset(performance.now());
+    this.sceneUi.showHint(this.playerHint());
+  }
+
+  /** 玩家模式默认取景：解锁区居中，客栈落在 HUD 下方的安全区 */
+  private focusPlayer(now: number, animate: boolean): void {
+    this.camera.bounds = mapWorldBounds(UNLOCKED_SIZE);
+    this.camera.moveTo(0, 240, 0.72, now, animate ? 260 : 0);
+  }
+
+  private playerHint(): string {
+    if (!this.playerMode) return '拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊';
+    return '客人白天自动到店 · 「住一晚」结算退房 · 攒 60 铜钱可建新客栈';
   }
 
   /** 基准用：立即切到目标态并强制出一帧，返回耗时（含一帧渲染） */
   switchTimeOfDay(tod: TimeOfDay): number {
     const t0 = performance.now();
+    this.inn.beginTransition();
+    this.inn.enterPeriod(tod, t0);
     this.time = { from: this.time.to, to: tod, mix: 1, startedAt: t0, durationMs: 0 };
     this.renderOnce(t0);
     this.hud.setTimeOfDay(tod);
@@ -338,10 +405,10 @@ class BenchApp implements BenchHost {
     this.pointer?.dispose();
     this.host.style.touchAction = 'none';
     this.pointer = new PointerInput(this.host, {
-      // 建造模式且已选中建筑/景致/角色时，单指拖动移动对象；双指仍走缩放
-      onPan: (dx, dy) => {
+      // 建造模式且已选中建筑/景致/角色时，单指拖动移动对象；双指仍可平移+缩放
+      onPan: (dx, dy, multi) => {
         const holding = this.buildMode && (this.actorPick !== null || this.build.ghostState);
-        if (!holding) this.camera.panScreen(dx, dy);
+        if (!holding || multi) this.camera.panScreen(dx, dy);
       },
       onPinch: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
       onWheel: (scale, x, y) => this.camera.zoomAtScreen(scale, x, y),
@@ -384,6 +451,8 @@ class BenchApp implements BenchHost {
         this.saveBuild();
         this.syncBuildScene();
       }
+      // G-01：经营循环按绝对时间推进；先同步世界，再推进客人，最后到店刷新
+      this.pumpInn(clock);
       const t0 = performance.now();
       this.renderOnce(now);
       this.lastRenderMs = performance.now() - t0;
@@ -399,6 +468,8 @@ class BenchApp implements BenchHost {
     if (this.time.mix >= 1) {
       this.time.from = this.time.to;
       this.time.mix = 1;
+      // 过渡结束：应用排队事件，再按新时段规则放行到店
+      this.inn.enterPeriod(this.time.to, now);
     }
   }
 
@@ -431,7 +502,7 @@ class BenchApp implements BenchHost {
           : '建造模式：点/拖地面移动幽灵 · 旋转/镜像后放置',
       );
     } else {
-      this.sceneUi.showHint('拖拽平移 · 双指缩放 · 双击回中 · 底部「建造」进入工坊');
+      this.sceneUi.showHint(this.playerHint());
     }
 
     if (now - this.lastLabelAt < 200) return;
@@ -506,7 +577,105 @@ class BenchApp implements BenchHost {
     this.builder.setGhost(this.build.ghostItems());
     if (this.buildPanel.isOpen) this.buildPanel.refresh(this.build.snapshot());
     this.updateLabels();
-    if (render) this.renderOnce(performance.now());
+    // G-01 §9.2.5：confirm/undo 改动客栈后，同一帧同步房间并处理客人
+    const now = performance.now();
+    this.inn.syncWorld(this.innWorld(), now);
+    const events = this.inn.drainEvents();
+    if (events.length > 0) this.innHud.flash(events);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+    if (render) this.renderOnce(now);
+  }
+
+  /** G-01 世界视图：初始演示建筑 + 建造/景致，经营侧只读 */
+  private innWorld(): InnWorldView {
+    const props: InnWorldProp[] = [];
+    this.build.initialProps.forEach((p, i) => {
+      props.push({
+        id: `init-${p.id}`,
+        defId: defIdFromSprite(p.sprite),
+        kind: p.kind === 'decor' ? 'decor' : p.kind === 'infra' ? 'infra' : 'building',
+        fx: p.fx,
+        fy: p.fy,
+        fw: p.fw,
+        fh: p.fh,
+        done: true,
+        // §9.2：初始演示客栈按 seq=0 计入；其余初始建筑依次排后
+        seq: i,
+      });
+    });
+    for (const p of this.build.placementsState) {
+      props.push({
+        id: p.id,
+        defId: p.defId,
+        kind: p.kind,
+        fx: p.fx,
+        fy: p.fy,
+        fw: p.fw,
+        fh: p.fh,
+        done: p.state === 'done',
+        seq: p.seq,
+      });
+    }
+    return {
+      grid: GRID_SIZE,
+      unlocked: UNLOCKED_SIZE,
+      water: this.build.water,
+      props,
+      environmentE: this.build.environment.e,
+    };
+  }
+
+  private pumpInn(now: number): void {
+    if (this.innManual) return;
+    const woodBefore = this.build.resourceState.wood;
+    const coinBefore = this.build.coin;
+    const repBefore = this.build.reputation;
+    const r = this.inn.tick(now, this.innWorld());
+    // 经营木耗/铜钱/口碑走建造资源：变了就同帧落盘（§6.5.4）
+    if (
+      this.build.resourceState.wood !== woodBefore ||
+      this.build.coin !== coinBefore ||
+      this.build.reputation !== repBefore
+    ) {
+      this.saveBuild();
+    }
+    if (r.events.length > 0) this.innHud.flash(r.events);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+  }
+
+  /** 可见客人 → 渲染用 ActorData；staying 不在列表，居民让位交给 FrameBuilder */
+  private syncGuestActors(): void {
+    const visible = this.inn.visibleGuests();
+    const live = new Set<number>();
+    const list: ActorData[] = [];
+    for (const g of visible) {
+      if (list.length >= LIMITS.maxOnscreenActors) break;
+      live.add(g.id);
+      let a = this.guestActors.get(g.id);
+      if (!a) {
+        a = {
+          id: 1000 + g.id,
+          gx: g.gx,
+          gy: g.gy,
+          seed: g.seed,
+          scale: ACTOR_SCALE,
+          animator: new ActorAnimator(g.seed, 0),
+          depth: tileDepth(g.gx, g.gy) + 2,
+          costumeVariant: g.variant,
+        };
+        this.guestActors.set(g.id, a);
+      }
+      a.gx = g.gx;
+      a.gy = g.gy;
+      a.depth = tileDepth(g.gx, g.gy) + 2;
+      list.push(a);
+    }
+    for (const id of [...this.guestActors.keys()]) {
+      if (!live.has(id)) this.guestActors.delete(id);
+    }
+    this.builder.setGuestActors(list);
   }
 
   private updateGhostFromScreen(sx: number, sy: number): void {
@@ -803,13 +972,94 @@ class BenchApp implements BenchHost {
     return n;
   }
 
+  /* ------------------------------------------------------- G-01 经营 API */
+
+  innState(): InnState {
+    return this.inn.state();
+  }
+
+  /** 显式时间推进（浏览器验收）：首次传参会暂停 rAF 自动推进，避免时钟打架 */
+  innTick(nowMs?: number): InnTickResult {
+    const now = nowMs ?? performance.now();
+    if (nowMs !== undefined) this.innManual = true;
+    const woodBefore = this.build.resourceState.wood;
+    const coinBefore = this.build.coin;
+    const repBefore = this.build.reputation;
+    const r = this.inn.tick(now, this.innWorld());
+    if (
+      this.build.resourceState.wood !== woodBefore ||
+      this.build.coin !== coinBefore ||
+      this.build.reputation !== repBefore
+    ) {
+      this.saveBuild();
+    }
+    if (r.events.length > 0) this.innHud.flash(r.events);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+    return r;
+  }
+
+  /** §9.1 排查入口：逐间房 blockedReason 与可达性 */
+  innDebugRooms(): ReturnType<InnSession['debugRooms']> {
+    return this.inn.debugRooms();
+  }
+
+  innSpawn(seed?: number): number {
+    const now = performance.now();
+    const id = this.inn.spawn(now, seed, true);
+    this.innHud.update(this.inn.state());
+    this.syncGuestActors();
+    return id;
+  }
+
+  innSetParams(patch: Partial<InnParams>): void {
+    this.inn.setParams(patch);
+    this.innHud.update(this.inn.state());
+  }
+
+  /** §9.1 测试/手动兜底：切时段（含 450ms 过渡） */
+  innSetPeriod(tod: TimeOfDay): void {
+    this.setTimeOfDay(tod);
+  }
+
+  innReset(): void {
+    const now = performance.now();
+    this.inn.reset(now, this.innWorld());
+    this.innManual = false;
+    this.guestActors.clear();
+    this.builder.setGuestActors([]);
+    this.innHud.update(this.inn.state());
+  }
+
+  innTrace(): readonly InnTransitionRecord[] {
+    return this.inn.trace();
+  }
+
+  /** 同屏全身角色预算：客人优先、居民按 id 升序让位 */
+  innBudget(): { guests: number; residentsVisible: number; total: number } {
+    const guests = Math.min(LIMITS.maxOnscreenActors, this.inn.visibleGuests().length);
+    const residentsVisible = Math.max(0, LIMITS.maxOnscreenActors - guests);
+    return { guests, residentsVisible, total: guests + residentsVisible };
+  }
+
+  innRender(): { guests: number; emitted: number; items: number } {
+    return {
+      guests: this.guestActors.size,
+      emitted: this.builder.lastGuestEmitted,
+      items: this.lastFrameItems,
+    };
+  }
+
   private saveBuild(): void {
     try {
       const snap = this.build.snapshot();
+      // §6.5.4 存档信封：经济与建造同档；客人与房间不写入（D-05=A）
       localStorage.setItem(
         BUILD_SAVE_KEY,
         JSON.stringify({
+          saveVersion: 2,
           resources: snap.resources,
+          economy: snap.economy,
           placements: snap.placements,
           // 角色是自由站位（小数坐标），单独存档，刷新后保持位置
           actors: this.scene.actors.map((a) => ({ id: a.id, gx: a.gx, gy: a.gy })),
@@ -824,16 +1074,12 @@ class BenchApp implements BenchHost {
     try {
       const raw = localStorage.getItem(BUILD_SAVE_KEY);
       if (!raw) return;
-      const data = JSON.parse(raw) as {
-        placements?: Placement[];
-        resources?: BuildSnapshot['resources'];
-        actors?: Array<{ id: number; gx: number; gy: number }>;
-      };
-      if (Array.isArray(data.placements)) this.build.restore(data.placements, data.resources);
-      if (Array.isArray(data.actors)) {
-        for (const saved of data.actors) {
-          moveActorFree(this.scene.actors, saved.id, saved.gx, saved.gy);
-        }
+      const data = decodeBuildSave(JSON.parse(raw) as unknown);
+      if (!data) return;
+      // 旧档（v1，无 economy）已按 coin=0 / reputation=20 兜底；不覆盖已有建造数据
+      this.build.restore(data.placements, data.resources ?? undefined, data.economy);
+      for (const saved of data.actors) {
+        moveActorFree(this.scene.actors, saved.id, saved.gx, saved.gy);
       }
     } catch {
       // 存档损坏时从空场景开始
@@ -1072,6 +1318,12 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** 初始演示建筑只有精灵名：build-<id>-nw / build-<id>-ne → defId */
+function defIdFromSprite(sprite: string): string {
+  const m = /^build-(.+)-(?:nw|ne)$/.exec(sprite);
+  return m ? m[1] : '';
+}
+
 function round4(n: number): number {
   return Math.round(n * 10000) / 10000;
 }
@@ -1206,6 +1458,16 @@ interface V2Api {
   decorShowcase(): number;
   setDecorGroupVisible(visible: boolean): void;
   decorState(): DecorGroupSnapshot;
+  innState(): InnState;
+  innTick(nowMs?: number): InnTickResult;
+  innSpawn(seed?: number): number;
+  innSetParams(patch: Partial<InnParams>): void;
+  innSetPeriod(tod: TimeOfDay): void;
+  innDebugRooms(): ReturnType<InnSession['debugRooms']>;
+  innReset(): void;
+  innTrace(): readonly InnTransitionRecord[];
+  innBudget(): { guests: number; residentsVisible: number; total: number };
+  innRender(): { guests: number; emitted: number; items: number };
   diagnostics(): {
     fps: number;
     buildMs: number;
@@ -1314,6 +1576,16 @@ async function main(): Promise<void> {
     decorShowcase: () => app!.decorShowcase(),
     setDecorGroupVisible: (visible) => app!.setDecorGroupVisible(visible),
     decorState: () => app!.decorState(),
+    innState: () => app!.innState(),
+    innTick: (nowMs) => app!.innTick(nowMs),
+    innSpawn: (seed) => app!.innSpawn(seed),
+    innSetParams: (patch) => app!.innSetParams(patch),
+    innSetPeriod: (tod) => app!.innSetPeriod(tod),
+    innDebugRooms: () => app!.innDebugRooms(),
+    innReset: () => app!.innReset(),
+    innTrace: () => app!.innTrace(),
+    innBudget: () => app!.innBudget(),
+    innRender: () => app!.innRender(),
     diagnostics: () => ({
       fps: app!.fpsValue,
       buildMs: app!.buildMs,

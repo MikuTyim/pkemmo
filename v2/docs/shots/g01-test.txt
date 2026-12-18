@@ -1,0 +1,728 @@
+
+> pkemmo-v2@2.0.0-bench.1 test /workspace/pkemmo-fxato9uq/v2
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: manifest：A-02 4 类，A-04a 到位后 10 类，清单不写死
+ok 1 - manifest：A-02 4 类，A-04a 到位后 10 类，清单不写死
+  ---
+  duration_ms: 1.171629
+  type: 'test'
+  ...
+# Subtest: 校验顺序：地图内 → 不重叠 → 生产不压水 → 桥两端陆地 → 入口提示 → 稀有材料确认
+ok 2 - 校验顺序：地图内 → 不重叠 → 生产不压水 → 桥两端陆地 → 入口提示 → 稀有材料确认
+  ---
+  duration_ms: 11.065884
+  type: 'test'
+  ...
+# Subtest: 稀有材料不足：先返回 needsConfirm，force 后才建造
+ok 3 - 稀有材料不足：先返回 needsConfirm，force 后才建造
+  ---
+  duration_ms: 3.38682
+  type: 'test'
+  ...
+# Subtest: 景致重复递减 1.0/0.6/0.36/0.2 与 E=0.4雅+0.35趣+0.25丰
+ok 4 - 景致重复递减 1.0/0.6/0.36/0.2 与 E=0.4雅+0.35趣+0.25丰
+  ---
+  duration_ms: 6.166029
+  type: 'test'
+  ...
+# Subtest: 撤销退款：施工 100%、完工 15s 内 80%、超时 50%，最多连续 5 步
+ok 5 - 撤销退款：施工 100%、完工 15s 内 80%、超时 50%，最多连续 5 步
+  ---
+  duration_ms: 18.427583
+  type: 'test'
+  ...
+# Subtest: 四态 sign_anchor 按 per-state 值生效：匾额层 flipX 恒为 1，只重算锚点
+ok 6 - 四态 sign_anchor 按 per-state 值生效：匾额层 flipX 恒为 1，只重算锚点
+  ---
+  duration_ms: 3.195818
+  type: 'test'
+  ...
+# Subtest: 匾额层独立绘制：建筑可镜像，匾额 sprite 不翻转且锚点用 per-state 值
+ok 7 - 匾额层独立绘制：建筑可镜像，匾额 sprite 不翻转且锚点用 per-state 值
+  ---
+  duration_ms: 2.470838
+  type: 'test'
+  ...
+# Subtest: 外挑不参与碰撞：屋顶越出 footprint 的格子仍可放 1×1
+ok 8 - 外挑不参与碰撞：屋顶越出 footprint 的格子仍可放 1×1
+  ---
+  duration_ms: 1.054241
+  type: 'test'
+  ...
+# Subtest: 离线施工：tick 用真实时间到点完工，不依赖帧数
+ok 9 - 离线施工：tick 用真实时间到点完工，不依赖帧数
+  ---
+  duration_ms: 11.144901
+  type: 'test'
+  ...
+# Subtest: 占用键按 footprint：桥跨水时水面格不被当作建筑占用
+ok 10 - 占用键按 footprint：桥跨水时水面格不被当作建筑占用
+  ---
+  duration_ms: 2.316716
+  type: 'test'
+  ...
+# Subtest: manifest 资产校验：当前清单只引用预出资产，启动通过
+ok 11 - manifest 资产校验：当前清单只引用预出资产，启动通过
+  ---
+  duration_ms: 5.798013
+  type: 'test'
+  ...
+# Subtest: manifest 资产校验：缺失且未标 lazy 即失败并给出缺失 key
+ok 12 - manifest 资产校验：缺失且未标 lazy 即失败并给出缺失 key
+  ---
+  duration_ms: 0.698919
+  type: 'test'
+  ...
+# Subtest: manifest 资产校验：茶棚只引用 compact，未预出的 standard 不得被引用
+ok 13 - manifest 资产校验：茶棚只引用 compact，未预出的 standard 不得被引用
+  ---
+  duration_ms: 0.320825
+  type: 'test'
+  ...
+# Subtest: 契兽/居民自由站位：保留小数坐标、不吸附格，越界夹回解锁区且深度有序
+ok 14 - 契兽/居民自由站位：保留小数坐标、不吸附格，越界夹回解锁区且深度有序
+  ---
+  duration_ms: 1.037166
+  type: 'test'
+  ...
+# Subtest: 相机默认 z=0.80，限幅 [0.40, 1.40]，0.55 以下为只读总览
+ok 15 - 相机默认 z=0.80，限幅 [0.40, 1.40]，0.55 以下为只读总览
+  ---
+  duration_ms: 0.950337
+  type: 'test'
+  ...
+# Subtest: 相机边界：四档 z × 四方向推极限都不露画布空白
+ok 16 - 相机边界：四档 z × 四方向推极限都不露画布空白
+  ---
+  duration_ms: 1.296476
+  type: 'test'
+  ...
+# Subtest: 双击回中：平滑回到全图中心与 0.80
+ok 17 - 双击回中：平滑回到全图中心与 0.80
+  ---
+  duration_ms: 0.383374
+  type: 'test'
+  ...
+# Subtest: 建造入口：总览态平滑 zoom 回 0.80，期间不跳变
+ok 18 - 建造入口：总览态平滑 zoom 回 0.80，期间不跳变
+  ---
+  duration_ms: 0.195161
+  type: 'test'
+  ...
+# Subtest: 双指缩放锚点：缩放前后锚点世界坐标不变，且不越限
+ok 19 - 双指缩放锚点：缩放前后锚点世界坐标不变，且不越限
+  ---
+  duration_ms: 0.818663
+  type: 'test'
+  ...
+# Subtest: A-05：帧 64×96、锚点 (32,92)、5 部件 × 8 变体共 40 帧
+ok 20 - A-05：帧 64×96、锚点 (32,92)、5 部件 × 8 变体共 40 帧
+  ---
+  duration_ms: 1.745112
+  type: 'test'
+  ...
+# Subtest: A-05：variant → paletteIndex 8/8 唯一可达，不按列号硬编码
+ok 21 - A-05：variant → paletteIndex 8/8 唯一可达，不按列号硬编码
+  ---
+  duration_ms: 0.228509
+  type: 'test'
+  ...
+# Subtest: A-05：R-WEAR 插在 neck 之后，不改 19 层素体数量
+ok 22 - A-05：R-WEAR 插在 neck 之后，不改 19 层素体数量
+  ---
+  duration_ms: 0.273129
+  type: 'test'
+  ...
+# Subtest: A-05：领扣四档只切领口带/领扣，外层服饰始终保留
+ok 23 - A-05：领扣四档只切领口带/领扣，外层服饰始终保留
+  ---
+  duration_ms: 0.234188
+  type: 'test'
+  ...
+# Subtest: A-05：38px 窗口 / alpha≥128 / S0–S3 对应关系
+ok 24 - A-05：38px 窗口 / alpha≥128 / S0–S3 对应关系
+  ---
+  duration_ms: 0.199534
+  type: 'test'
+  ...
+# Subtest: A-05：四档判定边界（0 / 1145 / 68 / 27 为 PASS）
+ok 25 - A-05：四档判定边界（0 / 1145 / 68 / 27 为 PASS）
+  ---
+  duration_ms: 0.256142
+  type: 'test'
+  ...
+# Subtest: A-05：FrameBuilder 叠加 R-WEAR 后 19 层素体数量不变
+ok 26 - A-05：FrameBuilder 叠加 R-WEAR 后 19 层素体数量不变
+  ---
+  duration_ms: 16.502634
+  type: 'test'
+  ...
+# Subtest: A-04b：30 帧、5 套 × 6 件、80×96 设计格、全为 ground
+ok 27 - A-04b：30 帧、5 套 × 6 件、80×96 设计格、全为 ground
+  ---
+  duration_ms: 1.724238
+  type: 'test'
+  ...
+# Subtest: A-04b：core 元数据与交付 JSON 逐件一致
+ok 28 - A-04b：core 元数据与交付 JSON 逐件一致
+  ---
+  duration_ms: 8.246611
+  type: 'test'
+  ...
+# Subtest: DECOR_MANIFEST：5 条扩到 35 条，套系 id 仍只有现有 5 个
+ok 29 - DECOR_MANIFEST：5 条扩到 35 条，套系 id 仍只有现有 5 个
+  ---
+  duration_ms: 0.500439
+  type: 'test'
+  ...
+# Subtest: A-04b：30 件同属一个 DECOR 组，D1 可整组关闭
+ok 30 - A-04b：30 件同属一个 DECOR 组，D1 可整组关闭
+  ---
+  duration_ms: 0.785769
+  type: 'test'
+  ...
+# Subtest: 可辨阈值：3×3 76.8 / 3×1 51.2，5% 容差 73.0 / 48.6
+ok 31 - 可辨阈值：3×3 76.8 / 3×1 51.2，5% 容差 73.0 / 48.6
+  ---
+  duration_ms: 0.82293
+  type: 'test'
+  ...
+# Subtest: z=0.80 首屏可辨建筑 ≥ 8（390×844 竖屏、默认居中）
+ok 32 - z=0.80 首屏可辨建筑 ≥ 8（390×844 竖屏、默认居中）
+  ---
+  duration_ms: 5.112547
+  type: 'test'
+  ...
+# Subtest: 总览交叉淡入：tick(0/75/75) → mix 0/0.5/1，150ms 完成且单调
+ok 33 - 总览交叉淡入：tick(0/75/75) → mix 0/0.5/1，150ms 完成且单调
+  ---
+  duration_ms: 0.310465
+  type: 'test'
+  ...
+# Subtest: 总览交叉淡入：中途反向跨越从当前值折返，不跳变
+ok 34 - 总览交叉淡入：中途反向跨越从当前值折返，不跳变
+  ---
+  duration_ms: 0.200515
+  type: 'test'
+  ...
+# Subtest: S1 无 → arriving：昼间到点生成 1 客并占活动位（T1）
+ok 35 - S1 无 → arriving：昼间到点生成 1 客并占活动位（T1）
+  ---
+  duration_ms: 15.365011
+  type: 'test'
+  ...
+# Subtest: S2 arriving → registering：抵达入口格（T2）
+ok 36 - S2 arriving → registering：抵达入口格（T2）
+  ---
+  duration_ms: 2.107085
+  type: 'test'
+  ...
+# Subtest: S3 registering → assigning：登记停留 1.2s（T3）
+ok 37 - S3 registering → assigning：登记停留 1.2s（T3）
+  ---
+  duration_ms: 0.661845
+  type: 'test'
+  ...
+# Subtest: S4 assigning → walking：分房唯一、路径非空（T4）
+ok 38 - S4 assigning → walking：分房唯一、路径非空（T4）
+  ---
+  duration_ms: 7.733654
+  type: 'test'
+  ...
+# Subtest: S5 walking → staying：到房门、房间占用、停留 45s（T6）
+ok 39 - S5 walking → staying：到房门、房间占用、停留 45s（T6）
+  ---
+  duration_ms: 2.021436
+  type: 'test'
+  ...
+# Subtest: S6 staying → checkout：到时退房、重新可见（T8）
+ok 40 - S6 staying → checkout：到时退房、重新可见（T8）
+  ---
+  duration_ms: 1.147784
+  type: 'test'
+  ...
+# Subtest: S7 checkout → leaving：T8 已落账，T9 只播 settle_coin（T9）
+ok 41 - S7 checkout → leaving：T8 已落账，T9 只播 settle_coin（T9）
+  ---
+  duration_ms: 2.946337
+  type: 'test'
+  ...
+# Subtest: S8 leaving → gone：回收活动位、房间 free（T10）
+ok 42 - S8 leaving → gone：回收活动位、房间 free（T10）
+  ---
+  duration_ms: 1.175898
+  type: 'test'
+  ...
+# Subtest: S9 全部 9 状态：只出现合法边，正常链路只进一次 staying
+ok 43 - S9 全部 9 状态：只出现合法边，正常链路只进一次 staying
+  ---
+  duration_ms: 1.649327
+  type: 'test'
+  ...
+# Subtest: S10 状态守卫：连续 10 次 tick 不重复结算
+ok 44 - S10 状态守卫：连续 10 次 tick 不重复结算
+  ---
+  duration_ms: 1.920552
+  type: 'test'
+  ...
+# Subtest: S10 活动位上限：MAX_ACTIVE_GUESTS=3 锁死，不溢出
+ok 45 - S10 活动位上限：MAX_ACTIVE_GUESTS=3 锁死，不溢出
+  ---
+  duration_ms: 1.014866
+  type: 'test'
+  ...
+# Subtest: N1 客房容量随客栈数增长：2 栋完工客栈 = 4 间可售，3 客全部分房
+ok 46 - N1 客房容量随客栈数增长：2 栋完工客栈 = 4 间可售，3 客全部分房
+  ---
+  duration_ms: 5.571602
+  type: 'test'
+  ...
+# Subtest: N2 到店节奏：基础 18000±25%，R=20 时实际 = 基础 × 1.12
+ok 47 - N2 到店节奏：基础 18000±25%，R=20 时实际 = 基础 × 1.12
+  ---
+  duration_ms: 0.216608
+  type: 'test'
+  ...
+# Subtest: N3 停留时长：到点误差 ≤1 帧，切晨立即触发
+ok 48 - N3 停留时长：到点误差 ≤1 帧，切晨立即触发
+  ---
+  duration_ms: 0.58968
+  type: 'test'
+  ...
+# Subtest: N3b 同 tick 最多 1 次落账：两客同时到点，下一 tick 才结算第二客
+ok 49 - N3b 同 tick 最多 1 次落账：两客同时到点，下一 tick 才结算第二客
+  ---
+  duration_ms: 1.127362
+  type: 'test'
+  ...
+# Subtest: N4 基础收益：S_base=0.51875，coin=10，木 −1
+ok 50 - N4 基础收益：S_base=0.51875，coin=10，木 −1
+  ---
+  duration_ms: 1.390853
+  type: 'test'
+  ...
+# Subtest: N5 装饰收益：E=1.242 → S_base=0.6119；E≥2.4 → coin≥11
+ok 51 - N5 装饰收益：E=1.242 → S_base=0.6119；E≥2.4 → coin≥11
+  ---
+  duration_ms: 4.783619
+  type: 'test'
+  ...
+# Subtest: N6 木耗与惩罚：木=0 时 S_base−0.15，入住不阻断、结算不出现负木
+ok 52 - N6 木耗与惩罚：木=0 时 S_base−0.15，入住不阻断、结算不出现负木
+  ---
+  duration_ms: 0.782918
+  type: 'test'
+  ...
+# Subtest: N7 口碑增减：S=0.7/0.5/0.3/无房 → +2/+1/−1/−1，且夹在 0..100
+ok 53 - N7 口碑增减：S=0.7/0.5/0.3/无房 → +2/+1/−1/−1，且夹在 0..100
+  ---
+  duration_ms: 17.061985
+  type: 'test'
+  ...
+# Subtest: N8 夜间加成：跨夜且有灯 S +0.05，无灯不加
+ok 54 - N8 夜间加成：跨夜且有灯 S +0.05，无灯不加
+  ---
+  duration_ms: 2.003341
+  type: 'test'
+  ...
+# Subtest: N9 口碑影响到店：R=20 vs R=100 平均间隔约 1.12:0.80
+ok 55 - N9 口碑影响到店：R=20 vs R=100 平均间隔约 1.12:0.80
+  ---
+  duration_ms: 3.360873
+  type: 'test'
+  ...
+# Subtest: N10 确定性：同种子同时间序列两遍完全一致
+ok 56 - N10 确定性：同种子同时间序列两遍完全一致
+  ---
+  duration_ms: 7.551471
+  type: 'test'
+  ...
+# Subtest: X1 满房：waiting(no_room)，有人退房则改派；否则 15s 后离店 coin=0 R−1
+ok 57 - X1 满房：waiting(no_room)，有人退房则改派；否则 15s 后离店 coin=0 R−1
+  ---
+  duration_ms: 2.131308
+  type: 'test'
+  ...
+# Subtest: X2 路径重算：下一格被占 → 重算或改派，不穿墙
+ok 58 - X2 路径重算：下一格被占 → 重算或改派，不穿墙
+  ---
+  duration_ms: 1.144854
+  type: 'test'
+  ...
+# Subtest: X3 无路超时：waiting(path_blocked) → leaving → gone，不永久卡住
+ok 59 - X3 无路超时：waiting(path_blocked) → leaving → gone，不永久卡住
+  ---
+  duration_ms: 2.602413
+  type: 'test'
+  ...
+# Subtest: X4 房间被拆（有替代）：改派 1 次，停留计时保留、不扣口碑
+ok 60 - X4 房间被拆（有替代）：改派 1 次，停留计时保留、不扣口碑
+  ---
+  duration_ms: 3.46044
+  type: 'test'
+  ...
+# Subtest: X5 房间被拆（无替代）：leaving(room_removed)，折半收费 + 口碑 −1
+ok 61 - X5 房间被拆（无替代）：leaving(room_removed)，折半收费 + 口碑 −1
+  ---
+  duration_ms: 2.711651
+  type: 'test'
+  ...
+# Subtest: X6 450ms 过渡排队：到期事件只在过渡结束执行一次
+ok 62 - X6 450ms 过渡排队：到期事件只在过渡结束执行一次
+  ---
+  duration_ms: 1.537144
+  type: 'test'
+  ...
+# Subtest: X7 过渡期不刷新：过渡中推进到店间隔也不生成新客
+ok 63 - X7 过渡期不刷新：过渡中推进到店间隔也不生成新客
+  ---
+  duration_ms: 0.705409
+  type: 'test'
+  ...
+# Subtest: X8 无客栈：不刷新客人；已有客人仍能收尾到 gone
+ok 64 - X8 无客栈：不刷新客人；已有客人仍能收尾到 gone
+  ---
+  duration_ms: 1.203702
+  type: 'test'
+  ...
+# Subtest: X9 施工中客栈：不计容量、不分房；完工当帧起可分配
+ok 65 - X9 施工中客栈：不计容量、不分房；完工当帧起可分配
+  ---
+  duration_ms: 7.701915
+  type: 'test'
+  ...
+# Subtest: X10 页面刷新：新会话清空客人、房间 free，不半结算
+ok 66 - X10 页面刷新：新会话清空客人、房间 free，不半结算
+  ---
+  duration_ms: 4.600544
+  type: 'test'
+  ...
+# Subtest: X11 重复拆除：第二次 undo 无客人副作用，不出现负铜钱/负木
+ok 67 - X11 重复拆除：第二次 undo 无客人副作用，不出现负铜钱/负木
+  ---
+  duration_ms: 19.333722
+  type: 'test'
+  ...
+# Subtest: X12 离店无路：waiting(path_blocked) 8s 后直接 gone，不回到 leaving 循环
+ok 68 - X12 离店无路：waiting(path_blocked) 8s 后直接 gone，不回到 leaving 循环
+  ---
+  duration_ms: 0.777802
+  type: 'test'
+  ...
+# Subtest: I1 装饰 D1 隐藏：只影响渲染，环境分/S/coin 不变
+ok 69 - I1 装饰 D1 隐藏：只影响渲染，环境分/S/coin 不变
+  ---
+  duration_ms: 15.98237
+  type: 'test'
+  ...
+# Subtest: I2 建造挡路警告：幽灵切断入口→空房门时 warning，ok 仍为 true
+ok 70 - I2 建造挡路警告：幽灵切断入口→空房门时 warning，ok 仍为 true
+  ---
+  duration_ms: 9.111012
+  type: 'test'
+  ...
+# Subtest: I3/I4 同屏预算：客人优先、居民按 id 升序让位，合计 ≤3
+ok 71 - I3/I4 同屏预算：客人优先、居民按 id 升序让位，合计 ≤3
+  ---
+  duration_ms: 0.678489
+  type: 'test'
+  ...
+# Subtest: I4 同屏预算 60s：每帧客人优先，居民让位，全身角色恒 ≤3
+ok 72 - I4 同屏预算 60s：每帧客人优先，居民让位，全身角色恒 ≤3
+  ---
+  duration_ms: 4.512005
+  type: 'test'
+  ...
+# Subtest: I5 寻路耗时：30×30 全图最坏路径，p95 ≤2ms、最大 ≤8ms
+ok 73 - I5 寻路耗时：30×30 全图最坏路径，p95 ≤2ms、最大 ≤8ms
+  ---
+  duration_ms: 55.082783
+  type: 'test'
+  ...
+# Subtest: I7 暂停：不 tick 10s 状态不变，恢复后按绝对时间推进且不爆发
+ok 74 - I7 暂停：不 tick 10s 状态不变，恢复后按绝对时间推进且不爆发
+  ---
+  duration_ms: 0.716705
+  type: 'test'
+  ...
+# Subtest: I8 存档隔离：建造快照不含经营字段
+ok 75 - I8 存档隔离：建造快照不含经营字段
+  ---
+  duration_ms: 1.492551
+  type: 'test'
+  ...
+# Subtest: 参数走配置：默认值与规格 §6 一致，快参可覆写
+ok 76 - 参数走配置：默认值与规格 §6 一致，快参可覆写
+  ---
+  duration_ms: 0.093717
+  type: 'test'
+  ...
+# Subtest: 世界推导：初始演示客栈按 init-<id> 登记且门房为 fx+1 / fx+3
+ok 77 - 世界推导：初始演示客栈按 init-<id> 登记且门房为 fx+1 / fx+3
+  ---
+  duration_ms: 1.069453
+  type: 'test'
+  ...
+# Subtest: N1b blocked 只来自结构性原因：多栋不因容量被 blocked，门被占/越界可读原因
+ok 78 - N1b blocked 只来自结构性原因：多栋不因容量被 blocked，门被占/越界可读原因
+  ---
+  duration_ms: 3.536201
+  type: 'test'
+  ...
+# Subtest: N1c 新客栈有客人有收益：两栋各自分到客并完成结算
+ok 79 - N1c 新客栈有客人有收益：两栋各自分到客并完成结算
+  ---
+  duration_ms: 11.243055
+  type: 'test'
+  ...
+# Subtest: N11 铜钱出口：建客栈扣 60，铜钱 59 阻断且 force 不能绕过
+ok 80 - N11 铜钱出口：建客栈扣 60，铜钱 59 阻断且 force 不能绕过
+  ---
+  duration_ms: 1.645705
+  type: 'test'
+  ...
+# Subtest: N12 铜钱与木石一致性：确认/撤销四项资源按同一 rate 变动
+ok 81 - N12 铜钱与木石一致性：确认/撤销四项资源按同一 rate 变动
+  ---
+  duration_ms: 1.487515
+  type: 'test'
+  ...
+# Subtest: N13 自动时段轮转：dawn→day→night→dawn，段长误差 ≤1 帧，仅昼间到店
+ok 82 - N13 自动时段轮转：dawn→day→night→dawn，段长误差 ≤1 帧，仅昼间到店
+  ---
+  duration_ms: 3.967975
+  type: 'test'
+  ...
+# Subtest: N14 跨夜判定：晨间退房 stayedNight=true，有灯 S +0.05、无灯不加
+ok 83 - N14 跨夜判定：晨间退房 stayedNight=true，有灯 S +0.05、无灯不加
+  ---
+  duration_ms: 1.726579
+  type: 'test'
+  ...
+# Subtest: X13 经济持久化：刷新后 coin/reputation 与刷新前一致
+ok 84 - X13 经济持久化：刷新后 coin/reputation 与刷新前一致
+  ---
+  duration_ms: 1.32433
+  type: 'test'
+  ...
+# Subtest: X14 旧档迁移：无 economy 字段按 coin=0 / 口碑 20，建造与资源原样保留
+ok 85 - X14 旧档迁移：无 economy 字段按 coin=0 / 口碑 20，建造与资源原样保留
+  ---
+  duration_ms: 1.025634
+  type: 'test'
+  ...
+# Subtest: X15 刷新刷钱：staying 中刷新不补发未结算收益、不重复结算
+ok 86 - X15 刷新刷钱：staying 中刷新不补发未结算收益、不重复结算
+  ---
+  duration_ms: 2.055739
+  type: 'test'
+  ...
+# Subtest: I8 存档契约：经济与建造同档、客房/客人不写入、读档不覆盖已存经济
+ok 87 - I8 存档契约：经济与建造同档、客房/客人不写入、读档不覆盖已存经济
+  ---
+  duration_ms: 1.003113
+  type: 'test'
+  ...
+# Subtest: I9 HUD 客房文案：五态按 §5.6，blocked 不显示为客满、不裸奔
+ok 88 - I9 HUD 客房文案：五态按 §5.6，blocked 不显示为客满、不裸奔
+  ---
+  duration_ms: 0.372896
+  type: 'test'
+  ...
+# Subtest: 等距投影：格子中心可逆
+ok 89 - 等距投影：格子中心可逆
+  ---
+  duration_ms: 0.944046
+  type: 'test'
+  ...
+# Subtest: 瓦片尺寸与深度键：32×16，深度随 gx+gy 递增
+ok 90 - 瓦片尺寸与深度键：32×16，深度随 gx+gy 递增
+  ---
+  duration_ms: 0.17231
+  type: 'test'
+  ...
+# Subtest: 地砖包围盒尺寸正确且相邻砖无缝拼接
+ok 91 - 地砖包围盒尺寸正确且相邻砖无缝拼接
+  ---
+  duration_ms: 0.227003
+  type: 'test'
+  ...
+# Subtest: 解锁区域与整图规模
+ok 92 - 解锁区域与整图规模
+  ---
+  duration_ms: 0.16175
+  type: 'test'
+  ...
+# Subtest: 整图相机边界精确贴合 60×60 地面外沿
+ok 93 - 整图相机边界精确贴合 60×60 地面外沿
+  ---
+  duration_ms: 0.737754
+  type: 'test'
+  ...
+# Subtest: 占地投影宽度：3×3 = 96、3×1 = 64 世界像素
+ok 94 - 占地投影宽度：3×3 = 96、3×1 = 64 世界像素
+  ---
+  duration_ms: 0.154577
+  type: 'test'
+  ...
+# Subtest: 规模上限锁定：30×30 / 建筑 60 / 契兽 3
+ok 95 - 规模上限锁定：30×30 / 建筑 60 / 契兽 3
+  ---
+  duration_ms: 0.796471
+  type: 'test'
+  ...
+# Subtest: 默认场景恰好顶满上限且校验通过
+ok 96 - 默认场景恰好顶满上限且校验通过
+  ---
+  duration_ms: 4.531181
+  type: 'test'
+  ...
+# Subtest: 超出上限会被断言拦下（建筑 > 60）
+ok 97 - 超出上限会被断言拦下（建筑 > 60）
+  ---
+  duration_ms: 6.118141
+  type: 'test'
+  ...
+# Subtest: 超出上限会被断言拦下（契兽 > 3 / 解锁区域 > 30）
+ok 98 - 超出上限会被断言拦下（契兽 > 3 / 解锁区域 > 30）
+  ---
+  duration_ms: 8.899605
+  type: 'test'
+  ...
+# Subtest: 三态调色板齐备且数值合法
+ok 99 - 三态调色板齐备且数值合法
+  ---
+  duration_ms: 0.830856
+  type: 'test'
+  ...
+# Subtest: 颜色插值端点精确
+ok 100 - 颜色插值端点精确
+  ---
+  duration_ms: 0.17999
+  type: 'test'
+  ...
+# Subtest: 调色板插值：t=0 与 t=1 分别等于两端
+ok 101 - 调色板插值：t=0 与 t=1 分别等于两端
+  ---
+  duration_ms: 0.687065
+  type: 'test'
+  ...
+# Subtest: 昼夜切换完成后直接返回目标调色板
+ok 102 - 昼夜切换完成后直接返回目标调色板
+  ---
+  duration_ms: 0.137385
+  type: 'test'
+  ...
+# Subtest: tint 量化：同色系落在相同的 16 级台阶
+ok 103 - tint 量化：同色系落在相同的 16 级台阶
+  ---
+  duration_ms: 0.860719
+  type: 'test'
+  ...
+# Subtest: 角色为 19 层，且层名唯一
+ok 104 - 角色为 19 层，且层名唯一
+  ---
+  duration_ms: 0.786176
+  type: 'test'
+  ...
+# Subtest: 每条轨道循环无缝：t 与 t+loop 采样一致
+ok 105 - 每条轨道循环无缝：t 与 t+loop 采样一致
+  ---
+  duration_ms: 0.967615
+  type: 'test'
+  ...
+# Subtest: 呼吸：躯干 sy 在周期内出现大于 1 的峰值
+ok 106 - 呼吸：躯干 sy 在周期内出现大于 1 的峰值
+  ---
+  duration_ms: 1.39173
+  type: 'test'
+  ...
+# Subtest: 眨眼包络：0 → 1 → 0，且时长为 0 时不触发
+ok 107 - 眨眼包络：0 → 1 → 0，且时长为 0 时不触发
+  ---
+  duration_ms: 0.194242
+  type: 'test'
+  ...
+# Subtest: 眨眼会使眼睛层 Y 轴压缩，且 6 秒内至少眨一次
+ok 108 - 眨眼会使眼睛层 Y 轴压缩，且 6 秒内至少眨一次
+  ---
+  duration_ms: 12.191653
+  type: 'test'
+  ...
+# Subtest: 同一 seed 的动画完全可复现，不同 seed 相位不同
+ok 109 - 同一 seed 的动画完全可复现，不同 seed 相位不同
+  ---
+  duration_ms: 0.355917
+  type: 'test'
+  ...
+# Subtest: 场景规模：60×60 全图地砖 / 30×30 解锁 / 60 建筑 / 3 角色
+ok 110 - 场景规模：60×60 全图地砖 / 30×30 解锁 / 60 建筑 / 3 角色
+  ---
+  duration_ms: 5.070503
+  type: 'test'
+  ...
+# Subtest: 同一 seed 的场景完全一致，不同 seed 布局不同
+ok 111 - 同一 seed 的场景完全一致，不同 seed 布局不同
+  ---
+  duration_ms: 5.807935
+  type: 'test'
+  ...
+# Subtest: 绘制列表按深度非递减（画家算法前提）
+ok 112 - 绘制列表按深度非递减（画家算法前提）
+  ---
+  duration_ms: 6.745153
+  type: 'test'
+  ...
+# Subtest: 视锥裁剪：放大后可见地砖显著减少
+ok 113 - 视锥裁剪：放大后可见地砖显著减少
+  ---
+  duration_ms: 5.246134
+  type: 'test'
+  ...
+# Subtest: 遮挡淡化：挡住角色头部的建筑降到 0.35 α
+ok 114 - 遮挡淡化：挡住角色头部的建筑降到 0.35 α
+  ---
+  duration_ms: 0.407704
+  type: 'test'
+  ...
+# Subtest: 轮廓光层：带 tint、加算混合，透明度受调色板控制
+ok 115 - 轮廓光层：带 tint、加算混合，透明度受调色板控制
+  ---
+  duration_ms: 3.343485
+  type: 'test'
+  ...
+# Subtest: 基础统计
+ok 116 - 基础统计
+  ---
+  duration_ms: 0.815937
+  type: 'test'
+  ...
+# Subtest: 帧间隔 → 平均 FPS（60fps 的 100 帧）
+ok 117 - 帧间隔 → 平均 FPS（60fps 的 100 帧）
+  ---
+  duration_ms: 0.190768
+  type: 'test'
+  ...
+# Subtest: 每秒分桶：稳定 60fps 时每桶 60 帧；卡顿桶被识别为最低值
+ok 118 - 每秒分桶：稳定 60fps 时每桶 60 帧；卡顿桶被识别为最低值
+  ---
+  duration_ms: 0.31806
+  type: 'test'
+  ...
+# Subtest: 抖动率：均匀帧间隔为 0，波动越大值越大
+ok 119 - 抖动率：均匀帧间隔为 0，波动越大值越大
+  ---
+  duration_ms: 0.16887
+  type: 'test'
+  ...
+1..119
+# tests 119
+# suites 0
+# pass 119
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1095.516709

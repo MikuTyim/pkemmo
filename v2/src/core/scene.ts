@@ -307,6 +307,21 @@ export interface GhostItem {
 }
 
 /**
+ * 同屏全身角色预算（G-01 §5.5）：客人优先占位，居民按 id 升序让位。
+ * staying 客人不进列表；返回按深度升序（同深度按 id 升序）的可见角色。
+ */
+export function selectActorBudget(
+  residents: readonly ActorData[],
+  guests: readonly ActorData[],
+  max = LIMITS.maxOnscreenActors,
+): ActorData[] {
+  const visibleGuests = guests.slice(0, max);
+  const quota = Math.max(0, max - visibleGuests.length);
+  const keepResidents = [...residents].sort((a, b) => a.id - b.id).slice(0, quota);
+  return [...visibleGuests, ...keepResidents].sort((a, b) => a.depth - b.depth || a.id - b.id);
+}
+
+/**
  * 每帧构建绘制列表：
  * 1) 视锥裁剪（地砖 / 建筑 / 角色按世界包围盒剔除）
  * 2) 深度归并（tiles / props / actors 三路有序归并，无需每帧排序）
@@ -321,6 +336,10 @@ export class FrameBuilder {
   private readonly visibleProps: PropData[] = [];
   private readonly visibleActors: ActorData[] = [];
   private ghost: readonly GhostItem[] = [];
+  /** G-01 客人渲染列表：与居民共享同屏预算，不写入 scene.actors */
+  private guestActors: readonly ActorData[] = [];
+  /** 上一帧实际发出的客人角色数（验收 I4 取证用） */
+  lastGuestEmitted = 0;
   private readonly headBoxes: Array<{ x0: number; y0: number; x1: number; y1: number; depth: number }> =
     [];
   private costume: CostumeRuntimeState = {
@@ -352,6 +371,14 @@ export class FrameBuilder {
   /** 幽灵预览：BuildSession 只在光标/朝向变化时重设，不每帧新建 */
   setGhost(items: readonly GhostItem[]): void {
     this.ghost = items;
+  }
+
+  /**
+   * G-01 客人角色：每帧由 main 同步（含小数坐标与深度）。
+   * 不 append 进 scene.actors，避免突破 LIMITS.maxOnscreenActors。
+   */
+  setGuestActors(actors: readonly ActorData[]): void {
+    this.guestActors = actors;
   }
 
   /** 换装接入：layerOrder / variants 由启动阶段从图集 JSON 读入后注入 */
@@ -425,6 +452,7 @@ export class FrameBuilder {
     this.visibleProps.length = 0;
     this.visibleActors.length = 0;
     this.headBoxes.length = 0;
+    this.lastGuestEmitted = 0;
 
     for (let i = 0; i < this.scene.tiles.length; i += 1) {
       const t = this.scene.tiles[i];
@@ -446,8 +474,14 @@ export class FrameBuilder {
     }
 
     const s = ACTOR_SCALE;
-    for (let i = 0; i < this.scene.actors.length; i += 1) {
-      const a = this.scene.actors[i];
+    // 同屏预算：客人优先、居民按 id 让位；返回已按深度升序（同深度按 id）
+    const budget = selectActorBudget(
+      this.scene.actors,
+      this.guestActors,
+      LIMITS.maxOnscreenActors,
+    );
+    for (let i = 0; i < budget.length; i += 1) {
+      const a = budget[i];
       const c = tileToWorld(a.gx, a.gy);
       const halfW = 22 * s;
       const top = c.y - 96 * s;
@@ -624,6 +658,7 @@ export class FrameBuilder {
   }
 
   private emitActor(a: ActorData, nowMs: number, palette: Palette): void {
+    if (a.id >= 1000) this.lastGuestEmitted += 1;
     const c = tileToWorld(a.gx, a.gy);
     const s = a.scale;
 

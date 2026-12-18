@@ -4,8 +4,8 @@
 import { LOGICAL_H, LOGICAL_W } from '../core/types.ts';
 
 export interface PointerHandlers {
-  /** 屏幕逻辑像素增量 */
-  onPan(dx: number, dy: number): void;
+  /** 屏幕逻辑像素增量；multi=true 表示双指平移（建造持幽灵时仍允许） */
+  onPan(dx: number, dy: number, multi: boolean): void;
   /** 双指缩放：scale 为本次相对上一次的距离比 */
   onPinch(scale: number, anchorX: number, anchorY: number): void;
   /** 滚轮 / 触摸板缩放 */
@@ -102,7 +102,7 @@ export class PointerInput {
     }
 
     if (this.pointers.size === 1) {
-      this.handlers.onPan(p.x - prev.x, p.y - prev.y);
+      this.handlers.onPan(p.x - prev.x, p.y - prev.y, false);
       this.handlers.onDrag?.(p.x, p.y);
     } else if (this.pointers.size >= 2) {
       const [a, b] = this.firstTwo();
@@ -111,7 +111,7 @@ export class PointerInput {
       const midY = (a.y + b.y) / 2;
       if (this.pinchDistance > 0) {
         this.handlers.onPinch(dist / this.pinchDistance, midX, midY);
-        this.handlers.onPan(midX - this.pinchMidX, midY - this.pinchMidY);
+        this.handlers.onPan(midX - this.pinchMidX, midY - this.pinchMidY, true);
       }
       this.pinchDistance = dist;
       this.pinchMidX = midX;
