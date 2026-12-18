@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V3 玩家视角试玩验收报告 · 契兽·共鸣</title>
+<style>
+  :root{--ink:#26251f;--muted:#6f6c62;--line:#ddd6c7;--paper:#f7f2e8;--accent:#5d7f63;--red:#b6453c;--amber:#a87a2a;--green:#4f7d55;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#efe9dd;color:var(--ink);font:15px/1.75 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 28px 80px;background:var(--paper);min-height:100vh;}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+  h2{font-size:20px;margin:38px 0 12px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 8px}
+  p{margin:8px 0}
+  .verdict{border:2px solid var(--red);background:#fff6f3;border-radius:12px;padding:18px 20px;margin:18px 0 26px}
+  .verdict b{color:var(--red);font-size:22px;letter-spacing:1px}
+  .meta{display:grid;grid-template-columns:110px 1fr;gap:2px 14px;font-size:13px;color:var(--muted);margin:12px 0 24px}
+  .meta div:nth-child(odd){color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 20px;background:#fffdf8}
+  th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+  th{background:#ece5d7;font-weight:700}
+  .tag{display:inline-block;min-width:36px;text-align:center;border-radius:4px;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;margin-right:6px}
+  .tag.p0{background:var(--red)}.tag.p1{background:#c47b2c}.tag.p2{background:#8a8678}
+  .shot{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0 22px}
+  .shot figure{margin:0;background:#fffdf8;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .shot img{width:100%;display:block}
+  .shot figcaption{font-size:12px;color:var(--muted);padding:8px 10px;line-height:1.5}
+  .finding{border-left:4px solid var(--line);padding:2px 0 2px 16px;margin:22px 0}
+  .finding.p0{border-left-color:var(--red)}.finding.p1{border-left-color:#c47b2c}.finding.p2{border-left-color:#8a8678}
+  .finding h3{margin-top:0}
+  code{background:#ece5d7;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .note{background:#f0ece1;border:1px dashed #cfc6b4;border-radius:8px;padding:10px 14px;font-size:13px;color:#55524a}
+  .pass{color:var(--green);font-weight:700}.fail{color:var(--red);font-weight:700}.part{color:var(--amber);font-weight:700}
+  ul{margin:6px 0 6px 20px;padding:0}
+  li{margin:3px 0}
+  .kpi{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 6px}
+  .kpi span{background:#fffdf8;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>V3 玩家视角试玩验收</h1>
+<div class="sub">契兽·共鸣 · 被测版本 0.3.0 m1（index.html 单文件，file:// 直开）</div>
+
+<div class="meta">
+  <div>测试环境</div><div>Chrome · 390×844 · DPR 2 · 触屏模拟 · file:///…/v3-build/index.html（无外部请求）</div>
+  <div>试玩时长</div><div>连续约 25 分钟（含冷却等待与离线时间跳变），实际交互操作覆盖 8–10 分钟要求</div>
+  <div>测试账号</div><div>新建档：绒芽族 / 苔团 / 雾蓝 / 组合 #33</div>
+  <div>测试日期</div><div>2026-12-18（游戏内日期同）</div>
+  <div>口径</div><div>无音频、不做真机适配为既定口径，未计缺陷；所有结论均来自实际执行</div>
+</div>
+
+<div class="verdict">
+  <b>结论：NO-GO</b>
+  <p style="margin-bottom:0">阻断项是「小院互动热区整体错位」：玩家点宠物本体没有任何反应，顶部四个互动按钮被透明热区盖住点不动，而点到标题/按钮附近反而会触发摸头。核心的「互动 → 共鸣 → 绒币 → 买装扮 → 换装」闭环在第一步就无法由普通玩家自然完成。见 <b>P0-01</b>。</p>
+</div>
+
+<h2>一、验收项结论总览</h2>
+<table>
+  <tr><th style="width:24%">验收项</th><th style="width:10%">结果</th><th>实测要点</th></tr>
+  <tr><td>1. 创建流程</td><td class="pass">通过</td><td>三选一、取名（2–8 字校验）、12 主色、外观掷骰/种子复现、确认进小院均可完成；立绘预览有错位（P2-01）</td></tr>
+  <tr><td>2. 图鉴</td><td class="fail">未达成</td><td>分类筛选正常，但契兽实际只有 3 只（1/3），不是 30 只；卡片不可点，无详情与幼体/成长体/成熟体三阶段；未解锁只显示“?”不是剪影（P1-01）</td></tr>
+  <tr><td>3. 换装</td><td class="part">部分通过</td><td>8 个槽位存在；幼体/成长体/成熟体可切换且立绘变化；买到的发卡可穿可脱，脱下回到默认装、无破洞；但「配色」槽无任何反应，无法染色/改主色辅色（P1-02）</td></tr>
+  <tr><td>4. 商城</td><td class="pass">通过</td><td>24 件卡面与价格正常；60 绒币买 60 绒币发卡 → 余额 0、拥有 1/24、可穿上；刷新后余额/购买/拥有均保留（file:// 下 localStorage 正常）</td></tr>
+  <tr><td>5. 点触互动</td><td class="fail">阻断</td><td>次数/冷却/耗尽/连点防刷逻辑本身正确，但热区错位导致宠物点不到、按钮点不到（P0-01）</td></tr>
+  <tr><td>6. 冒险四档</td><td class="pass">基本通过</td><td>四档展示、等级锁提示、派遣扣路粮、远行中禁用三张日常卡、召回、归来结算、离线跨时结算一次且不重复发奖均验证；召回奖励与文案不符（P2-06）</td></tr>
+  <tr><td>7. 首屏观感</td><td class="pass">通过</td><td>无调试入口、无横向溢出、无遮挡裁切；底栏 6 入口完整；文案可读</td></tr>
+</table>
+
+<h2>二、缺陷清单（P0 / P1 / P2）</h2>
+
+<div class="finding p0">
+<h3><span class="tag p0">P0</span>P0-01 小院互动热区整体上移，宠物点不动、四个互动按钮被盖住</h3>
+<p><b>复现步骤</b></p>
+<ol>
+  <li>进入小院（Lv1 即可）。</li>
+  <li>点画面中宠物身体（约 195,640）——无动画、无气泡、计数不变。</li>
+  <li>点顶部「逗玩 0/2」按钮——按钮无响应（自动化真实点击报“元素不可交互”）。</li>
+  <li>点顶部按钮行附近空白（约 195,150）——反而触发「摸头」，计数 +1、心情 +2，并出现摸头台词。</li>
+</ol>
+<p><b>预期</b>：点宠物头部/身体/嘴部触发对应互动；四个计数按钮可点击；按钮不应被透明层拦截。</p>
+<p><b>实际</b>：<code>.yard-touch</code>（含 head/body/tail/mouth/back 五个热区）绝对定位在 <code>y≈82–510</code>，横向 <code>x≈23–366</code>；可见宠物实际在 <code>y≈560–720</code>。热区整体比宠物高约 470px，正好压在标题与「摸头/逗玩/梳毛/喂食」按钮行（<code>y≈130–164</code>）上。宠物区域被 <code>.yard-tap</code>（<code>x16 y164 w358 h574</code>，仅含提示文字、无任何监听器）覆盖，canvas 的 <code>pointerdown</code> 收不到事件。</p>
+<p><b>证据</b>：<code>elementFromPoint(195,640)</code> 返回 <code>DIV.yard-tap</code>；<code>elementFromPoint(195,110)</code> 返回 <code>SPAN.zone-head</code>；真实点击「摸头」按钮失败。标注图见下方。</p>
+<p><b>影响</b>：普通玩家按视觉去摸宠物完全无反馈；唯一能触发互动的位置是不可见的标题区。核心闭环第一环断裂，属发布阻断。</p>
+</div>
+
+<div class="shot">
+  <figure><img src="qa-shots/40-touch-overlay-annotated.png" alt="热区错位标注"><figcaption>绿框=实际互动热区（不可见），红框=被盖住的按钮行，蓝框=覆盖宠物但无监听器的 .yard-tap</figcaption></figure>
+  <figure><img src="qa-shots/12-home.png" alt="小院首屏"><figcaption>玩家看到的小院：宠物在下方，按钮在上方，与热区位置完全对不上</figcaption></figure>
+</div>
+
+<div class="finding p1">
+<h3><span class="tag p1">P1</span>P1-01 图鉴只有 3 只，无详情与三阶段，未解锁不是剪影</h3>
+<p><b>复现</b>：小院 → 图鉴。契兽页显示「已收集 1/3」，仅绒芽族一张已解锁卡 + 两张「?」。点已解锁卡无任何反应。</p>
+<p><b>预期</b>（验收口径）：30 只都在；可筛选；点开有详情与幼体/成长体/成熟体三阶段；未解锁显示剪影。</p>
+<p><b>实际</b>：数据层只有 <code>bud / crystal / tide</code> 三族；卡片为无点击事件的 <code>div.codex-card</code>，没有详情页；未解锁卡显示「? + 尚未相遇」，不是剪影。访客/食谱/家具/纪念四个分类的筛选与 0/8、0/12、0/20、0/12 占位正常。</p>
+<p><b>证据</b>：<a href="qa-shots/16-dex.png">16-dex.png</a>、<a href="qa-shots/17-dex-visitor.png">17-dex-visitor.png</a>。若 V3 有意收敛为 3 族，请主策划书面确认并同步验收口径，否则按未达成处理。</p>
+</div>
+
+<div class="finding p1">
+<h3><span class="tag p1">P1</span>P1-02 装扮「配色」槽无反应，染色/换主色辅色不可用</h3>
+<p><b>复现</b>：装扮 → 点「配色 雾蓝」槽。没有任何选择面板出现，下方「主色与辅色」只读展示“雾蓝 / 空”，旁边只有「去商城」。升到 Lv3（解锁辅色）后依旧为空、无入口。</p>
+<p><b>预期</b>：点配色槽可切换主色/辅色或进入染色选择。</p>
+<p><b>实际</b>：点击仅让槽位获得焦点；面板不切换（此前打开头部面板时仍显示“头部 · 选择装扮”）。商城 24 件全部是 head/body/hand/foot/back/accessory 部位装扮，没有配色/花纹商品，花纹槽同样长期为空。</p>
+<p><b>证据</b>：<a href="qa-shots/20-dress-palette.png">20-dress-palette.png</a>、<a href="qa-shots/21-dress-bottom.png">21-dress-bottom.png</a>、<a href="qa-shots/22-shop.png">22-shop.png</a>。</p>
+</div>
+
+<div class="finding p1">
+<h3><span class="tag p1">P1</span>P1-03 「学习」提前结束拿满基础共鸣，可零成本刷级</h3>
+<p><b>复现</b>：日常 → 学习 → 开局立即点「提前结束」。结算固定给 +25 共鸣（首轮 +20），配对 0/4 也一样；重复 4 次约 1 分钟即从 Lv1 到 Lv4（实测 95 共鸣时到 Lv3，再喂食一次到 Lv4）。</p>
+<p><b>预期</b>：提前结束按完成度/0 结算，不应与完整游玩同酬。</p>
+<p><b>实际</b>：0 对也按基础值发满，且每日 180 共鸣上限前可无限重复，直接打穿成长曲线。</p>
+<p><b>证据</b>：<a href="qa-shots/31-study-quit.png">31-study-quit.png</a>；存档实测 dailyExp 20→45→70→95，level 1→2→3。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-01 选族立绘固定画在中间卡，和选中卡不一致</h3>
+<p><b>复现</b>：创建第 1 步选「绒芽族」（左卡）或「潮涌族」（右卡），彩色立绘都出现在中间「晶簇族」卡面上并压住卡面内容，选中框却在自己的卡上。</p>
+<p><b>预期</b>：预览跟随选中卡，或不遮挡其它卡。</p>
+<p><b>证据</b>：<a href="qa-shots/04-select3.png">04-select3.png</a>、<a href="qa-shots/05-select4.png">05-select4.png</a>。不影响流程推进，但会让玩家误以为选中的是中间那只。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-02 主色只改 UI 强调色，契兽本体不变色</h3>
+<p><b>复现</b>：创建第 3 步由苔青改选雾蓝，角色立绘保持绿色不变，只有「下一步」按钮/选中环变为蓝色；进入小院、装扮后主色显示雾蓝，宠物仍为绿色。</p>
+<p>若主色定位就是“世界/UI 基调”而非宠物染色，文案需明确；玩家普遍会理解为宠物主色。</p>
+<p><b>证据</b>：<a href="qa-shots/08-color.png">08-color.png</a>、<a href="qa-shots/09-color2.png">09-color2.png</a>。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-03 手帐在完成多项日常后仍为空</h3>
+<p><b>复现</b>：完成 4 次学习、3 次进食、1 次远行归来 + 召回、领取每日目标后进入手帐，仍显示「今天的手帐还没有写下 / 完成一件日常后，它会替你记下一句话」，计数 0 天。</p>
+<p><b>预期</b>：至少生成一条当日记录。</p>
+<p><b>证据</b>：<a href="qa-shots/37-journal.png">37-journal.png</a>。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-04 装扮页文案「六槽位」与实际 8 槽位不一致</h3>
+<p>顶部说明为“点槽位换装，六槽位各穿一件”，下方实际是 头部/身体/手部/脚部/背部/饰品/花纹/配色 共 8 个槽位。</p>
+<p><b>证据</b>：<a href="qa-shots/18-dress.png">18-dress.png</a>。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-05 日常活动卡文案重复</h3>
+<p>学习卡显示“学习 / 记忆配对 / 记忆配对 · 聪慧”，同一描述出现两次；玩闹卡同样重复“节奏接取”。属可读性瑕疵。</p>
+<p><b>证据</b>：<a href="qa-shots/28-daily.png">28-daily.png</a>。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-06 召回文案承诺“一半”，实际只给 1 共鸣</h3>
+<p><b>复现</b>：近郊小径（15 分钟）派出约 30 秒后点「召回」，确认文案“现在接它回来，只能拿到一半东西”，结算实际为 材料 木×1、食材 —、共鸣 +1（基础 8 的一半应为 4）。</p>
+<p>实际更像是按已走时长比例结算。请统一文案或结算规则。</p>
+<p><b>证据</b>：<a href="qa-shots/34-recall-result.png">34-recall-result.png</a>。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-07 「路粮：剩 X 份」不是可用总份数</h3>
+<p>三种食物分别为 2/2/2 份时显示“剩2份”；消耗到 1/2/2 仍显示“剩2份”；消耗到 0/0/1 才显示“剩1份”。该数字实际是“单种食物最大剩余”，容易被理解为总路粮。派遣确认页则会逐项列出真实剩余，信息口径不一致。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-08 雾谷夜行的羁绊门槛未在界面提示</h3>
+<p>四档列表只写「等级 7 解锁」，但数据里雾谷夜行还要求羁绊 40。玩家到 Lv7 仍可能进不去且不知道原因。</p>
+</div>
+
+<h2>三、实测数据与关键过程</h2>
+<div class="kpi">
+  <span>初始绒币 60</span><span>每日目标 +30 绒币</span><span>商城 24 件 / 40–120 绒币</span>
+  <span>摸头 3/日 · CD 6s</span><span>逗玩 2/日 · CD 20s</span><span>梳毛 2/日 · CD 30s</span><span>喂食 3/日</span>
+  <span>连点 &gt;12 次/10s → 5s 防刷</span><span>每日共鸣上限 180</span>
+</div>
+
+<h3>3.1 创建</h3>
+<p>绒芽族 → 苔团（2/8）→ 雾蓝 → 组合 #33/36（种子 29D4624）→ 契约成立，落盘成功。存档键 <code>qishou.save.v3</code>（另有三日备份 <code>qishou.save.v3.backups</code>），族系/名字/主色/外观/三维与确认页一致。</p>
+
+<h3>3.2 商城与换装</h3>
+<p>60 绒币购买「芽冠发卡 60」，余额 60→0，拥有 1/24，按钮变「穿上」；穿上后装扮页头部槽显示「芽冠发卡」，立绘头顶出现发卡；脱下后槽位回「空」、立绘恢复默认装，无空洞/缺图。刷新后余额 0、拥有 1/24、购买记录仍在。幼体 s1 / 成长体 s2 / 成熟体 s3 切换后立绘体型与服饰明显变化。</p>
+<div class="shot">
+  <figure><img src="qa-shots/23-bought.png" alt="购买后"><figcaption>购买后：余额 0、已拥有 1/24、按钮变「穿上」</figcaption></figure>
+  <figure><img src="qa-shots/26-dress-top-worn.png" alt="穿上"><figcaption>穿上后头部槽与立绘同步</figcaption></figure>
+  <figure><img src="qa-shots/19-dress-adult.png" alt="成熟体"><figcaption>成熟体 s3：立绘变化正常</figcaption></figure>
+</div>
+
+<h3>3.3 点触互动</h3>
+<p>通过命中热区实际触发：摸头 1/3、2/3、3/3，每次 心情 +2、羁绊 +1；第 4 次进入耗尽态，仍播放台词「它把头顶到你掌下，示意继续」，但数值不再增加。10 秒内连点 14 次触发 5 秒防刷，台词「它把爪子搭在你手上，示意先停一下」。喂食 3 次：+12 共鸣/次、饱食 +30、羁绊 +2（偏好食物 +3），第 3 次饱食封顶只 +10，第 4 次入口禁用。逻辑正确，问题只在“点不到”。</p>
+
+<h3>3.4 冒险</h3>
+<p>Lv3 解锁木牌；四档为 近郊小径 15min / 林间岔路 1h / 远山溪谷 4h（Lv5）/ 雾谷夜行 8h（Lv7+羁绊40）。派遣近郊扣除 1 份苔露团，远行中学习/玩闹/进食三卡全部置灰并显示「远行中 15:00」。召回结算一次；再次派遣后用时间前移 16 分钟模拟离线，启动时自动弹出归来结算（材料 木×1、纤维×1、共鸣 +13、途中事件），收下后 exp 21→34、材料入包；再次重载不重复发奖（exp 仍 34）。</p>
+<div class="shot">
+  <figure><img src="qa-shots/32-travel.png" alt="远行面板"><figcaption>四档线路、时长、奖励、风险与等级锁</figcaption></figure>
+  <figure><img src="qa-shots/36-return2.png" alt="离线归来"><figcaption>时间前移 16 分钟后的自动归来结算</figcaption></figure>
+  <figure><img src="qa-shots/39-home-final.png" alt="终态"><figcaption>终态 Lv4：摸头 3/3、喂食 3/3、绒币 30</figcaption></figure>
+</div>
+
+<h3>3.5 存档与稳定性</h3>
+<ul>
+  <li>file:// 下 localStorage 可写：刷新后名字、等级、经验、绒币、购买、拥有、穿戴、互动计数、冒险进度均保留；未降级为内存存档。</li>
+  <li>无横向溢出（scrollWidth 390 = innerWidth 390），无残留调试入口（页面/按钮/全局变量均未发现 debug/test/cheat）。</li>
+  <li>除 QA 合成指针事件导致的 <code>setPointerCapture</code> 异常外，正常操作未捕获到 console error；该异常触发的“出了点问题”兜底弹窗不计入缺陷。</li>
+</ul>
+
+<h2>四、未覆盖 / 受限说明</h2>
+<ul>
+  <li>商城「免费领取」路径未实测：条件为图鉴 3/3、羁绊 40、Lv5、访客好友 2/4 位，10 分钟内未达成；仅验证付费购买、拥有、穿戴与落盘。</li>
+  <li>冒险 T3/T4 因等级/羁绊未达，只验证了锁定提示，未验证高等级结算与稀有掉落。</li>
+  <li>音频、真机/多机型适配按既定口径不测、不计缺陷。</li>
+</ul>
+
+<h2>五、发布建议</h2>
+<p><b>NO-GO。</b>先修 P0-01（把 <code>.yard-touch</code> 定位改到宠物舞台坐标系，或让 <code>.yard-tap</code> 透传事件并给 canvas 绑定点击；同时保证按钮行在热区之上可点），回归时重跑：点宠物头/身/嘴、四个按钮、耗尽与连点防刷。</p>
+<p>P1 需在下一版前收敛：图鉴 30 只/详情三阶段/剪影口径确认、配色染色入口、学习提前结束结算。P2 可随后续版本处理。P0 修复后可安排二次试玩验收，再评估是否转 GO。</p>
+
+<div class="note">说明：本报告只记录实测事实。热区坐标来自运行时 <code>getBoundingClientRect</code>/<code>elementFromPoint</code>，截图均来自 390×844 DPR2 实机渲染；未对游戏代码做任何修改。</div>
+
+</div>
+</body>
+</html>
