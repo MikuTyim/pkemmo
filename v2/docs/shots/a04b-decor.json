@@ -1,0 +1,1233 @@
+{
+  "meta": {
+    "task": "A-04b",
+    "version": "1.0",
+    "date": "2026-12-18",
+    "baseline": [
+      "FREEZE-PACKAGE-v1.0",
+      "TEXTURE-BUDGET §6",
+      "A-05-COSTUME.md 格式约定"
+    ],
+    "atlas": "v2/public/assets/scenery/deco-a04b-atlas@2x.png",
+    "atlasJson": "v2/public/assets/scenery/deco-a04b-atlas@2x.json",
+    "contactSheet": "v2/docs/shots/a04b-decor-contact.png",
+    "designFrame": {
+      "w": 80,
+      "h": 96,
+      "scale": 2
+    },
+    "anchor": {
+      "x": 40,
+      "y": 92
+    },
+    "alphaCut": 128
+  },
+  "counts": {
+    "items": 30,
+    "sets": 5,
+    "perSet": {
+      "bamboo": 6,
+      "moss": 6,
+      "autumn": 6,
+      "chess": 6,
+      "flowers": 6
+    }
+  },
+  "budget": {
+    "decorLineMB": 3.4,
+    "sourcePageMiB": 1.33,
+    "atlasBytes": 1398101,
+    "netHeadroomMB": 0.0,
+    "note": "交付页按 ASTC 4×4 + mip 复算；不新增预算科目，全项目净余量仍为 0.00"
+  },
+  "opaque": {
+    "atlasCellPx": 921600,
+    "opaquePx1x": 27610,
+    "opaqueRatio1x": 0.1198
+  },
+  "checks": [
+    {
+      "id": "A04B-01",
+      "item": "件数",
+      "expect": 30,
+      "actual": 30,
+      "verdict": "PASS"
+    },
+    {
+      "id": "A04B-02",
+      "item": "套系",
+      "expect": "5 套 × 6 件",
+      "actual": {
+        "bamboo": 6,
+        "moss": 6,
+        "autumn": 6,
+        "chess": 6,
+        "flowers": 6
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "A04B-03",
+      "item": "帧唯一且非空",
+      "expect": "30 帧唯一、opaquePx>0",
+      "actual": {
+        "frames": 30,
+        "unique": 30,
+        "minOpaque": 438
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "A04B-04",
+      "item": "裁切与锚点",
+      "expect": "trim 在 80×96 内；锚点为格内固定 (40,92)，裁切后按 pivotTrimmed 换算",
+      "actual": {
+        "allPass": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "A04B-05",
+      "item": "图集排布",
+      "expect": "6×5 格，页 1024×1024",
+      "actual": {
+        "cellsPx": 921600,
+        "atlasPx": 1048576,
+        "cellOccupancy": 0.8789
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "A04B-06",
+      "item": "DECOR 科目",
+      "expect": "交付页 ≤ 3.40 MB，不新增科目",
+      "actual": {
+        "decorLineMB": 3.4,
+        "sourcePageMiB": 1.33
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "A04B-07",
+      "item": "净余量口径",
+      "expect": "全项目净余量 0.00，不得写有余量",
+      "actual": {
+        "netHeadroomMB": 0.0
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "items": [
+    {
+      "id": "deco-bamboo-01",
+      "label": "新篁",
+      "set": "bamboo",
+      "setLabel": "夜竹听风",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.92,
+        "qu": 0.38,
+        "feng": 0.3
+      },
+      "cost": {
+        "wood": 3,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 9,
+        "y": 19,
+        "w": 64,
+        "h": 73
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 31,
+        "y": 73
+      },
+      "opaquePx1x": 1536,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-bamboo-02",
+      "label": "竹篱",
+      "set": "bamboo",
+      "setLabel": "夜竹听风",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.8,
+        "qu": 0.36,
+        "feng": 0.34
+      },
+      "cost": {
+        "wood": 3,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 14,
+        "y": 56,
+        "w": 53,
+        "h": 36
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 26,
+        "y": 36
+      },
+      "opaquePx1x": 786,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-bamboo-03",
+      "label": "石笋",
+      "set": "bamboo",
+      "setLabel": "夜竹听风",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.86,
+        "qu": 0.42,
+        "feng": 0.26
+      },
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "rare": 0
+      },
+      "trim": {
+        "x": 28,
+        "y": 28,
+        "w": 25,
+        "h": 64
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 12,
+        "y": 64
+      },
+      "opaquePx1x": 812,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-bamboo-04",
+      "label": "竹笕",
+      "set": "bamboo",
+      "setLabel": "夜竹听风",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.82,
+        "qu": 0.52,
+        "feng": 0.28
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 15,
+        "y": 36,
+        "w": 51,
+        "h": 56
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 25,
+        "y": 56
+      },
+      "opaquePx1x": 701,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-bamboo-05",
+      "label": "竹灯",
+      "set": "bamboo",
+      "setLabel": "夜竹听风",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.74,
+        "qu": 0.46,
+        "feng": 0.3
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 28,
+        "y": 34,
+        "w": 35,
+        "h": 58
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 12,
+        "y": 58
+      },
+      "opaquePx1x": 615,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-bamboo-06",
+      "label": "竹榻",
+      "set": "bamboo",
+      "setLabel": "夜竹听风",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.78,
+        "qu": 0.56,
+        "feng": 0.32
+      },
+      "cost": {
+        "wood": 4,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 16,
+        "y": 66,
+        "w": 49,
+        "h": 26
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 24,
+        "y": 26
+      },
+      "opaquePx1x": 538,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-moss-01",
+      "label": "苔石",
+      "set": "moss",
+      "setLabel": "苔石听泉",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.74,
+        "qu": 0.44,
+        "feng": 0.38
+      },
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "rare": 0
+      },
+      "trim": {
+        "x": 14,
+        "y": 57,
+        "w": 54,
+        "h": 35
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 26,
+        "y": 35
+      },
+      "opaquePx1x": 1218,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-moss-02",
+      "label": "涌泉",
+      "set": "moss",
+      "setLabel": "苔石听泉",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.8,
+        "qu": 0.58,
+        "feng": 0.34
+      },
+      "cost": {
+        "wood": 0,
+        "stone": 5,
+        "rare": 0
+      },
+      "trim": {
+        "x": 11,
+        "y": 66,
+        "w": 59,
+        "h": 26
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 29,
+        "y": 26
+      },
+      "opaquePx1x": 1109,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-moss-03",
+      "label": "石臼",
+      "set": "moss",
+      "setLabel": "苔石听泉",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.62,
+        "qu": 0.4,
+        "feng": 0.42
+      },
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "rare": 0
+      },
+      "trim": {
+        "x": 22,
+        "y": 41,
+        "w": 40,
+        "h": 51
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 18,
+        "y": 51
+      },
+      "opaquePx1x": 787,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-moss-04",
+      "label": "汀步",
+      "set": "moss",
+      "setLabel": "苔石听泉",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.66,
+        "qu": 0.38,
+        "feng": 0.4
+      },
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "rare": 0
+      },
+      "trim": {
+        "x": 11,
+        "y": 62,
+        "w": 59,
+        "h": 30
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 29,
+        "y": 30
+      },
+      "opaquePx1x": 438,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-moss-05",
+      "label": "石灯",
+      "set": "moss",
+      "setLabel": "苔石听泉",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.78,
+        "qu": 0.5,
+        "feng": 0.3
+      },
+      "cost": {
+        "wood": 0,
+        "stone": 4,
+        "rare": 0
+      },
+      "trim": {
+        "x": 27,
+        "y": 33,
+        "w": 27,
+        "h": 59
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 13,
+        "y": 59
+      },
+      "opaquePx1x": 601,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-moss-06",
+      "label": "水缸",
+      "set": "moss",
+      "setLabel": "苔石听泉",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.6,
+        "qu": 0.44,
+        "feng": 0.46
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 2,
+        "rare": 0
+      },
+      "trim": {
+        "x": 22,
+        "y": 42,
+        "w": 38,
+        "h": 50
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 18,
+        "y": 50
+      },
+      "opaquePx1x": 1185,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-autumn-01",
+      "label": "晒匾架",
+      "set": "autumn",
+      "setLabel": "晒秋",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.3,
+        "qu": 0.62,
+        "feng": 0.94
+      },
+      "cost": {
+        "wood": 4,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 14,
+        "y": 30,
+        "w": 53,
+        "h": 62
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 26,
+        "y": 62
+      },
+      "opaquePx1x": 1540,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-autumn-02",
+      "label": "辣椒串",
+      "set": "autumn",
+      "setLabel": "晒秋",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.24,
+        "qu": 0.58,
+        "feng": 0.88
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 15,
+        "y": 22,
+        "w": 51,
+        "h": 70
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 25,
+        "y": 70
+      },
+      "opaquePx1x": 1166,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-autumn-03",
+      "label": "玉米垛",
+      "set": "autumn",
+      "setLabel": "晒秋",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.26,
+        "qu": 0.52,
+        "feng": 0.96
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 22,
+        "y": 33,
+        "w": 37,
+        "h": 59
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 18,
+        "y": 59
+      },
+      "opaquePx1x": 929,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-autumn-04",
+      "label": "南瓜堆",
+      "set": "autumn",
+      "setLabel": "晒秋",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.28,
+        "qu": 0.54,
+        "feng": 0.9
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 18,
+        "y": 55,
+        "w": 45,
+        "h": 37
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 22,
+        "y": 37
+      },
+      "opaquePx1x": 760,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-autumn-05",
+      "label": "谷筐",
+      "set": "autumn",
+      "setLabel": "晒秋",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.24,
+        "qu": 0.5,
+        "feng": 0.92
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 23,
+        "y": 58,
+        "w": 35,
+        "h": 34
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 17,
+        "y": 34
+      },
+      "opaquePx1x": 748,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-autumn-06",
+      "label": "簸箕",
+      "set": "autumn",
+      "setLabel": "晒秋",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.22,
+        "qu": 0.56,
+        "feng": 0.86
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 18,
+        "y": 61,
+        "w": 45,
+        "h": 31
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 22,
+        "y": 31
+      },
+      "opaquePx1x": 722,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-chess-01",
+      "label": "棋桌",
+      "set": "chess",
+      "setLabel": "月下棋局",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.64,
+        "qu": 0.94,
+        "feng": 0.3
+      },
+      "cost": {
+        "wood": 4,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 15,
+        "y": 51,
+        "w": 51,
+        "h": 41
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 25,
+        "y": 41
+      },
+      "opaquePx1x": 744,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-chess-02",
+      "label": "蒲团",
+      "set": "chess",
+      "setLabel": "月下棋局",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.58,
+        "qu": 0.82,
+        "feng": 0.3
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 23,
+        "y": 69,
+        "w": 35,
+        "h": 23
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 17,
+        "y": 23
+      },
+      "opaquePx1x": 479,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-chess-03",
+      "label": "茶炉",
+      "set": "chess",
+      "setLabel": "月下棋局",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.66,
+        "qu": 0.86,
+        "feng": 0.34
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 2,
+        "rare": 0
+      },
+      "trim": {
+        "x": 24,
+        "y": 26,
+        "w": 33,
+        "h": 66
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 16,
+        "y": 66
+      },
+      "opaquePx1x": 942,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-chess-04",
+      "label": "灯笼",
+      "set": "chess",
+      "setLabel": "月下棋局",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.7,
+        "qu": 0.88,
+        "feng": 0.26
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 28,
+        "y": 30,
+        "w": 37,
+        "h": 62
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 12,
+        "y": 62
+      },
+      "opaquePx1x": 689,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-chess-05",
+      "label": "棋谱架",
+      "set": "chess",
+      "setLabel": "月下棋局",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.68,
+        "qu": 0.9,
+        "feng": 0.24
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 22,
+        "y": 48,
+        "w": 37,
+        "h": 44
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 18,
+        "y": 44
+      },
+      "opaquePx1x": 1218,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-chess-06",
+      "label": "酒瓮",
+      "set": "chess",
+      "setLabel": "月下棋局",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.6,
+        "qu": 0.8,
+        "feng": 0.38
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 1,
+        "rare": 0
+      },
+      "trim": {
+        "x": 24,
+        "y": 43,
+        "w": 33,
+        "h": 49
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 16,
+        "y": 49
+      },
+      "opaquePx1x": 1097,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-flowers-01",
+      "label": "花架",
+      "set": "flowers",
+      "setLabel": "篱边花事",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.58,
+        "qu": 0.64,
+        "feng": 0.78
+      },
+      "cost": {
+        "wood": 4,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 14,
+        "y": 28,
+        "w": 53,
+        "h": 64
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 26,
+        "y": 64
+      },
+      "opaquePx1x": 1256,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-flowers-02",
+      "label": "陶盆",
+      "set": "flowers",
+      "setLabel": "篱边花事",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.54,
+        "qu": 0.6,
+        "feng": 0.7
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 28,
+        "y": 40,
+        "w": 25,
+        "h": 52
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 12,
+        "y": 52
+      },
+      "opaquePx1x": 662,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-flowers-03",
+      "label": "藤蔓",
+      "set": "flowers",
+      "setLabel": "篱边花事",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "base": {
+        "ya": 0.56,
+        "qu": 0.54,
+        "feng": 0.76
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 25,
+        "y": 18,
+        "w": 31,
+        "h": 74
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 15,
+        "y": 74
+      },
+      "opaquePx1x": 1253,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-flowers-04",
+      "label": "菜畦",
+      "set": "flowers",
+      "setLabel": "篱边花事",
+      "layer": "ground",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.44,
+        "qu": 0.48,
+        "feng": 0.86
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 13,
+        "y": 66,
+        "w": 55,
+        "h": 26
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 27,
+        "y": 26
+      },
+      "opaquePx1x": 1166,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-flowers-05",
+      "label": "香草束",
+      "set": "flowers",
+      "setLabel": "篱边花事",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.5,
+        "qu": 0.56,
+        "feng": 0.74
+      },
+      "cost": {
+        "wood": 1,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 15,
+        "y": 29,
+        "w": 51,
+        "h": 63
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 25,
+        "y": 63
+      },
+      "opaquePx1x": 694,
+      "verdict": "PASS"
+    },
+    {
+      "id": "deco-flowers-06",
+      "label": "蜂箱",
+      "set": "flowers",
+      "setLabel": "篱边花事",
+      "layer": "ground",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "ya": 0.46,
+        "qu": 0.62,
+        "feng": 0.8
+      },
+      "cost": {
+        "wood": 2,
+        "stone": 0,
+        "rare": 0
+      },
+      "trim": {
+        "x": 21,
+        "y": 35,
+        "w": 39,
+        "h": 57
+      },
+      "pivotCell": {
+        "x": 40,
+        "y": 92
+      },
+      "pivotTrimmed": {
+        "x": 19,
+        "y": 57
+      },
+      "opaquePx1x": 1219,
+      "verdict": "PASS"
+    }
+  ],
+  "verdict": "PASS"
+}

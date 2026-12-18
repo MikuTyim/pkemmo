@@ -1,0 +1,458 @@
+{
+  "generatedAt": "2026-12-18T04:55:30.034Z",
+  "conditions": {
+    "viewport": "390×844 @DPR2（截图 780×1688）",
+    "renderer": "WebGL2 · SwiftShader 软件光栅",
+    "beforeUrl": "http://127.0.0.1:5180/v2/?dpr=2&wear=0",
+    "afterUrl": "http://127.0.0.1:5180/v2/?dpr=2",
+    "note": "headless Chrome + SwiftShader 软件 WebGL；draw call 取 WebGL gl.draw* 计数"
+  },
+  "screenshots": [
+    "docs/shots/a05a04b-before.png",
+    "docs/shots/a05a04b-after.png",
+    "docs/shots/a05a04b-costume.png",
+    "docs/shots/a05a04b-decor.png",
+    "docs/shots/a05a04b-decor-off.png"
+  ],
+  "before": {
+    "diag": {
+      "fps": 18.463407713145646,
+      "buildMs": 1.5094482774892033,
+      "drawMs": 18.115048655803864,
+      "drawCalls": 8,
+      "items": 2751,
+      "renderer": "pixi",
+      "info": "WebGL2 · SwiftShader 软件光栅"
+    },
+    "assets": {
+      "total": 100,
+      "missing": [],
+      "usedPx": 370089,
+      "pagePx": 1048576
+    },
+    "costume": {
+      "enabled": false,
+      "variant": null,
+      "collarState": "collarClasp",
+      "layerOrder": [
+        "wear_outer_coat",
+        "wear_belt",
+        "wear_collar_band",
+        "wear_collar_clasp",
+        "wear_sleeve_cuff"
+      ],
+      "variants": [],
+      "frameCount": 0,
+      "frame": {
+        "w": 0,
+        "h": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "bodyLayers": 19
+    },
+    "decor": {
+      "visible": true,
+      "total": 30,
+      "inScene": 0,
+      "sets": [
+        "bamboo",
+        "moss",
+        "autumn",
+        "chess",
+        "flowers"
+      ]
+    }
+  },
+  "after": {
+    "diag": {
+      "fps": 18.461172712361563,
+      "buildMs": 0.4323855458824155,
+      "drawMs": 1.6831307906784327,
+      "drawCalls": 8,
+      "items": 2826,
+      "renderer": "pixi",
+      "info": "WebGL2 · SwiftShader 软件光栅"
+    },
+    "assets": {
+      "total": 140,
+      "missing": [],
+      "usedPx": 615849,
+      "pagePx": 1048576
+    },
+    "costume": {
+      "enabled": true,
+      "variant": "v4",
+      "collarState": "collarClasp",
+      "layerOrder": [
+        "wear_outer_coat",
+        "wear_belt",
+        "wear_collar_band",
+        "wear_collar_clasp",
+        "wear_sleeve_cuff"
+      ],
+      "variants": [
+        {
+          "id": "v1",
+          "paletteIndex": 0,
+          "name": "靛青",
+          "coat": "#3E5C76"
+        },
+        {
+          "id": "v2",
+          "paletteIndex": 1,
+          "name": "赭石",
+          "coat": "#8A5A3B"
+        },
+        {
+          "id": "v3",
+          "paletteIndex": 2,
+          "name": "墨绿",
+          "coat": "#3F5D4A"
+        },
+        {
+          "id": "v4",
+          "paletteIndex": 3,
+          "name": "绛红",
+          "coat": "#7C3B45"
+        },
+        {
+          "id": "v5",
+          "paletteIndex": 4,
+          "name": "藤黄",
+          "coat": "#B98A3A"
+        },
+        {
+          "id": "v6",
+          "paletteIndex": 5,
+          "name": "藕荷",
+          "coat": "#8A6A86"
+        },
+        {
+          "id": "v7",
+          "paletteIndex": 6,
+          "name": "灰蓝",
+          "coat": "#5E7185"
+        },
+        {
+          "id": "v8",
+          "paletteIndex": 7,
+          "name": "玄黑",
+          "coat": "#3A3A3E"
+        }
+      ],
+      "frameCount": 40,
+      "frame": {
+        "w": 64,
+        "h": 96
+      },
+      "anchor": {
+        "x": 32,
+        "y": 92
+      },
+      "scale": 2,
+      "bodyLayers": 19
+    },
+    "decor": {
+      "visible": true,
+      "total": 30,
+      "inScene": 30,
+      "sets": [
+        "bamboo",
+        "moss",
+        "autumn",
+        "chess",
+        "flowers"
+      ]
+    }
+  },
+  "costumeVariants": [
+    {
+      "variant": "v1",
+      "ok": true
+    },
+    {
+      "variant": "v2",
+      "ok": true
+    },
+    {
+      "variant": "v3",
+      "ok": true
+    },
+    {
+      "variant": "v4",
+      "ok": true
+    },
+    {
+      "variant": "v5",
+      "ok": true
+    },
+    {
+      "variant": "v6",
+      "ok": true
+    },
+    {
+      "variant": "v7",
+      "ok": true
+    },
+    {
+      "variant": "v8",
+      "ok": true
+    }
+  ],
+  "collarStates": {
+    "void": {
+      "reference": "VOID",
+      "support": [
+        "body",
+        "collarBand"
+      ],
+      "roi": {
+        "x": 13,
+        "y": 13,
+        "w": 38,
+        "h": 38
+      },
+      "alphaCut": 128,
+      "states": [
+        {
+          "id": "S0",
+          "key": "void",
+          "name": "VOID",
+          "opaquePx": 0,
+          "min": 0,
+          "max": 0,
+          "pass": true
+        },
+        {
+          "id": "S1",
+          "key": "body",
+          "name": "素体",
+          "opaquePx": 1125,
+          "min": 900,
+          "max": 1300,
+          "pass": true
+        },
+        {
+          "id": "S2",
+          "key": "collarBand",
+          "name": "领口带",
+          "opaquePx": 68,
+          "min": 60,
+          "max": 220,
+          "pass": true
+        },
+        {
+          "id": "S3",
+          "key": "collarClasp",
+          "name": "领扣",
+          "opaquePx": 27,
+          "min": 12,
+          "max": 96,
+          "pass": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    "body": {
+      "reference": "VOID",
+      "support": [
+        "body",
+        "collarBand"
+      ],
+      "roi": {
+        "x": 13,
+        "y": 13,
+        "w": 38,
+        "h": 38
+      },
+      "alphaCut": 128,
+      "states": [
+        {
+          "id": "S0",
+          "key": "void",
+          "name": "VOID",
+          "opaquePx": 0,
+          "min": 0,
+          "max": 0,
+          "pass": true
+        },
+        {
+          "id": "S1",
+          "key": "body",
+          "name": "素体",
+          "opaquePx": 1125,
+          "min": 900,
+          "max": 1300,
+          "pass": true
+        },
+        {
+          "id": "S2",
+          "key": "collarBand",
+          "name": "领口带",
+          "opaquePx": 68,
+          "min": 60,
+          "max": 220,
+          "pass": true
+        },
+        {
+          "id": "S3",
+          "key": "collarClasp",
+          "name": "领扣",
+          "opaquePx": 27,
+          "min": 12,
+          "max": 96,
+          "pass": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    "collarBand": {
+      "reference": "VOID",
+      "support": [
+        "body",
+        "collarBand"
+      ],
+      "roi": {
+        "x": 13,
+        "y": 13,
+        "w": 38,
+        "h": 38
+      },
+      "alphaCut": 128,
+      "states": [
+        {
+          "id": "S0",
+          "key": "void",
+          "name": "VOID",
+          "opaquePx": 0,
+          "min": 0,
+          "max": 0,
+          "pass": true
+        },
+        {
+          "id": "S1",
+          "key": "body",
+          "name": "素体",
+          "opaquePx": 1125,
+          "min": 900,
+          "max": 1300,
+          "pass": true
+        },
+        {
+          "id": "S2",
+          "key": "collarBand",
+          "name": "领口带",
+          "opaquePx": 68,
+          "min": 60,
+          "max": 220,
+          "pass": true
+        },
+        {
+          "id": "S3",
+          "key": "collarClasp",
+          "name": "领扣",
+          "opaquePx": 27,
+          "min": 12,
+          "max": 96,
+          "pass": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    "collarClasp": {
+      "reference": "VOID",
+      "support": [
+        "body",
+        "collarBand"
+      ],
+      "roi": {
+        "x": 13,
+        "y": 13,
+        "w": 38,
+        "h": 38
+      },
+      "alphaCut": 128,
+      "states": [
+        {
+          "id": "S0",
+          "key": "void",
+          "name": "VOID",
+          "opaquePx": 0,
+          "min": 0,
+          "max": 0,
+          "pass": true
+        },
+        {
+          "id": "S1",
+          "key": "body",
+          "name": "素体",
+          "opaquePx": 1125,
+          "min": 900,
+          "max": 1300,
+          "pass": true
+        },
+        {
+          "id": "S2",
+          "key": "collarBand",
+          "name": "领口带",
+          "opaquePx": 68,
+          "min": 60,
+          "max": 220,
+          "pass": true
+        },
+        {
+          "id": "S3",
+          "key": "collarClasp",
+          "name": "领扣",
+          "opaquePx": 27,
+          "min": 12,
+          "max": 96,
+          "pass": true
+        }
+      ],
+      "verdict": "PASS"
+    }
+  },
+  "decorShowcase": {
+    "placed": 30,
+    "expected": 30
+  },
+  "decorOff": {
+    "visible": false,
+    "total": 30,
+    "inScene": 30,
+    "sets": [
+      "bamboo",
+      "moss",
+      "autumn",
+      "chess",
+      "flowers"
+    ]
+  },
+  "bench": {
+    "drawCallsAvg": 7.973684210526316,
+    "drawCallsMax": 9,
+    "targetMax": 8,
+    "pass": true,
+    "fpsMean": 1.2651274282955738,
+    "fpsMin1s": 0,
+    "itemsAvg": 1983.3157894736842,
+    "propsVisibleAvg": 55.18421052631579,
+    "heapPeakMB": 21.908767700195312,
+    "frames": 38,
+    "durationMs": 30037
+  },
+  "verdict": {
+    "a05Frames": true,
+    "a05Variants": true,
+    "collar": true,
+    "a04bManifest": true,
+    "a04bShowcase": true,
+    "decorGroupClosable": true,
+    "drawCalls": true
+  }
+}

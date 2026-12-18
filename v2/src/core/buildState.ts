@@ -17,6 +17,7 @@ import {
   BRIDGE_DEF,
   REPEAT_DECAY,
   availableBuildings,
+  decorArtOf,
   findBuildDef,
   findDecorDef,
   type AssetPack,
@@ -35,7 +36,6 @@ import {
   type Orientation,
 } from './orientation.ts';
 import { buildingPropArt } from './propArt.ts';
-import { DECOR_ART } from './buildArt.generated.ts';
 import { LIMITS } from './limits.ts';
 
 export const UNDO_WINDOW_MS = 15000;
@@ -346,7 +346,7 @@ export class BuildSession {
     }
     if (g.kind === 'decor') {
       const def = findDecorDef(g.defId)!;
-      const art = DECOR_ART[def.id];
+      const art = decorArtOf(def.id);
       const c = tileToWorld(g.gx + (g.fw - 1) / 2, g.gy + (g.fh - 1) / 2);
       out.push({
         sprite: `deco-${def.id}`,
@@ -537,7 +537,7 @@ export class BuildSession {
       if (p.kind === 'decor') {
         const def = findDecorDef(p.defId);
         if (!def) continue;
-        const art = DECOR_ART[def.id];
+        const art = decorArtOf(def.id);
         const cx = p.fx + (def.fw - 1) / 2;
         const cy = p.fy + (def.fh - 1) / 2;
         out.push({
@@ -560,6 +560,7 @@ export class BuildSession {
           flipX: false,
           alpha: 1,
           overhangPx: def.overhangPx,
+          decorGroup: def.pack,
           sourceId: p.id,
           ax: art?.ax,
           ay: art?.ay,
