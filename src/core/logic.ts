@@ -9,9 +9,9 @@ import {
   RHYTHM_HIT_CAP_LV2,
   STAT_BASE_CAP,
   STAT_CAP_PER_LEVEL,
-} from './constants';
-import { hashString, pickN } from './rng';
-import type { SaveData, Stats } from './save';
+} from './constants.ts';
+import { hashString, pickN } from './rng.ts';
+import type { SaveData, Stats } from './save.ts';
 
 export interface ExpGrant {
   requested: number;
@@ -115,9 +115,10 @@ export function addStat(data: SaveData, key: keyof Stats, delta: number): number
 
 export function addMood(data: SaveData, delta: number): number {
   if (delta <= 0) return 0;
-  const before = data.mood;
-  data.mood = Math.min(MOOD_MAX, before + delta);
-  return data.mood - before;
+  const needs = data.creature.needs;
+  const before = needs.mood;
+  needs.mood = Math.min(MOOD_MAX, before + delta);
+  return needs.mood - before;
 }
 
 export function goalCandidates(day: string, seed: number): string[] {

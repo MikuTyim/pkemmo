@@ -1,8 +1,8 @@
-import { COLORS, SPECIES_INIT, type SpeciesId } from '../core/constants';
-import type { Appearance } from '../core/rng';
-import type { SaveData } from '../core/save';
-import { STATUS, TITLE_TEXT } from '../core/strings';
-import type { CreatureLook } from '../render/creature';
+import { COLORS, SPECIES_INIT, type SpeciesId } from '../core/constants.ts';
+import type { Appearance } from '../core/rng.ts';
+import type { SaveData } from '../core/save.ts';
+import { STATUS, TITLE_TEXT } from '../core/strings.ts';
+import type { CreatureLook } from '../render/creature.ts';
 
 export function accentFor(colorIndex: number): string {
   return COLORS[(colorIndex + 6) % 12];

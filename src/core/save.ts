@@ -1,21 +1,141 @@
 import {
-  AP_MAX,
-  FULLNESS_DAILY,
+  COINS_INITIAL,
   FULLNESS_MAX,
-  SAVE_KEY,
+  NEEDS_DEFAULT,
+  PURCHASE_LOG_LIMIT,
   SAVE_VERSION,
-  SETTINGS_KEY,
+  SLOT_IDS,
+  type SlotId,
   type SpeciesId,
-} from './constants';
-import type { Appearance } from './rng';
-import { dayKey } from './time';
+} from './constants.ts';
+import { mulberry32, type Appearance } from './rng.ts';
+import { dayKey } from './time.ts';
 
 export type ActionId = 'study' | 'play' | 'feed';
+export type WeatherId = 'sunny' | 'rainy' | 'foggy';
 
 export interface Stats {
   vigor: number;
   wit: number;
   bond: number;
+}
+
+export interface Needs {
+  fullness: number;
+  mood: number;
+  neat: number;
+}
+
+export interface Personality {
+  lively: number;
+  clingy: number;
+  curious: number;
+}
+
+export interface CreaturePrefs {
+  foodId: string;
+  weather: WeatherId;
+  yardTag: string;
+}
+
+export interface CreatureState {
+  personality: Personality;
+  bond: number;
+  prefs: CreaturePrefs;
+  needs: Needs;
+  idle: { id: string; since: number };
+}
+
+export interface PlacedFurniture {
+  id: string;
+  furnitureId: string;
+  x: number;
+  y: number;
+  layer: number;
+  color: number;
+}
+
+export interface LayoutPreset {
+  name: string;
+  items: PlacedFurniture[];
+}
+
+export interface HomesteadState {
+  unlockedAreas: string[];
+  placed: PlacedFurniture[];
+  presets: LayoutPreset[];
+  comfort: number;
+  tags: string[];
+}
+
+export type WardrobeSlots = Record<SlotId, string | null>;
+
+export interface WardrobePreset {
+  name: string;
+  slots: WardrobeSlots;
+}
+
+export interface WardrobeState {
+  owned: string[];
+  slots: WardrobeSlots;
+  presets: WardrobePreset[];
+  palette: { primary: number; secondary: number | null };
+}
+
+export interface PurchaseRecord {
+  itemId: string;
+  price: number;
+  at: number;
+}
+
+export interface WalletState {
+  coins: number;
+  earnedTotal: number;
+  spentTotal: number;
+  purchases: PurchaseRecord[];
+}
+
+export interface CodexState {
+  creatures: string[];
+  visitors: string[];
+  recipes: string[];
+  furniture: string[];
+  mementos: string[];
+}
+
+export interface JournalEntry {
+  id: string;
+  dayKey: string;
+  seed: number;
+  weather: WeatherId;
+  lines: string[];
+  visitorIds: string[];
+  gains: string[];
+  stickerId: string | null;
+  note: string;
+  createdAt: number;
+}
+
+export type OfflineEventKind = 'material' | 'visitorGift' | 'idleLearn' | 'journalLine';
+
+export interface OfflineEvent {
+  id: string;
+  kind: OfflineEventKind;
+  text: string;
+  at: number;
+  claimed: boolean;
+}
+
+export interface OfflineState {
+  lastLeftAt: number;
+  events: OfflineEvent[];
+}
+
+export interface VisitorState {
+  today: string[];
+  friends: string[];
+  affinity: Record<string, number>;
+  lastVisitDay: string | null;
 }
 
 export interface SaveData {
@@ -27,26 +147,146 @@ export interface SaveData {
   level: number;
   exp: number;
   stats: Stats;
-  mood: number;
-  ap: number;
-  fullness: number;
-  feedCount: number;
   dailyExp: number;
+  feedCount: number;
   goalClaimed: boolean;
   goalPicked: string | null;
   collection: string[];
-  cooldowns: Record<ActionId, number>;
   dayKey: string;
   lastSeenAt: number;
   createdAt: number;
+  creature: CreatureState;
+  homestead: HomesteadState;
+  wardrobe: WardrobeState;
+  wallet: WalletState;
+  inventory: Record<string, number>;
+  codex: CodexState;
+  journal: JournalEntry[];
+  visitors: VisitorState;
+  offline: OfflineState;
 }
 
-export interface Settings {
-  volume: number;
-}
+export type SaveParse =
+  | { ok: true; data: SaveData; migratedFrom: number | null }
+  | { ok: false; reason: 'json' | 'shape' | 'version' | 'core'; detail: string };
 
 export function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function num(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+}
+
+function str(v: unknown, fallback: string): string {
+  return typeof v === 'string' ? v : fallback;
+}
+
+function bool(v: unknown): boolean {
+  return v === true;
+}
+
+function stringList(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((item): item is string => typeof item === 'string');
+}
+
+function roundInt(v: number, min: number, max: number): number {
+  return clamp(Math.round(v), min, max);
+}
+
+const PREF_FOOD_IDS = ['moss', 'candy', 'jelly'];
+const PREF_WEATHERS: WeatherId[] = ['sunny', 'rainy', 'foggy'];
+const PREF_YARD_TAGS = ['向阳', '阴凉', '湿润', '花香', '温暖', '安静'];
+
+function pick<T>(arr: readonly T[], seed: number, salt: number): T {
+  const rng = mulberry32((seed ^ salt) >>> 0);
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+export function personalityFromSeed(seed: number): Personality {
+  const rng = mulberry32(seed >>> 0);
+  const axis = () => 30 + Math.floor(rng() * 41);
+  return { lively: axis(), clingy: axis(), curious: axis() };
+}
+
+export function preferencesFromSeed(seed: number): CreaturePrefs {
+  return {
+    foodId: pick(PREF_FOOD_IDS, seed >>> 0, 0x51ed),
+    weather: pick(PREF_WEATHERS, seed >>> 0, 0x2c1b),
+    yardTag: pick(PREF_YARD_TAGS, seed >>> 0, 0x77a3),
+  };
+}
+
+export function emptyWardrobeSlots(): WardrobeSlots {
+  const slots = {} as WardrobeSlots;
+  for (const id of SLOT_IDS) slots[id] = null;
+  return slots;
+}
+
+function defaultCreature(
+  seed: number,
+  needs: Needs,
+  bond = 0,
+  now = 0
+): CreatureState {
+  return {
+    personality: personalityFromSeed(seed),
+    bond: clamp(Math.round(bond), 0, 100),
+    prefs: preferencesFromSeed(seed),
+    needs: {
+      fullness: clamp(needs.fullness, 0, FULLNESS_MAX),
+      mood: clamp(needs.mood, 0, 100),
+      neat: clamp(needs.neat, 0, 100),
+    },
+    idle: { id: 'nap', since: now },
+  };
+}
+
+function defaultHomestead(): HomesteadState {
+  return {
+    unlockedAreas: ['front'],
+    placed: [],
+    presets: [],
+    comfort: 0,
+    tags: [],
+  };
+}
+
+function defaultWardrobe(colorIndex: number): WardrobeState {
+  return {
+    owned: [],
+    slots: emptyWardrobeSlots(),
+    presets: [],
+    palette: { primary: colorIndex, secondary: null },
+  };
+}
+
+function defaultWallet(coins: number): WalletState {
+  return {
+    coins,
+    earnedTotal: coins,
+    spentTotal: 0,
+    purchases: [],
+  };
+}
+
+function defaultCodex(species: SpeciesId, mementos: string[]): CodexState {
+  return {
+    creatures: [species],
+    visitors: [],
+    recipes: [],
+    furniture: [],
+    mementos: mementos.slice(),
+  };
+}
+
+function defaultVisitors(): VisitorState {
+  return { today: [], friends: [], affinity: {}, lastVisitDay: null };
 }
 
 export function newSave(input: {
@@ -57,137 +297,368 @@ export function newSave(input: {
   stats: Stats;
   now: number;
 }): SaveData {
+  const needs: Needs = { ...NEEDS_DEFAULT };
   return {
     version: SAVE_VERSION,
     name: input.name,
     species: input.species,
     colorIndex: input.colorIndex,
-    appearance: input.appearance,
+    appearance: { ...input.appearance },
     level: 1,
     exp: 0,
     stats: { ...input.stats },
-    mood: 60,
-    ap: AP_MAX,
-    fullness: FULLNESS_DAILY,
-    feedCount: 0,
     dailyExp: 0,
+    feedCount: 0,
     goalClaimed: false,
     goalPicked: null,
     collection: [],
-    cooldowns: { study: 0, play: 0, feed: 0 },
     dayKey: dayKey(input.now),
     lastSeenAt: input.now,
     createdAt: input.now,
+    creature: defaultCreature(input.appearance.seed, needs, input.stats.bond, input.now),
+    homestead: defaultHomestead(),
+    wardrobe: defaultWardrobe(input.colorIndex),
+    wallet: defaultWallet(COINS_INITIAL),
+    inventory: {},
+    codex: defaultCodex(input.species, []),
+    journal: [],
+    visitors: defaultVisitors(),
+    offline: { lastLeftAt: input.now, events: [] },
   };
 }
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null;
-}
-
-/** 读取存档并对缺项做兼容补全 */
-export function loadSave(): SaveData | null {
-  let raw: string | null = null;
-  try {
-    raw = localStorage.getItem(SAVE_KEY);
-  } catch {
-    return null;
-  }
-  if (!raw) return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!isRecord(parsed)) return null;
-  const p = parsed;
-  if (
-    typeof p.name !== 'string' ||
-    (p.species !== 'bud' && p.species !== 'crystal' && p.species !== 'tide') ||
-    typeof p.level !== 'number' ||
-    typeof p.exp !== 'number' ||
-    !isRecord(p.stats) ||
-    !isRecord(p.appearance)
-  ) {
-    return null;
-  }
-  const cooldowns = isRecord(p.cooldowns) ? p.cooldowns : {};
-  const data: SaveData = {
-    version: SAVE_VERSION,
+function normalizeCore(p: Record<string, unknown>): {
+  name: string;
+  species: SpeciesId;
+  colorIndex: number;
+  appearance: Appearance;
+  level: number;
+  exp: number;
+  stats: Stats;
+} | null {
+  const species = p.species;
+  if (species !== 'bud' && species !== 'crystal' && species !== 'tide') return null;
+  if (typeof p.name !== 'string' || p.name.trim().length === 0) return null;
+  if (typeof p.level !== 'number' || typeof p.exp !== 'number') return null;
+  if (!isRecord(p.stats) || !isRecord(p.appearance)) return null;
+  const seed = Math.max(1, Math.round(num(p.appearance.seed, 1)));
+  return {
     name: p.name,
-    species: p.species,
-    colorIndex: typeof p.colorIndex === 'number' ? p.colorIndex : 0,
+    species,
+    colorIndex: roundInt(num(p.colorIndex, 0), 0, 11),
     appearance: {
-      crown: Number(p.appearance.crown) || 0,
-      back: Number(p.appearance.back) || 0,
-      pattern: Number(p.appearance.pattern) || 0,
-      eyes: Number(p.appearance.eyes) || 0,
-      seed: Number(p.appearance.seed) || 1,
+      crown: roundInt(num(p.appearance.crown, 0), 0, 2),
+      back: roundInt(num(p.appearance.back, 0), 0, 1),
+      pattern: roundInt(num(p.appearance.pattern, 0), 0, 2),
+      eyes: roundInt(num(p.appearance.eyes, 0), 0, 1),
+      seed,
     },
-    level: clamp(Math.round(p.level), 1, 10),
+    level: roundInt(p.level, 1, 10),
     exp: Math.max(0, Math.round(p.exp)),
     stats: {
-      vigor: clamp(Number(p.stats.vigor) || 0, 0, 1000),
-      wit: clamp(Number(p.stats.wit) || 0, 0, 1000),
-      bond: clamp(Number(p.stats.bond) || 0, 0, 1000),
+      vigor: clamp(num(p.stats.vigor, 0), 0, 1000),
+      wit: clamp(num(p.stats.wit, 0), 0, 1000),
+      bond: clamp(num(p.stats.bond, 0), 0, 1000),
     },
-    mood: clamp(Number(p.mood) || 0, 0, 100),
-    ap: clamp(Number(p.ap) || 0, 0, AP_MAX),
-    fullness: clamp(Number(p.fullness) || 0, 0, FULLNESS_MAX),
-    feedCount: clamp(Number(p.feedCount) || 0, 0, 3),
-    dailyExp: clamp(Number(p.dailyExp) || 0, 0, 180),
-    goalClaimed: p.goalClaimed === true,
-    goalPicked: typeof p.goalPicked === 'string' ? p.goalPicked : null,
-    collection: Array.isArray(p.collection)
-      ? p.collection.filter((x): x is string => typeof x === 'string')
-      : [],
-    cooldowns: {
-      study: Number(cooldowns.study) || 0,
-      play: Number(cooldowns.play) || 0,
-      feed: Number(cooldowns.feed) || 0,
-    },
-    dayKey: typeof p.dayKey === 'string' ? p.dayKey : dayKey(Date.now()),
-    lastSeenAt: typeof p.lastSeenAt === 'number' ? p.lastSeenAt : Date.now(),
-    createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
   };
-  return data;
 }
 
-export function persistSave(data: SaveData): void {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-  } catch {
-    // 存储不可用时静默失败，游戏仍可继续本次会话
+function normalizeNeeds(p: Record<string, unknown>, legacyMood: unknown, legacyFullness: unknown): Needs {
+  const needs = isRecord(p.needs) ? p.needs : {};
+  return {
+    fullness: clamp(num(needs.fullness, num(legacyFullness, NEEDS_DEFAULT.fullness)), 0, FULLNESS_MAX),
+    mood: clamp(num(needs.mood, num(legacyMood, NEEDS_DEFAULT.mood)), 0, 100),
+    neat: clamp(num(needs.neat, NEEDS_DEFAULT.neat), 0, 100),
+  };
+}
+
+function normalizeCreature(
+  p: Record<string, unknown>,
+  seed: number,
+  legacyMood: unknown,
+  legacyFullness: unknown,
+  legacyBond: number,
+  now: number
+): CreatureState {
+  const raw = isRecord(p.creature) ? p.creature : {};
+  const base = defaultCreature(seed, normalizeNeeds(raw, legacyMood, legacyFullness), legacyBond, now);
+  const personality = isRecord(raw.personality) ? raw.personality : {};
+  const prefs = isRecord(raw.prefs) ? raw.prefs : {};
+  const idle = isRecord(raw.idle) ? raw.idle : {};
+  const weather = prefs.weather;
+  return {
+    personality: {
+      lively: clamp(num(personality.lively, base.personality.lively), 0, 100),
+      clingy: clamp(num(personality.clingy, base.personality.clingy), 0, 100),
+      curious: clamp(num(personality.curious, base.personality.curious), 0, 100),
+    },
+    bond: clamp(num(raw.bond, legacyBond), 0, 100),
+    prefs: {
+      foodId: str(prefs.foodId, base.prefs.foodId),
+      weather:
+        weather === 'sunny' || weather === 'rainy' || weather === 'foggy'
+          ? weather
+          : base.prefs.weather,
+      yardTag: str(prefs.yardTag, base.prefs.yardTag),
+    },
+    needs: normalizeNeeds(raw, legacyMood, legacyFullness),
+    idle: {
+      id: str(idle.id, base.idle.id),
+      since: Math.max(0, Math.round(num(idle.since, now))),
+    },
+  };
+}
+
+function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
+  const raw = isRecord(p.homestead) ? p.homestead : {};
+  const placedRaw = Array.isArray(raw.placed) ? raw.placed : [];
+  const placed: PlacedFurniture[] = [];
+  for (const item of placedRaw) {
+    if (!isRecord(item)) continue;
+    if (typeof item.id !== 'string' || typeof item.furnitureId !== 'string') continue;
+    placed.push({
+      id: item.id,
+      furnitureId: item.furnitureId,
+      x: num(item.x, 0.5),
+      y: num(item.y, 0.5),
+      layer: Math.max(0, Math.round(num(item.layer, 0))),
+      color: Math.max(0, Math.round(num(item.color, 0))),
+    });
   }
-}
-
-export function clearStoredSave(): void {
-  try {
-    localStorage.removeItem(SAVE_KEY);
-  } catch {
-    // ignore
+  const presets: LayoutPreset[] = [];
+  const presetRaw = Array.isArray(raw.presets) ? raw.presets : [];
+  for (const item of presetRaw.slice(0, 2)) {
+    if (!isRecord(item) || typeof item.name !== 'string' || !Array.isArray(item.items)) continue;
+    presets.push({
+      name: item.name,
+      items: item.items.filter(isRecord).map((entry) => ({
+        id: str(entry.id, ''),
+        furnitureId: str(entry.furnitureId, ''),
+        x: num(entry.x, 0.5),
+        y: num(entry.y, 0.5),
+        layer: Math.max(0, Math.round(num(entry.layer, 0))),
+        color: Math.max(0, Math.round(num(entry.color, 0))),
+      })),
+    });
   }
+  return {
+    unlockedAreas: stringList(raw.unlockedAreas).length > 0 ? stringList(raw.unlockedAreas) : ['front'],
+    placed,
+    presets,
+    comfort: clamp(num(raw.comfort, 0), 0, 100),
+    tags: stringList(raw.tags),
+  };
 }
 
-export function loadSettings(): Settings {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return { volume: 60 };
-    const parsed: unknown = JSON.parse(raw);
-    if (isRecord(parsed) && typeof parsed.volume === 'number') {
-      return { volume: clamp(Math.round(parsed.volume), 0, 100) };
+function normalizeSlots(v: unknown): WardrobeSlots {
+  const raw = isRecord(v) ? v : {};
+  const slots = emptyWardrobeSlots();
+  for (const id of SLOT_IDS) {
+    const value = raw[id];
+    slots[id] = typeof value === 'string' ? value : null;
+  }
+  return slots;
+}
+
+function normalizeWardrobe(p: Record<string, unknown>, colorIndex: number): WardrobeState {
+  const raw = isRecord(p.wardrobe) ? p.wardrobe : {};
+  const presets: WardrobePreset[] = [];
+  const presetRaw = Array.isArray(raw.presets) ? raw.presets : [];
+  for (const item of presetRaw.slice(0, 4)) {
+    if (!isRecord(item) || typeof item.name !== 'string') continue;
+    presets.push({ name: item.name, slots: normalizeSlots(item.slots) });
+  }
+  const palette = isRecord(raw.palette) ? raw.palette : {};
+  return {
+    owned: stringList(raw.owned),
+    slots: normalizeSlots(raw.slots),
+    presets,
+    palette: {
+      primary: roundInt(num(palette.primary, colorIndex), 0, 11),
+      secondary:
+        typeof palette.secondary === 'number'
+          ? roundInt(palette.secondary, 0, 5)
+          : null,
+    },
+  };
+}
+
+function normalizeWallet(p: Record<string, unknown>, fallbackCoins: number): WalletState {
+  const raw = isRecord(p.wallet) ? p.wallet : {};
+  const purchases: PurchaseRecord[] = [];
+  const purchaseRaw = Array.isArray(raw.purchases) ? raw.purchases : [];
+  for (const item of purchaseRaw) {
+    if (!isRecord(item) || typeof item.itemId !== 'string') continue;
+    purchases.push({
+      itemId: item.itemId,
+      price: Math.max(0, Math.round(num(item.price, 0))),
+      at: Math.max(0, Math.round(num(item.at, 0))),
+    });
+  }
+  const coins = clamp(Math.round(num(raw.coins, fallbackCoins)), 0, 1_000_000_000);
+  return {
+    coins,
+    earnedTotal: clamp(Math.round(num(raw.earnedTotal, coins)), 0, 1_000_000_000),
+    spentTotal: clamp(Math.round(num(raw.spentTotal, 0)), 0, 1_000_000_000),
+    purchases: purchases.slice(-PURCHASE_LOG_LIMIT),
+  };
+}
+
+function normalizeInventory(p: Record<string, unknown>): Record<string, number> {
+  const raw = isRecord(p.inventory) ? p.inventory : {};
+  const out: Record<string, number> = {};
+  for (const key of Object.keys(raw)) {
+    const count = Math.round(num(raw[key], 0));
+    if (count > 0) out[key] = count;
+  }
+  return out;
+}
+
+function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collection: string[]): CodexState {
+  const raw = isRecord(p.codex) ? p.codex : {};
+  const creatures = stringList(raw.creatures);
+  if (!creatures.includes(species)) creatures.unshift(species);
+  return {
+    creatures,
+    visitors: stringList(raw.visitors),
+    recipes: stringList(raw.recipes),
+    furniture: stringList(raw.furniture),
+    mementos: stringList(raw.mementos).length > 0 ? stringList(raw.mementos) : collection.slice(),
+  };
+}
+
+function normalizeJournal(p: Record<string, unknown>): JournalEntry[] {
+  const raw = Array.isArray(p.journal) ? p.journal : [];
+  const entries: JournalEntry[] = [];
+  for (const item of raw) {
+    if (!isRecord(item)) continue;
+    if (typeof item.id !== 'string' || typeof item.dayKey !== 'string') continue;
+    const weather = item.weather;
+    entries.push({
+      id: item.id,
+      dayKey: item.dayKey,
+      seed: Math.max(0, Math.round(num(item.seed, 1))),
+      weather: weather === 'sunny' || weather === 'rainy' || weather === 'foggy' ? weather : 'sunny',
+      lines: stringList(item.lines).slice(0, 3),
+      visitorIds: stringList(item.visitorIds),
+      gains: stringList(item.gains),
+      stickerId: typeof item.stickerId === 'string' ? item.stickerId : null,
+      note: str(item.note, '').slice(0, 20),
+      createdAt: Math.max(0, Math.round(num(item.createdAt, 0))),
+    });
+  }
+  return entries.slice(-30);
+}
+
+function normalizeVisitors(p: Record<string, unknown>): VisitorState {
+  const raw = isRecord(p.visitors) ? p.visitors : {};
+  const affinity: Record<string, number> = {};
+  if (isRecord(raw.affinity)) {
+    for (const key of Object.keys(raw.affinity)) {
+      affinity[key] = clamp(Math.round(num(raw.affinity[key], 0)), 0, 3);
     }
-  } catch {
-    // ignore
   }
-  return { volume: 60 };
+  return {
+    today: stringList(raw.today),
+    friends: stringList(raw.friends),
+    affinity,
+    lastVisitDay: typeof raw.lastVisitDay === 'string' ? raw.lastVisitDay : null,
+  };
 }
 
-export function persistSettings(settings: Settings): void {
-  try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  } catch {
-    // ignore
+function normalizeOffline(p: Record<string, unknown>, lastSeenAt: number): OfflineState {
+  const raw = isRecord(p.offline) ? p.offline : {};
+  const events: OfflineEvent[] = [];
+  for (const item of Array.isArray(raw.events) ? raw.events : []) {
+    if (!isRecord(item) || typeof item.id !== 'string' || typeof item.text !== 'string') continue;
+    const kind = item.kind;
+    events.push({
+      id: item.id,
+      kind:
+        kind === 'material' || kind === 'visitorGift' || kind === 'idleLearn' || kind === 'journalLine'
+          ? kind
+          : 'material',
+      text: item.text,
+      at: Math.max(0, Math.round(num(item.at, 0))),
+      claimed: bool(item.claimed),
+    });
   }
+  return {
+    lastLeftAt: Math.max(0, Math.round(num(raw.lastLeftAt, lastSeenAt))),
+    events: events.slice(0, 3),
+  };
+}
+
+function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: number | null): SaveData {
+  const core = normalizeCore(p);
+  if (!core) throw new Error('core');
+  const collection = stringList(p.collection);
+  const legacyMood = p.mood;
+  const legacyFullness = p.fullness;
+  const lastSeenAt = Math.max(0, num(p.lastSeenAt, now));
+  const createdAt = Math.max(0, num(p.createdAt, lastSeenAt));
+  return {
+    version: SAVE_VERSION,
+    ...core,
+    dailyExp: clamp(num(p.dailyExp, 0), 0, 180),
+    feedCount: roundInt(num(p.feedCount, 0), 0, 3),
+    goalClaimed: bool(p.goalClaimed),
+    goalPicked: typeof p.goalPicked === 'string' ? p.goalPicked : null,
+    collection,
+    dayKey: typeof p.dayKey === 'string' && p.dayKey ? p.dayKey : dayKey(now),
+    lastSeenAt,
+    createdAt,
+    creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, now),
+    homestead: normalizeHomestead(p),
+    wardrobe: normalizeWardrobe(p, core.colorIndex),
+    wallet: normalizeWallet(p, migratedFrom === null ? 0 : COINS_INITIAL),
+    inventory: normalizeInventory(p),
+    codex: normalizeCodex(p, core.species, collection),
+    journal: normalizeJournal(p),
+    visitors: normalizeVisitors(p),
+    offline: normalizeOffline(p, lastSeenAt),
+  };
+}
+
+/**
+ * 解析任意存档文本：
+ * - V1（version 1 或无 version 的旧档）映射到 V3；
+ * - V3（version 3 或无 version 但含 creature 分片）补全缺项；
+ * - 其他版本视为不兼容，保留原档交给上层兜底。
+ */
+export function parseSave(raw: unknown, now: number): SaveParse {
+  if (!isRecord(raw)) return { ok: false, reason: 'shape', detail: '存档根节点不是对象' };
+  const version = raw.version;
+  if (version === 2) {
+    return { ok: false, reason: 'version', detail: 'V2 存档不在 V3 迁移范围内' };
+  }
+  if (typeof version === 'number' && version > SAVE_VERSION) {
+    return { ok: false, reason: 'version', detail: `存档版本 ${version} 高于当前支持的 ${SAVE_VERSION}` };
+  }
+  const looksV1 = version === 1 || (version === undefined && !isRecord(raw.creature));
+  if (looksV1) {
+    try {
+      return { ok: true, data: normalizeV3(raw, now, 1), migratedFrom: 1 };
+    } catch {
+      return { ok: false, reason: 'core', detail: '旧档缺少姓名、族系、等级或外观字段' };
+    }
+  }
+  try {
+    return { ok: true, data: normalizeV3(raw, now, null), migratedFrom: null };
+  } catch {
+    return { ok: false, reason: 'core', detail: '存档缺少姓名、族系、等级或外观字段' };
+  }
+}
+
+export function parseSaveText(text: string, now: number): SaveParse {
+  if (text.length > 512 * 1024) {
+    return { ok: false, reason: 'shape', detail: '存档文本超过 512KB' };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: 'json', detail: '存档不是有效的 JSON 文本' };
+  }
+  return parseSave(parsed, now);
 }

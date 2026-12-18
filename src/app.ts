@@ -1,44 +1,57 @@
-import { audio } from './audio';
-import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants';
-import { isGoalReady } from './core/logic';
+import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
+import { emit } from './core/events.ts';
+import { isGoalReady } from './core/logic.ts';
+import { newSave, type ActionId, type SaveData } from './core/save.ts';
+import { SaveRepository, type StorageLike } from './core/saveStore.ts';
+import { Store, type BlockReason } from './core/store.ts';
+import { CREATE, ERROR, FEED, MEMORY, RHYTHM, SAVE_STATE, TOAST } from './core/strings.ts';
+import { dayKey, formatDayLabel } from './core/time.ts';
+import type { GameData } from './data/index.ts';
+import { MemoryGame } from './minigames/memory.ts';
+import { RhythmGame } from './minigames/rhythm.ts';
+import { Scene } from './render/scene.ts';
 import {
-  clearStoredSave,
-  loadSave,
-  loadSettings,
-  newSave,
-  persistSave,
-  persistSettings,
-} from './core/save';
-import type { ActionId, SaveData, Settings } from './core/save';
-import { Store, type BlockReason } from './core/store';
-import { CREATE, FEED, MEMORY, RHYTHM, TOAST } from './core/strings';
-import { MemoryGame } from './minigames/memory';
-import { RhythmGame } from './minigames/rhythm';
-import { Scene } from './render/scene';
-import { CreateFlow, type CreateDraft } from './ui/create';
-import { h } from './ui/dom';
-import { HomeView } from './ui/home';
-import { lookFromSave } from './ui/look';
-import { OverlayHost, paintFood } from './ui/overlays';
+  DPR_MAX,
+  Viewport,
+  measureElement,
+  readSafeInsets,
+} from './render/viewport.ts';
+import { CreateFlow, type CreateDraft } from './ui/create.ts';
+import { h } from './ui/dom.ts';
+import { downloadText } from './ui/download.ts';
+import { mountErrorScreen, type ErrorAction } from './ui/errorScreen.ts';
+import { lookFromSave } from './ui/look.ts';
+import { OverlayHost, paintFood } from './ui/overlays.ts';
+import { CodexPage } from './ui/pages/codex.ts';
+import { DailyPage } from './ui/pages/daily.ts';
+import { DressPage } from './ui/pages/dress.ts';
+import { JournalPage } from './ui/pages/journal.ts';
+import { YardPage } from './ui/pages/yard.ts';
+import { Router } from './ui/router.ts';
+import { Shell } from './ui/shell.ts';
 
 const REASON_TEXT: Record<BlockReason, string> = {
   locked: TOAST.clockLocked,
-  ap: TOAST.noAp,
-  cooldown: TOAST.cooldown,
   feedLimit: TOAST.feedLimit,
   full: TOAST.full,
 };
 
 export class App {
-  private scene = new Scene();
+  private frame: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private uiRoot: HTMLElement;
+  private appRoot: HTMLElement;
+  private data: GameData;
+  private scene: Scene;
+  private viewport = new Viewport();
+  private repo: SaveRepository;
   private store: Store | null = null;
-  private home: HomeView | null = null;
-  private createFlow: CreateFlow | null = null;
+  private shell: Shell | null = null;
+  private router = new Router();
   private overlays: OverlayHost;
   private screenLayer: HTMLDivElement;
-  private settings: Settings;
+  private createFlow: CreateFlow | null = null;
   private ctx: CanvasRenderingContext2D;
-  private dpr: number;
   private lastTs = 0;
   private busy = false;
   private lastLocked = false;
@@ -47,76 +60,211 @@ export class App {
   private ghStat: HTMLElement | null = null;
   private ghTime: HTMLElement | null = null;
   private feedStage: HTMLDivElement | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private suppressPersist = false;
 
   constructor(
     canvas: HTMLCanvasElement,
-    private uiRoot: HTMLElement,
-    private frame: HTMLElement
+    uiRoot: HTMLElement,
+    frame: HTMLElement,
+    data: GameData,
+    storage?: StorageLike | null
   ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas 2d unavailable');
     this.ctx = ctx;
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = 720 * this.dpr;
-    canvas.height = 1280 * this.dpr;
-    canvas.style.width = '720px';
-    canvas.style.height = '1280px';
-
-    this.settings = loadSettings();
-    audio.setVolume(this.settings.volume);
+    this.canvas = canvas;
+    this.uiRoot = uiRoot;
+    this.frame = frame;
+    this.appRoot = frame.parentElement ?? document.body;
+    this.data = data;
+    this.repo = new SaveRepository(storage ?? this.defaultStorage());
 
     this.screenLayer = h('div', 'screen-layer');
     uiRoot.appendChild(this.screenLayer);
+    this.scene = new Scene(this.viewport);
+    this.applyViewport();
+
     this.overlays = new OverlayHost(uiRoot, {
       getStore: () => {
         if (!this.store) throw new Error('store unavailable');
         return this.store;
       },
-      getVolume: () => this.settings.volume,
-      setVolume: (v) => {
-        this.settings = { ...this.settings, volume: v };
-        audio.setVolume(v);
-        persistSettings(this.settings);
-      },
       clearSave: () => this.clearAll(),
+      exportText: () => (this.store ? this.repo.exportText(this.store.data) : ''),
+      importText: (text) => {
+        const result = this.repo.importText(text, Date.now());
+        if (result.ok) {
+          // 导入后马上重载，阻止卸载时把内存里的旧档写回去
+          this.suppressPersist = true;
+          this.store = null;
+        }
+        return result;
+      },
+      openCodex: () => this.router.select('codex'),
     });
 
-    canvas.addEventListener('pointerdown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 720;
-      const y = ((e.clientY - rect.top) / rect.height) * 1280;
+    this.bindViewport();
+    this.canvas.addEventListener('pointerdown', (event) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * this.viewport.width;
+      const y = ((event.clientY - rect.top) / Math.max(1, rect.height)) * this.viewport.height;
       this.scene.pointerDown(x, y);
     });
 
-    this.fit();
-    window.addEventListener('resize', () => this.fit());
-    window.addEventListener('orientationchange', () => this.fit());
-    window.visualViewport?.addEventListener('resize', () => this.fit());
-    this.setAccent(null);
-
-    const save = loadSave();
-    if (save) this.bootSave(save);
-    else this.showCreate();
+    this.boot();
 
     window.setInterval(() => {
       this.store?.tick();
-      this.home?.update();
+      this.updateChrome();
       this.updateGameHud();
     }, 200);
 
-    window.addEventListener('beforeunload', () => {
-      this.store?.persist();
-    });
+    window.addEventListener('beforeunload', () => this.persistNow());
+    window.addEventListener('pagehide', () => this.persistNow());
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') this.store?.persist();
+      if (document.visibilityState === 'hidden') this.persistNow();
     });
 
     requestAnimationFrame(this.loop);
   }
 
-  private fit(): void {
-    const s = Math.min(window.innerWidth / 720, window.innerHeight / 1280);
-    this.frame.style.transform = `translate(-50%, -50%) scale(${s})`;
+  private defaultStorage(): StorageLike | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  private boot(): void {
+    const now = Date.now();
+    const loaded = this.repo.load(now);
+    if (loaded.status === 'ok') {
+      if (loaded.migratedFrom !== null) {
+        this.repo.write(loaded.data, now);
+      }
+      this.repo.backupIfNewDay(loaded.data, now);
+      this.bootSave(loaded.data);
+      return;
+    }
+    if (loaded.status === 'empty') {
+      this.showCreate();
+      return;
+    }
+    if (loaded.status === 'corrupt') {
+      this.showSaveError(loaded.raw, loaded.detail);
+      return;
+    }
+    this.showCreate();
+    window.setTimeout(() => this.overlays.toast(SAVE_STATE.unavailable), 300);
+  }
+
+  private bindViewport(): void {
+    const onResize = () => this.applyViewport();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(onResize);
+      this.resizeObserver.observe(this.frame);
+    }
+  }
+
+  private applyViewport(): void {
+    const size = measureElement(this.frame);
+    const dpr = Math.min(DPR_MAX, window.devicePixelRatio || 1);
+    this.viewport.update(size.width, size.height, dpr, readSafeInsets(this.frame));
+    this.canvas.width = this.viewport.backingWidth;
+    this.canvas.height = this.viewport.backingHeight;
+    this.canvas.style.width = '100%';
+    this.canvas.style.height = '100%';
+    this.scene.resize(this.viewport);
+  }
+
+  private persistNow(): void {
+    if (this.suppressPersist) return;
+    this.store?.persist();
+    this.repo.flush(Date.now());
+  }
+
+  private bootSave(save: SaveData): void {
+    const store = new Store(save, Date.now(), (data, now) => this.repo.scheduleWrite(data, now));
+    this.store = store;
+    store.subscribe(() => this.onStoreChange());
+    this.lastLocked = store.locked;
+    this.buildShell();
+    this.enterHome(true);
+    if (store.locked) {
+      window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
+    }
+  }
+
+  private onStoreChange(): void {
+    this.refreshLook();
+    this.updateChrome();
+    if (!this.store) return;
+    if (this.store.locked && !this.lastLocked) {
+      this.overlays.toast(TOAST.clockLocked);
+    }
+    this.lastLocked = this.store.locked;
+  }
+
+  private updateChrome(): void {
+    if (!this.store || !this.shell) return;
+    this.shell.updateTop(formatDayLabel(dayKey(Date.now())), this.store.data.wallet.coins);
+    this.shell.setCanBack(this.router.canBack);
+    this.shell.updatePages();
+  }
+
+  private buildShell(): void {
+    const store = this.store;
+    if (!store) return;
+    this.router = new Router();
+    this.shell = new Shell({
+      onTab: (page) => {
+        this.router.select(page);
+      },
+      onSettings: () => this.overlays.showSettings(),
+      onBack: () => {
+        this.router.back();
+      },
+    });
+    this.router.subscribe((state) => {
+      this.shell?.setActive(state.page);
+      this.shell?.setCanBack(this.router.canBack);
+      emit('nav.change');
+    });
+
+    this.shell.registerPage(
+      'yard',
+      new YardPage(store, {
+        onStatus: () => this.overlays.showStatus(),
+        onDaily: () => this.router.select('daily'),
+      })
+    );
+    this.shell.registerPage(
+      'daily',
+      new DailyPage(store, {
+        onAction: (id) => this.handleAction(id),
+        onGoal: () => this.openGoal(),
+      })
+    );
+    this.shell.registerPage('codex', new CodexPage(store, this.data));
+    this.shell.registerPage('dress', new DressPage(store, this.data));
+    this.shell.registerPage('journal', new JournalPage(store));
+
+    this.screenLayer.replaceChildren(this.shell.el);
+    this.router.select('yard');
+    this.updateChrome();
+  }
+
+  private refreshLook(): void {
+    if (!this.store) return;
+    const look = lookFromSave(this.store.data);
+    this.scene.setLook(look);
+    this.scene.mood = this.store.data.creature.needs.mood;
+    this.setAccent(look.color);
   }
 
   private setAccent(hex: string | null): void {
@@ -130,77 +278,33 @@ export class App {
     this.frame.style.setProperty('--accent-ink', lum > 150 ? '#2B2A28' : '#FBF7EE');
   }
 
-  private loop = (ts: number): void => {
-    const dt = this.lastTs > 0 ? Math.min(48, ts - this.lastTs) : 16;
-    this.lastTs = ts;
-    this.scene.update(dt);
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.ctx.clearRect(0, 0, 720, 1280);
-    this.scene.draw(this.ctx);
-    requestAnimationFrame(this.loop);
-  };
-
-  private bootSave(save: SaveData): void {
-    const store = new Store(save);
-    this.store = store;
-    store.subscribe(() => this.onStoreChange());
-    this.lastLocked = store.locked;
-    this.enterHome(true);
-    if (store.locked) {
-      window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
-    }
-  }
-
-  private onStoreChange(): void {
-    this.refreshLook();
-    this.home?.update();
-    if (!this.store) return;
-    if (this.store.locked && !this.lastLocked) {
-      this.overlays.toast(TOAST.clockLocked);
-    }
-    this.lastLocked = this.store.locked;
-  }
-
-  private refreshLook(): void {
-    if (!this.store) return;
-    const look = lookFromSave(this.store.data);
-    this.scene.setLook(look);
-    this.scene.mood = this.store.data.mood;
-    this.setAccent(look.color);
-  }
-
   private enterHome(withGoal: boolean): void {
-    if (!this.store) return;
+    if (!this.store || !this.shell) return;
     this.scene.setMode('home');
     this.scene.entrance = 1;
     this.refreshLook();
     this.screenLayer.classList.remove('is-hidden');
-    this.home = new HomeView(this.store, {
-      onAction: (id) => this.handleAction(id),
-      onSettings: () => this.overlays.showSettings(),
-      onStatus: () => this.overlays.showStatus(),
-      onGoal: () => {
-        if (this.store && isGoalReady(this.store.data)) {
-          this.overlays.showGoal(() => {
-            this.home?.update();
-          });
-        }
-      },
-    });
-    this.screenLayer.replaceChildren(this.home.el);
+    this.shell.setVisible(true);
+    this.shell.setActive(this.router.currentPage);
     if (withGoal && isGoalReady(this.store.data)) {
-      window.setTimeout(() => {
-        this.overlays.showGoal(() => {
-          this.home?.update();
-        });
-      }, 420);
+      window.setTimeout(() => this.openGoal(), 420);
     }
+  }
+
+  private openGoal(): void {
+    if (!this.store) return;
+    if (!isGoalReady(this.store.data)) return;
+    this.overlays.showGoal(() => {
+      this.updateChrome();
+    });
   }
 
   private showCreate(): void {
     this.scene.setMode('create');
     this.scene.setLook(null);
     this.scene.entrance = 1;
+    this.scene.game = null;
+    this.setAccent(null);
     this.screenLayer.classList.remove('is-hidden');
     this.createFlow = new CreateFlow(
       (look) => {
@@ -212,7 +316,8 @@ export class App {
       (draft) => this.confirmCreate(draft)
     );
     this.screenLayer.replaceChildren(this.createFlow.el);
-    this.home = null;
+    this.shell = null;
+    emit('create.enter');
   }
 
   private confirmCreate(draft: CreateDraft): void {
@@ -225,26 +330,26 @@ export class App {
       stats: { ...SPECIES_INIT[draft.species] },
       now,
     });
-    persistSave(data);
-    const store = new Store(data, now);
+    this.repo.write(data, now);
+    const store = new Store(data, now, (next, at) => this.repo.scheduleWrite(next, at));
     this.store = store;
     store.subscribe(() => this.onStoreChange());
     this.lastLocked = false;
     this.busy = true;
 
     this.scene.setLook(lookFromSave(data));
-    this.scene.mood = data.mood;
+    this.scene.mood = data.creature.needs.mood;
     this.setAccent(lookFromSave(data).color);
     this.scene.setMode('home');
     this.scene.startEntrance();
     this.screenLayer.replaceChildren();
     this.createFlow = null;
+    this.buildShell();
 
     const entrance = h('div', 'entrance-overlay');
     entrance.appendChild(h('div', 'entrance-mark'));
     entrance.appendChild(h('div', 'entrance-text', CREATE.entrance));
     this.uiRoot.appendChild(entrance);
-    audio.match();
 
     window.setTimeout(() => {
       entrance.classList.add('is-out');
@@ -258,7 +363,6 @@ export class App {
     if (!this.store || this.busy) return;
     const check = this.store.canAct(id);
     if (!check.ok) {
-      audio.error();
       this.toastReason(check.reason);
       return;
     }
@@ -270,7 +374,6 @@ export class App {
     const started = this.store.beginAction(id);
     if (!started.ok) {
       this.busy = false;
-      audio.error();
       this.toastReason(started.reason);
       return;
     }
@@ -281,10 +384,12 @@ export class App {
     this.screenLayer.classList.add('is-hidden');
     this.scene.setMode('game');
     if (id === 'study') {
-      this.scene.game = new MemoryGame((pairs, remain) => this.finishStudy(pairs, remain));
+      emit('action.study.start');
+      this.scene.game = new MemoryGame((pairs, remain) => this.finishStudy(pairs, remain), this.viewport);
       this.buildGameHud('study');
     } else {
-      this.scene.game = new RhythmGame((hits) => this.finishPlay(hits));
+      emit('action.play.start');
+      this.scene.game = new RhythmGame((hits) => this.finishPlay(hits), this.viewport);
       this.buildGameHud('play');
     }
   }
@@ -293,12 +398,8 @@ export class App {
     this.clearGameHud();
     const hud = h('div', 'game-hud');
     const text = h('div', 'gh-text');
-    text.appendChild(
-      h('div', 'gh-title', kind === 'study' ? MEMORY.title : RHYTHM.title)
-    );
-    text.appendChild(
-      h('div', 'gh-sub', kind === 'study' ? MEMORY.sub : RHYTHM.sub)
-    );
+    text.appendChild(h('div', 'gh-title', kind === 'study' ? MEMORY.title : RHYTHM.title));
+    text.appendChild(h('div', 'gh-sub', kind === 'study' ? MEMORY.sub : RHYTHM.sub));
     hud.appendChild(text);
     const right = h('div', 'gh-right');
     this.ghStat = h('span', 'gh-stat');
@@ -344,6 +445,7 @@ export class App {
     this.scene.game = null;
     this.scene.setMode('home');
     this.screenLayer.classList.remove('is-hidden');
+    this.shell?.setVisible(true);
     this.clearGameHud();
     this.scene.triggerHappy(1600);
     this.refreshLook();
@@ -365,6 +467,7 @@ export class App {
 
   private showReward(reward: ReturnType<Store['finishStudy']>): void {
     this.busy = true;
+    emit('result.show');
     if (reward.capped) this.overlays.toast(TOAST.dailyCap);
     this.overlays.showResult(reward, () => this.afterResult(reward));
   }
@@ -392,7 +495,7 @@ export class App {
 
   private finishRewardSequence(): void {
     this.busy = false;
-    this.home?.update();
+    this.updateChrome();
     this.refreshLook();
   }
 
@@ -401,7 +504,6 @@ export class App {
       if (!this.store) return;
       const started = this.store.beginAction('feed');
       if (!started.ok) {
-        audio.error();
         this.toastReason(started.reason);
         return;
       }
@@ -413,7 +515,7 @@ export class App {
   private playFeed(foodId: string): void {
     const index = Math.max(
       0,
-      FEED.foods.findIndex((f) => f.id === foodId)
+      FEED.foods.findIndex((food) => food.id === foodId)
     );
     const food = FEED.foods[index];
     const stage = h('div', 'feed-stage');
@@ -431,7 +533,7 @@ export class App {
     stage.appendChild(card);
     this.uiRoot.appendChild(stage);
     this.feedStage = stage;
-    audio.feed();
+    emit('action.feed.start');
     this.scene.triggerHappy(2400);
 
     window.setTimeout(() => {
@@ -451,10 +553,68 @@ export class App {
     this.overlays.toast(REASON_TEXT[reason]);
   }
 
+  private showSaveError(raw: string, detail: string): void {
+    const backups = this.repo.listBackups();
+    const actions: ErrorAction[] = [
+      {
+        label: ERROR.exportRaw,
+        onClick: () => downloadText('qishou-save-recovery.json', raw),
+      },
+    ];
+    if (backups.length > 0) {
+      const index = backups.length - 1;
+      actions.push({
+        label: `${ERROR.exportBackup}（${formatDayLabel(backups[index].dayKey)}）`,
+        onClick: () => {
+          const restored = this.repo.restoreBackup(index, Date.now());
+          if (!restored) {
+            mountErrorScreen(this.appRoot, {
+              message: ERROR.noBackup,
+              actions: [{ label: ERROR.retry, onClick: () => window.location.reload() }],
+            });
+            return;
+          }
+          window.location.reload();
+        },
+      });
+    }
+    actions.push({
+      label: ERROR.restart,
+      kind: 'danger',
+      onClick: () => this.confirmRestartFromError(raw, detail),
+    });
+    mountErrorScreen(this.appRoot, {
+      message: ERROR.saveBroken,
+      detail,
+      actions,
+    });
+  }
+
+  private confirmRestartFromError(raw: string, detail: string): void {
+    mountErrorScreen(this.appRoot, {
+      message: ERROR.restartWarn,
+      actions: [
+        {
+          label: ERROR.cancel,
+          kind: 'ghost',
+          onClick: () => this.showSaveError(raw, detail),
+        },
+        {
+          label: ERROR.restartConfirm,
+          kind: 'danger',
+          onClick: () => {
+            this.repo.clear();
+            window.location.reload();
+          },
+        },
+      ],
+    });
+  }
+
   private clearAll(): void {
-    clearStoredSave();
+    this.repo.clear();
     this.store = null;
-    this.home = null;
+    this.shell = null;
     this.busy = false;
     this.lastLocked = false;
     this.scene.game = null;
@@ -467,6 +627,18 @@ export class App {
       this.feedStage.remove();
       this.feedStage = null;
     }
+    this.router = new Router();
     this.showCreate();
   }
+
+  private loop = (ts: number): void => {
+    const dt = this.lastTs > 0 ? Math.min(48, ts - this.lastTs) : 16;
+    this.lastTs = ts;
+    this.scene.update(dt);
+    const vp = this.viewport;
+    this.ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
+    this.ctx.clearRect(0, 0, vp.width, vp.height);
+    this.scene.draw(this.ctx);
+    requestAnimationFrame(this.loop);
+  };
 }

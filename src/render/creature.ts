@@ -1,5 +1,5 @@
-import { INK, type SpeciesId } from '../core/constants';
-import type { Appearance } from '../core/rng';
+import { INK, type SpeciesId } from '../core/constants.ts';
+import type { Appearance } from '../core/rng.ts';
 
 export interface CreatureLook {
   species: SpeciesId;

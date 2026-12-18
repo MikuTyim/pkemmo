@@ -2,22 +2,21 @@
 
 export const BRAND_NAME = '契兽·共鸣';
 
-export const APP_VERSION = '0.1.0 demo';
-export const SAVE_VERSION = 1;
-export const SAVE_KEY = 'qishou.save.v1';
-export const SETTINGS_KEY = 'qishou.settings.v1';
+export const APP_VERSION = '0.3.0 m1';
+
+/** 当前存档版本：V3 */
+export const SAVE_VERSION = 3;
+/** V3 存档 key */
+export const SAVE_KEY = 'qishou.save.v3';
+/** V1 存档 key：只读，用于迁移 */
+export const V1_SAVE_KEY = 'qishou.save.v1';
+/** 最近 3 天备份 key */
+export const BACKUP_KEY = 'qishou.save.v3.backups';
 
 /** 逻辑跨天边界：本地时间 06:00 */
 export const DAY_BOUNDARY_HOUR = 6;
 /** 时间回拨容忍度 */
 export const CLOCK_ROLLBACK_TOLERANCE_MS = 5 * 60 * 1000;
-
-/** 同类动作冷却 */
-export const COOLDOWN_MS = 30 * 1000;
-
-/** 行动点 */
-export const AP_MAX = 6;
-export const AP_COST = { study: 2, play: 1, feed: 1 } as const;
 
 /** 每日进食次数 */
 export const FEED_DAILY_LIMIT = 3;
@@ -32,6 +31,10 @@ export const FULLNESS_DAILY = 30;
 export const FULLNESS_FEED = 30;
 /** 饱食度达到该值时进食收益减半 */
 export const FULLNESS_SOFT = 70;
+
+/** 需求初值与每日下限（V3 不做归零惩罚） */
+export const NEEDS_DEFAULT = { fullness: 30, mood: 60, neat: 70 } as const;
+export const NEEDS_FLOOR = { fullness: 30, mood: 40, neat: 30 } as const;
 
 /** 属性 */
 export const STAT_BASE_CAP = 100;
@@ -59,6 +62,14 @@ export const RHYTHM_PHASES = [
 /** 进食演出 */
 export const FEED_ANIM_MS = 1500;
 
+/** 绒币：新档与 V1 迁移各补 60；每日目标奖励 30 */
+export const COINS_INITIAL = 60;
+export const COINS_GOAL_REWARD = 30;
+/** 最近购买记录条数 */
+export const PURCHASE_LOG_LIMIT = 20;
+/** 最近备份天数 */
+export const BACKUP_DAYS = 3;
+
 /** 12 主色（顺序与 strings.COLOR_NAMES 对应） */
 export const COLORS = [
   '#6F8F6A',
@@ -75,6 +86,16 @@ export const COLORS = [
   '#A8A45E',
 ];
 
+/** 6 辅色：与主色同属低饱和，具体色值待 A-08 定稿 */
+export const SECONDARY_COLORS = [
+  '#8FA98A',
+  '#9FB3C4',
+  '#8FC0BE',
+  '#D6BC8C',
+  '#C99A86',
+  '#A295B5',
+];
+
 export const INK = '#2B2A28';
 
 export type SpeciesId = 'bud' | 'crystal' | 'tide';
@@ -86,12 +107,22 @@ export const SPECIES_INIT: Record<SpeciesId, { vigor: number; wit: number; bond:
   tide: { vigor: 20, wit: 10, bond: 10 },
 };
 
+/** 8 个部位槽位：6 件穿戴 + 花纹 + 配色 */
+export const SLOT_IDS = [
+  'head',
+  'body',
+  'hand',
+  'foot',
+  'back',
+  'accessory',
+  'pattern',
+  'palette',
+] as const;
+export type SlotId = (typeof SLOT_IDS)[number];
+
 /** 解锁节点 */
 export const UNLOCK_LEVELS = [2, 3, 4, 5, 7, 10] as const;
 
 /** 每日目标奖励候选池 */
 export const REWARD_POOL = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'];
 export const GOAL_PICK_COUNT = 3;
-
-/** 契谱占位：未解锁条目数 */
-export const CODEX_PLACEHOLDERS = 3;

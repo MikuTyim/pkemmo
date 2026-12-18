@@ -1,4 +1,4 @@
-import { DAY_BOUNDARY_HOUR } from './constants';
+import { DAY_BOUNDARY_HOUR } from './constants.ts';
 
 /** 以本地 06:00 为界的逻辑日期键 */
 export function dayKey(ts: number): string {
@@ -19,4 +19,13 @@ export function formatTimer(ms: number): string {
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/** 2026-12-18 → 12月18日 */
+export function formatDayLabel(key: string): string {
+  const parts = key.split('-');
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+  if (!Number.isFinite(month) || !Number.isFinite(day)) return key;
+  return `${month}月${day}日`;
 }

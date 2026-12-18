@@ -1,5 +1,5 @@
 // 所有玩家可见文案集中在本文件，便于扫描与替换。
-import { BRAND_NAME, type SpeciesId } from './constants';
+import { BRAND_NAME, type SlotId, type SpeciesId } from './constants.ts';
 
 export const COLOR_NAMES = [
   '苔青',
@@ -104,8 +104,6 @@ export const HOME = {
   maxLevel: '已至成熟',
   upgradeReady: '可升级',
   nextLevelHint: '距下一级',
-  ap: '行动点',
-  apUnit: 'AP',
   fullness: '饱食度',
   goal: '今日目标',
   goalUnit: '共鸣值',
@@ -122,8 +120,6 @@ export const HOME = {
   },
   feedLeft: '今日剩余',
   feedUnit: '次',
-  cooldown: '冷却',
-  costUnit: 'AP',
   settings: '设置',
   status: '状态',
   tapHint: '轻触契兽查看状态',
@@ -132,8 +128,6 @@ export const HOME = {
 };
 
 export const TOAST = {
-  noAp: '行动点不足，明天再来吧',
-  cooldown: '这个动作还在冷却中',
   feedLimit: '今天的进食次数用完了',
   full: '吃不下了，等明天再喂吧',
   dailyCap: '今天的共鸣值已满，明天继续',
@@ -219,11 +213,21 @@ export const REWARD_ORDER = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'];
 
 export const SETTINGS = {
   title: '设置',
-  volume: '音量',
   save: '存档',
   saveHint: '单档位，自动保存',
+  export: '导出存档',
+  import: '导入存档',
+  exportHint: '复制或下载这段文本，换机与测试时使用。',
+  importHint: '粘贴导出的存档文本，校验通过后才会写入。',
+  importPlaceholder: '在这里粘贴存档 JSON',
+  importOk: '存档已导入',
+  importFail: '导入失败：',
+  copy: '复制',
+  copied: '已复制',
+  download: '下载文件',
   clear: '清空存档',
-  clearWarn: '清空后等级、外观与收藏都会消失，且无法恢复。',
+  clearHint: '会同时清理最近 3 天备份',
+  clearWarn: '清空后等级、外观、绒币、装扮与收藏都会消失，且无法恢复。',
   clearConfirmTitle: '真的要清空吗？',
   clearContinue: '继续',
   cancel: '取消',
@@ -274,4 +278,129 @@ export const TITLE_TEXT = {
   form2: '成长体',
   form3: '成熟体',
   matureTitle: '共鸣之契',
+};
+
+/* ---------------- V3 导航与页面骨架 ---------------- */
+
+export const SLOT_TEXT: Record<SlotId, string> = {
+  head: '头部',
+  body: '身体',
+  hand: '手部',
+  foot: '脚部',
+  back: '背部',
+  accessory: '饰品',
+  pattern: '花纹',
+  palette: '配色',
+};
+
+export const NAV = {
+  yard: '小院',
+  daily: '日常',
+  codex: '图鉴',
+  dress: '装扮',
+  journal: '手帐',
+};
+
+export const TOPBAR = {
+  coins: '绒币',
+  settings: '设置',
+  back: '返回',
+};
+
+export const YARD = {
+  levelLabel: 'Lv',
+  idleHint: '它正在院子里做自己的事',
+  tapHint: '轻触契兽查看状态',
+  goalBubble: '今日目标可以领取了',
+};
+
+export const DAILY = {
+  title: '日常',
+  sub: '今天想和它做点什么',
+  goal: '今日目标',
+  goalReady: '挑选纪念',
+  goalClaimed: '今日纪念已领取',
+  goalHint: '累计 100 共鸣值，可从三件纪念里挑一件',
+  expCap: '今日共鸣',
+  activities: '活动',
+  feedLeft: '今日剩余',
+  again: '再做一次',
+  activityMeta: {
+    study: '记忆配对 · 聪慧',
+    play: '节奏接取 · 活力',
+    feed: '挑一份食物 · 饱食',
+  },
+};
+
+export const NEAT_LABEL = '整洁';
+
+export const CODEX = {
+  title: '图鉴',
+  sub: '记录已经相遇的契兽、访客与日常',
+  categories: {
+    creatures: '契兽',
+    visitors: '访客',
+    recipes: '食谱',
+    furniture: '家具',
+    mementos: '纪念',
+  },
+  current: '当前契约',
+  locked: '尚未相遇',
+  owned: '已收集',
+  progress: '收集进度',
+};
+
+export const DRESS = {
+  title: '装扮',
+  wardrobe: '衣柜',
+  mall: '商城',
+  slotsTitle: '部位槽位',
+  emptyTitle: '还没有部位装扮',
+  emptyHint: '解锁或购入的装扮会出现在这里，之后可以在这里给它换上新装扮。',
+  emptySlot: '空',
+  palette: '主色与辅色',
+  primary: '主色',
+  secondary: '辅色',
+  locked: '未解锁',
+  coins: '绒币',
+  mallHint: '商城会摆上部位装扮与道具，用绒币兑换。',
+  structureHint: '8 个槽位各自独立，可以混搭。',
+};
+
+export const JOURNAL = {
+  title: '手帐',
+  sub: '把今天的小事留下来',
+  today: '今天',
+  emptyToday: '今天的手帐还没有写下',
+  emptyHint: '完成一件日常后，它会替你记下一句话。',
+  emptyList: '还没有过去的手帐',
+  entryCount: '已记录',
+  days: '天',
+};
+
+export const SAVE_STATE = {
+  exportTitle: '导出存档',
+  importTitle: '导入存档',
+  exportDone: '存档文本已准备好',
+  importDone: '导入成功，正在重新载入',
+  importInvalid: '这段文本不是可用的存档',
+  importNotWritten: '导入没有写入，原档保持不动',
+  downloadName: 'qishou-save-v3.json',
+  unavailable: '当前环境无法写入本地存储',
+};
+
+export const ERROR = {
+  title: '出了点问题',
+  generic: '页面遇到了一点意外，存档不会被自动覆盖。',
+  saveBroken: '存档读不出来了，原档还在，你可以先导出留底。',
+  dataBroken: '内容数据表没有通过校验，游戏暂时无法启动。',
+  exportRaw: '导出原档',
+  exportBackup: '恢复最近备份',
+  noBackup: '没有可用备份',
+  restart: '重新开始',
+  retry: '重试',
+  restartWarn: '重新开始会清空当前存档。如果还想保留，请先导出原档。',
+  restartConfirm: '已导出，重新开始',
+  cancel: '先不重开',
+  detail: '详情',
 };

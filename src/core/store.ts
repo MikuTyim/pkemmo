@@ -1,13 +1,10 @@
 import {
-  AP_COST,
-  AP_MAX,
   CLOCK_ROLLBACK_TOLERANCE_MS,
-  COOLDOWN_MS,
+  COINS_GOAL_REWARD,
   FEED_DAILY_LIMIT,
-  FULLNESS_DAILY,
   FULLNESS_FEED,
   FULLNESS_MAX,
-} from './constants';
+} from './constants.ts';
 import {
   addMood,
   addStat,
@@ -20,25 +17,28 @@ import {
   studyExp,
   studyWit,
   type ActionReward,
-} from './logic';
-import type { ActionId, SaveData, Stats } from './save';
-import { persistSave } from './save';
-import { dayKey } from './time';
+} from './logic.ts';
+import type { ActionId, SaveData, Stats } from './save.ts';
+import { dayKey } from './time.ts';
 
-export type BlockReason = 'locked' | 'ap' | 'cooldown' | 'feedLimit' | 'full';
+export type BlockReason = 'locked' | 'feedLimit' | 'full';
 export interface ActionCheck {
   ok: boolean;
   reason?: BlockReason;
 }
+
+export type PersistFn = (data: SaveData, now: number) => void;
 
 export class Store {
   data: SaveData;
   locked = false;
   private listeners = new Set<() => void>();
   private lastSaveAt = 0;
+  private persistFn: PersistFn;
 
-  constructor(data: SaveData, now = Date.now()) {
+  constructor(data: SaveData, now = Date.now(), persist?: PersistFn) {
     this.data = data;
+    this.persistFn = persist ?? (() => undefined);
     this.locked = now < data.lastSeenAt - CLOCK_ROLLBACK_TOLERANCE_MS;
     if (!this.locked) {
       const rolled = this.rolloverIfNeeded(now);
@@ -59,21 +59,18 @@ export class Store {
   persist(now = Date.now()): void {
     this.data.lastSeenAt = now;
     this.lastSaveAt = now;
-    persistSave(this.data);
+    this.persistFn(this.data, now);
   }
 
-  /** 跨天检查（本地 06:00 边界） */
+  /** 跨天检查（本地 06:00 边界）。V3 不再重置 AP 与冷却。 */
   rolloverIfNeeded(now: number): boolean {
     const key = dayKey(now);
     if (key === this.data.dayKey) return false;
     this.data.dayKey = key;
-    this.data.ap = AP_MAX;
-    this.data.fullness = FULLNESS_DAILY;
     this.data.feedCount = 0;
     this.data.dailyExp = 0;
     this.data.goalClaimed = false;
     this.data.goalPicked = null;
-    this.data.cooldowns = { study: 0, play: 0, feed: 0 };
     return true;
   }
 
@@ -103,13 +100,11 @@ export class Store {
     return goalCandidates(this.data.dayKey, this.data.appearance.seed);
   }
 
-  canAct(id: ActionId, now = Date.now()): ActionCheck {
+  canAct(id: ActionId, _now = Date.now()): ActionCheck {
     if (this.locked) return { ok: false, reason: 'locked' };
-    if (this.data.cooldowns[id] > now) return { ok: false, reason: 'cooldown' };
-    if (this.data.ap < AP_COST[id]) return { ok: false, reason: 'ap' };
     if (id === 'feed') {
       if (this.data.feedCount >= FEED_DAILY_LIMIT) return { ok: false, reason: 'feedLimit' };
-      if (this.data.fullness >= FULLNESS_MAX) return { ok: false, reason: 'full' };
+      if (this.data.creature.needs.fullness >= FULLNESS_MAX) return { ok: false, reason: 'full' };
     }
     return { ok: true };
   }
@@ -117,8 +112,6 @@ export class Store {
   beginAction(id: ActionId, now = Date.now()): ActionCheck {
     const check = this.canAct(id, now);
     if (!check.ok) return check;
-    this.data.ap -= AP_COST[id];
-    this.data.cooldowns[id] = now + COOLDOWN_MS;
     this.persist(now);
     this.emit();
     return check;
@@ -166,8 +159,9 @@ export class Store {
   }
 
   finishFeed(now = Date.now()): ActionReward {
-    const raw = feedExp(this.data.fullness);
-    this.data.fullness = Math.min(FULLNESS_MAX, this.data.fullness + FULLNESS_FEED);
+    const needs = this.data.creature.needs;
+    const raw = feedExp(needs.fullness);
+    needs.fullness = Math.min(FULLNESS_MAX, needs.fullness + FULLNESS_FEED);
     this.data.feedCount = Math.min(FEED_DAILY_LIMIT, this.data.feedCount + 1);
     const reward = this.award(raw, { bond: 1 }, 8, now);
     reward.fullnessDelta = FULLNESS_FEED;
@@ -181,9 +175,19 @@ export class Store {
     this.data.goalClaimed = true;
     this.data.goalPicked = id;
     if (!this.data.collection.includes(id)) this.data.collection.push(id);
+    if (!this.data.codex.mementos.includes(id)) this.data.codex.mementos.push(id);
+    this.grantCoins(COINS_GOAL_REWARD);
     this.persist(now);
     this.emit();
     return true;
+  }
+
+  /** 绒币产出统一入口；V3 不接真实付费 */
+  grantCoins(amount: number): void {
+    const gain = Math.max(0, Math.round(amount));
+    if (gain === 0) return;
+    this.data.wallet.coins += gain;
+    this.data.wallet.earnedTotal += gain;
   }
 
   setCrown(index: number): void {
