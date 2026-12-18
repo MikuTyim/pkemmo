@@ -1,0 +1,296 @@
+{
+  "task": "A-05",
+  "title": "服饰回修证据快照",
+  "date": "2026-12-18",
+  "baseline": {
+    "freezePackage": "v2-c02-evidence/FREEZE-PACKAGE-v1.0.md",
+    "textureBudget": "v2/docs/TEXTURE-BUDGET.md",
+    "note": "基线口径沿用冻结包 v1.0；不回改 A-02/A-03/A-04a/C-03 与冻结条款"
+  },
+  "frame": {
+    "w": 64,
+    "h": 96,
+    "anchor": {
+      "x": 32,
+      "y": 92
+    },
+    "scale": 1
+  },
+  "assets": {
+    "atlas2x": "v2/public/assets/actor/costume/costume-atlas@2x.png",
+    "atlasJson": "v2/public/assets/actor/costume/costume-atlas@2x.json",
+    "variantsShot": "v2/docs/shots/a05-costume-variants.png",
+    "collarStatesShot": "v2/docs/shots/a05-collar-states.png"
+  },
+  "items": [
+    {
+      "id": "A-05-1",
+      "name": "外披×腰带最小间距",
+      "requirement": "min >= 7.0 px @1x",
+      "method": "alpha>=128；gap = beltTopY - coatBottomY - 1；8 变体逐一套量",
+      "perVariant": [
+        {
+          "variant": "v1",
+          "name": "靛青",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        },
+        {
+          "variant": "v2",
+          "name": "赭石",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        },
+        {
+          "variant": "v3",
+          "name": "墨绿",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        },
+        {
+          "variant": "v4",
+          "name": "绛红",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        },
+        {
+          "variant": "v5",
+          "name": "藤黄",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        },
+        {
+          "variant": "v6",
+          "name": "藕荷",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        },
+        {
+          "variant": "v7",
+          "name": "灰蓝",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        },
+        {
+          "variant": "v8",
+          "name": "玄黑",
+          "coatBottomY": 39,
+          "beltTopY": 48,
+          "gapPx": 8.0
+        }
+      ],
+      "minPx": 8.0,
+      "verdict": "PASS"
+    },
+    {
+      "id": "A-05-2",
+      "name": "C1 面 alpha 超容差",
+      "requirement": "alpha 外溢 <= 2.0 px",
+      "method": "C1 领扣正面 alpha>=128 像素对名义 trim 框 (26,28,12,12) 的 Chebyshev 外溢距离",
+      "baselineOverTolerancePx": 10.04,
+      "afterOverflowPx": 0.0,
+      "maxAcrossVariantsPx": 0.0,
+      "perVariant": [
+        {
+          "variant": "v1",
+          "name": "靛青",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        },
+        {
+          "variant": "v2",
+          "name": "赭石",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        },
+        {
+          "variant": "v3",
+          "name": "墨绿",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        },
+        {
+          "variant": "v4",
+          "name": "绛红",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        },
+        {
+          "variant": "v5",
+          "name": "藤黄",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        },
+        {
+          "variant": "v6",
+          "name": "藕荷",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        },
+        {
+          "variant": "v7",
+          "name": "灰蓝",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        },
+        {
+          "variant": "v8",
+          "name": "玄黑",
+          "overflowPx": 0.0,
+          "tolerancePx": 2.0,
+          "verdict": "PASS",
+          "box": [
+            26,
+            28,
+            12,
+            12
+          ],
+          "worstPixel": null
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "A-05-3",
+      "name": "8 个变体色板可达",
+      "requirement": "defined=8, reachable=8, distinct=8",
+      "definedCount": 8,
+      "reachableCount": 8,
+      "reachable": [
+        "v1",
+        "v2",
+        "v3",
+        "v4",
+        "v5",
+        "v6",
+        "v7",
+        "v8"
+      ],
+      "distinctCoatColors": 8,
+      "minCoatColorDistance": 35.45,
+      "fallbackHits": 0,
+      "verdict": "PASS"
+    }
+  ],
+  "collarThreshold": {
+    "reference": "VOID",
+    "support": [
+      "素体",
+      "领口带"
+    ],
+    "supportChangedFrom": [
+      "外层服饰"
+    ],
+    "roi": {
+      "x": 13,
+      "y": 13,
+      "w": 38,
+      "h": 38,
+      "unit": "px @1x"
+    },
+    "alphaCut": 128,
+    "states": [
+      {
+        "id": "S0",
+        "name": "VOID",
+        "plate": "空层",
+        "opaquePx": 0,
+        "min": 0,
+        "max": 0,
+        "verdict": "PASS"
+      },
+      {
+        "id": "S1",
+        "name": "素体",
+        "plate": "素体",
+        "opaquePx": 1145,
+        "min": 900,
+        "max": 1300,
+        "verdict": "PASS"
+      },
+      {
+        "id": "S2",
+        "name": "领口带",
+        "plate": "领口带",
+        "opaquePx": 68,
+        "min": 60,
+        "max": 220,
+        "verdict": "PASS"
+      },
+      {
+        "id": "S3",
+        "name": "领扣",
+        "plate": "领扣（C1 面）",
+        "opaquePx": 27,
+        "min": 12,
+        "max": 96,
+        "verdict": "PASS"
+      }
+    ],
+    "verdict": "PASS"
+  },
+  "verdict": "PASS"
+}

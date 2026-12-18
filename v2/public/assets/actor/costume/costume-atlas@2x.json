@@ -1,0 +1,561 @@
+{
+  "meta": {
+    "task": "A-05",
+    "image": "costume-atlas@2x.png",
+    "size": {
+      "w": 1024,
+      "h": 960
+    },
+    "frame": {
+      "w": 64,
+      "h": 96
+    },
+    "scale": 2,
+    "anchor": {
+      "x": 32,
+      "y": 92
+    },
+    "format": "PNG RGBA8",
+    "runtime": "ASTC 4x4 / ETC2 RGB4+EACA8，8bpp，开 mipmap",
+    "note": "R-WEAR 分区预排，并入 atlas-actor（1024×2048）后不新增图集张数"
+  },
+  "layerOrder": [
+    "wear_outer_coat",
+    "wear_belt",
+    "wear_collar_band",
+    "wear_collar_clasp",
+    "wear_sleeve_cuff"
+  ],
+  "variants": {
+    "v1": {
+      "index": 0,
+      "name": "靛青",
+      "paletteIndex": 0,
+      "coat": "#3E5C76"
+    },
+    "v2": {
+      "index": 1,
+      "name": "赭石",
+      "paletteIndex": 1,
+      "coat": "#8A5A3B"
+    },
+    "v3": {
+      "index": 2,
+      "name": "墨绿",
+      "paletteIndex": 2,
+      "coat": "#3F5D4A"
+    },
+    "v4": {
+      "index": 3,
+      "name": "绛红",
+      "paletteIndex": 3,
+      "coat": "#7C3B45"
+    },
+    "v5": {
+      "index": 4,
+      "name": "藤黄",
+      "paletteIndex": 4,
+      "coat": "#B98A3A"
+    },
+    "v6": {
+      "index": 5,
+      "name": "藕荷",
+      "paletteIndex": 5,
+      "coat": "#8A6A86"
+    },
+    "v7": {
+      "index": 6,
+      "name": "灰蓝",
+      "paletteIndex": 6,
+      "coat": "#5E7185"
+    },
+    "v8": {
+      "index": 7,
+      "name": "玄黑",
+      "paletteIndex": 7,
+      "coat": "#3A3A3E"
+    }
+  },
+  "frames": {
+    "wear_outer_coat_v1": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_outer_coat_v2": {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_outer_coat_v3": {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_outer_coat_v4": {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_outer_coat_v5": {
+      "x": 512,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_outer_coat_v6": {
+      "x": 640,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_outer_coat_v7": {
+      "x": 768,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_outer_coat_v8": {
+      "x": 896,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_outer_coat",
+      "scale": 2
+    },
+    "wear_belt_v1": {
+      "x": 0,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_belt_v2": {
+      "x": 128,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_belt_v3": {
+      "x": 256,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_belt_v4": {
+      "x": 384,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_belt_v5": {
+      "x": 512,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_belt_v6": {
+      "x": 640,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_belt_v7": {
+      "x": 768,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_belt_v8": {
+      "x": 896,
+      "y": 192,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_belt",
+      "scale": 2
+    },
+    "wear_collar_band_v1": {
+      "x": 0,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_band_v2": {
+      "x": 128,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_band_v3": {
+      "x": 256,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_band_v4": {
+      "x": 384,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_band_v5": {
+      "x": 512,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_band_v6": {
+      "x": 640,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_band_v7": {
+      "x": 768,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_band_v8": {
+      "x": 896,
+      "y": 384,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_collar_band",
+      "scale": 2
+    },
+    "wear_collar_clasp_v1": {
+      "x": 0,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_collar_clasp_v2": {
+      "x": 128,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_collar_clasp_v3": {
+      "x": 256,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_collar_clasp_v4": {
+      "x": 384,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_collar_clasp_v5": {
+      "x": 512,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_collar_clasp_v6": {
+      "x": 640,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_collar_clasp_v7": {
+      "x": 768,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_collar_clasp_v8": {
+      "x": 896,
+      "y": 576,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "C1",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v1": {
+      "x": 0,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v2": {
+      "x": 128,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v3": {
+      "x": 256,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v4": {
+      "x": 384,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v5": {
+      "x": 512,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v6": {
+      "x": 640,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v7": {
+      "x": 768,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    },
+    "wear_sleeve_cuff_v8": {
+      "x": 896,
+      "y": 768,
+      "w": 128,
+      "h": 192,
+      "pivot": {
+        "x": 64,
+        "y": 184
+      },
+      "sheet": "wear_sleeve_cuff",
+      "scale": 2
+    }
+  }
+}
