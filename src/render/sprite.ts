@@ -36,6 +36,8 @@ export interface PuppetState {
   palettePrimary: number;
   /** 外观斑纹 0–2 */
   pattern: number;
+  /** 穿戴的花纹 PT id；有值时优先于外观斑纹 */
+  patternId?: string | null;
   /** 外观背饰 0–1 */
   back: number;
   /** 眼型 0–1 */
@@ -153,11 +155,15 @@ function resolve(state: PuppetState, pose: PuppetPose): ResolvedLayers {
     brow: pickFace(body.face.brow, keys.brow, 'calm'),
     eye: pickFace(body.face.eye, keys.eye, 'open'),
     mouth: pickFace(body.face.mouth, keys.mouth, 'calm'),
-    pattern: state.pattern > 0 ? PATTERN_ART[state.family] ?? null : null,
+    pattern: state.pattern > 0 || state.patternId ? PATTERN_ART[state.family] ?? null : null,
   };
 }
 
 const FRAME_CACHE = new Map<string, HTMLCanvasElement>();
+const VISIBLE_CACHE = new WeakMap<
+  HTMLCanvasElement,
+  { x0: number; y0: number; x1: number; y1: number }
+>();
 
 function frameKey(state: PuppetState, slots: string, expr: string): string {
   return [
@@ -166,6 +172,7 @@ function frameKey(state: PuppetState, slots: string, expr: string): string {
     slots,
     state.palettePrimary,
     state.pattern,
+    state.patternId ?? '',
     state.back,
     state.eyes,
     expr,
@@ -272,7 +279,11 @@ function buildFrame(state: PuppetState, pose: PuppetPose): HTMLCanvasElement | n
       }
       pg.globalCompositeOperation = 'destination-in';
       pg.drawImage(bodyImg, 0, 0, FRAME_W, FRAME_H);
-      g.globalAlpha = state.pattern === 2 ? 0.42 : 0.28;
+      g.globalAlpha = state.patternId
+        ? 0.46
+        : state.pattern === 2
+          ? 0.42
+          : 0.28;
       g.globalCompositeOperation = 'multiply';
       g.drawImage(pat, 0, 0);
       g.globalCompositeOperation = 'source-over';
@@ -304,6 +315,27 @@ export interface DrawPuppetOptions {
   /** 目标高度（逻辑像素）；脚底对准 groundY */
   height: number;
   alpha?: number;
+  /** 未解锁图鉴：只画纯色剪影 */
+  silhouette?: boolean;
+}
+
+const SILHOUETTES = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
+function silhouetteOf(frame: HTMLCanvasElement): HTMLCanvasElement {
+  const cached = SILHOUETTES.get(frame);
+  if (cached) return cached;
+  const canvas = document.createElement('canvas');
+  canvas.width = frame.width;
+  canvas.height = frame.height;
+  const g = canvas.getContext('2d');
+  if (g) {
+    g.drawImage(frame, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#2B2A28';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  SILHOUETTES.set(frame, canvas);
+  return canvas;
 }
 
 /**
@@ -318,8 +350,9 @@ export function drawPuppet(
   groundY: number,
   opts: DrawPuppetOptions
 ): boolean {
-  const frame = buildFrame(state, pose);
-  if (!frame) return false;
+  const built = buildFrame(state, pose);
+  if (!built) return false;
+  const frame = opts.silhouette ? silhouetteOf(built) : built;
   const enter = Math.max(0, Math.min(1, pose.entrance));
   const scale = (opts.height / FRAME_H) * (0.82 + 0.18 * enter);
   const bob = Math.sin(pose.t * 0.0016) * 4;
@@ -362,6 +395,44 @@ export function drawPuppetPreview(
     cssHeight - 10,
     { height: cssHeight * 0.78 }
   );
+}
+
+/** 当前纸偶实际不透明区域（归一化 0–1），用于点触热区贴合本体 */
+export function puppetVisibleBounds(
+  state: PuppetState,
+  pose: PuppetPose
+): { x: number; y: number; width: number; height: number } | null {
+  const frame = buildFrame(state, pose);
+  if (!frame) return null;
+  let box = VISIBLE_CACHE.get(frame);
+  if (!box) {
+    const g = frame.getContext('2d');
+    if (!g) return null;
+    const data = g.getImageData(0, 0, frame.width, frame.height).data;
+    let x0 = frame.width;
+    let y0 = frame.height;
+    let x1 = 0;
+    let y1 = 0;
+    for (let y = 0; y < frame.height; y += 2) {
+      for (let x = 0; x < frame.width; x += 2) {
+        if (data[(y * frame.width + x) * 4 + 3] > 8) {
+          if (x < x0) x0 = x;
+          if (y < y0) y0 = y;
+          if (x > x1) x1 = x;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 <= x0 || y1 <= y0) return null;
+    box = { x0, y0, x1, y1 };
+    VISIBLE_CACHE.set(frame, box);
+  }
+  return {
+    x: box.x0 / frame.width,
+    y: box.y0 / frame.height,
+    width: (box.x1 - box.x0) / frame.width,
+    height: (box.y1 - box.y0) / frame.height,
+  };
 }
 
 /** 8 槽位存档 → 六槽位图层（palette/pattern 不走件层） */

@@ -312,6 +312,7 @@ export class App {
         onDaily: () => this.router.select('daily'),
         onTouch: (kind) => this.handleTouch(kind),
         onAdventure: () => this.openAdventure(),
+        getCreatureBounds: () => this.scene.creatureBounds(),
       })
     );
     this.shell.registerPage(

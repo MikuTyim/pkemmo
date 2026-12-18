@@ -22,7 +22,8 @@ import {
   RANDOM_NAMES,
   SPECIES_TEXT,
 } from '../core/strings.ts';
-import { drawSilhouette, type CreatureLook } from '../render/creature.ts';
+import type { CreatureLook } from '../render/creature.ts';
+import { drawPuppet } from '../render/sprite.ts';
 import { h } from './dom.ts';
 import { buildLook } from './look.ts';
 
@@ -224,15 +225,37 @@ export class CreateFlow {
           node.classList.toggle('is-selected', node === card);
         });
         this.nextBtn.classList.toggle('is-disabled', !this.canNext());
-        this.onPreview(this.currentLook());
       });
       grid.appendChild(card);
-      requestAnimationFrame(() => {
+      // 每张卡画自己的彩色立绘，不依赖画布中心那张固定的预览
+      const paint = (): boolean => {
         const ctx = cvs.getContext('2d');
-        if (!ctx) return;
-        ctx.scale(2, 2);
-        drawSilhouette(ctx, id, 100, 112, 66, 0);
-      });
+        if (!ctx) return false;
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        ctx.clearRect(0, 0, 200, 210);
+        return drawPuppet(
+          ctx,
+          {
+            family: id,
+            stage: 's1',
+            slots: {},
+            palettePrimary: this.colorIndex,
+            pattern: 0,
+            back: 0,
+            eyes: 0,
+            mood: 60,
+          },
+          { t: 0, happy: 0, entrance: 1, mood: 60 },
+          100,
+          198,
+          { height: 180 }
+        );
+      };
+      const retry = (attempt: number): void => {
+        if (paint() || attempt >= 20) return;
+        window.setTimeout(() => retry(attempt + 1), 100);
+      };
+      requestAnimationFrame(() => retry(0));
     });
     this.stage.appendChild(grid);
   }

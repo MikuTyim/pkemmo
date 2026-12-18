@@ -44,6 +44,7 @@ export function puppetFromSave(save: SaveData): PuppetState {
     slots: puppetSlots(save.wardrobe),
     palettePrimary: save.wardrobe.palette.primary,
     pattern: save.appearance.pattern,
+    patternId: save.wardrobe.slots.pattern,
     back: save.appearance.back,
     eyes: save.appearance.eyes,
     mood: save.creature.needs.mood,

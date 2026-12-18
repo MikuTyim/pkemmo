@@ -24,7 +24,13 @@ import {
   PURCHASE_LOG_LIMIT,
   type SlotId,
 } from './constants.ts';
-import { PART_CATALOG } from '../data/wardrobe.ts';
+import {
+  DYE_IDS,
+  DYE_PRICE,
+  PART_CATALOG,
+  PATTERN_CATALOG,
+  PATTERN_PRICE,
+} from '../data/wardrobe.ts';
 import {
   adventureRisk,
   applyOfflinePlan,
@@ -53,6 +59,7 @@ import type {
   ActionId,
   AdventureActive,
   AdventurePending,
+  JournalEntry,
   OfflineEvent,
   SaveData,
   Stats,
@@ -317,12 +324,14 @@ export class Store {
   finishStudy(pairs: number, remainMs: number, now = Date.now()): ActionReward {
     const safePairs = Math.max(0, Math.min(4, Math.round(pairs)));
     const raw = studyExp(safePairs, remainMs);
+    if (safePairs > 0) this.writeJournal('它把今天翻开的卡片都记住了。', 'study', now);
     return this.award(raw, { wit: studyWit(safePairs) }, 5, now);
   }
 
   finishPlay(hits: number, now = Date.now()): ActionReward {
     const safeHits = Math.max(0, Math.round(hits));
     const raw = playExp(safeHits, this.data.level);
+    this.writeJournal('它跳得很高，落地时晃了一下。', 'play', now);
     return this.award(raw, { vigor: playVigor(safeHits) }, 10, now);
   }
 
@@ -345,6 +354,7 @@ export class Store {
     this.data.feedCount = Math.min(FEED_DAILY_LIMIT, this.data.feedCount + 1);
     this.data.touch.counts.feed = this.data.feedCount;
     this.data.touch.totalEffective += 1;
+    this.writeJournal('它把碗舔得发亮。', 'feed', now);
 
     const grant = grantExp(this.data, TOUCH_FEED_RESONANCE);
     const goalJustReached = isGoalReady(this.data);
@@ -480,6 +490,7 @@ export class Store {
     if (!this.goalCandidates.includes(id)) return false;
     this.data.goalClaimed = true;
     this.data.goalPicked = id;
+    this.writeJournal('今天的约定完成了，它绕着院子走了一圈。', 'goal', now);
     if (!this.data.collection.includes(id)) this.data.collection.push(id);
     if (!this.data.codex.mementos.includes(id)) this.data.codex.mementos.push(id);
     this.grantCoins(COINS_GOAL_REWARD);
@@ -586,6 +597,13 @@ export class Store {
       }
     }
     if (!pending.recalled) adventure.totalCompleted += 1;
+    this.writeJournal(
+      pending.recalled
+        ? '它被你提前接回来了，身上还带着外面的风。'
+        : '它从外面回来了，带了一身风和一点东西。',
+      'adventure',
+      now
+    );
     adventure.lastResultAt = now;
     pending.claimed = true;
     adventure.active = null;
@@ -655,6 +673,26 @@ export class Store {
 
   /* ---------------- P-06 商城与换装 ---------------- */
 
+  /** 手帐：每个完成事件追加一条，最多保留 30 天 */
+  private writeJournal(text: string, tag: string, now: number): void {
+    const entry: JournalEntry = {
+      id: `JN-${tag}-${now}-${this.data.journal.length}`,
+      dayKey: dayKey(now),
+      seed: this.data.appearance.seed,
+      weather: 'sunny',
+      lines: [text],
+      visitorIds: [],
+      gains: [],
+      stickerId: null,
+      note: text.slice(0, 20),
+      createdAt: now,
+    };
+    this.data.journal.push(entry);
+    if (this.data.journal.length > 30) {
+      this.data.journal.splice(0, this.data.journal.length - 30);
+    }
+  }
+
   private partDef(id: string) {
     return PART_CATALOG.find((part) => part.id === id) ?? null;
   }
@@ -722,6 +760,118 @@ export class Store {
     }
     if (this.data.wardrobe.slots[slot] === id) return true;
     this.data.wardrobe.slots[slot] = id;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  /* ---------------- 配色与花纹 ---------------- */
+
+  /** 辅色解锁：CL-01~03 Lv3、CL-04 Lv9、CL-05 家具 10/20、CL-06 纪念 12/12 */
+  isSecondaryUnlocked(index: number): boolean {
+    switch (index) {
+      case 0:
+      case 1:
+      case 2:
+        return this.data.level >= 3;
+      case 3:
+        return this.data.level >= 9;
+      case 4:
+        return this.data.codex.furniture.length >= 10;
+      case 5:
+        return this.data.codex.mementos.length >= 12;
+      default:
+        return false;
+    }
+  }
+
+  hasDye(index: number): boolean {
+    const id = DYE_IDS[index];
+    return !!id && (this.data.wardrobe.owned.includes(id) || this.isSecondaryUnlocked(index));
+  }
+
+  buyDye(index: number, now = Date.now()): BuyResult {
+    const id = DYE_IDS[index];
+    if (!id) return { ok: false, reason: 'missing' };
+    if (this.data.wardrobe.owned.includes(id)) return { ok: false, reason: 'owned' };
+    if (this.data.wallet.coins < DYE_PRICE) return { ok: false, reason: 'coins' };
+    this.data.wallet.coins -= DYE_PRICE;
+    this.data.wallet.spentTotal += DYE_PRICE;
+    this.data.wallet.purchases.push({ itemId: id, price: DYE_PRICE, at: now });
+    if (this.data.wallet.purchases.length > PURCHASE_LOG_LIMIT) {
+      this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
+    }
+    this.data.wardrobe.owned.push(id);
+    this.persistImmediate(now);
+    this.emit();
+    return { ok: true, free: false };
+  }
+
+  /** 主色 12 个默认可选；辅色需要解锁或购买 */
+  setPalette(primary: number, secondary: number | null, now = Date.now()): boolean {
+    const p = Math.round(primary);
+    if (p < 0 || p > 11) return false;
+    if (secondary !== null) {
+      const s = Math.round(secondary);
+      if (s < 0 || s >= DYE_IDS.length || !this.hasDye(s)) return false;
+    }
+    this.data.wardrobe.palette.primary = p;
+    this.data.wardrobe.palette.secondary = secondary;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  private patternDef(id: string) {
+    return PATTERN_CATALOG.find((pattern) => pattern.id === id) ?? null;
+  }
+
+  isPatternUnlocked(id: string): boolean {
+    const pattern = this.patternDef(id);
+    if (!pattern) return false;
+    const unlock = pattern.unlock;
+    switch (unlock.kind) {
+      case 'level':
+        return this.data.level >= Number(unlock.value ?? 0);
+      case 'bond':
+        return this.data.creature.bond >= Number(unlock.value ?? 0);
+      case 'codex':
+        return !!unlock.category && this.codexCount(unlock.category) >= (unlock.target ?? 0);
+      case 'visitorFriend':
+        return this.data.visitors.friends.length >= Number(unlock.value ?? 0);
+      default:
+        return false;
+    }
+  }
+
+  hasPattern(id: string): boolean {
+    return this.data.wardrobe.owned.includes(id) || this.isPatternUnlocked(id);
+  }
+
+  buyPattern(id: string, now = Date.now()): BuyResult {
+    if (!this.patternDef(id)) return { ok: false, reason: 'missing' };
+    if (this.data.wardrobe.owned.includes(id)) return { ok: false, reason: 'owned' };
+    if (this.data.wallet.coins < PATTERN_PRICE) return { ok: false, reason: 'coins' };
+    this.data.wallet.coins -= PATTERN_PRICE;
+    this.data.wallet.spentTotal += PATTERN_PRICE;
+    this.data.wallet.purchases.push({ itemId: id, price: PATTERN_PRICE, at: now });
+    if (this.data.wallet.purchases.length > PURCHASE_LOG_LIMIT) {
+      this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
+    }
+    this.data.wardrobe.owned.push(id);
+    this.persistImmediate(now);
+    this.emit();
+    return { ok: true, free: false };
+  }
+
+  /** 花纹槽：0 表示脱下；穿戴时自动把已解锁花纹记入拥有列表 */
+  equipPattern(id: string | null, now = Date.now()): boolean {
+    if (id !== null) {
+      if (!this.hasPattern(id)) return false;
+      if (!this.data.wardrobe.owned.includes(id)) this.data.wardrobe.owned.push(id);
+    }
+    if (this.data.wardrobe.slots.pattern === id) return true;
+    this.data.wardrobe.slots.pattern = id;
     this.persistImmediate(now);
     this.emit();
     return true;

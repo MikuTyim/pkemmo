@@ -151,7 +151,7 @@ export class AdventureOverlay {
         h(
           'span',
           'adv-meta-chip',
-          `${ADVENTURE.food}：${foodId ? ADVENTURE.foodStock + store.foodCount(foodId) + ADVENTURE.foodUnit : ADVENTURE.noFood}`
+          `${ADVENTURE.food}：${foodId ? ADVENTURE.foodStock + store.foodTotal() + ADVENTURE.foodUnit : ADVENTURE.noFood}`
         )
       );
       panel.appendChild(meta);

@@ -1,7 +1,8 @@
 import { COLORS, INK } from '../core/constants.ts';
 import { dayKey } from '../core/time.ts';
 import { drawCreature, drawShadow, type CreatureLook } from './creature.ts';
-import { drawPuppet, type PuppetState } from './sprite.ts';
+import { drawPuppet, puppetVisibleBounds, type PuppetState } from './sprite.ts';
+import { ART_FRAME } from '../data/outfits.ts';
 import type { Viewport } from './viewport.ts';
 
 export interface MiniGame {
@@ -190,6 +191,42 @@ export class Scene {
 
   private creatureRadius(): number {
     return this.viewport.px(0.164);
+  }
+
+  /** 小院契兽的真实渲染包围盒（CSS 像素，相对画布左上角），用于点触热区对齐 */
+  creatureBounds(): { x: number; y: number; width: number; height: number } {
+    const vp = this.viewport;
+    const r = this.creatureRadius();
+    const ground = Math.min(vp.y(0.71), vp.contentBottom - vp.px(0.06));
+    const foot = ground - r * 0.12;
+    const height = r * 2.6;
+    const frameH = ART_FRAME.height / ART_FRAME.scale;
+    const frameW = ART_FRAME.width / ART_FRAME.scale;
+    const visible = this.puppet
+      ? puppetVisibleBounds(this.puppet, {
+          t: this.t,
+          happy: 0,
+          entrance: 1,
+          mood: this.mood,
+        })
+      : null;
+    if (visible) {
+      const s = height / frameH;
+      const footY = ART_FRAME.footY / ART_FRAME.scale;
+      return {
+        x: vp.x(0.5) + (visible.x * frameW - frameW / 2) * s,
+        y: foot + (visible.y * frameH - footY) * s,
+        width: visible.width * frameW * s,
+        height: visible.height * frameH * s,
+      };
+    }
+    const width = height * 0.86;
+    return {
+      x: vp.x(0.5) - width / 2,
+      y: foot - height,
+      width,
+      height,
+    };
   }
 
   private drawCreatureAt(

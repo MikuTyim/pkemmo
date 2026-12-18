@@ -8,6 +8,7 @@ import type { Store } from '../../core/store.ts';
 import { COLOR_NAMES, DRESS, SLOT_TEXT } from '../../core/strings.ts';
 import { findPart, findPattern, type GameData } from '../../data/index.ts';
 import { stageForLevel, type BodyGroup } from '../../data/outfits.ts';
+import { DYE_NAMES, PATTERN_CATALOG } from '../../data/wardrobe.ts';
 import { drawPuppetPreview, puppetSlots, type PuppetState } from '../../render/sprite.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
@@ -88,7 +89,7 @@ export class DressPage implements PageView {
       card.appendChild(h('span', 'slot-name', slot.name));
       const value = h('span', 'slot-value', DRESS.emptySlot);
       card.appendChild(value);
-      if (isWearSlot(slot.id)) {
+      if (isWearSlot(slot.id) || slot.id === 'pattern' || slot.id === 'palette') {
         card.classList.add('is-pickable');
         const pick = (): void => {
           this.pickerSlot = this.pickerSlot === slot.id ? null : slot.id;
@@ -153,6 +154,7 @@ export class DressPage implements PageView {
       slots: puppetSlots(save.wardrobe),
       palettePrimary: save.wardrobe.palette.primary,
       pattern: save.appearance.pattern,
+      patternId: save.wardrobe.slots.pattern,
       back: save.appearance.back,
       eyes: save.appearance.eyes,
       mood: save.creature.needs.mood,
@@ -223,6 +225,14 @@ export class DressPage implements PageView {
       return;
     }
     const wardrobe = this.store.data.wardrobe;
+    if (slot === 'palette') {
+      this.renderPalettePicker(force);
+      return;
+    }
+    if (slot === 'pattern') {
+      this.renderPatternPicker(force);
+      return;
+    }
     const equipped = wardrobe.slots[slot] ?? '';
     const owned = this.data.parts.filter((part) => part.slot === slot && wardrobe.owned.includes(part.id));
     const key = `${slot}|${equipped}|${owned.map((part) => part.id).join(',')}`;
@@ -267,6 +277,125 @@ export class DressPage implements PageView {
       }
     }
     list.appendChild(grid);
+    this.picker.replaceChildren(list);
+    this.picker.classList.add('is-open');
+  }
+
+  private renderPalettePicker(force: boolean): void {
+    const palette = this.store.data.wardrobe.palette;
+    const key = `palette|${palette.primary}|${palette.secondary}|${this.store.data.level}|${this.store.data.codex.furniture.length}|${this.store.data.codex.mementos.length}`;
+    if (!force && key === this.pickerKey) return;
+    this.pickerKey = key;
+
+    const list = h('div', 'picker-list');
+    const head = h('div', 'picker-head');
+    head.appendChild(h('span', 'section-title', `${DRESS.palette} · ${DRESS.pickerTitle}`));
+    const close = h('button', 'btn btn-small btn-ghost', DRESS.close);
+    close.type = 'button';
+    close.addEventListener('click', () => {
+      this.pickerSlot = null;
+      this.update();
+    });
+    head.appendChild(close);
+    list.appendChild(head);
+
+    list.appendChild(h('div', 'picker-sub', DRESS.primary));
+    const primaryGrid = h('div', 'color-grid');
+    COLORS.forEach((hex, index) => {
+      const button = h('button', `color-dot${index === palette.primary ? ' is-current' : ''}`);
+      button.type = 'button';
+      button.style.background = hex;
+      button.setAttribute('aria-label', COLOR_NAMES[index]);
+      button.addEventListener('click', () => {
+        this.store.setPalette(index, palette.secondary);
+        this.update();
+      });
+      primaryGrid.appendChild(button);
+    });
+    list.appendChild(primaryGrid);
+
+    list.appendChild(h('div', 'picker-sub', DRESS.secondary));
+    const secondaryGrid = h('div', 'color-grid');
+    const none = h('button', `color-none${palette.secondary === null ? ' is-current' : ''}`, DRESS.emptySlot);
+    none.type = 'button';
+    none.addEventListener('click', () => {
+      this.store.setPalette(palette.primary, null);
+      this.update();
+    });
+    secondaryGrid.appendChild(none);
+    SECONDARY_COLORS.forEach((hex, index) => {
+      const allowed = this.store.hasDye(index);
+      const button = h(
+        'button',
+        `color-dot${index === palette.secondary ? ' is-current' : ''}${allowed ? '' : ' is-locked'}`
+      );
+      button.type = 'button';
+      button.style.background = hex;
+      button.setAttribute('aria-label', DYE_NAMES[index] ?? `辅色 ${index + 1}`);
+      if (!allowed) {
+        button.disabled = true;
+        button.appendChild(h('span', 'color-lock', 'Lv3'));
+      }
+      button.addEventListener('click', () => {
+        if (!allowed) return;
+        this.store.setPalette(palette.primary, index);
+        this.update();
+      });
+      secondaryGrid.appendChild(button);
+    });
+    list.appendChild(secondaryGrid);
+    list.appendChild(
+      h('p', 'picker-note', '辅色在等级 3 解锁前 3 个，其余按图鉴条件解锁；商城也可直接购买染色。')
+    );
+
+    this.picker.replaceChildren(list);
+    this.picker.classList.add('is-open');
+  }
+
+  private renderPatternPicker(force: boolean): void {
+    const equipped = this.store.data.wardrobe.slots.pattern ?? '';
+    const signature = PATTERN_CATALOG.map(
+      (pattern) => `${pattern.id}:${this.store.hasPattern(pattern.id) ? 1 : 0}`
+    ).join(',');
+    const key = `pattern|${equipped}|${signature}`;
+    if (!force && key === this.pickerKey) return;
+    this.pickerKey = key;
+
+    const list = h('div', 'picker-list');
+    const head = h('div', 'picker-head');
+    head.appendChild(h('span', 'section-title', `${DRESS.patternTitle} · ${DRESS.pickerTitle}`));
+    const off = h('button', 'btn btn-small btn-ghost', DRESS.takeOff);
+    off.type = 'button';
+    off.disabled = !equipped;
+    off.addEventListener('click', () => {
+      this.store.equipPattern(null);
+      this.update();
+    });
+    head.appendChild(off);
+    list.appendChild(head);
+
+    const grid = h('div', 'picker-grid');
+    for (const pattern of PATTERN_CATALOG) {
+      const available = this.store.hasPattern(pattern.id);
+      const button = h(
+        'button',
+        `picker-item${pattern.id === equipped ? ' is-equipped' : ''}${available ? '' : ' is-locked'}`,
+        `${pattern.name}${available ? '' : ' · 未解锁'}`
+      );
+      button.type = 'button';
+      button.disabled = !available;
+      button.addEventListener('click', () => {
+        if (!available) return;
+        this.store.equipPattern(pattern.id);
+        this.update();
+      });
+      grid.appendChild(button);
+    }
+    list.appendChild(grid);
+    if (equipped) {
+      const pattern = PATTERN_CATALOG.find((item) => item.id === equipped);
+      if (pattern) list.appendChild(h('p', 'picker-note', pattern.description));
+    }
     this.picker.replaceChildren(list);
     this.picker.classList.add('is-open');
   }

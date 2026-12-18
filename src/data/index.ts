@@ -10,6 +10,7 @@ import {
   VISITOR_CATALOG,
 } from './content.ts';
 import { SPECIES_CATALOG } from './species.ts';
+import { ROSTER } from './roster.ts';
 import { PART_CATALOG, PATTERN_CATALOG, SLOT_CATALOG } from './wardrobe.ts';
 import type { ContentTargets, DataIssue, GameData, PartDef, PatternDef, ShopCatalog, ShopEntry, SlotDef } from './types.ts';
 import { DataValidationError, formatIssues, validateGameData } from './validate.ts';
@@ -17,6 +18,7 @@ import { buildShopCatalog, SHOP_PRICE_RANGE } from './shop.ts';
 
 export const CONTENT_TARGETS: ContentTargets = {
   species: 3,
+  roster: 30,
   slots: 8,
   parts: 24,
   patterns: 6,
@@ -34,6 +36,7 @@ export const CONTENT_TARGETS: ContentTargets = {
 export const GAME_DATA: GameData = {
   revision: 'v3.1-content',
   species: SPECIES_CATALOG,
+  roster: ROSTER,
   slots: SLOT_CATALOG,
   parts: PART_CATALOG,
   patterns: PATTERN_CATALOG,
@@ -89,7 +92,7 @@ export const CODEX_CATEGORY_IDS: CodexCategory[] = [
 export function codexTarget(data: GameData, category: CodexCategory): number {
   switch (category) {
     case 'creatures':
-      return data.targets.species;
+      return data.roster.length;
     case 'visitors':
       return data.targets.visitors;
     case 'recipes':
@@ -103,6 +106,8 @@ export function codexTarget(data: GameData, category: CodexCategory): number {
 
 export { DataValidationError, formatIssues, validateGameData };
 export { buildShopCatalog, SHOP_PRICE_RANGE };
+export { ROSTER, STARTER_ROSTER, rosterById, rosterIdForSpecies } from './roster.ts';
+export type { RosterEntry, RosterFamily } from './roster.ts';
 export type {
   DataIssue,
   GameData,

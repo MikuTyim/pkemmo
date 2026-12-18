@@ -13,6 +13,7 @@ import {
 } from './constants.ts';
 import { mulberry32, type Appearance } from './rng.ts';
 import { dayKey } from './time.ts';
+import { STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
 
 export type ActionId = 'study' | 'play' | 'feed';
 export type WeatherId = 'sunny' | 'rainy' | 'foggy';
@@ -353,7 +354,7 @@ function defaultWallet(coins: number): WalletState {
 
 function defaultCodex(species: SpeciesId, mementos: string[]): CodexState {
   return {
-    creatures: [species],
+    creatures: [STARTER_ROSTER[species]],
     visitors: [],
     recipes: [],
     furniture: [],
@@ -633,8 +634,9 @@ function normalizeInventory(p: Record<string, unknown>): Record<string, number> 
 
 function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collection: string[]): CodexState {
   const raw = isRecord(p.codex) ? p.codex : {};
-  const creatures = stringList(raw.creatures);
-  if (!creatures.includes(species)) creatures.unshift(species);
+  const creatures = stringList(raw.creatures).map((id) => rosterIdForSpecies(id) ?? id);
+  const starter = STARTER_ROSTER[species];
+  if (!creatures.includes(starter)) creatures.unshift(starter);
   return {
     creatures,
     visitors: stringList(raw.visitors),

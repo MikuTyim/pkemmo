@@ -21,6 +21,7 @@ import { PART_PRICE_RANGE, PART_SLOT_IDS } from './wardrobe.ts';
 
 const TABLE_KEYS: DataTableId[] = [
   'species',
+  'roster',
   'slots',
   'parts',
   'patterns',
@@ -429,6 +430,7 @@ function checkTargets(data: GameData, issues: DataIssue[]): void {
   const count = (value: unknown): number => (Array.isArray(value) ? value.length : 0);
   const actual: Record<string, number> = {
     species: count(data.species),
+    roster: count(data.roster),
     slots: count(data.slots),
     parts: count(data.parts),
     patterns: count(data.patterns),
@@ -444,6 +446,7 @@ function checkTargets(data: GameData, issues: DataIssue[]): void {
   };
   const mapping: Array<[DataTableId, number]> = [
     ['species', targets.species],
+    ['roster', targets.roster],
     ['slots', targets.slots],
     ['parts', targets.parts],
     ['patterns', targets.patterns],

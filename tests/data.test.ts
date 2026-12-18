@@ -67,7 +67,7 @@ test('图鉴 5 类目标数量与方案一致', () => {
     'furniture',
     'mementos',
   ]);
-  assert.equal(codexTarget(GAME_DATA, 'creatures'), 3);
+  assert.equal(codexTarget(GAME_DATA, 'creatures'), 30);
   assert.equal(codexTarget(GAME_DATA, 'visitors'), 8);
   assert.equal(codexTarget(GAME_DATA, 'recipes'), 12);
   assert.equal(codexTarget(GAME_DATA, 'furniture'), 20);

@@ -13,6 +13,8 @@ export interface YardCallbacks {
   onDaily(): void;
   onTouch(kind: TouchKind): void;
   onAdventure(): void;
+  /** 契兽真实渲染包围盒（CSS 像素，相对画布），用于热区对齐 */
+  getCreatureBounds(): { x: number; y: number; width: number; height: number };
 }
 
 type ZoneKind = 'head' | 'body' | 'tail' | 'mouth' | 'back';
@@ -44,6 +46,7 @@ export class YardPage implements PageView {
   private travelBtn: HTMLButtonElement;
   private goalBubble: HTMLButtonElement;
   private clockBanner: HTMLDivElement;
+  private hitLayer: HTMLDivElement;
   private pointerId: number | null = null;
   private startAt = 0;
   private startX = 0;
@@ -107,6 +110,7 @@ export class YardPage implements PageView {
 
     // 直接点触层：头部/身体/尾巴/嘴部/背部，多指只认第一根
     const layer = h('div', 'yard-touch');
+    this.hitLayer = layer;
     layer.setAttribute('aria-label', TOUCH.title);
     for (const zone of ['head', 'body', 'tail', 'mouth', 'back'] as ZoneKind[]) {
       const node = h('span', `touch-zone zone-${zone}`);
@@ -182,8 +186,21 @@ export class YardPage implements PageView {
     this.update();
   }
 
+  /** 把点触层贴到契兽真实渲染位置，避免写死百分比导致热区上移 */
+  private syncHitArea(): void {
+    const bounds = this.cb.getCreatureBounds();
+    const rect = this.el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const pad = 10;
+    this.hitLayer.style.left = `${bounds.x - rect.left - pad}px`;
+    this.hitLayer.style.top = `${bounds.y - rect.top - pad}px`;
+    this.hitLayer.style.width = `${bounds.width + pad * 2}px`;
+    this.hitLayer.style.height = `${bounds.height + pad * 2}px`;
+  }
+
   update(): void {
     const data = this.store.data;
+    this.syncHitArea();
     const need = expNeeded(data.level);
     this.level.textContent = String(data.level);
     this.name.textContent = displayName(data.name, data.level);

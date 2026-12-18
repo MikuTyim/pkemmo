@@ -55,7 +55,9 @@ export function rhythmHitCap(level: number): number {
 }
 
 export function studyExp(pairs: number, remainMs: number): number {
-  return 20 + 5 * pairs + (remainMs > 10000 ? 5 : 0);
+  // 0 对不发奖；时间奖励只在凑齐四对且提前完成时给
+  if (pairs <= 0) return 0;
+  return 20 + 5 * pairs + (pairs >= 4 && remainMs > 10000 ? 5 : 0);
 }
 
 export function playExp(hits: number, level: number): number {

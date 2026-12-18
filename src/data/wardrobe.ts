@@ -412,6 +412,12 @@ export const PATTERN_CATALOG: PatternDef[] = [
 
 export const PART_PRICE_RANGE = { min: 40, max: 120 } as const;
 
+/** 花纹与辅色染色：可在商城单独购入，也可按 P-05 条件免费解锁 */
+export const PATTERN_PRICE = 80;
+export const DYE_PRICE = 60;
+export const DYE_IDS = ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06'] as const;
+export const DYE_NAMES = ['雾青', '蜜金', '暮紫', '雪白', '苔灰', '暮金'];
+
 /** 可穿戴槽位（不含花纹与配色） */
 export const PART_SLOT_IDS: SlotId[] = SLOT_IDS.filter(
   (id) => id !== 'pattern' && id !== 'palette'

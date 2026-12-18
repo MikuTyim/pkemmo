@@ -203,8 +203,11 @@ export interface ShopCatalog {
   entries: ShopEntry[];
 }
 
+import type { RosterEntry } from './roster.ts';
+
 export interface ContentTargets {
   species: number;
+  roster: number;
   slots: number;
   parts: number;
   patterns: number;
@@ -222,6 +225,7 @@ export interface ContentTargets {
 export interface GameData {
   revision: string;
   species: SpeciesDef[];
+  roster: RosterEntry[];
   slots: SlotDef[];
   parts: PartDef[];
   patterns: PatternDef[];
@@ -239,6 +243,7 @@ export interface GameData {
 
 export type DataTableId =
   | 'species'
+  | 'roster'
   | 'slots'
   | 'parts'
   | 'patterns'
@@ -261,6 +266,7 @@ export interface DataIssue {
 
 export const TABLE_LABELS: Record<DataTableId, string> = {
   species: '物种',
+  roster: '契兽名册',
   slots: '部位槽位',
   parts: '部位装扮',
   patterns: '花纹',
