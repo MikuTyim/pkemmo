@@ -1,0 +1,214 @@
+{
+  "loaded": {
+    "capacity": 4,
+    "inns": 2
+  },
+  "assigned": {
+    "rooms": [
+      {
+        "id": "init-0#r1",
+        "innPlacementId": "init-0",
+        "roomIndex": 0,
+        "door": {
+          "gx": 3,
+          "gy": 7
+        },
+        "guestId": 1,
+        "status": "reserved",
+        "blockedReason": null
+      },
+      {
+        "id": "init-0#r2",
+        "innPlacementId": "init-0",
+        "roomIndex": 1,
+        "door": {
+          "gx": 5,
+          "gy": 7
+        },
+        "guestId": 3,
+        "status": "reserved",
+        "blockedReason": null
+      },
+      {
+        "id": "p-1#r1",
+        "innPlacementId": "p-1",
+        "roomIndex": 0,
+        "door": {
+          "gx": 26,
+          "gy": 18
+        },
+        "guestId": 2,
+        "status": "reserved",
+        "blockedReason": null
+      },
+      {
+        "id": "p-1#r2",
+        "innPlacementId": "p-1",
+        "roomIndex": 1,
+        "door": {
+          "gx": 28,
+          "gy": 18
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      }
+    ],
+    "guests": [
+      {
+        "id": 1,
+        "phase": "walking",
+        "room": "init-0#r1",
+        "inn": "init-0"
+      },
+      {
+        "id": 2,
+        "phase": "walking",
+        "room": "p-1#r1",
+        "inn": "p-1"
+      },
+      {
+        "id": 3,
+        "phase": "walking",
+        "room": "init-0#r2",
+        "inn": "init-0"
+      }
+    ]
+  },
+  "before": {
+    "coin": 0,
+    "p1Guest": {
+      "id": 2,
+      "phase": "staying",
+      "room": "p-1#r1"
+    },
+    "rooms": [
+      {
+        "id": "init-0#r1",
+        "innPlacementId": "init-0",
+        "roomIndex": 0,
+        "door": {
+          "gx": 3,
+          "gy": 7
+        },
+        "guestId": 1,
+        "status": "occupied",
+        "blockedReason": null
+      },
+      {
+        "id": "init-0#r2",
+        "innPlacementId": "init-0",
+        "roomIndex": 1,
+        "door": {
+          "gx": 5,
+          "gy": 7
+        },
+        "guestId": 3,
+        "status": "occupied",
+        "blockedReason": null
+      },
+      {
+        "id": "p-1#r1",
+        "innPlacementId": "p-1",
+        "roomIndex": 0,
+        "door": {
+          "gx": 26,
+          "gy": 18
+        },
+        "guestId": 2,
+        "status": "occupied",
+        "blockedReason": null
+      },
+      {
+        "id": "p-1#r2",
+        "innPlacementId": "p-1",
+        "roomIndex": 1,
+        "door": {
+          "gx": 28,
+          "gy": 18
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      }
+    ]
+  },
+  "after": {
+    "coinBefore": 0,
+    "coinAfter": 30,
+    "delta": 30,
+    "rooms": [
+      {
+        "id": "init-0#r1",
+        "innPlacementId": "init-0",
+        "roomIndex": 0,
+        "door": {
+          "gx": 3,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "init-0#r2",
+        "innPlacementId": "init-0",
+        "roomIndex": 1,
+        "door": {
+          "gx": 5,
+          "gy": 7
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "p-1#r1",
+        "innPlacementId": "p-1",
+        "roomIndex": 0,
+        "door": {
+          "gx": 26,
+          "gy": 18
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      },
+      {
+        "id": "p-1#r2",
+        "innPlacementId": "p-1",
+        "roomIndex": 1,
+        "door": {
+          "gx": 28,
+          "gy": 18
+        },
+        "guestId": null,
+        "status": "free",
+        "blockedReason": null
+      }
+    ]
+  },
+  "p1GuestId": 2,
+  "trace": [
+    {
+      "at": 17318.200000000186,
+      "guestId": 1,
+      "from": "checkout",
+      "to": "leaving",
+      "reason": "stay_done",
+      "coin": 10,
+      "reputation": 21,
+      "event": "settle_coin:+10"
+    },
+    {
+      "at": 18097.099999999627,
+      "guestId": 2,
+      "from": "checkout",
+      "to": "leaving",
+      "reason": "stay_done",
+      "coin": 20,
+      "reputation": 22,
+      "event": "settle_coin:+10"
+    }
+  ]
+}
