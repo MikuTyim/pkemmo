@@ -1,0 +1,199 @@
+[
+  {
+    "label": "s4-ui-climb-390",
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      390,
+      844
+    ],
+    "kind": "climb"
+  },
+  {
+    "label": "s4-ui-reflect-390",
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      390,
+      844
+    ],
+    "kind": "reflect"
+  },
+  {
+    "label": "s4-ui-yield-390",
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      390,
+      844
+    ],
+    "kind": "yield"
+  },
+  {
+    "label": "s4-ui-leaves-390",
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      390,
+      844
+    ],
+    "kind": "leaves"
+  },
+  {
+    "label": "s4-ui-stand-390",
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      390,
+      844
+    ],
+    "kind": "stand"
+  },
+  {
+    "label": "s4-ui-reduced-390",
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      390,
+      844
+    ],
+    "kind": "climb",
+    "reduced": true,
+    "framesEqual": true
+  },
+  {
+    "label": "motion-390",
+    "reduced": false,
+    "framesEqual": false
+  },
+  {
+    "label": "s4-ui-climb-360-dpr1",
+    "viewport": [
+      360,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      360,
+      844
+    ],
+    "kind": "climb"
+  },
+  {
+    "label": "s4-ui-climb-430-dpr1",
+    "viewport": [
+      430,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      430,
+      844
+    ],
+    "kind": "climb"
+  },
+  {
+    "label": "s4-ui-climb-360-dpr2",
+    "viewport": [
+      360,
+      844,
+      2
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      360,
+      844
+    ],
+    "kind": "climb"
+  },
+  {
+    "label": "s4-ui-climb-430-dpr2",
+    "viewport": [
+      430,
+      844,
+      2
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "dock": [
+      790,
+      54
+    ],
+    "canvas": [
+      430,
+      844
+    ],
+    "kind": "climb"
+  }
+]
