@@ -1,0 +1,362 @@
+[
+  {
+    "fam": "bud",
+    "id": "CH-01",
+    "stage": "s1",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 1941,
+    "overlapPx": 1504,
+    "crown": {
+      "x0": 259,
+      "x1": 345,
+      "bottom": 302
+    },
+    "bodyMinY": 254,
+    "crownCenterX": 302,
+    "offsetFromCenter": 2,
+    "headTop": 262,
+    "gap2x": -40,
+    "gapLogical": -20
+  },
+  {
+    "fam": "bud",
+    "id": "CH-01",
+    "stage": "s2",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 1794,
+    "overlapPx": 2044,
+    "crown": {
+      "x0": 256,
+      "x1": 343,
+      "bottom": 217
+    },
+    "bodyMinY": 179,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 193,
+    "gap2x": -24,
+    "gapLogical": -12
+  },
+  {
+    "fam": "bud",
+    "id": "CH-01",
+    "stage": "s3",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 3318,
+    "overlapPx": 0,
+    "crown": {
+      "x0": 248,
+      "x1": 351,
+      "bottom": 110
+    },
+    "bodyMinY": 109,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 121,
+    "gap2x": 11,
+    "gapLogical": 5.5
+  },
+  {
+    "fam": "crystal",
+    "id": "CH-06",
+    "stage": "s1",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 3766,
+    "overlapPx": 1460,
+    "crown": {
+      "x0": 254,
+      "x1": 345,
+      "bottom": 290
+    },
+    "bodyMinY": 239,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 265,
+    "gap2x": -25,
+    "gapLogical": -12.5
+  },
+  {
+    "fam": "crystal",
+    "id": "CH-06",
+    "stage": "s2",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 2514,
+    "overlapPx": 3498,
+    "crown": {
+      "x0": 249,
+      "x1": 350,
+      "bottom": 267
+    },
+    "bodyMinY": 180,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 206,
+    "gap2x": -61,
+    "gapLogical": -30.5
+  },
+  {
+    "fam": "crystal",
+    "id": "CH-06",
+    "stage": "s3",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 5200,
+    "overlapPx": 406,
+    "crown": {
+      "x0": 246,
+      "x1": 353,
+      "bottom": 133
+    },
+    "bodyMinY": 109,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 134,
+    "gap2x": 1,
+    "gapLogical": 0.5
+  },
+  {
+    "fam": "tide",
+    "id": "CH-11",
+    "stage": "s1",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 1417,
+    "overlapPx": 3618,
+    "crown": {
+      "x0": 257,
+      "x1": 349,
+      "bottom": 301
+    },
+    "bodyMinY": 252,
+    "crownCenterX": 303,
+    "offsetFromCenter": 3,
+    "headTop": 258,
+    "gap2x": -43,
+    "gapLogical": -21.5
+  },
+  {
+    "fam": "tide",
+    "id": "CH-11",
+    "stage": "s2",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 4276,
+    "overlapPx": 1656,
+    "crown": {
+      "x0": 246,
+      "x1": 352,
+      "bottom": 190
+    },
+    "bodyMinY": 179,
+    "crownCenterX": 299,
+    "offsetFromCenter": -1,
+    "headTop": 184,
+    "gap2x": -6,
+    "gapLogical": -3
+  },
+  {
+    "fam": "tide",
+    "id": "CH-11",
+    "stage": "s3",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 2282,
+    "overlapPx": 3058,
+    "crown": {
+      "x0": 242,
+      "x1": 356,
+      "bottom": 155
+    },
+    "bodyMinY": 109,
+    "crownCenterX": 299,
+    "offsetFromCenter": -1,
+    "headTop": 119,
+    "gap2x": -36,
+    "gapLogical": -18
+  },
+  {
+    "fam": "ember",
+    "id": "CH-18",
+    "stage": "s1",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 2730,
+    "overlapPx": 1822,
+    "crown": {
+      "x0": 254,
+      "x1": 345,
+      "bottom": 298
+    },
+    "bodyMinY": 239,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 265,
+    "gap2x": -33,
+    "gapLogical": -16.5
+  },
+  {
+    "fam": "ember",
+    "id": "CH-18",
+    "stage": "s2",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 3256,
+    "overlapPx": 2002,
+    "crown": {
+      "x0": 249,
+      "x1": 349,
+      "bottom": 241
+    },
+    "bodyMinY": 180,
+    "crownCenterX": 299,
+    "offsetFromCenter": -1,
+    "headTop": 206,
+    "gap2x": -35,
+    "gapLogical": -17.5
+  },
+  {
+    "fam": "ember",
+    "id": "CH-18",
+    "stage": "s3",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 3260,
+    "overlapPx": 641,
+    "crown": {
+      "x0": 249,
+      "x1": 349,
+      "bottom": 139
+    },
+    "bodyMinY": 109,
+    "crownCenterX": 299,
+    "offsetFromCenter": -1,
+    "headTop": 132,
+    "gap2x": -7,
+    "gapLogical": -3.5
+  },
+  {
+    "fam": "chime",
+    "id": "CH-21",
+    "stage": "s1",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 1203,
+    "overlapPx": 2091,
+    "crown": {
+      "x0": 261,
+      "x1": 345,
+      "bottom": 302
+    },
+    "bodyMinY": 252,
+    "crownCenterX": 303,
+    "offsetFromCenter": 3,
+    "headTop": 258,
+    "gap2x": -44,
+    "gapLogical": -22
+  },
+  {
+    "fam": "chime",
+    "id": "CH-21",
+    "stage": "s2",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 658,
+    "overlapPx": 3115,
+    "crown": {
+      "x0": 258,
+      "x1": 341,
+      "bottom": 224
+    },
+    "bodyMinY": 179,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 184,
+    "gap2x": -40,
+    "gapLogical": -20
+  },
+  {
+    "fam": "chime",
+    "id": "CH-21",
+    "stage": "s3",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 1688,
+    "overlapPx": 1438,
+    "crown": {
+      "x0": 249,
+      "x1": 344,
+      "bottom": 140
+    },
+    "bodyMinY": 109,
+    "crownCenterX": 297,
+    "offsetFromCenter": -3,
+    "headTop": 121,
+    "gap2x": -19,
+    "gapLogical": -9.5
+  },
+  {
+    "fam": "gloomcap",
+    "id": "CH-26",
+    "stage": "s1",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 4194,
+    "overlapPx": 0,
+    "crown": {
+      "x0": 243,
+      "x1": 356,
+      "bottom": 243
+    },
+    "bodyMinY": 254,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 262,
+    "gap2x": 19,
+    "gapLogical": 9.5
+  },
+  {
+    "fam": "gloomcap",
+    "id": "CH-26",
+    "stage": "s2",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 4753,
+    "overlapPx": 48,
+    "crown": {
+      "x0": 239,
+      "x1": 360,
+      "bottom": 186
+    },
+    "bodyMinY": 179,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 193,
+    "gap2x": 7,
+    "gapLogical": 3.5
+  },
+  {
+    "fam": "gloomcap",
+    "id": "CH-26",
+    "stage": "s3",
+    "w": 600,
+    "h": 780,
+    "crownPixels": 2263,
+    "overlapPx": 0,
+    "crown": {
+      "x0": 248,
+      "x1": 351,
+      "bottom": 87
+    },
+    "bodyMinY": 109,
+    "crownCenterX": 300,
+    "offsetFromCenter": 0,
+    "headTop": 121,
+    "gap2x": 34,
+    "gapLogical": 17
+  }
+]

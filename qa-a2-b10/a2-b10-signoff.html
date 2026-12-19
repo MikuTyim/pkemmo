@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2-B10 判读签字页 · A2-G4 六族</title>
+<style>
+  :root { --ink:#2b2a28; --sub:#6b6660; --line:#d8d1c2; --paper:#f6f3ec; --ok:#3f7d4e; --bad:#a8412f; --warn:#8a6a1f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e9e4d8; color:var(--ink); font:14px/1.65 "Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif; }
+  .page { max-width:1180px; margin:0 auto; background:var(--paper); padding:40px 44px 56px; box-shadow:0 2px 18px rgba(0,0,0,.08); }
+  h1 { font-size:26px; margin:0 0 4px; letter-spacing:.5px; }
+  .lead { color:var(--sub); font-size:13px; margin-bottom:24px; }
+  h2 { font-size:18px; margin:34px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#efeade; font-weight:600; }
+  td.c,th.c { text-align:center; }
+  .meta { display:grid; grid-template-columns:repeat(2,1fr); gap:0; border:1px solid var(--line); }
+  .meta div { padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; }
+  .meta div:nth-child(odd) { background:#efeade; font-weight:600; width:150px; }
+  .meta { grid-template-columns:150px 1fr 150px 1fr; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:700; color:#fff; }
+  .p { background:var(--ok); } .f { background:var(--bad); }
+  .cards { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:14px 0; }
+  .card { border:1px solid var(--line); background:#fffdf8; padding:14px 16px; }
+  .card h3 { margin:0 0 6px; font-size:14px; }
+  .card p { margin:4px 0; font-size:13px; color:var(--sub); }
+  .shot { width:100%; border:1px solid var(--line); background:#fff; display:block; }
+  .cap { font-size:12px; color:var(--sub); margin:6px 0 18px; }
+  .warn { border-left:3px solid var(--warn); background:#fbf6e6; padding:10px 14px; font-size:13px; margin:12px 0; }
+  .bad { border-left:3px solid var(--bad); background:#fbeeea; padding:10px 14px; font-size:13px; margin:12px 0; }
+  .ok { border-left:3px solid var(--ok); background:#eef5ee; padding:10px 14px; font-size:13px; margin:12px 0; }
+  code { background:#efeade; padding:1px 5px; border-radius:3px; font-size:12px; }
+  .sign td { height:38px; }
+  .muted { color:var(--sub); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>A2-B10 · A2-A-02／A2-A-03 判读签字页</h1>
+  <div class="lead">A2-G4 六族可指认／族冠名牌叠图 · 运行期判读证据 · 2026-12-19</div>
+
+  <div class="meta">
+    <div>批次</div><div>10（A2-G4 人工判读）</div>
+    <div>dev 包</div><div><code>a2-b10-dev/index.html</code> · 1,937,631 B · <code>ec903001…656d5028</code></div>
+    <div>打开方式</div><div><code>?debug=1</code>（prod 包不暴露钩子）</div>
+    <div>美术冻结</div><div>A2-G4-FREEZE-20261219 · 32/32 · SHA256SUMS 78/78 OK · 图集 WebP <code>1ef4fb1c…7b319</code></div>
+    <div>代表名单</div><div>CH-01／06／11／18／21／26（PM D-A-012）；CH-04／CH-14 同族候补不计入</div>
+    <div>判读环境</div><div>Chrome 157 · CDP（Emulation 视口）· 360×800／390×844／430×932 · 运行期错误 0 条</div>
+  </div>
+
+  <div class="bad" style="margin-top:18px">
+    <b>结论：4 PASS / 1 FAIL —— 批次 10 不能按 5/5 收口。</b><br>
+    A2-A-01／02／04／05 通过；A2-A-03 FAIL（<code>gloomcap</code> s1 悬浮 9.5px、s3 悬浮 17px，阈值 0–8px）。按判读文档 §3.2 阻塞准出，不阻塞批次 11 的非美术回归。
+  </div>
+
+  <h2>1. 用例结论</h2>
+  <table>
+    <tr><th style="width:300px">用例</th><th class="c" style="width:80px">判定</th><th>依据</th></tr>
+    <tr><td>A2-A-01 32 张齐（8 新＋24 引用 A-1）</td><td class="c"><span class="badge p">PASS</span></td><td>8/8 新图在位、24/24 引用在位、artId 唯一 32</td></tr>
+    <tr><td>A2-A-02 六族第一眼可指认（三档）</td><td class="c"><span class="badge p">PASS</span></td><td>6/6 族 × 3 档可指认，无族对反复混淆；<code>debugForceBeast('CH-21'/'CH-26')</code> 均非 null</td></tr>
+    <tr><td>A2-A-03 族冠/名牌不与五官、默认件打架</td><td class="c"><span class="badge f">FAIL</span></td><td>gloomcap s1 悬浮 9.5px、s3 悬浮 17px；其余 16 冠、6 名牌通过</td></tr>
+    <tr><td>A2-A-04 族徽/双客/图集无重复、槽位不越界</td><td class="c"><span class="badge p">PASS</span></td><td>8 张哈希互异；atlas 1024×256，8 槽在框内</td></tr>
+    <tr><td>A2-A-05 尺寸/体积/透明通道符合预算</td><td class="c"><span class="badge p">PASS</span></td><td>8/8 尺寸字节一致、alpha 齐、WebP ≤12KB、atlas ≤160KB</td></tr>
+  </table>
+
+  <h2>2. A2-A-02 · 六族 × 三档</h2>
+  <p class="muted" style="font-size:13px">院内 <code>BeastState.current</code> 为单槽，六族同屏不成立：每档 6 张单体（<code>debugStageView(id,'s2')</code>，1:1 截 <code>.codex-stageview-card</code>）＋ 1 张固定顺序拼图，原图登记 SHA-256。</p>
+  <img class="shot" src="a2-g4-family-360.png" alt="360 档六族拼图">
+  <div class="cap">360×800 · 固定顺序 bud→crystal→tide→ember→chime→gloomcap · 卡片 336×512，无溢出</div>
+  <img class="shot" src="a2-g4-family-390.png" alt="390 档六族拼图">
+  <div class="cap">390×844 · 卡片 344×537</div>
+  <img class="shot" src="a2-g4-family-430.png" alt="430 档六族拼图">
+  <div class="cap">430×932 · 卡片 344×537</div>
+
+  <table style="margin-top:16px">
+    <tr><th>family</th><th>代表</th><th class="c">360</th><th class="c">390</th><th class="c">430</th><th>判读锚点</th><th>误判成</th></tr>
+    <tr><td>bud</td><td>CH-01 苔团</td><td class="c">✔</td><td class="c">✔</td><td class="c">✔</td><td>藤枝环＋花苞＋三叶</td><td>无</td></tr>
+    <tr><td>crystal</td><td>CH-06 棱晶</td><td class="c">✔</td><td class="c">✔</td><td class="c">✔</td><td>金冠座＋5 根晶柱</td><td>无</td></tr>
+    <tr><td>tide</td><td>CH-11 潮泡</td><td class="c">✔</td><td class="c">✔</td><td class="c">✔</td><td>浪脊弧冠＋中央珍珠</td><td>无</td></tr>
+    <tr><td>ember</td><td>CH-18 炭团</td><td class="c">✔</td><td class="c">✔</td><td class="c">✔</td><td>三簇火舌＋火晶（素体借 crystal）</td><td>无</td></tr>
+    <tr><td>chime</td><td>CH-21 铃羽</td><td class="c">✔</td><td class="c">✔</td><td class="c">✔</td><td>双羽＋金铃（素体借 tide）</td><td>无</td></tr>
+    <tr><td>gloomcap</td><td>CH-26 夜蕈</td><td class="c">✔</td><td class="c">✔</td><td class="c">✔</td><td>小菌盖＋菌褶（素体借 bud）</td><td>无</td></tr>
+  </table>
+  <div class="warn">时段：CH-21 属 dawn/day、CH-26 属 dusk/night，两族不重叠，采用 <code>debugForceBeast</code>＋<code>debugArriveBeast</code> 越时段注入取图，记录注明，不判美术缺陷。</div>
+
+  <h2>3. A2-A-03 · 18 冠＋6 名牌叠图</h2>
+  <img class="shot" src="a2-g4-overlay.png" alt="18 冠 6 名牌叠图">
+  <div class="cap">6 列 × 3 行族冠（s1/s2/s3）＋ 底部 6 张名牌 · 390×844 @2x 1:1 取图（600×780）</div>
+
+  <table style="margin-top:16px">
+    <tr><th>family</th><th class="c">s1</th><th class="c">s2</th><th class="c">s3</th><th class="c">名牌</th><th>问题位置</th><th class="c">结论</th></tr>
+    <tr><td>bud</td><td class="c">✔ −20</td><td class="c">✔ −12</td><td class="c">✔ +5.5</td><td class="c">✔ 叶</td><td>s3 冠座略高，仍在 8px 内</td><td class="c"><span class="badge p">PASS</span></td></tr>
+    <tr><td>crystal</td><td class="c">✔ −12.5</td><td class="c">✔ −30.5</td><td class="c">✔ +0.5</td><td class="c">✔ 晶</td><td>—</td><td class="c"><span class="badge p">PASS</span></td></tr>
+    <tr><td>tide</td><td class="c">✔ −21.5</td><td class="c">✔ −3</td><td class="c">✔ −18</td><td class="c">✔ 浪＋珠</td><td>—</td><td class="c"><span class="badge p">PASS</span></td></tr>
+    <tr><td>ember</td><td class="c">✔ −16.5</td><td class="c">✔ −17.5</td><td class="c">✔ −3.5</td><td class="c">✔ 焰</td><td>—</td><td class="c"><span class="badge p">PASS</span></td></tr>
+    <tr><td>chime</td><td class="c">✔ −22</td><td class="c">✔ −20</td><td class="c">✔ −9.5</td><td class="c">✔ 铃＋羽</td><td>羽尖沿颊侧下探，未遮眼/嘴</td><td class="c"><span class="badge p">PASS</span></td></tr>
+    <tr><td>gloomcap</td><td class="c">✘ +9.5</td><td class="c">✔ +3.5</td><td class="c">✘ +17</td><td class="c">✔ 蕈</td><td>菌盖悬在头顶叶芽上方</td><td class="c"><span class="badge f">FAIL</span></td></tr>
+  </table>
+  <p class="muted" style="font-size:12.5px">gap＝冠座下沿到颅顶间距（逻辑 px，负值＝压入头部即接触/叠压）。18 格逐一目视：无冠压眼线、无冠压嘴、无穿入头部。bud 叶芽从冠后露出属预期，不判 FAIL。</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>gloomcap s3（成熟体）· 悬浮 17px</h3>
+      <img class="shot" src="a2-g4-crown-gloomcap-s3.png" alt="gloomcap s3">
+      <p>菌盖与头顶叶芽之间有明显空隙；360／390／430 三档同值。</p>
+    </div>
+    <div class="card">
+      <h3>gloomcap s1（幼体）· 悬浮 9.5px</h3>
+      <img class="shot" src="a2-g4-crown-gloomcap-s1.png" alt="gloomcap s1">
+      <p>菌盖底沿距叶芽 9.5 逻辑 px（19 @2x），超 0–8px 上限。</p>
+    </div>
+  </div>
+
+  <h2>4. 缺陷单</h2>
+  <table>
+    <tr><th style="width:120px">编号</th><th>内容</th></tr>
+    <tr><td>A2-B10-QA-01/02</td><td><b>gloomcap 族冠 s1、s3 悬浮</b></td></tr>
+    <tr><td>复现</td><td>① <code>index.html?debug=1</code> ② <code>debugStageView('CH-26','s1'/'s3')</code> ③ 看 <code>.codex-stageview-art</code> 顶部</td></tr>
+    <tr><td>预期</td><td>冠座与颅顶接触 0–8px，不悬浮（A2-A-03 §2.1／§2.5 风险 2）</td></tr>
+    <tr><td>实际</td><td>s1 悬浮 9.5 逻辑 px（19 @2x）；s3 悬浮 17 逻辑 px（34 @2x）；三档同值；冠与素体像素零重叠（overlap=0）</td></tr>
+    <tr><td>量测</td><td>按族冠原始尺寸旁路 <code>drawImage</code> 出「仅素体」层，与完整图做像素差集，取冠下沿与冠投影区间颅顶中位数</td></tr>
+    <tr><td>定性</td><td>非贴图缺失/分辨率问题；<code>manifest.identity.json</code> 中 <code>crown-gloomcap</code> 的 <code>anchor.y</code>（s1=175、s3=31）按夜蕈本体头型估算，未按 in-game 借用的 bud 素体颅顶校准（同一冠 s2 为 3.5px 贴合、s1/s3 偏高）</td></tr>
+    <tr><td>建议</td><td>下移 s1/s3 挂点（改 manifest anchor，不新增美术件）→ A-12 变更单重发冻结包 → 复跑 A2-A-03 与 78 条 SHA256SUMS</td></tr>
+    <tr><td>归属</td><td>美术统筹（挂点/变更单）；若改 manifest 需客户端重出包</td></tr>
+  </table>
+  <div class="warn">观察项（不单独判 FAIL）：bud s3 gap 5.5 逻辑 px（11 @2x），按逻辑 px 口径在阈值内、按 @2x 口径临界，建议下次挂点整理时一并微调。</div>
+
+  <h2>5. 收口结论</h2>
+  <div class="bad">
+    批次 10 <b>不能按 5/5 收口</b>：A2-A-03 FAIL 1 条（gloomcap s1/s3 悬浮），按 §3.2 阻塞准出，回美术补挂点后复跑。<br>
+    A2-A-02 六族 6/6 PASS，代表名单变动不需要重出包；A2-A-03 不阻塞批次 11 的非美术回归。
+  </div>
+
+  <h2>6. 签署</h2>
+  <table class="sign">
+    <tr><th style="width:180px">角色</th><th style="width:160px">姓名</th><th>结论</th><th style="width:130px">日期</th></tr>
+    <tr><td>QA 判读</td><td></td><td>A2-A-02 PASS；A2-A-03 FAIL（2 处）</td><td>2026-12-19</td></tr>
+    <tr><td>美术统筹（对照复核）</td><td></td><td>待复核 gloomcap s1/s3 挂点</td><td></td></tr>
+    <tr><td>主策划（异常时）</td><td></td><td></td><td></td></tr>
+    <tr><td>项目经理（收口）</td><td></td><td>批次 10 暂不收口，待 A2-A-03 复跑</td><td></td></tr>
+  </table>
+  <p class="muted" style="font-size:12px;margin-top:18px">证据共 48 张，逐文件字节数与 SHA-256 见 <code>a2-art-check.json</code> → <code>evidence.files</code>；机读结论同文件 <code>results</code>。</p>
+</div>
+</body>
+</html>

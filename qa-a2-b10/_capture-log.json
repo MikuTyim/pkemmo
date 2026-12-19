@@ -1,0 +1,656 @@
+{
+  "errors": [],
+  "phase": "start",
+  "rects": {
+    "360": [
+      {
+        "id": "CH-01",
+        "fam": "bud",
+        "name": "绒芽",
+        "file": "a2-g4-family-360-bud-CH-01.png",
+        "rect": {
+          "x": 12,
+          "y": 143.984375,
+          "w": 336,
+          "h": 512.03125
+        },
+        "art": {
+          "x": 39.59375,
+          "y": 208.984375,
+          "w": 280.796875,
+          "h": 365.03125
+        },
+        "emblem": {
+          "x": 25,
+          "y": 162.984375,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 100,
+          "y": 578.015625,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-06",
+        "fam": "crystal",
+        "name": "棱晶",
+        "file": "a2-g4-family-360-crystal-CH-06.png",
+        "rect": {
+          "x": 12,
+          "y": 143.984375,
+          "w": 336,
+          "h": 512.03125
+        },
+        "art": {
+          "x": 39.59375,
+          "y": 208.984375,
+          "w": 280.796875,
+          "h": 365.03125
+        },
+        "emblem": {
+          "x": 25,
+          "y": 162.984375,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 100,
+          "y": 578.015625,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-11",
+        "fam": "tide",
+        "name": "潮泡",
+        "file": "a2-g4-family-360-tide-CH-11.png",
+        "rect": {
+          "x": 12,
+          "y": 143.984375,
+          "w": 336,
+          "h": 512.03125
+        },
+        "art": {
+          "x": 39.59375,
+          "y": 208.984375,
+          "w": 280.796875,
+          "h": 365.03125
+        },
+        "emblem": {
+          "x": 25,
+          "y": 162.984375,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 100,
+          "y": 578.015625,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-18",
+        "fam": "ember",
+        "name": "焰穗",
+        "file": "a2-g4-family-360-ember-CH-18.png",
+        "rect": {
+          "x": 12,
+          "y": 143.984375,
+          "w": 336,
+          "h": 512.03125
+        },
+        "art": {
+          "x": 39.59375,
+          "y": 208.984375,
+          "w": 280.796875,
+          "h": 365.03125
+        },
+        "emblem": {
+          "x": 25,
+          "y": 162.984375,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 100,
+          "y": 578.015625,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-21",
+        "fam": "chime",
+        "name": "铃羽",
+        "file": "a2-g4-family-360-chime-CH-21.png",
+        "rect": {
+          "x": 12,
+          "y": 143.984375,
+          "w": 336,
+          "h": 512.03125
+        },
+        "art": {
+          "x": 39.59375,
+          "y": 208.984375,
+          "w": 280.796875,
+          "h": 365.03125
+        },
+        "emblem": {
+          "x": 25,
+          "y": 162.984375,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 100,
+          "y": 578.015625,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-26",
+        "fam": "gloomcap",
+        "name": "夜蕈",
+        "file": "a2-g4-family-360-gloomcap-CH-26.png",
+        "rect": {
+          "x": 12,
+          "y": 143.984375,
+          "w": 336,
+          "h": 512.03125
+        },
+        "art": {
+          "x": 39.59375,
+          "y": 208.984375,
+          "w": 280.796875,
+          "h": 365.03125
+        },
+        "emblem": {
+          "x": 25,
+          "y": 162.984375,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 100,
+          "y": 578.015625,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      }
+    ],
+    "390": [
+      {
+        "id": "CH-01",
+        "fam": "bud",
+        "name": "绒芽",
+        "file": "a2-g4-family-390-bud-CH-01.png",
+        "rect": {
+          "x": 23,
+          "y": 153.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 45,
+          "y": 218.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 36,
+          "y": 172.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 115,
+          "y": 612.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-06",
+        "fam": "crystal",
+        "name": "棱晶",
+        "file": "a2-g4-family-390-crystal-CH-06.png",
+        "rect": {
+          "x": 23,
+          "y": 153.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 45,
+          "y": 218.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 36,
+          "y": 172.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 115,
+          "y": 612.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-11",
+        "fam": "tide",
+        "name": "潮泡",
+        "file": "a2-g4-family-390-tide-CH-11.png",
+        "rect": {
+          "x": 23,
+          "y": 153.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 45,
+          "y": 218.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 36,
+          "y": 172.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 115,
+          "y": 612.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-18",
+        "fam": "ember",
+        "name": "焰穗",
+        "file": "a2-g4-family-390-ember-CH-18.png",
+        "rect": {
+          "x": 23,
+          "y": 153.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 45,
+          "y": 218.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 36,
+          "y": 172.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 115,
+          "y": 612.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-21",
+        "fam": "chime",
+        "name": "铃羽",
+        "file": "a2-g4-family-390-chime-CH-21.png",
+        "rect": {
+          "x": 23,
+          "y": 153.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 45,
+          "y": 218.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 36,
+          "y": 172.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 115,
+          "y": 612.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-26",
+        "fam": "gloomcap",
+        "name": "夜蕈",
+        "file": "a2-g4-family-390-gloomcap-CH-26.png",
+        "rect": {
+          "x": 23,
+          "y": 153.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 45,
+          "y": 218.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 36,
+          "y": 172.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 115,
+          "y": 612.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      }
+    ],
+    "430": [
+      {
+        "id": "CH-01",
+        "fam": "bud",
+        "name": "绒芽",
+        "file": "a2-g4-family-430-bud-CH-01.png",
+        "rect": {
+          "x": 43,
+          "y": 197.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 65,
+          "y": 262.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 56,
+          "y": 216.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 135,
+          "y": 656.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-06",
+        "fam": "crystal",
+        "name": "棱晶",
+        "file": "a2-g4-family-430-crystal-CH-06.png",
+        "rect": {
+          "x": 43,
+          "y": 197.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 65,
+          "y": 262.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 56,
+          "y": 216.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 135,
+          "y": 656.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-11",
+        "fam": "tide",
+        "name": "潮泡",
+        "file": "a2-g4-family-430-tide-CH-11.png",
+        "rect": {
+          "x": 43,
+          "y": 197.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 65,
+          "y": 262.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 56,
+          "y": 216.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 135,
+          "y": 656.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-18",
+        "fam": "ember",
+        "name": "焰穗",
+        "file": "a2-g4-family-430-ember-CH-18.png",
+        "rect": {
+          "x": 43,
+          "y": 197.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 65,
+          "y": 262.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 56,
+          "y": 216.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 135,
+          "y": 656.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-21",
+        "fam": "chime",
+        "name": "铃羽",
+        "file": "a2-g4-family-430-chime-CH-21.png",
+        "rect": {
+          "x": 43,
+          "y": 197.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 65,
+          "y": 262.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 56,
+          "y": 216.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 135,
+          "y": 656.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      },
+      {
+        "id": "CH-26",
+        "fam": "gloomcap",
+        "name": "夜蕈",
+        "file": "a2-g4-family-430-gloomcap-CH-26.png",
+        "rect": {
+          "x": 43,
+          "y": 197.5,
+          "w": 344,
+          "h": 537
+        },
+        "art": {
+          "x": 65,
+          "y": 262.5,
+          "w": 300,
+          "h": 390
+        },
+        "emblem": {
+          "x": 56,
+          "y": 216.5,
+          "w": 32,
+          "h": 32
+        },
+        "plate": {
+          "x": 135,
+          "y": 656.5,
+          "w": 160,
+          "h": 44
+        },
+        "stage": "s2"
+      }
+    ]
+  },
+  "shots": [
+    "a2-g4-family-360-bud-CH-01.png",
+    "a2-g4-family-360-crystal-CH-06.png",
+    "a2-g4-family-360-tide-CH-11.png",
+    "a2-g4-family-360-ember-CH-18.png",
+    "a2-g4-family-360-chime-CH-21.png",
+    "a2-g4-family-360-gloomcap-CH-26.png",
+    "a2-g4-family-390-bud-CH-01.png",
+    "a2-g4-family-390-crystal-CH-06.png",
+    "a2-g4-family-390-tide-CH-11.png",
+    "a2-g4-family-390-ember-CH-18.png",
+    "a2-g4-family-390-chime-CH-21.png",
+    "a2-g4-family-390-gloomcap-CH-26.png",
+    "a2-g4-family-430-bud-CH-01.png",
+    "a2-g4-family-430-crystal-CH-06.png",
+    "a2-g4-family-430-tide-CH-11.png",
+    "a2-g4-family-430-ember-CH-18.png",
+    "a2-g4-family-430-chime-CH-21.png",
+    "a2-g4-family-430-gloomcap-CH-26.png",
+    "a2-g4-crown-bud-s1.png",
+    "a2-g4-crown-bud-s2.png",
+    "a2-g4-plate-bud.png",
+    "a2-g4-crown-bud-s3.png",
+    "a2-g4-crown-crystal-s1.png",
+    "a2-g4-crown-crystal-s2.png",
+    "a2-g4-plate-crystal.png",
+    "a2-g4-crown-crystal-s3.png",
+    "a2-g4-crown-tide-s1.png",
+    "a2-g4-crown-tide-s2.png",
+    "a2-g4-plate-tide.png",
+    "a2-g4-crown-tide-s3.png",
+    "a2-g4-crown-ember-s1.png",
+    "a2-g4-crown-ember-s2.png",
+    "a2-g4-plate-ember.png",
+    "a2-g4-crown-ember-s3.png",
+    "a2-g4-crown-chime-s1.png",
+    "a2-g4-crown-chime-s2.png",
+    "a2-g4-plate-chime.png",
+    "a2-g4-crown-chime-s3.png",
+    "a2-g4-crown-gloomcap-s1.png",
+    "a2-g4-crown-gloomcap-s2.png",
+    "a2-g4-plate-gloomcap.png",
+    "a2-g4-crown-gloomcap-s3.png",
+    "a2-g4-family-360.png",
+    "a2-g4-family-390.png",
+    "a2-g4-family-430.png",
+    "a2-g4-overlay.png"
+  ],
+  "composite360": {
+    "W": 2140,
+    "H": 757
+  },
+  "composite390": {
+    "W": 2188,
+    "H": 757
+  },
+  "composite430": {
+    "W": 2188,
+    "H": 757
+  },
+  "overlayDim": {
+    "W": 1912,
+    "H": 1514
+  },
+  "forceProbe": {
+    "CH-01": "CH-01",
+    "CH-06": "CH-06",
+    "CH-11": "CH-11",
+    "CH-18": "CH-18",
+    "CH-21": "CH-21",
+    "CH-26": "CH-26",
+    "CH-04": "CH-04",
+    "CH-14": "CH-14"
+  },
+  "periodProbe": {
+    "CH-21": {
+      "visitorId": null,
+      "title": null,
+      "hit": "铃羽族/铃羽/喜欢"
+    },
+    "CH-26": {
+      "visitorId": null,
+      "title": null,
+      "hit": "夜蕈族/夜蕈/喜欢"
+    }
+  }
+}

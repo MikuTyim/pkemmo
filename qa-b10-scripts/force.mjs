@@ -1,0 +1,16 @@
+import { connect } from './cdp.mjs';
+const c = await connect();
+await c.send('Page.enable');
+await c.send('Runtime.enable');
+await c.viewport(390, 844, 1);
+await c.goto('http://127.0.0.1:8811/index.html?debug=1', 2500);
+console.log('state keys:', JSON.stringify(await c.eval('Object.keys(window.__pkemmo.state()||{})')));
+console.log('visitor before:', JSON.stringify(await c.eval('window.__pkemmo.state()?.visitor?.id ?? null')));
+console.log('force CH-21:', await c.eval("window.debugForceBeast('CH-21')"));
+console.log('arrive:', await c.eval("typeof window.debugArriveBeast === 'function' ? 'fn' : 'none'"));
+console.log('after arrive:', JSON.stringify(await c.eval('window.debugArriveBeast(), window.__pkemmo.state()?.visitor?.id ?? null')));
+await new Promise((r) => setTimeout(r, 500));
+console.log('after wait:', JSON.stringify(await c.eval('window.__pkemmo.state()?.visitor?.id ?? null')));
+console.log('body:', (await c.eval('document.body.innerText')).replace(/\n+/g, ' / ').slice(0, 200));
+console.log('reset:', await c.eval('window.debugForceBeast(null)'));
+c.close();
