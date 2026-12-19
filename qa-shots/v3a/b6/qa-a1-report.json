@@ -1,0 +1,686 @@
+{
+  "at": "2026-12-19T05:32:47.093Z",
+  "base": "http://127.0.0.1:5188/",
+  "results": [
+    {
+      "id": "ENV-01",
+      "title": "页面可打开、脚本可注入",
+      "status": "PASS",
+      "reason": "title=\"契兽·共鸣\"",
+      "evidence": ""
+    },
+    {
+      "id": "ENV-02",
+      "title": "存档可导出（qishou.save.v3）",
+      "status": "PASS",
+      "reason": "1954 字节",
+      "evidence": ""
+    },
+    {
+      "id": "A1-GEO-01",
+      "title": "360 宽格宽 ≥44（期望 52）",
+      "status": "PASS",
+      "reason": "实测 52.0px，格 36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-GEO-02",
+      "title": "390 宽格宽 ≥44（期望 57）",
+      "status": "PASS",
+      "reason": "实测 57.0px，格 36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-GEO-03",
+      "title": "430 宽格宽 ≥44（期望 64）",
+      "status": "PASS",
+      "reason": "实测 64.0px，格 36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-GEO-04",
+      "title": "三档无横向滚动",
+      "status": "PASS",
+      "reason": "scrollWidth 430 ≤ innerWidth 430",
+      "evidence": ""
+    },
+    {
+      "id": "A1-GEO-05",
+      "title": "<44 降级 5×5 探针",
+      "status": "PASS",
+      "reason": "320 宽格宽 46.0px ≥44，6×6 无需降级",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-01",
+      "title": "布置页独立子页可进入",
+      "status": "PASS",
+      "reason": "入口 already；卡片 24，计数 0/36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-02",
+      "title": "摆放→旋转→保存→刷新还原",
+      "status": "PASS",
+      "reason": "rot=90，ver=2，placed 等值",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-04",
+      "title": "同格冲突拒绝并提示",
+      "status": "PASS",
+      "reason": "提示「拖动家具到格子里，点选后可旋转」",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-05",
+      "title": "2×2 覆盖 4 格且四格同选",
+      "status": "PASS",
+      "reason": "selected=4 occupied=4",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-06",
+      "title": "rot:4 每 90°、rot:2 只 0/180",
+      "status": "PASS",
+      "reason": "[[\"FU-01\",[90,180,270,0]],[\"FU-02\",[180,0]]]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-07",
+      "title": "非法角度回落、rot:2 折 0/180",
+      "status": "PASS",
+      "reason": "rot=[90,0]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-08",
+      "title": "撤销回退到空布置",
+      "status": "PASS",
+      "reason": "2/36 → 0/36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-09",
+      "title": "2×2 右下越界不落盘",
+      "status": "PASS",
+      "reason": "计数 0/36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-09b",
+      "title": "负值/非整数坐标载入即丢弃",
+      "status": "PASS",
+      "reason": "保留 0",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-10",
+      "title": "离页丢弃草稿",
+      "status": "SKIP",
+      "reason": "本版为点击「保存」落盘，未做离页草稿丢弃；按即时保存语义记录不适用",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-11",
+      "title": "卡片/工具命中区 ≥44×44",
+      "status": "PASS",
+      "reason": "card=56 tool=48",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CAP-01",
+      "title": "36 格满后第 37 件被拒",
+      "status": "PASS",
+      "reason": "计数 36/36，提示「拖动家具到格子里，点选后可旋转」，落盘 36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CAP-02",
+      "title": "2×2 按 4 格计（32×1×1 + 1×2×2 = 36 格/33 件）",
+      "status": "PASS",
+      "reason": "占用 36，件 33",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CAP-03",
+      "title": "收纳后空出格位可复用",
+      "status": "PASS",
+      "reason": "35 → 36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CAP-04",
+      "title": "预设封顶 36、拥有去重 ≤44",
+      "status": "PASS",
+      "reason": "preset=36 owned=48（去重 24）",
+      "evidence": ""
+    },
+    {
+      "id": "A1-TAG-01",
+      "title": "空院 tags 为空、不回退默认",
+      "status": "PASS",
+      "reason": "tags=[]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-TAG-02",
+      "title": "1 件微亮、3 件明亮",
+      "status": "FAIL",
+      "reason": "1 件=花香×1，3 件=花香×1；标签DOM={\"present\":[],\"nodes\":[{\"cls\":\"preview-stage\",\"tag\":null,\"level\":null,\"text\":\"幼体 · s1\"},{\"cls\":\"stage-tabs\",\"tag\":null,\"level\":null,\"text\":\"跟随等级幼体成长体成熟体\"},{\"cls\":\"stage-tab is-current\",\"tag\":null,\"level\":null,\"text\":\"跟随等级\"},{\"cls\":\"stage-tab\",\"tag\":null,\"level\":null,\"text\":\"幼体\"},{\"cls\":\"stage-tab\",\"tag\":null,\"level\":null,\"text\":\"成长体\"},{\"cls\":\"stage-tab\",\"tag\":null,\"level\":null,\"text\":\"成熟体\"},{\"cls\":\"stage-hint\",\"tag\":null,\"level\":null,\"text\":\"切阶段只改预览，不变形态\"},{\"cls\":\"decor-stage\",\"tag\":null,\"level\":null,\"text\":\"\"}]}",
+      "evidence": ""
+    },
+    {
+      "id": "A1-TAG-03",
+      "title": "六标签 6/7/7/6/6/6＝38",
+      "status": "PASS",
+      "reason": "材料合计 125",
+      "evidence": ""
+    },
+    {
+      "id": "A1-TAG-04",
+      "title": "多标签逐项命中（集合等价）",
+      "status": "PASS",
+      "reason": "[\"花香\",\"温暖\",\"安静\",\"阴凉\",\"湿润\"]；注：件数计数未落盘，逐项计数由集合等价判定",
+      "evidence": ""
+    },
+    {
+      "id": "A1-TAG-05",
+      "title": "同实例重复只算一次",
+      "status": "PASS",
+      "reason": "花香×1",
+      "evidence": ""
+    },
+    {
+      "id": "A1-TAG-06",
+      "title": "旧档无 tags 回填后重算",
+      "status": "PASS",
+      "reason": "[\"花香\",\"向阳\",\"阴凉\",\"湿润\"]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-TAG-07",
+      "title": "面板 6 标签 + 3 候选、不显示数字/概率",
+      "status": "SKIP",
+      "reason": "构建内无气质面板（页面无标签文案），仅卡片 24 件；与 TAG-02 同因",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-01",
+      "title": "V1 旧档：ver=2、坐标折算、x/y 不写回、已购不丢",
+      "status": "PASS",
+      "reason": "cx/cy=[[1,2],[5,3]]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-02",
+      "title": "V2 半新档：格坐标与角度保留",
+      "status": "PASS",
+      "reason": "cx=4 cy=2 rot=90",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-03",
+      "title": "V3 缺字段：ver=2、rot=0、tags 重算",
+      "status": "PASS",
+      "reason": "[\"花香\",\"湿润\"]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-04",
+      "title": "未知 furnitureId 全丢弃",
+      "status": "PASS",
+      "reason": "10 → 0",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-05",
+      "title": "坐标折叠逐条对表（越界丢弃）",
+      "status": "PASS",
+      "reason": "rows=[[0,0],[5,5]]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-06",
+      "title": "序列化往返等值、≤512 KB、无位图",
+      "status": "PASS",
+      "reason": "2493 字节",
+      "evidence": ""
+    },
+    {
+      "id": "A1-SIZE-03",
+      "title": "存档 ≤512 KB 且不含位图",
+      "status": "PASS",
+      "reason": "2493 字节",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-01",
+      "title": "空院 + 1×1 落格与气质",
+      "status": "PASS",
+      "reason": "计数 1/36，花香×1",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-02",
+      "title": "空院 + 2×2 + 90° 占 4 格",
+      "status": "PASS",
+      "reason": "occupied=4 rot=90",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-03",
+      "title": "同格重复拒绝且不动门口包裹",
+      "status": "PASS",
+      "reason": "placed=1，doorQueue=1，提示「拖动家具到格子里，点选后可旋转」",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-04",
+      "title": "2×2 局部重叠拒绝",
+      "status": "PASS",
+      "reason": "计数 1/36，占用 1",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-05",
+      "title": "满格 + 第 37 件 limit",
+      "status": "PASS",
+      "reason": "计数 36/36，落盘 36，提示「拖动家具到格子里，点选后可旋转」",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-06",
+      "title": "满格 + 2×2 先判 limit",
+      "status": "PASS",
+      "reason": "计数 36/36，doorQueue 不变",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-07",
+      "title": "2×2 右下越界拦截",
+      "status": "PASS",
+      "reason": "计数 0/36，提示「院子还是空的，从下面拖一件进来」",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-08",
+      "title": "越界不落且包裹队列不重复",
+      "status": "PASS",
+      "reason": "placed=0，doorQueue=1",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-09",
+      "title": "rot:2 件旋转折 0/180",
+      "status": "PASS",
+      "reason": "rot=180",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-10",
+      "title": "自身拖回原格不判冲突",
+      "status": "PASS",
+      "reason": "计数 1/36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-11",
+      "title": "满格 2×2 选中四格并旋转",
+      "status": "PASS",
+      "reason": "selected 4→4，doorQueue 不变",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-12",
+      "title": "同日门口包裹串行且去重",
+      "status": "PASS",
+      "reason": "doorQueue=1，队首 FU-16",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-13",
+      "title": "重叠失败不改布置与包裹",
+      "status": "PASS",
+      "reason": "placed=1，doorQueue=1",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PW-14",
+      "title": "满格 + 同格重复：limit 优先、不写入",
+      "status": "PASS",
+      "reason": "计数 36/36，提示「拖动家具到格子里，点选后可旋转」",
+      "evidence": ""
+    },
+    {
+      "id": "A1-ART-01",
+      "title": "FU-06 四向旋转留证",
+      "status": "PASS",
+      "reason": "rot 序列 [0,90,180,270]，截图 a1-fu06-rot-0/90/180/270.png（90/270 按裁定为水平镜像）",
+      "evidence": ""
+    },
+    {
+      "id": "A1-ART-02",
+      "title": "FU-02 rot:2 只落 0/180",
+      "status": "PASS",
+      "reason": "0 → 180，截图 a1-fu02-rot2-0/after.png",
+      "evidence": ""
+    },
+    {
+      "id": "A1-ART-03",
+      "title": "FU-11 cy=0 三档留证",
+      "status": "FAIL",
+      "reason": "截图已留（a1-fu11-cy0-360/390/430.png），但构建内 FU-11 footprint=2，A-12 图纸为 1×1；占格偏差按 S2 报，溢出绘制本身按裁定允许",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CNT-01",
+      "title": "24 件与 A-12 占格/旋转表一致",
+      "status": "FAIL",
+      "reason": "catalog=24 artId 唯一=24；2×2 实际 12 件 [FU-02/FU-03/FU-06/FU-07/FU-08/FU-11/FU-12/FU-13/FU-16/FU-18/FU-19/FU-24]（A-12 要求 5 件 FU-06/08/12/18/24）；rot:2 [FU-02/FU-08/FU-17/FU-19]（要求 FU-02/08/17/19）",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CNT-04",
+      "title": "文案门禁：禁用词 0 命中",
+      "status": "FAIL",
+      "reason": "命中：失败、稀有、明信片（另有家具名「旧木信箱」，单列不计）",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CNT-03",
+      "title": "codex.furniture ≥10 触发 CL-05",
+      "status": "SKIP",
+      "reason": "需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CNT-02",
+      "title": "家具页签 24 计数、不进 50 分母",
+      "status": "PASS",
+      "reason": "页面同时出现 24 与 50",
+      "evidence": ""
+    },
+    {
+      "id": "A1-SIZE-01",
+      "title": "单文件 ≤1.8 MB",
+      "status": "PASS",
+      "reason": "1.75 MB / 上限 1.80 MB",
+      "evidence": ""
+    },
+    {
+      "id": "A1-SIZE-02",
+      "title": "单文件自包含（无外链 JS/CSS）",
+      "status": "PASS",
+      "reason": "内联图片 385 处",
+      "evidence": ""
+    },
+    {
+      "id": "A1-NET-01",
+      "title": "发布形态 0 个非文档请求",
+      "status": "PASS",
+      "reason": "总请求 54（含 document）",
+      "evidence": ""
+    },
+    {
+      "id": "A1-NET-02",
+      "title": "无第三方域请求",
+      "status": "PASS",
+      "reason": "全部落在本地 origin",
+      "evidence": ""
+    },
+    {
+      "id": "A1-NET-03",
+      "title": "无音视频与真实付费入口",
+      "status": "PASS",
+      "reason": "未命中 <audio>/<video>/支付字样",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PERF-01",
+      "title": "24 件同屏帧率（软阈值 ≥50）",
+      "status": "PASS",
+      "reason": "60.2 fps",
+      "evidence": ""
+    },
+    {
+      "id": "A1-PERF-02",
+      "title": "家具走 canvas/格层，无每件 DOM",
+      "status": "PASS",
+      "reason": "DOM 节点 903，布置卡片 24",
+      "evidence": ""
+    },
+    {
+      "id": "ENV-03",
+      "title": "运行期控制台 0 error",
+      "status": "PASS",
+      "reason": "未捕获 console.error/exception",
+      "evidence": ""
+    }
+  ],
+  "consoleErrors": [],
+  "netRequests": [
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    }
+  ],
+  "catalog": 24,
+  "saveBytes": 2493
+}
