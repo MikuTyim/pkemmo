@@ -5,7 +5,10 @@
  *      ④材料合计 123–131；⑤rot:4 20 件、rot:2 4 件；⑥footprint 1×1/2×2 明确。
  * 供数：src/data/content.ts 的 FURNITURE_CATALOG + src/data/yardGrid.ts 的占位表。
  */
-import { furnitureRows, read, report } from './_util.mjs';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT, furnitureRows, read, report } from './_util.mjs';
 
 const r = report();
 const rows = furnitureRows();
@@ -65,6 +68,102 @@ r.check(
   '2×2 恰为 12 件（FU-11 含在内），content / 图纸 / furnitureArt 一致',
   sameTwo(gridTwo) && sameTwo(contentTwo) && sameTwo(artTwo) && foot11?.w === 2 && foot11?.h === 2,
   `图纸 ${gridTwo.length}、content ${contentTwo.length}、furnitureArt ${artTwo.length}；FU-11=${foot11?.w}×${foot11?.h}`
+);
+
+/* G5-⑧：manifest 对账（R4 §4.1 T-V31-S0）
+ * 对账三方：FURNITURE_CATALOG（content.ts，P-14 口径）↔ docs/v3/art/furniture/manifest.furniture.json
+ *           ↔ src/data/furnitureArt.ts / public/art/v3 运行时文件。
+ * 结构字段（artId／名称／类别／标签／占格／朝向／层）必须逐件一致；
+ * 材料字段已知 3 件漂移（FU-21/23/24，manifest 与 P-14 不同步，art 包源头待美术更新），
+ * 已定性为例外；出现第 4 件未登记漂移即 FAIL。
+ */
+const MATERIAL_NAME = { 木: 'wood', 纤维: 'fiber', 矿: 'ore', 露: 'dew' };
+const KNOWN_MATERIAL_DRIFT = {
+  'FU-21': 'manifest 写 木2＋矿1；P-14 §3／content 为 木2＋纤维1',
+  'FU-23': 'manifest 写 木3＋纤维1；P-14 §3／content 为 露2＋纤维2',
+  'FU-24': 'manifest 写 露2＋纤维2；P-14 §3／content 为 纤维1＋木3',
+};
+
+const { FURNITURE_CATALOG } = await import(pathToFileURL(resolve(ROOT, 'src/data/content.ts')).href);
+const { FURNITURE_ART } = await import(pathToFileURL(resolve(ROOT, 'src/data/furnitureArt.ts')).href);
+const manifest = JSON.parse(read('docs/v3/art/furniture/manifest.furniture.json'));
+const manifestRows = new Map(manifest.items.map((item) => [`FU-${item.fuId}`, item]));
+const artRows = new Map(FURNITURE_ART.map((item) => [`FU-${item.fuId}`, item]));
+
+const structuralIssues = [];
+const materialDrift = [];
+const sameTags = (left, right) =>
+  left.length === right.length && [...left].sort().every((tag, index) => tag === [...right].sort()[index]);
+
+if (manifest.items.length !== FURNITURE_CATALOG.length) {
+  structuralIssues.push(`manifest ${manifest.items.length} 行 ≠ content ${FURNITURE_CATALOG.length} 行`);
+}
+
+for (const row of FURNITURE_CATALOG) {
+  const item = manifestRows.get(row.id);
+  if (!item) {
+    structuralIssues.push(`${row.id} 缺 manifest`);
+    continue;
+  }
+  if (item.artId !== row.artId) structuralIssues.push(`${row.id} artId ${item.artId}≠${row.artId}`);
+  if (item.name !== row.name) structuralIssues.push(`${row.id} 名称 ${item.name}≠${row.name}`);
+  if (item.category !== row.category) structuralIssues.push(`${row.id} 类别 ${item.category}≠${row.category}`);
+  if (!sameTags(item.tags, row.tags)) structuralIssues.push(`${row.id} 标签 ${item.tags}≠${row.tags}`);
+  if (item.footprint[0] !== row.footprint || item.footprint[1] !== row.footprint) {
+    structuralIssues.push(`${row.id} 占格 ${item.footprint.join('×')}≠${row.footprint}×${row.footprint}`);
+  }
+  if (item.rot !== row.rot) structuralIssues.push(`${row.id} 朝向 ${item.rot}≠${row.rot}`);
+  const layer = item.layer === 'front' ? 1 : 0;
+  if (layer !== row.layer) structuralIssues.push(`${row.id} 层 ${item.layer}≠${row.layer}`);
+
+  const manifestCosts = {};
+  for (const [name, amount] of Object.entries(item.materials)) {
+    const id = MATERIAL_NAME[name];
+    if (!id) {
+      structuralIssues.push(`${row.id} manifest 材料名「${name}」未登记`);
+      continue;
+    }
+    manifestCosts[id] = (manifestCosts[id] ?? 0) + amount;
+  }
+  const contentCosts = {};
+  for (const cost of row.costs) contentCosts[cost.material] = (contentCosts[cost.material] ?? 0) + cost.amount;
+  const materialsSame =
+    Object.keys(manifestCosts).length === Object.keys(contentCosts).length &&
+    Object.entries(contentCosts).every(([id, amount]) => manifestCosts[id] === amount);
+  if (!materialsSame) {
+    if (KNOWN_MATERIAL_DRIFT[row.id]) materialDrift.push(row.id);
+    else {
+      structuralIssues.push(
+        `${row.id} 材料 ${JSON.stringify(manifestCosts)}≠${JSON.stringify(contentCosts)}（未登记漂移）`
+      );
+    }
+  }
+}
+
+for (const row of FURNITURE_CATALOG) {
+  const art = artRows.get(row.id);
+  if (!art) {
+    structuralIssues.push(`${row.id} 缺 furnitureArt`);
+    continue;
+  }
+  if (art.artId !== row.artId) structuralIssues.push(`${row.id} furnitureArt artId ${art.artId}≠${row.artId}`);
+  if (art.category !== row.category) structuralIssues.push(`${row.id} furnitureArt 类别 ${art.category}≠${row.category}`);
+  if (art.footprint !== row.footprint) structuralIssues.push(`${row.id} furnitureArt 占格 ${art.footprint}≠${row.footprint}`);
+  if (art.rot !== row.rot) structuralIssues.push(`${row.id} furnitureArt 朝向 ${art.rot}≠${row.rot}`);
+  if (art.layer !== row.layer) structuralIssues.push(`${row.id} furnitureArt 层 ${art.layer}≠${row.layer}`);
+  for (const path of [art.body, art.shadow, art.icon]) {
+    if (!path) continue;
+    if (!existsSync(resolve(ROOT, 'public', path))) structuralIssues.push(`${row.id} 运行时缺文件 ${path}`);
+  }
+}
+
+r.check(
+  'G5-⑧',
+  'manifest 对账：结构 24/24 一致，材料仅 FU-21/23/24 已知漂移',
+  structuralIssues.length === 0 && FURNITURE_ART.length === FURNITURE_CATALOG.length,
+  structuralIssues.length === 0
+    ? `结构 24/24；材料已知漂移 ${materialDrift.length} 件（${materialDrift.join('、') || '无'}）；运行时文件 ${FURNITURE_ART.length * 3}/72`
+    : structuralIssues.join('；')
 );
 
 const failed = r.done('G5 依赖策划-数值的 P-14 24 件表（本批只冻结校验脚本）');

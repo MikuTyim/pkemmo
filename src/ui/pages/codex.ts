@@ -15,8 +15,8 @@ import { onAtlasReady, paintEmblem } from '../../render/guestSign.ts';
 import { createNameplate, paintCrown } from '../../render/identityMarks.ts';
 import { observationFor } from '../../data/observations.ts';
 import type { CrownFamily, CrownStage } from '../../data/identityArt.ts';
-import { emptyState } from '../components.ts';
 import { h } from '../dom.ts';
+import { button as kitButton, meter, panel } from '../kit.ts';
 import type { PageView } from './page.ts';
 
 interface CreatureCardRef {
@@ -35,6 +35,7 @@ export class CodexPage implements PageView {
   private chips = new Map<CodexCategory, HTMLButtonElement>();
   private tabsEl: HTMLDivElement;
   private grid: HTMLDivElement;
+  private progressLabel: HTMLSpanElement;
   private progress: HTMLSpanElement;
   private progressFill: HTMLDivElement;
   private signature = '';
@@ -55,10 +56,10 @@ export class CodexPage implements PageView {
     head.appendChild(h('p', 'page-sub', CODEX.sub));
     this.el.appendChild(head);
 
-    const tabs = h('div', 'codex-tabs');
+    const tabs = h('div', 'kit-segmented codex-tabs');
     this.tabsEl = tabs;
     for (const id of CODEX_CATEGORY_IDS) {
-      const chip = h('button', 'codex-chip');
+      const chip = h('button', 'kit-segmented__item codex-chip');
       chip.type = 'button';
       chip.dataset.category = id;
       chip.appendChild(h('span', 'codex-chip-name', CODEX.categories[id]));
@@ -79,17 +80,12 @@ export class CodexPage implements PageView {
     this.el.appendChild(tabs);
 
     // 总进度：只统计本版可获得的三类
-    const progressRow = h('div', 'codex-progress');
-    const progressHead = h('div', 'codex-progress-head');
-    progressHead.appendChild(h('span', 'codex-progress-label', CODEX.progress));
-    this.progress = h('span', 'codex-progress-value', '');
-    progressHead.appendChild(this.progress);
-    progressRow.appendChild(progressHead);
-    const track = h('div', 'codex-progress-track');
-    this.progressFill = h('div', 'codex-progress-fill');
-    track.appendChild(this.progressFill);
-    progressRow.appendChild(track);
-    this.el.appendChild(progressRow);
+    const progress = meter({ label: CODEX.progress, value: 0, max: 1 });
+    progress.classList.add('codex-progress');
+    this.progressLabel = progress.querySelector('.kit-meter__label') as HTMLSpanElement;
+    this.progress = progress.querySelector('.kit-meter__value') as HTMLSpanElement;
+    this.progressFill = progress.querySelector('.kit-meter__fill') as HTMLDivElement;
+    this.el.appendChild(progress);
 
     this.grid = h('div', 'codex-grid');
     this.el.appendChild(this.grid);
@@ -142,12 +138,14 @@ export class CodexPage implements PageView {
     if (this.category === 'achievements') {
       const got = this.store.data.achievements.claimed.length;
       const total = this.data.achievements.length;
-      this.progress.textContent = `${CODEX.achievementCount} ${got}/${total}`;
+      this.progressLabel.textContent = CODEX.achievementCount;
+      this.progress.textContent = `${got}/${total}`;
       this.progressFill.style.width = `${Math.min(100, (got / Math.max(1, total)) * 100).toFixed(1)}%`;
       return;
     }
     const total = codexTotalTarget();
     const got = codexTotalOwned(this.store.data.codex);
+    this.progressLabel.textContent = CODEX.progress;
     this.progress.textContent = `${CODEX.totalPrefix} ${got}/${total}`;
     this.progressFill.style.width = `${Math.min(100, (got / Math.max(1, total)) * 100).toFixed(1)}%`;
   }
@@ -192,28 +190,24 @@ export class CodexPage implements PageView {
     if (this.category === 'creatures') {
       for (const entry of this.data.roster) {
         const isOwned = owned.includes(entry.id);
-        const card = h('div', `codex-card creature-card ${isOwned ? 'is-owned' : 'is-locked'}`);
-        card.setAttribute('role', 'button');
-        card.tabIndex = 0;
         const canvas = document.createElement('canvas');
         canvas.className = 'codex-card-art';
         canvas.width = 144;
         canvas.height = 176;
-        card.appendChild(canvas);
-        card.appendChild(h('span', 'codex-card-name', isOwned ? entry.name : CODEX.lockedName));
-        // 锁定卡只留一句来源，不再重复“尚未相遇”
-        card.appendChild(
-          h('span', 'codex-card-sub', isOwned ? entry.familyLabel : entry.unlockNote)
-        );
-        if (isOwned) card.appendChild(this.cardStamps(entry));
         const open = (): void => this.openDetail(entry, isOwned);
-        card.addEventListener('click', open);
-        card.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            open();
-          }
+        const card = panel({
+          variant: 'flat',
+          tappable: true,
+          children: [
+            canvas,
+            h('span', 'codex-card-name', isOwned ? entry.name : CODEX.lockedName),
+            // 锁定卡只留一句来源，不再重复“尚未相遇”
+            h('span', 'codex-card-sub', isOwned ? entry.familyLabel : entry.unlockNote),
+            ...(isOwned ? [this.cardStamps(entry)] : []),
+          ],
+          onClick: open,
         });
+        card.classList.add('codex-card', 'creature-card', isOwned ? 'is-owned' : 'is-locked');
         this.grid.appendChild(card);
         this.creatureRefs.push({ entry, canvas, owned: isOwned });
       }
@@ -221,20 +215,27 @@ export class CodexPage implements PageView {
     }
 
     owned.forEach((id) => {
-      const card = h('div', 'codex-card is-owned');
-      card.appendChild(h('span', 'codex-card-mark', '◆'));
-      card.appendChild(h('span', 'codex-card-name', this.nameFor(this.category, id)));
       const note = this.noteFor(this.category, id);
-      if (note) card.appendChild(h('span', 'codex-card-sub', note));
+      const card = panel({
+        variant: 'flat',
+        children: [
+          h('span', 'codex-card-mark', '◆'),
+          h('span', 'codex-card-name', this.nameFor(this.category, id)),
+          ...(note ? [h('span', 'codex-card-sub', note)] : []),
+        ],
+      });
+      card.classList.add('codex-card', 'is-owned');
       this.grid.appendChild(card);
     });
     if (!isCodexOpen(this.category)) return;
     const source = CODEX.lockSource[this.category];
     const locked = Math.max(0, target - owned.length);
     for (let i = 0; i < locked; i++) {
-      const card = h('div', 'codex-card is-locked');
-      card.appendChild(h('span', 'codex-card-q', CODEX.lockedName));
-      card.appendChild(h('span', 'codex-card-sub', source));
+      const card = panel({
+        variant: 'flat',
+        children: [h('span', 'codex-card-q', CODEX.lockedName), h('span', 'codex-card-sub', source)],
+      });
+      card.classList.add('codex-card', 'is-locked');
       this.grid.appendChild(card);
     }
   }
@@ -277,8 +278,8 @@ export class CodexPage implements PageView {
       [CODEX.stampFrame, false, true],
     ];
     for (const [label, on, later] of defs) {
-      const node = h('span', `codex-stamp${on ? ' is-on' : ''}${later ? ' is-later' : ''}`);
-      node.appendChild(h('i', 'stamp-mark'));
+      const node = h('span', `kit-step${on ? ' is-done' : ''}${later ? ' is-later' : ''}`);
+      node.appendChild(h('i', 'kit-step__dot'));
       node.appendChild(h('span', 'stamp-label', label));
       if (later) node.title = CODEX.stampLater;
       row.appendChild(node);
@@ -304,27 +305,26 @@ export class CodexPage implements PageView {
     this.creatureRefs = [];
 
     if (this.data.achievements.length === 0) {
-      this.grid.appendChild(
-        emptyState({ title: EMPTY.achievementTitle, hint: EMPTY.achievementHint })
-      );
+      const empty = h('div', 'kit-empty');
+      empty.appendChild(h('span', 'kit-empty__art'));
+      empty.appendChild(h('div', 'kit-empty__title', EMPTY.achievementTitle));
+      empty.appendChild(h('p', 'kit-empty__hint', EMPTY.achievementHint));
+      this.grid.appendChild(empty);
       return;
     }
 
     for (const item of this.data.achievements) {
       const done = claimed.includes(item.id);
       const value = Math.min(item.target, Math.max(0, metrics[item.metric] ?? 0));
-      const card = h('article', `achievement-card${done ? ' is-done' : ''}`);
-      card.appendChild(h('span', 'achievement-seal', done ? CODEX.achievementSealDone : CODEX.achievementSealTodo));
 
       const body = h('div', 'achievement-body');
       body.appendChild(h('h3', 'achievement-name', item.name));
       body.appendChild(h('p', 'achievement-cond', item.condition));
 
-      const track = h('div', 'achievement-track');
-      const fill = h('div', 'achievement-fill');
-      fill.style.width = `${Math.round((value / Math.max(1, item.target)) * 100)}%`;
-      track.appendChild(fill);
-      body.appendChild(track);
+      const bar = meter({ label: '', value, max: item.target });
+      bar.classList.add('achievement-meter');
+      bar.querySelector('.kit-meter__head')?.remove();
+      body.appendChild(bar);
 
       const meta = h('div', 'achievement-meta');
       meta.appendChild(h('span', 'achievement-progress', `${value}/${item.target}`));
@@ -336,14 +336,25 @@ export class CodexPage implements PageView {
         )
       );
       body.appendChild(meta);
-      card.appendChild(body);
-      card.appendChild(
-        h(
-          'span',
-          `achievement-state${done ? ' is-done' : ''}`,
-          done ? CODEX.achievementDone : CODEX.achievementDoing
-        )
-      );
+
+      const card = panel({
+        variant: 'list',
+        children: [
+          h(
+            'span',
+            'kit-badge achievement-seal',
+            done ? CODEX.achievementSealDone : CODEX.achievementSealTodo
+          ),
+          body,
+          h(
+            'span',
+            `achievement-state${done ? ' is-done' : ''}`,
+            done ? CODEX.achievementDone : CODEX.achievementDoing
+          ),
+        ],
+      });
+      card.classList.add('achievement-card');
+      if (done) card.classList.add('is-done');
       this.grid.appendChild(card);
     }
   }
@@ -396,14 +407,18 @@ export class CodexPage implements PageView {
   private openDetail(entry: RosterEntry, owned: boolean): void {
     this.closeDetail();
     const overlay = h('div', 'codex-detail');
-    const panel = h('div', 'codex-detail-card');
-    const close = h('button', 'codex-detail-close', CODEX.detailClose);
-    close.type = 'button';
-    close.addEventListener('click', () => this.closeDetail());
+    const sheet = h('div', 'kit-sheet codex-detail-card');
+    const close = kitButton({
+      label: CODEX.detailClose,
+      variant: 'ghost',
+      size: 'sm',
+      onClick: () => this.closeDetail(),
+    });
+    close.classList.add('codex-detail-close');
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay) this.closeDetail();
     });
-    panel.appendChild(close);
+    sheet.appendChild(close);
 
     // 二级头：族徽（64 逻辑 px）＋ 名字/族名；未入册只出剪影，不挂徽与冠
     const head = h('div', 'codex-detail-head');
@@ -416,14 +431,14 @@ export class CodexPage implements PageView {
     headText.appendChild(h('h2', 'codex-detail-title', owned ? entry.name : CODEX.lockedName));
     headText.appendChild(h('p', 'codex-detail-sub', entry.familyLabel));
     head.appendChild(headText);
-    panel.appendChild(head);
+    sheet.appendChild(head);
 
     if (owned) {
       const plate = createNameplate(entry.family as CrownFamily);
-      if (plate) panel.appendChild(plate);
+      if (plate) sheet.appendChild(plate);
     }
-    panel.appendChild(h('p', 'codex-detail-source', `${CODEX.source}：${entry.unlockNote}`));
-    panel.appendChild(this.detailStamps(entry));
+    sheet.appendChild(h('p', 'codex-detail-source', `${CODEX.source}：${entry.unlockNote}`));
+    sheet.appendChild(this.detailStamps(entry));
 
     // 观察：到访 0 次只出占位，不泄露观察文与名字（A2-B-07）；重复到访不重复解锁
     if (owned) {
@@ -445,35 +460,38 @@ export class CodexPage implements PageView {
           `${CODEX.visits} ${state.visits} ${CODEX.visitsUnit}`
         )
       );
-      panel.appendChild(observation);
+      sheet.appendChild(observation);
     }
 
     const stages = h('div', 'codex-stages');
     this.detailRefs = [];
     STAGE_KEYS.forEach((stage, index) => {
-      const stageCard = h('div', 'codex-stage');
       const canvas = document.createElement('canvas');
       canvas.className = 'codex-stage-art';
       canvas.width = 184;
       canvas.height = 240;
-      stageCard.appendChild(canvas);
-      stageCard.appendChild(h('span', 'codex-stage-name', entry.stageNames[index]));
-      stageCard.appendChild(
-        h('p', 'codex-stage-note', owned ? entry.stageNotes[index] : CODEX.lockedStage)
-      );
+      const stageCard = panel({
+        variant: 'flat',
+        children: [
+          canvas,
+          h('span', 'codex-stage-name', entry.stageNames[index]),
+          h('p', 'codex-stage-note', owned ? entry.stageNotes[index] : CODEX.lockedStage),
+        ],
+      });
+      stageCard.classList.add('codex-stage');
       stages.appendChild(stageCard);
       this.detailRefs.push({ canvas, entry, stage, owned });
     });
-    panel.appendChild(stages);
+    sheet.appendChild(stages);
 
     if (owned) {
       const remaining = Math.max(0, this.data.roster.length - this.owned('creatures').length);
-      panel.appendChild(
+      sheet.appendChild(
         h('p', 'codex-detail-remaining', `${CODEX.remaining} ${remaining} ${CODEX.remainingUnit}`)
       );
     }
 
-    overlay.appendChild(panel);
+    overlay.appendChild(sheet);
     this.el.appendChild(overlay);
     this.detail = overlay;
     this.paintDetail();

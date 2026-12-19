@@ -111,7 +111,7 @@ export const ROSTER: RosterEntry[] = [
   entry('CH-25', '铃兰', 'chime', '铃羽族', 'tide', 7, { kind: 'shop', value: 120 }),
   entry('CH-26', '夜蕈', 'gloomcap', '夜蕈族', 'bud', 7, { kind: 'adventure', value: 6 }),
   entry('CH-27', '菌灯', 'gloomcap', '夜蕈族', 'bud', 8, { kind: 'visitor', value: 8 }),
-  entry('CH-28', '伞伞', 'gloomcap', '夜蕈族', 'bud', 9, { kind: 'codex', value: 24 }),
+  entry('CH-28', '伞伞', 'gloomcap', '夜蕈族', 'bud', 9, { kind: 'codex', value: 20 }),
   entry('CH-29', '幽菇', 'gloomcap', '夜蕈族', 'bud', 10, { kind: 'level', value: 5 }),
   entry('CH-30', '夜露', 'gloomcap', '夜蕈族', 'bud', 0, { kind: 'shop', value: 120 }),
 ];
