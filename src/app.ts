@@ -204,6 +204,9 @@ export class App {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('debug') !== '1') return;
+    // P-11 §13：仅 dev 构建挂载；正式单文件即使带 ?debug=1 也不暴露
+    const env = (import.meta as unknown as { env?: { DEV?: boolean } }).env;
+    if (!env?.DEV) return;
     const bridge = {
       state: () => this.store?.data ?? null,
       forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
@@ -218,6 +221,14 @@ export class App {
       toast: (text: string) => this.overlays.toast(text),
     };
     (window as unknown as Record<string, unknown>).__pkemmo = bridge;
+    // P-11 §13：QA 可直接调用 window.debugPlace(...)，同样只在 ?debug=1 下挂载
+    const globals = window as unknown as Record<string, unknown>;
+    globals.debugPlace = (id: string, cx: number, cy: number, rot?: number) =>
+      this.store?.debugPlace(id, cx, cy, rot ?? 0) ?? false;
+    globals.debugForceBeast = (id: string | null) =>
+      this.store?.debugForceBeast(id) ?? null;
+    globals.debugSetDay = (key: string | null) => this.store?.debugSetDay(key) ?? null;
+    globals.debugPickBeast = () => this.store?.debugPickBeast() ?? null;
   }
 
   private defaultStorage(): StorageLike | null {
