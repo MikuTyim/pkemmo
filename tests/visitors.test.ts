@@ -146,7 +146,7 @@ test('P09-VS-06 跨 06:00 清当天到访，在场访客留下包裹', () => {
 test('P09-VS-04 访客默认按小院气质（安静 + 温暖）匹配', () => {
   const data = fresh();
   const store = new Store(data, NOW);
-  assert.deepEqual(store.yardTags(), ['安静', '温暖']);
+  assert.deepEqual(store.yardTags(), []);
 });
 
 test('PM-GATE-03 访客锁死的 3 件装扮 / 1 花纹随到访解锁', () => {

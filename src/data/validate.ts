@@ -268,18 +268,51 @@ function checkVisitorGifts(
   }
 }
 
+/** 六标签白名单：气质面板与来院判定共用（G2/G3） */
+export const YARD_TAG_WHITELIST = ['花香', '温暖', '安静', '向阳', '阴凉', '湿润'];
+
 function checkFurniture(rows: FurnitureDef[], issues: DataIssue[]): void {
   checkUnique(rows, 'furniture', issues);
+  const artIds = new Set<string>();
   for (const row of rows) {
     if (!FURNITURE_CATEGORIES.includes(row.category)) {
       error(issues, 'furniture', `类别「${row.category}」不在 5 类之内（${row.id}）`, row.id);
     }
     if (!Array.isArray(row.tags) || row.tags.length === 0) {
       error(issues, 'furniture', `缺少标签（${row.id}）`, row.id);
+    } else {
+      for (const tag of row.tags) {
+        if (!YARD_TAG_WHITELIST.includes(tag)) {
+          error(
+            issues,
+            'furniture',
+            `标签「${tag}」不在 6 类白名单内（${row.id}，允许：${YARD_TAG_WHITELIST.join('/')}）`,
+            row.id
+          );
+        }
+      }
+    }
+    // A-12：artId 形如 fu-01-seat，全局唯一
+    if (typeof row.artId !== 'string' || !/^fu-\d{2}-[a-z]+$/.test(row.artId)) {
+      error(issues, 'furniture', `artId 缺失或格式不是 fu-NN-xxx（${row.id}）`, row.id);
+    } else if (artIds.has(row.artId)) {
+      error(issues, 'furniture', `artId 重复「${row.artId}」（${row.id}）`, row.id);
+    } else {
+      artIds.add(row.artId);
+    }
+    if (row.footprint !== 1 && row.footprint !== 2) {
+      error(issues, 'furniture', `footprint 只能是 1 或 2（${row.id}）`, row.id);
+    }
+    if (row.rot !== 2 && row.rot !== 4) {
+      error(issues, 'furniture', `rot 只能是 2 或 4（${row.id}）`, row.id);
+    }
+    if (row.layer !== 0 && row.layer !== 1) {
+      error(issues, 'furniture', `layer 只能是 0 或 1（${row.id}）`, row.id);
     }
     if (!Array.isArray(row.costs) || row.costs.length === 0) {
       error(issues, 'furniture', `缺少合成材料（${row.id}）`, row.id);
     } else {
+      let total = 0;
       for (const cost of row.costs) {
         if (typeof cost.material !== 'string' || !MATERIAL_IDS.includes(cost.material)) {
           error(issues, 'furniture', `材料「${cost.material}」不在 4 类之内（${row.id}）`, row.id);
@@ -289,6 +322,10 @@ function checkFurniture(rows: FurnitureDef[], issues: DataIssue[]): void {
         } else if (cost.amount > 12) {
           warn(issues, 'furniture', `材料成本 ${cost.amount} 超出 1–12（${row.id}）`, row.id);
         }
+        total += Math.max(0, cost.amount);
+      }
+      if (total < 3 || total > 12) {
+        error(issues, 'furniture', `材料合计 ${total} 不在 3–12（${row.id}）`, row.id);
       }
     }
     if (typeof row.extraSource !== 'string') {

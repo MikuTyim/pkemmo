@@ -69,9 +69,9 @@ import type {
   TouchKind,
 } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
+import { recomputeYardTags } from './homestead.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
 import {
-  DEFAULT_YARD_TAGS,
   VISITOR_BOND_GAIN,
   VISITOR_FRIEND_VISITS,
   VISITOR_GUARANTEE_DAYS,
@@ -86,7 +86,7 @@ import {
 } from './visitors.ts';
 import type { VisitorDef } from '../data/types.ts';
 import { ROSTER, type RosterEntry } from '../data/roster.ts';
-import { ACHIEVEMENT_CATALOG } from '../data/content.ts';
+import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
 export interface ActionCheck {
@@ -180,6 +180,7 @@ export class Store {
     this.locked = now < data.lastSeenAt - CLOCK_ROLLBACK_TOLERANCE_MS;
     if (!this.locked) {
       const rolled = this.rolloverIfNeeded(now);
+      this.syncYardTags();
       this.lastSaveAt = now;
       if (rolled) this.persist(now);
     }
@@ -836,10 +837,18 @@ export class Store {
 
   /* ---------------- 访客最小闭环 ---------------- */
 
-  /** 院子气质：布置过家具用自己的标签，否则默认「安静 + 温暖」 */
+  /**
+   * 气质唯一写入点：布置变化后重算并落档。
+   * 派生规则在 core/homestead.ts，面板与来院判定都读 yardTags()。
+   */
+  syncYardTags(): void {
+    const result = recomputeYardTags(this.data.homestead.placed, FURNITURE_CATALOG);
+    this.data.homestead.tags = result.tags;
+  }
+
+  /** 当前气质：只读派生结果，空院返回 [] */
   yardTags(): string[] {
-    const tags = this.data.homestead.tags;
-    return tags.length > 0 ? tags : DEFAULT_YARD_TAGS;
+    return this.data.homestead.tags;
   }
 
   currentVisitor(): VisitorDef | null {

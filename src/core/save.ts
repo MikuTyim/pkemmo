@@ -13,6 +13,7 @@ import {
 } from './constants.ts';
 import { mulberry32, type Appearance } from './rng.ts';
 import { dayKey } from './time.ts';
+import { acceptAlbumSlots, acceptPlacements, type PlacementInput } from './placement.ts';
 import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
 
 export type ActionId = 'study' | 'play' | 'feed';
@@ -50,13 +51,21 @@ export interface CreatureState {
   idle: { id: string; since: number };
 }
 
-/** 小院网格：6×6＝36 格，布置与预设共用 */
-export const YARD_GRID_COLS = 6;
-export const YARD_GRID_ROWS = 6;
-export const YARD_GRID_CELLS = YARD_GRID_COLS * YARD_GRID_ROWS;
-/** 同屏摆放上限 36 格；预设封顶 36 条 */
-export const YARD_PLACED_LIMIT = 36;
-export const YARD_PRESET_ITEM_LIMIT = 36;
+/** 小院网格与上限：定义在 data/yardGrid.ts，这里再导出以保持旧引用可用 */
+import {
+  YARD_GRID_CELLS,
+  YARD_GRID_COLS,
+  YARD_GRID_ROWS,
+  YARD_PLACED_LIMIT,
+  YARD_PRESET_ITEM_LIMIT,
+} from '../data/yardGrid.ts';
+export {
+  YARD_GRID_CELLS,
+  YARD_GRID_COLS,
+  YARD_GRID_ROWS,
+  YARD_PLACED_LIMIT,
+  YARD_PRESET_ITEM_LIMIT,
+};
 /** 相册固定 8 槽，没拍的槽位保留 null，不压缩数组 */
 export const ALBUM_SLOTS = 8;
 
@@ -647,22 +656,14 @@ function normalizeCreature(
   };
 }
 
-function normalizePlaced(item: Record<string, unknown>): PlacedFurniture | null {
+function normalizePlaced(item: Record<string, unknown>): PlacementInput | null {
   if (typeof item.id !== 'string' || typeof item.furnitureId !== 'string') return null;
   const x = clamp(num(item.x, 0.5), 0, 1);
   const y = clamp(num(item.y, 0.5), 0, 1);
-  // 旧档没有 cx/cy：按 floor(x*6) 折算，落格线取 floor，且不回写 x/y
-  const cx = clamp(
-    item.cx === undefined ? Math.floor(x * YARD_GRID_COLS) : Math.round(num(item.cx, 0)),
-    0,
-    YARD_GRID_COLS - 1
-  );
-  const cy = clamp(
-    item.cy === undefined ? Math.floor(y * YARD_GRID_ROWS) : Math.round(num(item.cy, 0)),
-    0,
-    YARD_GRID_ROWS - 1
-  );
-  const rotRaw = ((Math.round(num(item.rot, 0) / 90) * 90) % 360 + 360) % 360;
+  // 旧档没有 cx/cy：按 floor(x*6) 折算，落格线取 floor，且不回写 x/y；
+  // 已有 cx/cy 时原样传入，非整数会由 acceptPlacements 以 'coord' 拦截
+  const cx = item.cx === undefined ? Math.floor(x * YARD_GRID_COLS) : num(item.cx, -99);
+  const cy = item.cy === undefined ? Math.floor(y * YARD_GRID_ROWS) : num(item.cy, -99);
   return {
     id: item.id,
     furnitureId: item.furnitureId,
@@ -670,31 +671,35 @@ function normalizePlaced(item: Record<string, unknown>): PlacedFurniture | null 
     y,
     cx,
     cy,
-    rot: rotRaw,
-    layer: Math.max(0, Math.round(num(item.layer, 0))),
+    rot: num(item.rot, 0),
+    layer: 0,
     color: Math.max(0, Math.round(num(item.color, 0))),
   };
 }
 
 function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
   const raw = isRecord(p.homestead) ? p.homestead : {};
-  const placed: PlacedFurniture[] = [];
   const placedRaw = Array.isArray(raw.placed) ? raw.placed : [];
-  for (const item of placedRaw.slice(0, YARD_PLACED_LIMIT)) {
+  const placedInput: PlacementInput[] = [];
+  for (const item of placedRaw) {
     if (!isRecord(item)) continue;
-    const placedItem = normalizePlaced(item);
-    if (placedItem) placed.push(placedItem);
+    const entry = normalizePlaced(item);
+    if (entry) placedInput.push(entry);
   }
+  // 非法坐标 / 越界 / 同格重复 / 重复 id / 超 36 件都在这里拦掉
+  const placed = acceptPlacements(placedInput).placed;
+
   const presets: LayoutPreset[] = [];
   const presetRaw = Array.isArray(raw.presets) ? raw.presets : [];
   for (const item of presetRaw.slice(0, 2)) {
     if (!isRecord(item) || typeof item.name !== 'string' || !Array.isArray(item.items)) continue;
-    const items: PlacedFurniture[] = [];
-    for (const entry of item.items.slice(0, YARD_PRESET_ITEM_LIMIT)) {
+    const input: PlacementInput[] = [];
+    for (const entry of item.items) {
       if (!isRecord(entry)) continue;
       const placedItem = normalizePlaced(entry);
-      if (placedItem) items.push(placedItem);
+      if (placedItem) input.push(placedItem);
     }
+    const items = acceptPlacements(input).placed.slice(0, YARD_PRESET_ITEM_LIMIT);
     presets.push({ name: item.name, items });
   }
   return {
@@ -708,25 +713,11 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
   };
 }
 
-/** 相册固定 8 槽：缺的补 null，多的截断，不压缩数组 */
+/** 相册固定 8 槽：缺的补 null，多的截断，重复 id 只留第一张 */
 function normalizeAlbum(p: Record<string, unknown>): AlbumState {
   const raw = isRecord(p.album) ? p.album : {};
   const list = Array.isArray(raw.slots) ? raw.slots : [];
-  const slots: Array<AlbumPhoto | null> = [];
-  for (let i = 0; i < ALBUM_SLOTS; i += 1) {
-    const item = list[i];
-    if (!isRecord(item) || typeof item.id !== 'string') {
-      slots.push(null);
-      continue;
-    }
-    slots.push({
-      id: item.id,
-      subjectId: str(item.subjectId, ''),
-      dayKey: str(item.dayKey, ''),
-      at: Math.max(0, Math.round(num(item.at, 0))),
-    });
-  }
-  return { slots };
+  return { slots: acceptAlbumSlots(list, ALBUM_SLOTS).slots };
 }
 
 function normalizeSlots(v: unknown): WardrobeSlots {

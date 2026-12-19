@@ -71,7 +71,7 @@ test('图鉴 5 类目标数量与方案一致（成就为第 6 分类，不计�
   assert.equal(codexTarget(GAME_DATA, 'creatures'), 30);
   assert.equal(codexTarget(GAME_DATA, 'visitors'), 8);
   assert.equal(codexTarget(GAME_DATA, 'recipes'), 12);
-  assert.equal(codexTarget(GAME_DATA, 'furniture'), 20);
+  assert.equal(codexTarget(GAME_DATA, 'furniture'), 24);
   assert.equal(codexTarget(GAME_DATA, 'mementos'), 12);
   assert.equal(codexTarget(GAME_DATA, 'achievements'), 12);
 });
@@ -135,7 +135,7 @@ test('P-05 首发数量：11 类内容全部到位', () => {
     parts: 24,
     patterns: 6,
     visitors: 8,
-    furniture: 20,
+    furniture: 24,
     recipes: 12,
     mementos: 12,
     journal: 30,

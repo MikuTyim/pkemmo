@@ -23,7 +23,7 @@ export const CONTENT_TARGETS: ContentTargets = {
   parts: 24,
   patterns: 6,
   visitors: 8,
-  furniture: 20,
+  furniture: 24,
   recipes: 12,
   mementos: 12,
   journal: 30,

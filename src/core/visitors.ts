@@ -20,9 +20,6 @@ export const VISITOR_INTERACT_LIMIT = 2;
 export const VISITOR_FRIEND_VISITS = 3;
 /** 当日首次互动 +3 羁绊 */
 export const VISITOR_BOND_GAIN = 3;
-/** 院子默认气质：安静 + 温暖（未布置家具时） */
-export const DEFAULT_YARD_TAGS = ['安静', '温暖'];
-
 const PACKAGE_ITEMS = ['wood', 'fiber', 'dew', 'ore'] as const;
 
 export function visitorById(id: string | null): VisitorDef | null {

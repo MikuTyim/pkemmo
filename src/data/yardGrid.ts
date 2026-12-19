@@ -12,6 +12,13 @@ export const YARD_GRID = {
   shape: 'L',
 } as const;
 
+export const YARD_GRID_COLS = YARD_GRID.cols;
+export const YARD_GRID_ROWS = YARD_GRID.rows;
+export const YARD_GRID_CELLS = YARD_GRID.cells;
+/** 同屏摆放上限 36 件；预设封顶 36 条 */
+export const YARD_PLACED_LIMIT = 36;
+export const YARD_PRESET_ITEM_LIMIT = 36;
+
 /** 360 宽下格宽必须 ≥44px，否则降级 5×5（门禁 A1-G3 ③） */
 export const YARD_CELL_MIN = 44;
 export const YARD_GRID_PADDING = 12;
