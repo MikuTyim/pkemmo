@@ -1,17 +1,20 @@
 import { DAILY_EXP_CAP, DAILY_GOAL_EXP, FEED_DAILY_LIMIT } from '../../core/constants.ts';
 import { isGoalReady } from '../../core/logic.ts';
+import { ORDER_COINS, orderDef } from '../../core/orders.ts';
 import type { ActionId } from '../../core/save.ts';
 import type { Store } from '../../core/store.ts';
-import { ADVENTURE, DAILY, HOME } from '../../core/strings.ts';
+import { ADVENTURE, DAILY, HOME, TOPBAR } from '../../core/strings.ts';
 import { formatTimer } from '../../core/time.ts';
 import { h } from '../dom.ts';
-import { button as kitButton, icon, meter, panel } from '../kit.ts';
+import { button as kitButton, chip as kitChip, icon, meter, panel } from '../kit.ts';
 import type { PageView } from './page.ts';
 
 export interface DailyCallbacks {
   onAction(id: ActionId): void;
   onGoal(): void;
   onAdventure(): void;
+  onOrderPick(id: string): void;
+  onOrderClaim(): void;
 }
 
 interface ActivityRef {
@@ -38,6 +41,9 @@ export class DailyPage implements PageView {
   private statusFood: HTMLSpanElement;
   private statusAway: HTMLSpanElement;
   private acts: Partial<Record<ActionId, ActivityRef>> = {};
+  declare private btn: HTMLButtonElement;
+  declare private lab: HTMLSpanElement;
+  declare private chips: HTMLButtonElement[];
 
   constructor(store: Store, cb: DailyCallbacks) {
     this.store = store;
@@ -74,6 +80,23 @@ export class DailyPage implements PageView {
     });
     goal.classList.add('goal-card');
     this.el.appendChild(goal);
+
+    // 委托卡：三选一（kit-chip，角标即进度）+ 领取（kit-btn）；连击句写在按钮上
+    const row = h('div', 'need-row');
+    this.chips = [0, 1, 2].map(() => {
+      const chip = kitChip({
+        label: '',
+        count: 0,
+        onClick: () => this.cb.onOrderPick(chip.id),
+      });
+      chip.classList.add('touch-chip');
+      row.appendChild(chip);
+      return chip;
+    });
+    this.btn = kitButton({ label: '', onClick: () => this.cb.onOrderClaim() });
+    this.btn.classList.add('goal-claim');
+    this.lab = this.btn.querySelector('.kit-btn__label')!;
+    this.el.appendChild(panel({ title: '委托', children: [row, this.btn] }));
 
     // 活动区标题行 + 远行入口（44px，与卡片右边缘对齐）
     const titleRow = h('div', 'activity-head');
@@ -226,5 +249,29 @@ export class DailyPage implements PageView {
       this.travelBtn.classList.remove('is-locked');
       this.travelBtn.classList.remove('is-ready');
     }
+
+    // 委托：选中即锁其余两条；进度满才可领取；连击句与状态写在按钮上
+    const orders = this.store.orderOptions;
+    const picked = data.orderPicked;
+    const done = data.orderDone;
+    const off = this.store.locked;
+    let ok = false;
+
+    this.chips.forEach((chip, i) => {
+      const row = orders[i]!;
+      const def = orderDef(row.id)!;
+      if (row.id === picked) ok = row.progress >= def.target && !done && !off;
+      chip.id = row.id;
+      chip.disabled = off || done || !!picked;
+      chip.classList.toggle('is-selected', row.id === picked);
+      chip.firstElementChild!.textContent = def.text;
+      chip.lastElementChild!.textContent = `${row.progress}/${def.target}`;
+    });
+    this.lab.textContent = off
+      ? DAILY.activityOff
+      : `连续 ${data.orderStreak} 天 · ${
+          done ? '已领取' : !picked ? '选择' : ok ? `领取 ${ORDER_COINS} ${TOPBAR.coins}` : '未完成'
+        }`;
+    this.btn.disabled = !ok;
   }
 }
