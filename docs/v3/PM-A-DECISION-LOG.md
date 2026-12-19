@@ -523,20 +523,20 @@
 2. **PM-A**：从 `origin/main`（`63797a7`）切 `release/a2-b10-r3`，合入 `origin/feat/a2-b10-r3`；使用 **merge commit**，不 squash、不 rebase，保留被测提交。
 3. **门禁复跑**：`pnpm check`（tsc＋test＋copy-scan）、`pnpm gates`、`pnpm accept:b6`；核对 `dist-single/index.html` **1,934,350 B／`b7cd0501…127a`**、`dist-dev-single/index.html` **1,937,679 B／`1113a83a…09c5`**；确认 `docs/v3/art/**`、`src/style.css` 相对 r2 无变化。
 4. **PR → main**：`release/a2-b10-r3` 开 PR，合并方式选 merge commit；记录 PR 号与 main 合并后 SHA。
-5. **发布动作**：按 §3.10.1 替换 `v3-build/index.html`；打 tag `a2-b10-r3`；r2／调试分支留档后再清理。
+5. **发布动作**：按 §3.10.1 核对 `v3-build/index.html`（已为 r3 prod，无需覆盖）；打 tag `a2-b10-r3`；r2／调试分支留档后再清理。
 
 #### 3.10.1 v3-build 替换确认
 
 | 项 | 内容 |
 | --- | --- |
-| 结论 | **确认替换** `v3-build/index.html` 为 r3 prod |
+| 结论 | **确认** `v3-build/index.html` 为 r3 prod（共享盘已核，无需再替换） |
 | 源 | `feat/a2-b10-r3:dist-single/index.html`（与 `v3-handoff/a2-b10-r3/prod.html` 同字节） |
-| 目标 | `v3-build/index.html` |
+| 目标 | `v3-build/index.html`（共享盘 `agv2_2c0f…/v3-build/` 与工作区副本） |
 | 体积 | **1,934,350 B** |
 | SHA-256 | **`b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a`** |
-| 现包留档 | 共享盘规范目录 `agv2_2c0f…/v3-build/index.html` 当前为批次 9 prod **1,930,675 B**／`dfb36220fe8602f0fb5e70bdbfceabd3d997938d25f0df3571adcac28b1c0b29`，覆盖前先备份为 `index.b9.bak`；工作区交付副本已先行落盘为 r3 |
-| 验收 | 替换后 `stat -c %s`＝1,934,350；`sha256sum` 全串一致；打开无第三方请求、带 `?debug=1` 不暴露任何调试钩子 |
-| 执行／留痕 | 发布／运维执行；PM-A 记录替换时间、体积、哈希；工作区交付副本同步落 `v3-build/index.html` |
+| 现包状态 | **已核为 r3 prod**：共享盘 `agv2_2c0f…/v3-build/index.html` 即 1,934,350 B／`b7cd0501…127a`，**不是批次 9 包**；工作区 `v3-build/index.html` 同字节。无需备份／覆盖 |
+| 验收 | `stat -c %s`＝1,934,350；`sha256sum` 全串一致；`__pkemmo` 调试桥 0 处、无第三方请求 |
+| 执行／留痕 | PM-A 已复核并落工作区副本；发布／运维无需再动，准出单直接引用该哈希 |
 
 #### 3.10.2 合并与门禁执行记录（2026-12-20）
 
@@ -628,4 +628,4 @@
 | V1.4 | 2026-12-19 | **体积准出线重算（D-A-011，选①）**：批次 8 prod 1,908,399 B 超 1.8 MiB 线 20,962 B；裁定准出上限改 **1,992,294 B（1.90 MiB）**、新增预警线 **1,966,080 B（1.875 MiB）**、6 MB 平台线不变，**不返工美术、不降图集质量**；方案②只作批次 9 冻结兜底（只降 q 不降分辨率）。同步 A2-R-05 与 `PM-A-FINAL` §6.1；新增 B-A-007（体积构成拆分）、T-A-012（阈值同步）、T-A-013（禁性能承诺）；登记 A-2 批次 7／8 执行状态与 B-A-006 关闭（A-12 三方会签齐） |
 | V1.5 | 2026-12-19 | **批次 9 过闸与批次 10／11 放行**：新增 §3.6 登记 A2-G3「GO」——dev 1,933,534 B／`221e6af1…8c134`、prod 1,930,675 B／`dfb36220…c0b29`、16/16＋P12-11／12、prod 纯 UI 3/3、B-14 三档签字；**A2-L-08 关闭、A2-G2 转绿 14/14**；`B-A-003`（CNT-04 PASS）／`B-A-004`（`B-A-004-ATTACH.md` 三证，CO-12 复跑 72/72）／`B-A-005`（CNT-03 PASS）／`B-A-007`（体积构成拆分）**关闭**，A-1 三条保留条件清零、GO 转常；新增 §3.7 放行批次 10（A2-G4 剩余 A-02／A-03，12-20 收口）与批次 11（A2-G5，功能冻结 12-20、回归 12-22、签署 12-23），对外准出点维持 2027-01-13；T-A-008／T-A-012 关闭；`A-1-YARD-GRID` 升 v1.1（B-A-004 归档） |
 | V1.6 | 2026-12-20 | **批次 10／11 收口与准出建议**：新增 §3.8 登记 A2-G4 **5/5 PASS**（A-01 32/32、A-02 六族三档 18 张、A-03 叠图 3/3 间隙 0／0／0、A-04／A-05 PASS，图集与 manifest 冻结）；新增 §3.9 登记 A2-G5 **6/6 PASS、QA 建议 GO**（R-01 A-1 67 PASS／1 SKIP／0 FAIL＋A-2 57/57；R-05 prod 1,934,350 B 距预警线 31,730 B；无未关闭 S1／S2）；新增 §3.10 合并顺序——**授权客户端推 `feat/a2-b10-r3`，PM-A 经 `release/a2-b10-r3` 合 main，调试分支 `29902b…` 为 r2 祖先不单独合**；确认 **`v3-build/index.html` 替换为 r3 prod 1,934,350 B／`b7cd0501…127a`**；新增 §3.11 12-23 三方签署材料清单与签署人。批次 10／11 为过闸／准出登记，无新增 D-A 裁决；对外承诺准出点维持 2027-01-13 |
-| V1.7 | 2026-12-20 | **合并执行与门禁复跑**：`release/a2-b10-r3` 自 `origin/main` `63797a7` 切出，`--no-ff` 合并 `origin/feat/a2-b10-r2` `9b4912a`，合并 commit **`8727fb9`**，无冲突；`pnpm check` **198/198**＋`copy-scan` 0、`pnpm gates` **6/6**、`pnpm accept:b6` **13 PASS／0 FAIL**；`pnpm build` 复现 `dist-single` **1,934,350 B／`b7cd0501…127a`** 与 r3 prod 逐字节一致。PR 合 main、打 tag 待批 |
+| V1.7 | 2026-12-20 | **合并执行与门禁复跑**：`release/a2-b10-r3` 自 `origin/main` `63797a7` 切出，`--no-ff` 合并 `origin/feat/a2-b10-r2` `9b4912a`，合并 commit **`8727fb9`**，无冲突；`pnpm check` **198/198**＋`copy-scan` 0、`pnpm gates` **6/6**、`pnpm accept:b6` **13 PASS／0 FAIL**；`pnpm build` 复现 `dist-single` **1,934,350 B／`b7cd0501…127a`** 与 r3 prod 逐字节一致；**共享盘 `v3-build/index.html` 已复核为 r3 prod，无需再替换**。PR 合 main、打 tag 待批 |
