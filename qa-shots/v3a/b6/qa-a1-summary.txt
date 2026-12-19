@@ -1,0 +1,51 @@
+QA-A1 执行汇总 2026-12-19T05:01:27.718Z
+目标：http://127.0.0.1:5188/
+结果：PASS 8 / FAIL 11 / UNIMPL 26 / SKIP 2
+
+PASS	ENV-01	页面可打开且脚本可注入	
+PASS	ENV-02	存档可导出（qishou.save.v3）	
+UNIMPL	A1-GEO-01	360 宽布置页格宽 ≥44	布置页未渲染：入口候选 .yard-decor/[data-action="decor"]/.decor-entry/.yard-top .btn-decor/[aria-label="布置"]/[title="布置"]/text:布置 均未命中，且无 .decor-grid, .decor-board, .decor-panel, .decor-cell
+UNIMPL	A1-GEO-02	390 宽布置页格宽 ≥44	布置页未渲染：入口候选 .yard-decor/[data-action="decor"]/.decor-entry/.yard-top .btn-decor/[aria-label="布置"]/[title="布置"]/text:布置 均未命中，且无 .decor-grid, .decor-board, .decor-panel, .decor-cell
+UNIMPL	A1-GEO-03	430 宽布置页格宽 ≥44	布置页未渲染：入口候选 .yard-decor/[data-action="decor"]/.decor-entry/.yard-top .btn-decor/[aria-label="布置"]/[title="布置"]/text:布置 均未命中，且无 .decor-grid, .decor-board, .decor-panel, .decor-cell
+UNIMPL	A1-GEO-04	三档无横向滚动	布置页不可用，无法测量滚动宽度
+SKIP	A1-GEO-05	<44 降级 5×5 探针（320 宽）	人工探针，脚本不注入 320 宽；触发后按 S2 记录
+UNIMPL	A1-DEC-01	布置页独立子页可进入	未找到布置页：入口 .yard-decor / [data-action="decor"] / .decor-entry / .yard-top .btn-decor / [aria-label="布置"] / [title="布置"] / text:布置；根节点 .decor-grid, .decor-board, .decor-panel, .decor-cell 不存在（A-1 批次 4 未合并到当前构建）
+UNIMPL	A1-DEC-02	合成→摆放→旋转→收纳→重进还原	依赖 A1-DEC-01：布置页未渲染，无法派发交互
+UNIMPL	A1-DEC-04	同格冲突拒绝并提示	依赖 A1-DEC-01：布置页未渲染，无法派发交互
+UNIMPL	A1-DEC-05	2×2 四格选中	依赖 A1-DEC-01：布置页未渲染，无法派发交互
+UNIMPL	A1-DEC-06	rot:4/rot:2 旋转分级	依赖 A1-DEC-01：布置页未渲染，无法派发交互
+SKIP	A1-CAP-01	36 格满后第 37 件被拒	满格存档载入后保留 36 件，但布置页不可用，无法验证第 37 件拦截
+FAIL	A1-CAP-04	预设封顶 36、拥有限 44	preset=41（期望 ≤36）homestead.owned=字段缺失（期望 ≤44）
+PASS	A1-TAG-01	空院 tags 为空且不回退默认	
+FAIL	A1-TAG-02	1 件微亮、3 件明亮	重算结果不符：1 件={"shape":"array","list":[],"counts":{}}；3 件={"shape":"array","list":[],"counts":{}}
+FAIL	A1-TAG-06	旧档无 tags 回填后立即重算	载入后 tags 仍为空，未触发重算（G2 ⑤）
+FAIL	A1-MIG-01	V1 旧档：ver=2、cx/cy 折算、x/y 不写回、已购不丢	ver=字段缺失 cx/cy=[[null,null],[null,null]] x/y=[[0.2,0.4],[0.9,0.6]] homestead.owned=字段缺失
+FAIL	A1-MIG-02	V2 半新档：格坐标与 rot 保留	ver=undefined cx=undefined cy=undefined rot=undefined（期望 2/4/2/90；若为 floor(0.1*6)=0 说明被 x/y 反算覆盖）
+FAIL	A1-MIG-03	V3 缺字段：ver=2、rot=0、tags 重算	ver=undefined rot=undefined tags=[]
+FAIL	A1-MIG-04	未知 furnitureId 全丢弃	仍保留 10 条未知家具（应 0）
+FAIL	A1-MIG-05	坐标折叠逐条对表（含越界丢弃）	rows=[[0,0,null,null],[0.999,0.999,null,null],[1,1,null,null],[0.9998333333333332,0.9998333333333332,null,null]]（期望含 [0,0] 与 [5,5]，且无越界）
+PASS	A1-MIG-06	序列化往返等值、≤512 KB、无位图	
+FAIL	A1-DEC-07	非法角度回落、rot:2 折 0/180	rot=[null,null]（期望 FU-01 归一 0/90/180/270；FU-02 折 0/180，不应出现 90）
+FAIL	A1-CNT-01	24 件内容量与 artId 唯一	catalog=20（期望 24）CONTENT_TARGETS.furniture=20（期望 24）artId 唯一=0（期望 24）
+FAIL	A1-TAG-03	六标签出现次数 6/7/7/6/6/6＝38	实测 {"温暖":7,"安静":7,"向阳":5,"阴凉":5,"湿润":5,"花香":2}，合计 31；材料合计 111（期望 125）
+UNIMPL	A1-DEC-03	6×6 格吸附（空隙归左/上格）	骨架未实现：需 pointerdown/move/up 序列；骨架只派发 click
+UNIMPL	A1-DEC-08	撤销 ≤20 步	骨架未实现：需连续交互序列
+UNIMPL	A1-DEC-09	越界不落（右下/负值/非整数）	骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现
+UNIMPL	A1-DEC-10	离页丢弃草稿	骨架未实现：人工用例，骨架不派发该交互（见文档操作步骤）
+UNIMPL	A1-DEC-11	卡片/按钮 ≥44×44、面板不压底栏	骨架未实现：需在布置页可用的构建上量命中区
+UNIMPL	A1-CAP-02	2×2 按 4 格计	骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现
+UNIMPL	A1-CAP-03	收纳后格位复用	骨架未实现：需布置页收纳按钮与拖放序列
+UNIMPL	A1-TAG-04	标签命中按 favTags 逐项计 1	骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现
+UNIMPL	A1-TAG-05	重复实例只算一次	骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现
+UNIMPL	A1-TAG-07	面板无数字与概率	骨架未实现：需布置页气质面板渲染后读文本
+UNIMPL	A1-SIZE-03	存档 ≤512 KB 且无位图	骨架未实现：与 A1-MIG-06 合并执行，见其证据
+UNIMPL	A1-NET-03	无音视频/真实付费入口	骨架未实现：需在发布产物上 grep <audio>/<video> 与付费调用
+UNIMPL	A1-CNT-02	家具页签 24 计数、不进 50 分母	骨架未实现：需图鉴页面交互
+UNIMPL	A1-CNT-03	codex.furniture ≥10 触发 CL-05	骨架未实现：需累计解锁 10 件的长流程或调试注入
+UNIMPL	A1-CNT-04	文案门禁 0 命中	骨架未实现：命令：node scripts/copy-scan.mjs（本脚本不内置）
+UNIMPL	A1-PERF-01	24 件同屏 60fps	骨架未实现：需抓帧与离屏重建计数，建议单独脚本
+UNIMPL	A1-PERF-02	家具不走 DOM，canvas 命中	骨架未实现：需统计 DOM 节点与命中实现
+PASS	A1-SIZE-01	单文件 ≤1.8 MB	
+PASS	A1-SIZE-02	单文件自包含（无外链 JS/CSS）	
+PASS	A1-NET-01	发布形态 0 个非文档请求	
+PASS	A1-NET-02	无第三方域请求	
