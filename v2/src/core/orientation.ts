@@ -2,6 +2,8 @@
 //
 // 约束：
 // - 不做 8 向；dir 只有 0/1，镜像只有开/关；
+// - 建筑四态锚点由生成器按 manifest per-state pivot 计算：镜像态只做 x' = W − x，
+//   再换回未翻转裁剪图坐标；运行时镜像用 scaleX = -1，禁止按 flip_x 再反推；
 // - 带文字/匾额层永不翻转：精灵可以 scaleX = -1，但匾额层独立绘制、flipX 恒为 1，
 //   只按 per-state 的 sign_anchor 重算位置，保证字是正的；
 // - 线性构件（桥）允许旋转时交换 footprint。
@@ -61,8 +63,9 @@ export function spriteScaleX(o: Orientation): number {
 }
 
 /**
- * 当前视觉态的锚点（裁剪图内像素）。
- * 来自 manifest 的 per-state pivot：非镜像与镜像的 ax 不同，不能只靠 flip_x 反推。
+ * 当前视觉态的运行时锚点（未翻转裁剪图坐标）。
+ * 生成器按 manifest 的 per-state pivot 取 `x' = W − x`，再换回未翻转裁剪图坐标；
+ * 镜像由运行时 `scaleX = -1` 完成，因此镜像态 ax 与基准视图相同，不能按 flip_x 再反推一次。
  */
 export function spriteAnchor(def: BuildDef, o: Orientation): { ax: number; ay: number } | null {
   const art = BUILD_ART[def.id];

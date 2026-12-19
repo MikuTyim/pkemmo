@@ -10,6 +10,18 @@ export interface SpriteDef {
   ay: number;
 }
 
+/**
+ * 导入期预合成的运行页（当前是 A-02/A-04a 的 1024 单页真图），
+ * 启动时直接作为图集基底，程序化精灵从 `usedHeight` 之后继续排，最终仍只有一张纹理。
+ */
+export interface BaseAtlas {
+  canvas: HTMLCanvasElement;
+  size: number;
+  frames: Map<string, AtlasFrame>;
+  /** 预合成页已占用高度（px），额外精灵只能排在这条线以下 */
+  usedHeight: number;
+}
+
 interface Packed extends SpriteDef {
   x: number;
   y: number;
@@ -18,15 +30,23 @@ interface Packed extends SpriteDef {
 /**
  * 把所有精灵打入一张正方形图集。
  * 按高度降序排列后逐行摆放，减少 WebGL 的纹理切换与 Canvas 2D 的源图切换。
+ * 传入 base 时先铺预合成页，再从 `base.usedHeight + padding` 继续排额外精灵。
  */
-export function packAtlas(sprites: readonly SpriteDef[], pageSize = 1024): SpriteAtlas {
+export function packAtlas(
+  sprites: readonly SpriteDef[],
+  pageSize = 1024,
+  base?: BaseAtlas,
+): SpriteAtlas {
+  if (base && base.size !== pageSize) {
+    throw new Error(`基底图集 ${base.size} 与运行页 ${pageSize} 尺寸不一致`);
+  }
   const sorted: Packed[] = sprites
     .map((s) => ({ ...s, x: 0, y: 0 }))
     .sort((a, b) => b.canvas.height - a.canvas.height || b.canvas.width - a.canvas.width);
 
   const padding = 1;
   let cursorX = padding;
-  let cursorY = padding;
+  let cursorY = base ? base.usedHeight + padding : padding;
   let shelfHeight = 0;
 
   for (const s of sorted) {
@@ -53,7 +73,15 @@ export function packAtlas(sprites: readonly SpriteDef[], pageSize = 1024): Sprit
   if (!ctx) throw new Error('图集画布创建失败');
 
   const frames = new Map<string, AtlasFrame>();
+  if (base) {
+    ctx.drawImage(base.canvas, 0, 0);
+    for (const [name, f] of base.frames) {
+      if (frames.has(name)) throw new Error(`图集帧重名：${name}`);
+      frames.set(name, f);
+    }
+  }
   for (const s of sorted) {
+    if (frames.has(s.name)) throw new Error(`图集帧重名：${s.name}`);
     ctx.drawImage(s.canvas, s.x, s.y);
     frames.set(s.name, {
       name: s.name,

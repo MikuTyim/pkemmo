@@ -16,6 +16,10 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # V1.1（legacy）与 V2 已合并到根工程，共用根 pnpm-lock.yaml；
+      # v2 不再单独 install，也不再保留 v2/pnpm-lock.yaml。
       - run: pnpm install --frozen-lockfile
+      # check 覆盖：根 tsc + v2 tsc + 根 196 测试 + v2 测试 + 文案扫描
       - run: pnpm check
+      # 一次产出 dist/index.html（V2）与 dist/legacy/index.html（V1.1）
       - run: pnpm build

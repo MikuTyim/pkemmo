@@ -51,7 +51,7 @@ import {
 import type { CameraCoverage } from './core/camera.ts';
 import { PointerInput } from './input/pointer.ts';
 import { buildSkySet, buildSprites } from './render/sprites.ts';
-import { loadBuildArtSprites } from './render/buildArt.ts';
+import { loadBuildArtAtlas } from './render/buildArt.ts';
 import { loadCostumeAtlas, measureCollar, type CostumeAtlas } from './render/costumeArt.ts';
 import { loadDecorA04bSprites } from './render/decorArt.ts';
 import { packAtlas } from './render/atlas.ts';
@@ -234,9 +234,10 @@ class BenchApp implements BenchHost {
     const sprites = buildSprites();
     // ?wear=0 时保留接入前的 19 层素体路径，用于截图对比；默认接入 A-05 R-WEAR
     const wearEnabled = new URLSearchParams(location.search).get('wear') !== '0';
+    let buildBase: Awaited<ReturnType<typeof loadBuildArtAtlas>> | null = null;
     try {
-      // A-02/A-04a 真图：解码后与程序化精灵打进同一张图集（单纹理，draw call 不回退）
-      sprites.push(...(await loadBuildArtSprites()));
+      // A-02/A-04a 真图：导入期已合成 1024 单页，启动直接铺底，程序化精灵再叠进同一张图集
+      buildBase = await loadBuildArtAtlas();
       // A-04b 三十件装饰：按 trim 降到 1x 并入同一页的 DECOR 分区
       const decor = await loadDecorA04bSprites();
       sprites.push(...decor.sprites);
@@ -246,7 +247,7 @@ class BenchApp implements BenchHost {
         sprites.push(...this.costume.sprites);
       }
       // manifest 加载器的资产校验：匾额/建筑引用的 key 必须在启动资产里，否则启动即失败
-      loadBuildManifestAssets(sprites.map((s) => s.name));
+      loadBuildManifestAssets([...sprites.map((s) => s.name), ...buildBase.frames.keys()]);
     } catch (err) {
       document.title = 'MANIFEST_ASSET_MISSING';
       this.hud.showFatal(
@@ -255,7 +256,7 @@ class BenchApp implements BenchHost {
       );
       return false;
     }
-    this.atlas = packAtlas(sprites, 1024);
+    this.atlas = packAtlas(sprites, 1024, buildBase ?? undefined);
     if (this.costume) {
       this.builder.setCostume({
         enabled: true,

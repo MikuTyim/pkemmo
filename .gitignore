@@ -2,3 +2,12 @@ node_modules
 dist
 .DS_Store
 *.log
+
+# 美术交付源页与分层 parts 只作导入源，不入库：
+# 运行时只提交 public/assets/atlas/ 下的 1024 单页合成图集。
+art-source/
+**/atlas_buildings_a02@2x.*
+**/atlas_a04_world@2x.*
+**/atlas_a04_scenery@2x.*
+**/bld_*_*_*@2x.png
+**/bld_*_*_*@2x.webp

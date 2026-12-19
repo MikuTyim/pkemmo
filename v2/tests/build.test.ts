@@ -16,7 +16,7 @@ import {
   type BuildDef,
 } from '../src/core/buildManifest.ts';
 import { plaqueTransform, signPlacement, spriteKey } from '../src/core/orientation.ts';
-import { BUILD_ART, BUILD_ART_ASSET_KEYS } from '../src/core/buildArt.generated.ts';
+import { BUILD_ART, BUILD_ART_ASSET_KEYS, BUILD_ART_ATLAS, DECOR_ART_ASSET_KEYS } from '../src/core/buildArt.generated.ts';
 
 function session(opts: { packs?: Array<'A-02' | 'A-04a'>; rare?: number } = {}) {
   const b = createBuildScene();
@@ -210,6 +210,63 @@ test('匾额层独立绘制：建筑可镜像，匾额 sprite 不翻转且锚点
   assert.equal(prop.signSprite, 'sign-mian');
   assert.ok(Math.abs((prop.signDx ?? 0) - 21.12) < 1e-6, `signDx=${prop.signDx}`);
   assert.ok((prop.ax ?? 0) >= 0 && (prop.ay ?? 0) >= 0, '建筑用 per-state 锚点');
+});
+
+test('四态锚点：镜像只做 x\' = W − x，再换回未翻转裁剪图坐标，运行时不会横移', () => {
+  for (const art of Object.values(BUILD_ART)) {
+    for (const view of ['nw', 'ne'] as const) {
+      const base = art.states[view];
+      const mirror = art.states[`${view}_m`];
+      const trim = art.views[view];
+      const eps = 0.011;
+      // 非镜像：ax = pivot − trimX
+      assert.ok(
+        Math.abs(base.ax - (base.pivotX - trim.trimX)) < eps,
+        `${art.id}/${view} ax=${base.ax} pivot=${base.pivotX} trimX=${trim.trimX}`,
+      );
+      assert.ok(
+        Math.abs(base.ay - (base.pivotY - trim.trimY)) < eps,
+        `${art.id}/${view} ay=${base.ay} pivotY=${base.pivotY} trimY=${trim.trimY}`,
+      );
+      // 镜像 manifest pivot 必须满足 x' = W − x
+      assert.ok(
+        Math.abs(mirror.pivotX - (art.canvasW - base.pivotX)) < eps,
+        `${art.id}/${view}_m pivot=${mirror.pivotX} 应为 ${art.canvasW - base.pivotX}`,
+      );
+      assert.equal(mirror.flipX, true);
+      assert.equal(mirror.view, view);
+      // 镜像运行时锚点 = (W − pivot_mirror) − trimX，恒等于基准 ax；
+      // 若直接拿 pivot_mirror − trimX 会二次镜像，是本用例要锁住的返工点。
+      const flippedAx = art.canvasW - mirror.pivotX - trim.trimX;
+      assert.ok(
+        Math.abs(mirror.ax - flippedAx) < eps,
+        `${art.id}/${view}_m ax=${mirror.ax} 应为 ${flippedAx}`,
+      );
+      assert.ok(
+        Math.abs(mirror.ax - base.ax) < eps,
+        `${art.id}/${view}_m ax=${mirror.ax} 应与基准 ${base.ax} 一致`,
+      );
+      // 匾额层不翻转，只按 per-state sign_anchor 重算，镜像后偏移取反
+      if (base.signDx !== null && mirror.signDx !== null) {
+        assert.ok(
+          Math.abs(mirror.signDx + base.signDx) < eps,
+          `${art.id}/${view}_m signDx=${mirror.signDx} 应为 ${-base.signDx}`,
+        );
+        assert.ok(Math.abs((mirror.signDy ?? 0) - (base.signDy ?? 0)) < eps);
+      }
+    }
+  }
+});
+
+test('运行图集：1024 单页，帧表覆盖全部建筑/匾额/景致 key', () => {
+  assert.equal(BUILD_ART_ATLAS.size, 1024);
+  assert.equal(BUILD_ART_ATLAS.pagePx, 1024 * 1024);
+  assert.ok(BUILD_ART_ATLAS.usedPx > 0 && BUILD_ART_ATLAS.usedPx <= BUILD_ART_ATLAS.pagePx);
+  assert.ok(BUILD_ART_ATLAS.usedHeight > 0 && BUILD_ART_ATLAS.usedHeight <= 1024);
+  assert.equal(
+    BUILD_ART_ATLAS.frameCount,
+    BUILD_ART_ASSET_KEYS.length + DECOR_ART_ASSET_KEYS.length,
+  );
 });
 
 test('外挑不参与碰撞：屋顶越出 footprint 的格子仍可放 1×1', () => {

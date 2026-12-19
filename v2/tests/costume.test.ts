@@ -19,7 +19,7 @@ import { PALETTES } from '../src/core/palette.ts';
 import { LOGICAL_H, LOGICAL_W } from '../src/core/types.ts';
 
 const atlas = JSON.parse(
-  readFileSync(new URL('../public/assets/actor/costume/costume-atlas@2x.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../public/assets/actor/costume/costume-atlas@2x.json', import.meta.url), 'utf8'),
 ) as {
   meta: {
     frame: { w: number; h: number };

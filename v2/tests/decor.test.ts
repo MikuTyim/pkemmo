@@ -18,7 +18,7 @@ import { LOGICAL_H, LOGICAL_W } from '../src/core/types.ts';
 import { tileDepth } from '../src/core/iso.ts';
 
 const json = JSON.parse(
-  readFileSync(new URL('../public/assets/scenery/deco-a04b-atlas@2x.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../public/assets/scenery/deco-a04b-atlas@2x.json', import.meta.url), 'utf8'),
 ) as {
   meta: {
     frame: { w: number; h: number };
