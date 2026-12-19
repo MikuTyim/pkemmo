@@ -1,0 +1,97 @@
+{
+  "at": "2026-12-19T10:04:35.082Z",
+  "batch": "A2-B11-r3",
+  "gates": {
+    "A2-G4": {
+      "status": "PASS",
+      "pass": 5,
+      "total": 5
+    },
+    "A2-G5": {
+      "status": "PASS",
+      "pass": 6,
+      "total": 6
+    }
+  },
+  "packs": {
+    "dev": {
+      "bytes": 1937679,
+      "sha256": "1113a83a7693736ccda1ce582c5dc72f13b4c7bff6d2e38dc36317101ca309c5"
+    },
+    "prod": {
+      "bytes": 1934350,
+      "sha256": "b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a"
+    }
+  },
+  "segments": {
+    "A2-L": {
+      "status": "PASS",
+      "pass": 14,
+      "total": 14,
+      "note": "A2-L-08 转 PASS"
+    },
+    "A2-A-03": {
+      "status": "PASS",
+      "pass": 3,
+      "total": 3,
+      "gaps": [
+        0,
+        0,
+        0
+      ]
+    },
+    "A2-A-05": {
+      "status": "PASS"
+    },
+    "R-01": {
+      "status": "PASS",
+      "a1": "67 PASS/1 SKIP/0 FAIL",
+      "a2": "57/57"
+    },
+    "R-02": {
+      "status": "PASS",
+      "screens": 33,
+      "overflow": 0
+    },
+    "R-03": {
+      "status": "PASS"
+    },
+    "R-04": {
+      "status": "PASS",
+      "pass": 12,
+      "total": 12
+    },
+    "R-05": {
+      "status": "PASS",
+      "prodBytes": 1934350,
+      "warnLine": 1966080,
+      "nonDocRequests": 0
+    },
+    "R-06": {
+      "status": "PASS",
+      "pass": 8,
+      "total": 8
+    }
+  },
+  "recommendation": "GO（进入 12-23 三方签署）",
+  "conditions": [
+    "确认 markSeen 已合并回主线",
+    "主线可复跑新增 93 行单测并附输出"
+  ],
+  "residual": [
+    "P1 带版项按 PM-A-FINAL §6.2",
+    "C 类音频/真机/付费/后端/账号/跨设备不验收",
+    "family-badges-24.png gloomcap s1/s3 旧头型示意不用于判 FAIL",
+    "bud s3 gap 5.5 逻辑 px 观察项",
+    "A1-DEC-10 按 T-A-009 留 SKIP",
+    "prod 距预警线 31,730 B，后续加美术需监控"
+  ],
+  "evidence": {
+    "report": "v3-handoff/qa-a2/A2-B11-R3-QA-REPORT.md",
+    "l": "qa-shots/v3a/b11/r3-a2-g2/a2-l-report.json",
+    "a03": "qa-shots/v3a/b11/r3-a2-a03/a2-a03-report.json",
+    "art": "qa-shots/v3a/b11/r3-a2-g4/a2-art-check.json",
+    "r05": "qa-shots/v3a/b11/r3-r05/",
+    "diff": "qa-shots/v3a/b11/r3-diff.json"
+  }
+}
