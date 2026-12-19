@@ -11,6 +11,7 @@
  * 不触碰 `sprite.ts` 的 FRAME_CACHE（主宠 LRU 32 帧）。
  */
 import { FURNITURE_CATALOG } from '../data/content.ts';
+import { FURNITURE_ART, type FurnitureArtSource } from '../data/furnitureArt.ts';
 import {
   FURNITURE_FOOTPRINTS,
   YARD_GRID,
@@ -23,27 +24,31 @@ import type { FurnitureCategory, FurnitureDef } from '../data/types.ts';
 import { artUrl } from './sprite.ts';
 import type { Viewport } from './viewport.ts';
 
-/** 契约画布尺寸（@2x） */
-export const FURNITURE_ART_SIZE: Record<1 | 2, number> = { 1: 256, 2: 512 };
 /** 单件体积上限（KB），供资源清单自检 */
 export const FURNITURE_ART_LIMIT_KB: Record<1 | 2, number> = { 1: 18, 2: 35 };
-
-/** 占格数 → 契约画布边长 */
-export function placeItemSize(footprint: number): number {
-  return FURNITURE_ART_SIZE[footprint === 2 ? 2 : 1];
-}
 
 export interface FurnitureArtEntry {
   artId: string;
   category: FurnitureCategory;
   footprint: 1 | 2;
-  /** 契约画布边长：256 / 512 */
-  size: number;
-  /** 本体：art/v3/furniture/<category>/<artId>.webp */
+  /** 0=back（契兽之后），1=front（契兽之前） */
+  layer: 0 | 1;
+  rot: 2 | 4;
+  /** 契约画布原始尺寸 @2x */
+  size: [number, number];
+  /** 件层裁切框，相对 footprint 左上角 @2x */
+  box: [number, number, number, number];
+  /** 影子裁切框，同坐标系 @2x */
+  shadowBox: [number, number, number, number];
+  /** 锚点在图片内的像素位置 @2x */
+  pivot: [number, number];
+  /** 锚点在 footprint 坐标系的位置 @2x */
+  pivotLocal: [number, number];
+  /** 本体：art/v3/furniture/<category>/<artId>@2x.webp */
   body: string;
-  /** 独立影子层：…/<artId>-shadow.webp */
+  /** 独立影子层：art/v3/furniture/shadow/<artId>-shadow@2x.png */
   shadow: string;
-  /** 图标：…/icon/<artId>.webp */
+  /** 图标：art/v3/furniture/icon/<artId>-icon.webp */
   icon: string;
 }
 
@@ -53,32 +58,61 @@ export interface FurnitureManifest {
   furniture: FurnitureArtEntry[];
 }
 
-/** A-12 §3 目录与命名 */
+/** A-13 目录与命名（运行时 WebP） */
 export function furnitureArtPaths(artId: string, category: FurnitureCategory) {
   const dir = `art/v3/furniture/${category}`;
   return {
-    body: `${dir}/${artId}.webp`,
-    shadow: `${dir}/${artId}-shadow.webp`,
-    icon: `${dir}/icon/${artId}.webp`,
+    body: `${dir}/${artId}@2x.webp`,
+    shadow: `art/v3/furniture/shadow/${artId}-shadow@2x.png`,
+    icon: `art/v3/furniture/icon/${artId}-icon.webp`,
   };
 }
 
-/** 由内容表 + 图纸占位表生成 manifest；美术侧只按这份清单出图 */
+function entryFromSource(source: FurnitureArtSource): FurnitureArtEntry {
+  return {
+    artId: source.artId,
+    category: source.category as FurnitureCategory,
+    footprint: source.footprint,
+    layer: source.layer,
+    rot: source.rot,
+    size: source.size,
+    box: source.box,
+    shadowBox: source.shadowBox,
+    pivot: source.pivot,
+    pivotLocal: source.pivotLocal,
+    body: source.body,
+    shadow: source.shadow,
+    icon: source.icon,
+  };
+}
+
+/** 由生成表 + 内容表生成 manifest；美术侧只按这份清单出图 */
 export function buildFurnitureManifest(
   catalog: readonly FurnitureDef[] = FURNITURE_CATALOG,
-  footprints: readonly FurnitureFootprint[] = FURNITURE_FOOTPRINTS
+  source: readonly FurnitureArtSource[] = FURNITURE_ART
 ): FurnitureManifest {
-  const footprintById = new Map(footprints.map((item) => [item.furnitureId, item]));
+  const sourceById = new Map(source.map((item) => [item.artId, item]));
   const furniture: FurnitureArtEntry[] = [];
   for (const item of catalog) {
-    const footprint = footprintById.get(item.id);
-    const size = footprint ? (footprint.w === 2 ? 2 : 1) : item.footprint === 2 ? 2 : 1;
+    const art = sourceById.get(item.artId);
+    if (art) {
+      furniture.push(entryFromSource(art));
+      continue;
+    }
+    const paths = furnitureArtPaths(item.artId, item.category);
+    const size = item.footprint === 2 ? 88 : 44;
     furniture.push({
       artId: item.artId,
       category: item.category,
-      footprint: size,
-      size: FURNITURE_ART_SIZE[size],
-      ...furnitureArtPaths(item.artId, item.category),
+      footprint: item.footprint,
+      layer: item.layer,
+      rot: item.rot,
+      size: [size, size],
+      box: [0, 0, size, size],
+      shadowBox: [0, size * 0.82, size, size],
+      pivot: [size / 2, size],
+      pivotLocal: [size / 2, size],
+      ...paths,
     });
   }
   return { version: 1, base: 'art/v3/furniture', furniture };
@@ -110,12 +144,24 @@ export function validateFurnitureManifest(
     if (entry.category !== def.category) {
       issues.push(`「${entry.artId}」类目应为 ${def.category}`);
     }
-    const size = def.footprint === 2 ? 2 : 1;
-    if (entry.footprint !== size || entry.size !== FURNITURE_ART_SIZE[size]) {
-      issues.push(`「${entry.artId}」尺寸应为 ${FURNITURE_ART_SIZE[size]}`);
+    if (entry.footprint !== def.footprint || entry.rot !== def.rot || entry.layer !== def.layer) {
+      issues.push(`「${entry.artId}」占格/朝向/层级与内容表不一致`);
     }
-    if (!entry.body.includes(entry.artId) || !entry.shadow.includes(`${entry.artId}-shadow`)) {
-      issues.push(`「${entry.artId}」资源命名不符合 A-12`);
+    const side = entry.footprint === 2 ? 176 : 88;
+    if (entry.pivotLocal[0] !== side / 2 || entry.pivotLocal[1] !== side) {
+      issues.push(`「${entry.artId}」pivotLocal 应为 [${side / 2},${side}]`);
+    }
+    if (entry.size[0] <= 0 || entry.size[1] <= 0) {
+      issues.push(`「${entry.artId}」图片尺寸无效`);
+    }
+    if (!entry.body.includes(entry.artId) || !entry.body.endsWith('@2x.webp')) {
+      issues.push(`「${entry.artId}」本体命名不符合 A-12`);
+    }
+    if (!entry.shadow.includes(`${entry.artId}-shadow`) || !entry.shadow.endsWith('.png')) {
+      issues.push(`「${entry.artId}」影子命名不符合 A-12`);
+    }
+    if (!entry.icon.includes(`${entry.artId}-icon`)) {
+      issues.push(`「${entry.artId}」图标命名不符合 A-12`);
     }
   }
   for (const def of catalog) {
@@ -352,59 +398,79 @@ export class YardPainter {
       g.imageSmoothingQuality = 'high';
     }
 
-    // 同层内按 cy 从后往前，保证下方家具压住上方
-    const ordered = this.items
-      .slice()
-      .sort((a, b) => (a.cy === b.cy ? a.cx - b.cx : a.cy - b.cy));
+    // 同层内按 cy 从后往前、同 cy 按 artId，保证下方家具压住上方
+    const ordered = this.items.slice().sort((a, b) => {
+      const defA = FURNITURE_BY_ID.get(a.furnitureId);
+      const defB = FURNITURE_BY_ID.get(b.furnitureId);
+      const entryA = defA ? MANIFEST_BY_ART.get(defA.artId) : null;
+      const entryB = defB ? MANIFEST_BY_ART.get(defB.artId) : null;
+      const layerA = entryA?.layer ?? a.layer;
+      const layerB = entryB?.layer ?? b.layer;
+      if (layerA !== layerB) return layerA - layerB;
+      if (a.cy !== b.cy) return a.cy - b.cy;
+      return (entryA?.artId ?? '').localeCompare(entryB?.artId ?? '');
+    });
     for (const item of ordered) {
       const def = FURNITURE_BY_ID.get(item.furnitureId);
       if (!def) continue;
       const entry = MANIFEST_BY_ART.get(def.artId);
       if (!entry) continue;
-      const rect = cellRect(layout, item.cx, item.cy, entry.footprint);
-      const g = item.layer === 1 ? frontCtx : backCtx;
-      this.paintItem(g, entry, def.tags, rect, item.rot);
+      const g = entry.layer === 1 ? frontCtx : backCtx;
+      this.paintItem(g, entry, def.tags, layout, item);
     }
     this.key = key;
+  }
+
+  /** rot:2 只允许 0/180；旧档的 90/270 按 0/180 处理 */
+  private effectiveRot(rot: number, allowed: 2 | 4): number {
+    if (allowed === 4) return rot;
+    return rot >= 180 ? 180 : 0;
   }
 
   private paintItem(
     g: CanvasRenderingContext2D,
     entry: FurnitureArtEntry,
     tags: readonly string[],
-    rect: { x: number; y: number; width: number; height: number },
-    rot: number
+    layout: YardLayout,
+    item: YardItem
   ): void {
-    const shadow = this.image(entry.shadow);
-    const body = this.image(entry.body);
-    const centerX = rect.x + rect.width / 2;
-    const centerY = rect.y + rect.height / 2;
-    const bottomY = rect.y + rect.height;
-    const rotated = rot === 90 || rot === 270;
-    const drawW = rotated ? rect.height : rect.width;
-    const drawH = rotated ? rect.width : rect.height;
+    // 美术按 1 格 = 44 逻辑 px 出图；运行时空格 52/57/64 等比放大
+    const scale = layout.cell / 44;
+    const fx = layout.left + item.cx * (layout.cell + layout.gap);
+    const fy = layout.top + item.cy * (layout.cell + layout.gap);
+    const pivotX = fx + (entry.pivotLocal[0] / 2) * scale;
+    const pivotY = fy + (entry.pivotLocal[1] / 2) * scale;
+    const rot = this.effectiveRot(item.rot, entry.rot);
 
-    // 影子固定在占格下边中点，不随摆件旋转
+    g.save();
+    g.translate(pivotX, pivotY);
+    if (rot !== 0) g.rotate((rot * Math.PI) / 180);
+
+    const shadow = this.image(entry.shadow);
     if (shadow) {
-      g.globalAlpha = 0.35;
-      g.drawImage(shadow, centerX - rect.width / 2, bottomY - rect.height, rect.width, rect.height);
-      g.globalAlpha = 1;
+      const sx = ((entry.shadowBox[0] - entry.pivotLocal[0]) / 2) * scale;
+      const sy = ((entry.shadowBox[1] - entry.pivotLocal[1]) / 2) * scale;
+      const sw = ((entry.shadowBox[2] - entry.shadowBox[0]) / 2) * scale;
+      const sh = ((entry.shadowBox[3] - entry.shadowBox[1]) / 2) * scale;
+      g.drawImage(shadow, sx, sy, sw, sh);
     } else {
       g.fillStyle = 'rgba(43,42,40,0.14)';
       g.beginPath();
-      g.ellipse(centerX, bottomY - rect.height * 0.03, rect.width * 0.42, rect.height * 0.07, 0, 0, Math.PI * 2);
+      g.ellipse(0, -layout.cell * 0.04, layout.cell * entry.footprint * 0.4, layout.cell * 0.07, 0, 0, Math.PI * 2);
       g.fill();
     }
 
-    // 本体绕占格中心旋转，保证 90/180/270 后仍落在同一占格内
-    g.save();
-    g.translate(centerX, centerY);
-    if (rot !== 0) g.rotate((rot * Math.PI) / 180);
+    const body = this.image(entry.body);
     if (body) {
-      g.drawImage(body, -drawW / 2, -drawH / 2, drawW, drawH);
+      const bx = ((entry.box[0] - entry.pivotLocal[0]) / 2) * scale;
+      const by = ((entry.box[1] - entry.pivotLocal[1]) / 2) * scale;
+      const bw = (entry.size[0] / 2) * scale;
+      const bh = (entry.size[1] / 2) * scale;
+      g.drawImage(body, bx, by, bw, bh);
     } else {
+      const side = layout.cell * entry.footprint;
       const canvas = this.placeholder(entry, tags);
-      g.drawImage(canvas, -drawW / 2, -drawH / 2, drawW, drawH);
+      g.drawImage(canvas, -side / 2, -side, side, side);
     }
     g.restore();
   }
@@ -416,7 +482,7 @@ export class YardPainter {
     const canvas = paintPlaceholder(
       document.createElement('canvas'),
       placeholderColor(entry.artId, tags),
-      entry.size
+      Math.round(entry.size[0])
     );
     PLACEHOLDER_CACHE.set(key, canvas);
     return canvas;
@@ -445,12 +511,3 @@ export class YardPainter {
 /** 占位画布按 artId + 标签缓存；不与主宠帧共用 */
 const PLACEHOLDER_CACHE = new Map<string, HTMLCanvasElement>();
 
-/** 家具渲染占位统计：给占位资源替换点清单用 */
-export function placeholderReport(): Array<{ artId: string; name: string; size: number; body: string }> {
-  return FURNITURE_CATALOG.map((item) => ({
-    artId: item.artId,
-    name: item.name,
-    size: FURNITURE_ART_SIZE[item.footprint === 2 ? 2 : 1],
-    body: furnitureArtPaths(item.artId, item.category).body,
-  }));
-}

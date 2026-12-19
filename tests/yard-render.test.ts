@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FURNITURE_ART_SIZE,
   FURNITURE_MANIFEST,
   cellRect,
   furnitureArtPaths,
@@ -20,15 +19,23 @@ test('A-12 manifest：24 条与内容表／图纸逐行对应，0 缺 0 多', ()
   );
 });
 
-test('A-12 尺寸：1×1 画布 256，2×2 画布 512', () => {
-  const byFootprint = (size: number) =>
-    FURNITURE_MANIFEST.furniture.filter((entry) => entry.size === size).length;
-  assert.equal(byFootprint(FURNITURE_ART_SIZE[1]), 19);
-  assert.equal(byFootprint(FURNITURE_ART_SIZE[2]), 5);
+test('A-12 尺寸与占格：12 件 1×1、12 件 2×2，box/pivot/shadowBox 齐备', () => {
+  const one = FURNITURE_MANIFEST.furniture.filter((entry) => entry.footprint === 1);
+  const two = FURNITURE_MANIFEST.furniture.filter((entry) => entry.footprint === 2);
+  assert.equal(one.length, 12);
+  assert.equal(two.length, 12);
+  for (const entry of FURNITURE_MANIFEST.furniture) {
+    assert.equal(entry.box.length, 4);
+    assert.equal(entry.shadowBox.length, 4);
+    assert.equal(entry.pivot.length, 2);
+    const side = entry.footprint === 2 ? 176 : 88;
+    assert.deepEqual(entry.pivotLocal, [side / 2, side]);
+    assert.equal(entry.size[0] > 0 && entry.size[1] > 0, true);
+  }
   assert.deepEqual(furnitureArtPaths('fu-01-seat', 'seat'), {
-    body: 'art/v3/furniture/seat/fu-01-seat.webp',
-    shadow: 'art/v3/furniture/seat/fu-01-seat-shadow.webp',
-    icon: 'art/v3/furniture/seat/icon/fu-01-seat.webp',
+    body: 'art/v3/furniture/seat/fu-01-seat@2x.webp',
+    shadow: 'art/v3/furniture/shadow/fu-01-seat-shadow@2x.png',
+    icon: 'art/v3/furniture/icon/fu-01-seat-icon.webp',
   });
 });
 

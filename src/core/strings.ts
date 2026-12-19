@@ -516,7 +516,7 @@ export const DECOR = {
   entry: '布置',
   hint: '拖动家具到格子里，点选后可旋转',
   panel: '家具',
-  sample: '样板',
+  noFurniture: '还没有家具，先去合成一件',
   undo: '撤销',
   rotate: '旋转',
   remove: '收起',

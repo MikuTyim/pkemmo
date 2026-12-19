@@ -14,12 +14,15 @@ import {
 import type { Store } from '../../core/store.ts';
 import { DECOR } from '../../core/strings.ts';
 import { FURNITURE_CATALOG } from '../../data/content.ts';
+import type { FurnitureDef } from '../../data/types.ts';
 import { YARD_GRID } from '../../data/yardGrid.ts';
+import { artUrl } from '../../render/sprite.ts';
 import {
-  placeItemSize,
+  FURNITURE_MANIFEST,
   placeholderColor,
   paintPlaceholder,
   yardCellAt,
+  type FurnitureArtEntry,
   type YardLayout,
 } from '../../render/yard.ts';
 import { h } from '../dom.ts';
@@ -71,6 +74,7 @@ export class DecorPage implements PageView {
     save: h('button', 'btn btn-primary decor-tool'),
   };
   private readonly cards = new Map<string, HTMLButtonElement>();
+  private ownedKey = '';
   private ghost: HTMLDivElement | null = null;
   private drag: {
     furnitureId: string;
@@ -132,29 +136,11 @@ export class DecorPage implements PageView {
     const panel = h('div', 'decor-panel');
     panel.appendChild(h('span', 'decor-panel-label', DECOR.panel));
     this.panel = h('div', 'decor-list');
-    for (const def of FURNITURE_CATALOG) {
-      const card = h('button', 'decor-item');
-      card.type = 'button';
-      card.dataset.furniture = def.id;
-      card.setAttribute('aria-label', def.name);
-      const swatch = document.createElement('canvas');
-      swatch.className = 'decor-swatch';
-      paintPlaceholder(
-        swatch,
-        placeholderColor(def.artId, def.tags),
-        Math.min(128, placeItemSize(def.footprint))
-      );
-      card.appendChild(swatch);
-      card.appendChild(h('span', 'decor-item-name', def.name));
-      card.addEventListener('pointerdown', (event) => this.startDrag(event, def.id));
-      card.addEventListener('click', () => this.onCardClick(def.id));
-      this.cards.set(def.id, card);
-      this.panel.appendChild(card);
-    }
     panel.appendChild(this.panel);
     this.el.appendChild(panel);
 
     window.addEventListener('resize', () => this.syncGeometry());
+    this.syncItems();
     this.refresh();
   }
 
@@ -199,7 +185,59 @@ export class DecorPage implements PageView {
     this.grid.style.height = `${layout.height}px`;
   }
 
+  /** 列表只列已拥有；拥有变化时整体重建 */
+  private syncItems(): void {
+    const owned = new Set(this.store.data.homestead.owned);
+    const list = FURNITURE_CATALOG.filter((def) => owned.has(def.id));
+    const key = list.map((def) => def.id).join(',');
+    if (key === this.ownedKey && this.panel.childElementCount > 0) return;
+    this.ownedKey = key;
+    this.cards.clear();
+    this.selectedId = null;
+    this.pickedId = null;
+    this.panel.replaceChildren();
+    if (list.length === 0) {
+      this.panel.appendChild(h('span', 'decor-empty', DECOR.noFurniture));
+      return;
+    }
+    for (const def of list) {
+      const card = h('button', 'decor-item');
+      card.type = 'button';
+      card.dataset.furniture = def.id;
+      card.setAttribute('aria-label', def.name);
+      card.addEventListener('dragstart', (event) => event.preventDefault());
+      const entry = FURNITURE_MANIFEST.furniture.find((item) => item.artId === def.artId);
+      card.appendChild(this.swatchNode(entry, def));
+      card.appendChild(h('span', 'decor-item-name', def.name));
+      card.addEventListener('pointerdown', (event) => this.startDrag(event, def.id));
+      card.addEventListener('click', () => this.onCardClick(def.id));
+      this.cards.set(def.id, card);
+      this.panel.appendChild(card);
+    }
+  }
+
+  private swatchNode(
+    entry: FurnitureArtEntry | undefined,
+    def: FurnitureDef
+  ): HTMLImageElement | HTMLCanvasElement {
+    if (entry && entry.icon) {
+      const img = document.createElement('img');
+      img.className = 'decor-swatch';
+      img.src = artUrl(entry.icon);
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.draggable = false;
+      return img;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.className = 'decor-swatch';
+    paintPlaceholder(canvas, placeholderColor(def.artId, def.tags), 128);
+    return canvas;
+  }
+
   private refresh(): void {
+    this.syncItems();
     const occupancy = new Map<string, string>();
     for (const item of this.draft) {
       for (const key of placementCells(item, FURNITURE_CATALOG)) occupancy.set(key, item.id);
@@ -217,10 +255,6 @@ export class DecorPage implements PageView {
     }
     for (const [id, card] of this.cards) {
       card.classList.toggle('is-picked', id === this.pickedId);
-      card.classList.toggle(
-        'is-owned',
-        this.store.data.homestead.owned.includes(id) || this.draft.some((item) => item.furnitureId === id)
-      );
     }
     this.count.textContent = `${this.draft.length}/${GRID.cells}`;
     this.tools.undo.disabled = this.history.length === 0;
@@ -401,16 +435,22 @@ export class DecorPage implements PageView {
   private showGhost(furnitureId: string): void {
     const def = FURNITURE_CATALOG.find((item) => item.id === furnitureId);
     if (!def) return;
+    const entry = FURNITURE_MANIFEST.furniture.find((item) => item.artId === def.artId);
     const ghost = h('div', 'decor-ghost');
-    const canvas = document.createElement('canvas');
-    paintPlaceholder(
-      canvas,
-      placeholderColor(def.artId, def.tags),
-      Math.min(128, placeItemSize(def.footprint))
-    );
-    canvas.style.width = def.footprint === 2 ? '96px' : '64px';
-    canvas.style.height = def.footprint === 2 ? '96px' : '64px';
-    ghost.appendChild(canvas);
+    const node = entry?.icon
+      ? document.createElement('img')
+      : document.createElement('canvas');
+    if (entry?.icon && node instanceof HTMLImageElement) {
+      node.src = artUrl(entry.icon);
+      node.alt = '';
+      node.draggable = false;
+    } else if (node instanceof HTMLCanvasElement) {
+      paintPlaceholder(node, placeholderColor(def.artId, def.tags), 128);
+    }
+    const size = def.footprint === 2 ? '96px' : '64px';
+    node.style.width = size;
+    node.style.height = size;
+    ghost.appendChild(node);
     document.body.appendChild(ghost);
     this.ghost = ghost;
   }

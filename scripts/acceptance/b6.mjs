@@ -89,8 +89,11 @@ function placement(id, furnitureId, cx, cy, rot = 0) {
   };
 }
 
-/** 读 WebP 画布尺寸；非 WebP 或解析失败返回 null */
-function webpSize(buffer) {
+/** 读 WebP/PNG 画布尺寸；无法解析返回 null */
+function imageSize(buffer) {
+  if (buffer.length >= 24 && buffer.toString('ascii', 1, 4) === 'PNG') {
+    return { w: buffer.readUInt32BE(16), h: buffer.readUInt32BE(20) };
+  }
   if (buffer.length < 30) return null;
   if (buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WEBP') {
     return null;
@@ -147,13 +150,24 @@ async function checkSingleFile() {
 
 function assetLimit(entry, kind) {
   if (kind === 'icon') return 10;
-  return FURNITURE_ART_LIMIT_KB[entry.size === 512 ? 2 : 1];
+  return FURNITURE_ART_LIMIT_KB[entry.footprint === 2 ? 2 : 1];
 }
 
 function assetPath(entry, kind) {
   if (kind === 'body') return entry.body;
   if (kind === 'shadow') return entry.shadow;
   return entry.icon;
+}
+
+function expectedSize(entry, kind) {
+  if (kind === 'icon') return { w: 128, h: 128 };
+  if (kind === 'shadow') {
+    return {
+      w: entry.shadowBox[2] - entry.shadowBox[0],
+      h: entry.shadowBox[3] - entry.shadowBox[1],
+    };
+  }
+  return { w: entry.size[0], h: entry.size[1] };
 }
 
 async function checkFurnitureAssets() {
@@ -175,11 +189,11 @@ async function checkFurnitureAssets() {
       if (bytes > limit) {
         oversize.push(`${relative} ${(bytes / 1024).toFixed(1)}KB>${limit / 1024}KB`);
       }
-      const expected = kind === 'icon' ? 128 : entry.size;
-      const size = webpSize(readFileSync(full));
-      if (!size) badSize.push(`${relative} 非 WebP 或无法读尺寸`);
-      else if (size.w !== expected || size.h !== expected) {
-        badSize.push(`${relative} ${size.w}×${size.h}≠${expected}`);
+      const expected = expectedSize(entry, kind);
+      const size = imageSize(readFileSync(full));
+      if (!size) badSize.push(`${relative} 无法读尺寸`);
+      else if (size.w !== expected.w || size.h !== expected.h) {
+        badSize.push(`${relative} ${size.w}×${size.h}≠${expected.w}×${expected.h}`);
       }
     }
   }
@@ -195,10 +209,10 @@ async function checkFurnitureAssets() {
 async function checkCap36() {
   const store = new Store(baseSave(), NOW, () => undefined);
   const items = Array.from({ length: 36 }, (_, index) =>
-    placement(`F-${index}`, 'FU-02', index % 6, Math.floor(index / 6))
+    placement(`F-${index}`, 'FU-01', index % 6, Math.floor(index / 6))
   );
   const saved = store.saveYardLayout(items, NOW);
-  const extra = store.saveYardLayout([...items, placement('EXTRA', 'FU-02', 0, 0)], NOW);
+  const extra = store.saveYardLayout([...items, placement('EXTRA', 'FU-01', 0, 0)], NOW);
   const limitRejected = extra.rejected.some((reject) => reject.reason === 'limit');
   const ok = saved.placed.length === 36 && extra.placed.length === 36 && limitRejected;
   return {
@@ -365,8 +379,16 @@ async function openCdpTarget(base) {
 }
 
 function createSeededSave() {
-  const save = baseSave();
-  save.homestead.owned = ['FU-01'];
+  // 浏览器侧用真实当前时间，避免固定 NOW 触发「离院」弹窗挡住指针
+  const save = newSave({
+    name: '苔团',
+    species: 'bud',
+    colorIndex: 0,
+    appearance: { crown: 0, back: 0, pattern: 0, eyes: 0, seed: 20261219 },
+    stats: { vigor: 10, wit: 10, bond: 20 },
+    now: Date.now(),
+  });
+  save.homestead.owned = ['FU-01', 'FU-10', 'FU-06', 'FU-02'];
   return save;
 }
 
@@ -409,24 +431,6 @@ async function browserChecks(base, cdp) {
     await sleep(80);
     const from = await point(selector);
     const to = await point('.decor-cell', cellIndex);
-    if (process.env.B6_DEBUG) {
-      console.log(
-        'DRAG',
-        selector,
-        JSON.stringify(from),
-        '->',
-        cellIndex,
-        JSON.stringify(to),
-        'hit=',
-        await evaluate(
-          `(()=>{const el=document.elementFromPoint(${from.x},${from.y});return el?el.className+'|'+(el.dataset.furniture||''):'none';})()`
-        ),
-        'modal=',
-        await evaluate(
-          `(()=>{const el=document.querySelector('.modal-backdrop');return el?el.textContent.slice(0,60):'none';})()`
-        )
-      );
-    }
     await cdp.send('Input.dispatchMouseEvent', {
       type: 'mousePressed',
       x: from.x,
@@ -575,7 +579,7 @@ async function browserChecks(base, cdp) {
   await click('.yard-decor');
   await sleep(320);
   const filled = await evaluate(`(()=>{
-    const card=document.querySelector('[data-furniture="FU-02"]');
+    const card=document.querySelector('[data-furniture="FU-01"]');
     const cells=[...document.querySelectorAll('.decor-cell')];
     let placed=0;
     for(const cell of cells){
@@ -587,7 +591,7 @@ async function browserChecks(base, cdp) {
     return {placed, count:document.querySelector('.decor-count')?.textContent ?? ''};
   })()`);
   const over = await evaluate(`(()=>{
-    const card=document.querySelector('[data-furniture="FU-02"]');
+    const card=document.querySelector('[data-furniture="FU-01"]');
     const cells=[...document.querySelectorAll('.decor-cell')];
     card.click();
     cells[0].click();

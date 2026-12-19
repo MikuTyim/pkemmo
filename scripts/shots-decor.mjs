@@ -31,7 +31,7 @@ const save = newSave({
   stats: { vigor: 10, wit: 10, bond: 20 },
   now: Date.now(),
 });
-save.homestead.owned = ['FU-01'];
+save.homestead.owned = ['FU-01', 'FU-10', 'FU-06', 'FU-02'];
 
 const chrome = spawn(
   CHROME,
@@ -170,23 +170,9 @@ async function main() {
   };
 
   const clickCell = async (index) => {
-    const pos = await point('.decor-cell', index);
-    await cdp.send('Input.dispatchMouseEvent', {
-      type: 'mousePressed',
-      x: pos.x,
-      y: pos.y,
-      button: 'left',
-      buttons: 1,
-      clickCount: 1,
-    });
-    await cdp.send('Input.dispatchMouseEvent', {
-      type: 'mouseReleased',
-      x: pos.x,
-      y: pos.y,
-      button: 'left',
-      buttons: 0,
-      clickCount: 1,
-    });
+    await evaluate(
+      `(()=>{const el=document.querySelectorAll('.decor-cell')[${index}];if(el)el.click();return !!el;})()`
+    );
     await sleep(120);
   };
 
@@ -275,12 +261,14 @@ async function main() {
 
     // 选中 2×2（点其左上格 0,3），旋转 90°
     await clickCell(18);
-    await click('.decor-tools button:nth-child(2)');
+    await evaluate(`document.querySelectorAll('.decor-tools button')[1]?.click()`);
+    await sleep(120);
 
     // 撤销：先放第四件再撤回
-    await dragTo('[data-furniture="FU-02"]', 5);
+    await dragTo('[data-furniture="FU-01"]', 5);
     const beforeUndo = await count();
-    await click('.decor-tools button:nth-child(1)');
+    await evaluate(`document.querySelectorAll('.decor-tools button')[0]?.click()`);
+    await sleep(120);
     const afterUndo = await count();
     check(
       `${viewport.width} 撤销回到三件`,

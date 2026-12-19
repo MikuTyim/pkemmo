@@ -15,6 +15,10 @@ import { mulberry32, type Appearance } from './rng.ts';
 import { dayKey } from './time.ts';
 import { acceptAlbumSlots, acceptPlacements, type PlacementInput } from './placement.ts';
 import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
+import { CROWN_ART } from '../data/identityArt.ts';
+
+/** 合法族冠 id：旧档/手改档里的未知值在归一化时丢弃 */
+const CROWN_IDS = new Set(CROWN_ART.map((crown) => crown.artId));
 
 export type ActionId = 'study' | 'play' | 'feed';
 export type WeatherId = 'sunny' | 'rainy' | 'foggy';
@@ -134,6 +138,8 @@ export interface WardrobeState {
   presets: WardrobePreset[];
   outfitPresets: OutfitPreset[];
   palette: { primary: number; secondary: number | null };
+  /** 族冠：与 slots.head 同槽互斥，同一时刻只戴一件；A-2 才渲染 */
+  crown: string | null;
 }
 
 export interface PurchaseRecord {
@@ -459,6 +465,7 @@ function defaultWardrobe(colorIndex: number): WardrobeState {
     presets: [],
     outfitPresets: [],
     palette: { primary: colorIndex, secondary: null },
+    crown: null,
   };
 }
 
@@ -702,11 +709,16 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
     const items = acceptPlacements(input).placed.slice(0, YARD_PRESET_ITEM_LIMIT);
     presets.push({ name: item.name, items });
   }
+  // 旧档可能只记摆放没记拥有：摆着的家具视为已拥有
+  const owned = stringList(raw.owned);
+  for (const item of placed) {
+    if (!owned.includes(item.furnitureId)) owned.push(item.furnitureId);
+  }
   return {
     // 迁移完成即写回 2：此后一律按格坐标存储，x/y 只作旧档只读兼容
     ver: 2,
     unlockedAreas: stringList(raw.unlockedAreas).length > 0 ? stringList(raw.unlockedAreas) : ['front'],
-    owned: stringList(raw.owned),
+    owned,
     placed,
     presets,
     comfort: clamp(num(raw.comfort, 0), 0, 100),
@@ -763,6 +775,8 @@ function normalizeWardrobe(p: Record<string, unknown>, colorIndex: number): Ward
           ? roundInt(palette.secondary, 0, 5)
           : null,
     },
+    crown:
+      typeof raw.crown === 'string' && CROWN_IDS.has(raw.crown) ? raw.crown : null,
   };
 }
 

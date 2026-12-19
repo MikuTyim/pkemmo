@@ -105,9 +105,9 @@ test('落点拦截：同格冲突、2×2 越界、坐标非法、未知家具、
   assert.equal(placementConflict([], FURNITURE_CATALOG, item('B', 'FU-99', 0, 0)), 'unknown');
 
   const full = Array.from({ length: 36 }, (_, index) =>
-    item(`F-${index}`, 'FU-02', index % 6, Math.floor(index / 6))
+    item(`F-${index}`, 'FU-01', index % 6, Math.floor(index / 6))
   );
-  assert.equal(placementConflict(full, FURNITURE_CATALOG, item('NEW', 'FU-02', 0, 0)), 'limit');
+  assert.equal(placementConflict(full, FURNITURE_CATALOG, item('NEW', 'FU-01', 0, 0)), 'limit');
 });
 
 test('移动自身：拖到原占格不判冲突；2×2 覆盖 4 格可整体选中', () => {
@@ -152,7 +152,7 @@ test('保存→刷新：ver=2、cx/cy/rot 还原、气质重算、非法件被�
   assert.equal(saved.rejected.length, 1);
   assert.equal(saved.rejected[0].reason, 'bounds');
   assert.equal(store.data.homestead.ver, 2);
-  assert.deepEqual(store.data.homestead.tags, ['花香', '温暖', '安静', '湿润']);
+  assert.deepEqual(store.data.homestead.tags, ['花香', '安静', '向阳', '湿润']);
 
   // 模拟一次刷新：新建仓储从同一份 localStorage 读取
   const refreshed = new SaveRepository(storage).load(NOW);
@@ -172,18 +172,18 @@ test('保存→刷新：ver=2、cx/cy/rot 还原、气质重算、非法件被�
       ['B', table2.id, 2, 2, 180],
     ]
   );
-  assert.equal(refreshed.data.homestead.tags.join(','), '花香,温暖,安静,湿润');
+  assert.equal(refreshed.data.homestead.tags.join(','), '花香,安静,向阳,湿润');
 });
 
 test('保存 36 件满格：全部落盘，第 37 件被上限拦截', () => {
   const store = new Store(baseSave(), NOW, () => undefined);
   const full = Array.from({ length: 36 }, (_, index) =>
-    item(`F-${index}`, 'FU-02', index % 6, Math.floor(index / 6))
+    item(`F-${index}`, 'FU-01', index % 6, Math.floor(index / 6))
   );
   const saved = store.saveYardLayout(full, NOW);
   assert.equal(saved.placed.length, 36);
   assert.equal(saved.rejected.length, 0);
-  const extra = store.saveYardLayout([...full, item('EXTRA', 'FU-02', 0, 0)], NOW);
+  const extra = store.saveYardLayout([...full, item('EXTRA', 'FU-01', 0, 0)], NOW);
   assert.equal(extra.placed.length, 36);
   assert.equal(extra.rejected.at(-1)?.reason, 'limit');
 });

@@ -5501,6 +5501,9 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 8px;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .decor-item-name {

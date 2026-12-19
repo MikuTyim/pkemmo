@@ -261,7 +261,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     },
     "artKey": "fu-02-seat",
     "artId": "fu-02-seat",
-    "footprint": 1,
+    "footprint": 2,
     "rot": 2,
     "layer": 0
   },
@@ -289,7 +289,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     },
     "artKey": "fu-03-seat",
     "artId": "fu-03-seat",
-    "footprint": 1,
+    "footprint": 2,
     "rot": 4,
     "layer": 0
   },
@@ -344,7 +344,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-05-table",
     "footprint": 1,
     "rot": 4,
-    "layer": 0
+    "layer": 1
   },
   {
     "id": "FU-06",
@@ -373,7 +373,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-06-table",
     "footprint": 2,
     "rot": 4,
-    "layer": 0
+    "layer": 1
   },
   {
     "id": "FU-07",
@@ -399,9 +399,9 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     },
     "artKey": "fu-07-table",
     "artId": "fu-07-table",
-    "footprint": 1,
+    "footprint": 2,
     "rot": 4,
-    "layer": 0
+    "layer": 1
   },
   {
     "id": "FU-08",
@@ -429,7 +429,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-08-table",
     "footprint": 2,
     "rot": 2,
-    "layer": 0
+    "layer": 1
   },
   {
     "id": "FU-09",
@@ -514,7 +514,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     },
     "artKey": "fu-11-plant",
     "artId": "fu-11-plant",
-    "footprint": 1,
+    "footprint": 2,
     "rot": 4,
     "layer": 0
   },
@@ -572,7 +572,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     },
     "artKey": "fu-13-plant",
     "artId": "fu-13-plant",
-    "footprint": 1,
+    "footprint": 2,
     "rot": 4,
     "layer": 0
   },
@@ -658,7 +658,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     },
     "artKey": "fu-16-lamp",
     "artId": "fu-16-lamp",
-    "footprint": 1,
+    "footprint": 2,
     "rot": 4,
     "layer": 0
   },
@@ -743,7 +743,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     },
     "artKey": "fu-19-decor",
     "artId": "fu-19-decor",
-    "footprint": 1,
+    "footprint": 2,
     "rot": 2,
     "layer": 0
   },

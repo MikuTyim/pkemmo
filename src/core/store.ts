@@ -87,6 +87,7 @@ import {
 } from './visitors.ts';
 import type { VisitorDef } from '../data/types.ts';
 import { ROSTER, type RosterEntry } from '../data/roster.ts';
+import { CROWN_ART } from '../data/identityArt.ts';
 import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
@@ -1166,6 +1167,8 @@ export class Store {
     const preset = this.data.wardrobe.outfitPresets[index];
     if (!preset) return false;
     this.data.wardrobe.slots = { ...preset.slots };
+    // 预设带头部件时，同槽族冠必须让位
+    if (preset.slots.head !== null) this.data.wardrobe.crown = null;
     this.data.wardrobe.palette.primary = preset.primary;
     this.data.wardrobe.palette.secondary =
       preset.secondary !== null && this.hasDye(preset.secondary) ? preset.secondary : null;
@@ -1216,6 +1219,21 @@ export class Store {
     }
     if (this.data.wardrobe.slots[slot] === id) return true;
     this.data.wardrobe.slots[slot] = id;
+    // 族冠与头部装扮同槽互斥：戴 v1 头饰时先卸族冠
+    if (slot === 'head' && id !== null) this.data.wardrobe.crown = null;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  /**
+   * 族冠：与 slots.head 同槽互斥，戴冠前先卸旧头饰。
+   * A-2 才进渲染；本批只接资源与互斥逻辑。
+   */
+  equipCrown(artId: string | null, now = Date.now()): boolean {
+    if (artId !== null && !CROWN_ART.some((crown) => crown.artId === artId)) return false;
+    this.data.wardrobe.crown = artId;
+    if (artId !== null) this.data.wardrobe.slots.head = null;
     this.persistImmediate(now);
     this.emit();
     return true;
