@@ -4,8 +4,10 @@ import { pickMorning } from '../data/morning.ts';
 import { drawCreature, drawShadow, type CreatureLook } from './creature.ts';
 import { drawPuppet, puppetVisibleBounds, type PuppetState } from './sprite.ts';
 import { ART_FRAME } from '../data/outfits.ts';
+import { FURNITURE_CATALOG } from '../data/content.ts';
+import { type CozyScene } from '../core/showcase.ts';
 import type { Viewport } from './viewport.ts';
-import { YardPainter, type YardItem } from './yard.ts';
+import { YardPainter, yardViewportLayout, type YardItem } from './yard.ts';
 
 export interface MiniGame {
   update(dt: number): void;
@@ -22,6 +24,9 @@ export type SceneMode = 'create' | 'home' | 'game';
 const BASE_RADIUS = 118;
 /** 定场历史只存逻辑日与最近用过的正文 id */
 const MORNING_KEY = 'qishou.morn';
+/** 系统减弱动效：共处只留一帧静态姿态 */
+const REDUCED =
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function rgba(hex: string, a: number): string {
   const h = hex.replace('#', '');
@@ -51,8 +56,12 @@ export class Scene {
   private yard = new YardPainter();
   /** S3a 定场：每个逻辑日只在首次回到小院时出现一次 */
   private mDay = '';
-  private mItems: string[] = [];
+  private mItems: YardItem[] = [];
   private mNode: HTMLDivElement | null = null;
+  /** S4 共处：由 Store 单槽开出的场景，保持 2.5 s */
+  cozy: CozyScene | null = null;
+  private cozyRef: CozyScene | null = null;
+  private cozyAt = 0;
 
   constructor(viewport: Viewport) {
     this.viewport = viewport;
@@ -113,7 +122,7 @@ export class Scene {
   /** 摆放变化时调用；只标记数据，真正烘焙发生在下一次 draw */
   setYard(items: readonly YardItem[]): void {
     this.yard.setItems(items);
-    this.mItems = items.map((item) => item.furnitureId);
+    this.mItems = items.slice();
   }
 
   setMode(mode: SceneMode): void {
@@ -156,7 +165,7 @@ export class Scene {
     } catch {
       used = [];
     }
-    const pick = pickMorning(key, 0, { used, placed: this.mItems });
+    const pick = pickMorning(key, 0, { used, placed: this.mItems.map((item) => item.furnitureId) });
     try {
       localStorage.setItem(MORNING_KEY, [key, pick.bodyId, ...used].slice(0, 7).join('|'));
     } catch {
@@ -211,7 +220,7 @@ export class Scene {
 
   private drawAmbient(ctx: CanvasRenderingContext2D): void {
     const vp = this.viewport;
-    const t = this.t;
+    const t = REDUCED ? 0 : this.t;
     const cx = vp.x(0.5);
     const cy = vp.y(this.mode === 'create' ? 0.42 : 0.58);
     const base = vp.px(0.34);
@@ -302,7 +311,7 @@ export class Scene {
         ctx,
         this.puppet,
         {
-          t: this.t,
+          t: REDUCED ? 0 : this.t,
           happy: this.happy,
           entrance: this.entrance,
           mood: this.mood,
@@ -324,7 +333,7 @@ export class Scene {
       0,
       0,
       {
-        t: this.t,
+        t: REDUCED ? 0 : this.t,
         happy: this.happy,
         entrance: this.entrance,
         mood: this.mood,
@@ -346,6 +355,7 @@ export class Scene {
 
   private drawHomeStage(ctx: CanvasRenderingContext2D): void {
     if (!this.look) return;
+    if (this.cozy && this.drawCozy(ctx, this.cozy)) return;
     const vp = this.viewport;
     const r = this.creatureRadius();
     const ground = Math.min(vp.y(0.71), vp.contentBottom - vp.px(0.06));
@@ -366,6 +376,81 @@ export class Scene {
 
     this.drawCreatureAt(ctx, vp.x(0.5), ground - r * 0.12, r);
     if (this.entrance < 1) this.drawEntranceBurst(ctx, vp.x(0.5), ground - r, r);
+  }
+
+  /** S4 共处：爬摇椅／照影／让暖位／推落叶；叶片与光斑全程序化 */
+  private drawCozy(ctx: CanvasRenderingContext2D, c: CozyScene): boolean {
+    const item = this.mItems.find((row) => row.furnitureId === c.furnitureId);
+    if (!item) return false;
+    const vp = this.viewport;
+    const layout = yardViewportLayout(vp);
+    const fp = FURNITURE_CATALOG.find((row) => row.id === c.furnitureId)?.footprint ?? 1;
+    const step = layout.cell + layout.gap;
+    const w = layout.cell * fp + layout.gap * (fp - 1);
+    const left = layout.left + item.cx * step;
+    const top = layout.top + item.cy * step;
+    const r = this.creatureRadius() * 0.8;
+    if (c !== this.cozyRef) {
+      this.cozyRef = c;
+      this.cozyAt = this.t;
+    }
+    const p = REDUCED ? 0.5 : (this.t - this.cozyAt) / 2500;
+    const wave = REDUCED ? 0 : Math.sin(this.t * 0.008);
+    let x = left + w / 2;
+    let foot = Math.min(top + w, vp.contentBottom - r * 1.1);
+    if (c.kind === 'climb' && c.seatY !== null) {
+      foot = Math.min(foot, top + w * c.seatY);
+      x += wave * w * 0.03;
+    } else if (c.kind === 'reflect') {
+      this.glow(ctx, x, foot, w * 0.66);
+      ctx.save();
+      ctx.globalAlpha = c.alpha;
+      ctx.translate(x, foot);
+      ctx.scale(1, c.scaleY);
+      this.drawCreatureAt(ctx, 0, 0, r);
+      ctx.restore();
+    } else {
+      if (c.kind === 'yield') {
+        // 暖位让给客人：暖光落在座位上
+        this.glow(ctx, left + w / 2, top + w * 0.52, w * 0.6);
+      }
+      if (c.kind !== 'leaves') {
+        // yield / stand：退到家具一侧；座位缺失时也是站立
+        x = left + w + r * 0.55;
+        if (x > vp.width - r * 0.7) x = Math.max(r * 0.7, left - r * 0.55);
+      }
+    }
+    x = Math.max(r * 0.7, Math.min(vp.width - r * 0.7, x));
+    this.drawCreatureAt(ctx, x, foot, r);
+    if (c.kind === 'leaves') {
+      // 叶片画在契兽之前面，沿地面向一侧推开；数量取自场景
+      ctx.fillStyle = 'rgba(150,112,64,0.92)';
+      for (let i = 0; i < c.leaves; i++) {
+        const a = 0.4 + i * 2.1 + p * 1.6;
+        ctx.beginPath();
+        ctx.ellipse(
+          x + w * (0.45 + p * 0.25 + i * 0.14),
+          foot + w * 0.02 + Math.sin(a) * w * 0.04,
+          w * 0.18,
+          w * 0.075,
+          a,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+    }
+    return true;
+  }
+
+  /** 程序化光斑：三层同心暖光叠出柔和边缘，不依赖美术资源 */
+  private glow(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number): void {
+    ctx.fillStyle = 'rgba(255,228,170,0.12)';
+    for (let i = 3; i > 0; i--) {
+      ctx.beginPath();
+      ctx.arc(x, y, (radius * i) / 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   private drawEntranceBurst(

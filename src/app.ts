@@ -174,6 +174,8 @@ export class App {
       const store = this.store;
       if (!store) return;
       store.tick();
+      // S4 共处：单槽开出的场景交给舞台绘制，2.5 s 后 Store 清空
+      this.scene.cozy = store.showcase.slot === 'cozy' ? store.showcase.scene : null;
       // 访客心跳：离开/包裹随时处理，判定只在玩家停在小院时触发
       const beforeVisitor = store.data.visitors.current?.id ?? '';
       store.visitorTick(Date.now(), this.router.currentPage === 'yard');
@@ -219,6 +221,7 @@ export class App {
     if (!env?.DEV && env?.MODE !== 'development') return;
     const bridge = {
       state: () => this.store?.data ?? null,
+      store: () => this.store,
       forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
       leaveVisitor: () => this.store?.debugLeaveVisitor() ?? false,
       resetVisitor: () => this.store?.debugResetVisitorMiss(),
