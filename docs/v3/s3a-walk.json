@@ -1,0 +1,100 @@
+{
+  "plain": {
+    "360dpr1": {
+      "text": "它打了个哈欠。它听见脚步，抬起头。",
+      "left": 54,
+      "right": 306,
+      "top": 515,
+      "bottom": 556,
+      "scrollX": 0,
+      "vw": 360,
+      "vh": 640,
+      "stored": "2026-12-19|M9"
+    },
+    "390dpr1": {
+      "text": "它打了个哈欠。它听见脚步，抬起头。",
+      "left": 69,
+      "right": 321,
+      "top": 719,
+      "bottom": 760,
+      "scrollX": 0,
+      "vw": 390,
+      "vh": 844,
+      "stored": "2026-12-19|M9"
+    },
+    "430dpr1": {
+      "text": "它打了个哈欠。它听见脚步，抬起头。",
+      "left": 89,
+      "right": 341,
+      "top": 807,
+      "bottom": 848,
+      "scrollX": 0,
+      "vw": 430,
+      "vh": 932,
+      "stored": "2026-12-19|M9"
+    },
+    "360dpr2": {
+      "text": "它打了个哈欠。它听见脚步，抬起头。",
+      "left": 54,
+      "right": 306,
+      "top": 515,
+      "bottom": 556,
+      "scrollX": 0,
+      "vw": 360,
+      "vh": 640,
+      "stored": "2026-12-19|M9"
+    },
+    "390dpr2": {
+      "text": "它打了个哈欠。它听见脚步，抬起头。",
+      "left": 69,
+      "right": 321,
+      "top": 719,
+      "bottom": 760,
+      "scrollX": 0,
+      "vw": 390,
+      "vh": 844,
+      "stored": "2026-12-19|M9"
+    },
+    "430dpr2": {
+      "text": "它打了个哈欠。它听见脚步，抬起头。",
+      "left": 89,
+      "right": 341,
+      "top": 807,
+      "bottom": 848,
+      "scrollX": 0,
+      "vw": 430,
+      "vh": 932,
+      "stored": "2026-12-19|M9"
+    }
+  },
+  "stove": {
+    "text": "它打了个哈欠。灶上白气顺着晨光。",
+    "left": 76,
+    "right": 314,
+    "top": 719,
+    "bottom": 760,
+    "scrollX": 0,
+    "vw": 390,
+    "vh": 844,
+    "stored": "2026-12-19|M9"
+  },
+  "reload": {
+    "text": null,
+    "left": -1,
+    "right": -1,
+    "top": -1,
+    "bottom": -1,
+    "scrollX": 0,
+    "vw": 390,
+    "vh": 844,
+    "stored": "2026-12-19|M9"
+  },
+  "shots": [
+    "s3a-morning-360-dpr1.png",
+    "s3a-morning-390-dpr1.png",
+    "s3a-morning-430-dpr1.png",
+    "s3a-morning-360-dpr2.png",
+    "s3a-morning-390-dpr2.png",
+    "s3a-morning-430-dpr2.png"
+  ]
+}

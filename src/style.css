@@ -6341,3 +6341,30 @@ body {
   color: var(--text-muted);
   text-align: center;
 }
+
+/* ================= V3.1 S3a 晨间定场 ================= */
+
+.morning-scene {
+  position: fixed;
+  inset: auto 16px 84px;
+  z-index: 24;
+  width: fit-content;
+  margin: 0 auto;
+  pointer-events: none;
+  animation: morningVeil 6.4s ease-out both;
+}
+
+@keyframes morningVeil {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
