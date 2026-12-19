@@ -34,6 +34,7 @@ export function furnitureRows() {
     const name = block.match(/"name": "([^"]+)"/);
     const artId = block.match(/"artId": "([^"]+)"/);
     const artKey = block.match(/"artKey": "([^"]+)"/);
+    const category = block.match(/"category": "([^"]+)"/);
     const tagsBlock = block.match(/"tags": \[([\s\S]*?)\]/);
     const tags = tagsBlock ? [...tagsBlock[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]) : [];
     const costs = [...block.matchAll(/"material": "([^"]+)",\s*"amount": (\d+)/g)].map((m) => ({
@@ -49,6 +50,7 @@ export function furnitureRows() {
       name: name ? name[1] : '',
       artId: artId ? artId[1] : null,
       artKey: artKey ? artKey[1] : null,
+      category: category ? category[1] : null,
       footprint: footprint ? Number(footprint[1]) : null,
       rot: rot ? Number(rot[1]) : null,
       layer: layer ? Number(layer[1]) : null,

@@ -18,4 +18,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm build
+      - run: pnpm build:single
+      - run: pnpm gates:g7 --strict
+      - run: node scripts/gates/g7-net.mjs --dist
+      - run: pnpm gates

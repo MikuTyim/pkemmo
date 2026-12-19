@@ -1,6 +1,6 @@
 // P-07 远行冒险：档位、途中事件、风险、时间切片与离线小事。
 // 所有随机都由 eventSeed 决定，刷新/重开不重 roll。
-import { MEMENTO_IDS, OFFLINE_CAP_MS } from './constants.ts';
+import { MEMENTO_IDS, OFFLINE_CAP_MS, OFFLINE_MATERIAL_MIN_MS } from './constants.ts';
 import { mulberry32 } from './rng.ts';
 import {
   clamp,
@@ -519,7 +519,7 @@ export function buildOfflinePlan(idleMs: number, seed: number, now: number): Off
 
   for (let i = 0; i < count; i += 1) {
     const at = Math.round(start + step * (i + 1));
-    if (i === 0) {
+    if (i === 0 && idleMs >= OFFLINE_MATERIAL_MIN_MS) {
       const units = 1 + Math.floor(rng() * 3);
       for (let u = 0; u < units; u += 1) {
         const roll = rng();

@@ -1,0 +1,129 @@
+{
+  "walk": {
+    "afterBoot": [
+      "FU-01"
+    ],
+    "before": {
+      "tab": "苔垫矮凳去摆放",
+      "ownedRows": [
+        "FU-01"
+      ]
+    },
+    "craftTab": {
+      "rows": [
+        "FU-02",
+        "FU-03",
+        "FU-04",
+        "FU-05",
+        "FU-06",
+        "FU-07",
+        "FU-08",
+        "FU-09",
+        "FU-10",
+        "FU-11",
+        "FU-12",
+        "FU-13",
+        "FU-14",
+        "FU-15",
+        "FU-16",
+        "FU-17",
+        "FU-18",
+        "FU-19",
+        "FU-20",
+        "FU-21",
+        "FU-22",
+        "FU-23",
+        "FU-24"
+      ],
+      "f02": "木×5 纤维×4",
+      "disabled": false
+    },
+    "afterCraft": [
+      "FU-01",
+      "FU-02"
+    ],
+    "unique": true,
+    "toast": "藤编摇椅 做好了，去院子摆上",
+    "drawerHidden": true,
+    "placeHint": "苔垫矮凳 · 点一个格子放下",
+    "placedCount": "1/36",
+    "poorState": {
+      "missing": "还差 木×4、纤维×4",
+      "disabled": true
+    },
+    "emptyState": {
+      "hasEmpty": true,
+      "title": "还没有家具",
+      "action": "去手作"
+    },
+    "afterGoCraft": {
+      "empty": false,
+      "rows": 24,
+      "first": "FU-01"
+    }
+  },
+  "shots": [
+    "s2b-drawer-360-dpr1.png",
+    "s2b-drawer-390-dpr1.png",
+    "s2b-drawer-430-dpr1.png",
+    "s2b-drawer-360-dpr2.png",
+    "s2b-drawer-390-dpr2.png",
+    "s2b-drawer-430-dpr2.png"
+  ],
+  "overflow": {
+    "360dpr1": {
+      "scrollX": 0,
+      "sheetRight": 360,
+      "sheetBottom": 586,
+      "rows": 1,
+      "minHot": 44,
+      "vw": 360,
+      "vh": 640
+    },
+    "390dpr1": {
+      "scrollX": 0,
+      "sheetRight": 390,
+      "sheetBottom": 790,
+      "rows": 1,
+      "minHot": 44,
+      "vw": 390,
+      "vh": 844
+    },
+    "430dpr1": {
+      "scrollX": 0,
+      "sheetRight": 430,
+      "sheetBottom": 878,
+      "rows": 1,
+      "minHot": 44,
+      "vw": 430,
+      "vh": 932
+    },
+    "360dpr2": {
+      "scrollX": 0,
+      "sheetRight": 360,
+      "sheetBottom": 586,
+      "rows": 1,
+      "minHot": 44,
+      "vw": 360,
+      "vh": 640
+    },
+    "390dpr2": {
+      "scrollX": 0,
+      "sheetRight": 390,
+      "sheetBottom": 790,
+      "rows": 1,
+      "minHot": 44,
+      "vw": 390,
+      "vh": 844
+    },
+    "430dpr2": {
+      "scrollX": 0,
+      "sheetRight": 430,
+      "sheetBottom": 878,
+      "rows": 1,
+      "minHot": 44,
+      "vw": 430,
+      "vh": 932
+    }
+  }
+}
