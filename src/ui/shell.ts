@@ -1,5 +1,6 @@
 import { NAV, TOPBAR } from '../core/strings.ts';
 import { h } from './dom.ts';
+import { icon, type IconName } from './kit.ts';
 import type { PageView } from './pages/page.ts';
 import { PAGE_IDS, type PageId } from './router.ts';
 
@@ -18,6 +19,14 @@ export interface TopInfo {
 
 /** 红点优先级：同时最多 3 个 */
 const DOT_ORDER: PageId[] = ['yard', 'daily', 'dress', 'codex', 'journal'];
+
+/** 底栏图标：U2 6 枚中的 4 枚；手帐沿用旧几何形，留到 U3 统一 */
+const DOCK_ICONS: Partial<Record<PageId, IconName>> = {
+  yard: 'yard',
+  daily: 'daily',
+  codex: 'codex',
+  dress: 'dress',
+};
 
 export class Shell {
   readonly el: HTMLDivElement;
@@ -59,9 +68,10 @@ export class Shell {
     coin.addEventListener('click', () => this.cb.onCoins());
     top.appendChild(coin);
 
-    const settings = h('button', 'top-settings', TOPBAR.settings);
+    const settings = h('button', 'top-settings');
     settings.type = 'button';
     settings.setAttribute('aria-label', TOPBAR.settings);
+    settings.appendChild(icon('gem', 20));
     settings.addEventListener('click', () => this.cb.onSettings());
     top.appendChild(settings);
     this.el.appendChild(top);
@@ -76,7 +86,14 @@ export class Shell {
       btn.type = 'button';
       btn.setAttribute('aria-label', NAV[id]);
       btn.appendChild(h('span', 'dock-mark'));
-      btn.appendChild(h('span', `dock-icon dock-icon-${id}`));
+      const glyph = DOCK_ICONS[id];
+      if (glyph) {
+        const slot = h('span', 'dock-glyph');
+        slot.appendChild(icon(glyph, 24));
+        btn.appendChild(slot);
+      } else {
+        btn.appendChild(h('span', `dock-icon dock-icon-${id}`));
+      }
       btn.appendChild(h('span', 'dock-label', NAV[id]));
       const dot = h('span', 'dock-dot');
       dot.classList.add('is-hidden');

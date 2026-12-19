@@ -13,7 +13,8 @@ import {
 } from '../../core/placement.ts';
 import { recomputeYardTags } from '../../core/homestead.ts';
 import type { Store } from '../../core/store.ts';
-import { DECOR } from '../../core/strings.ts';
+import { DECOR, TOAST } from '../../core/strings.ts';
+import { MATERIAL_NAMES, type AdventureMaterial } from '../../core/adventure.ts';
 import {
   BEAST_TAG_LABEL,
   YARD_TAG_IDS,
@@ -36,6 +37,7 @@ import {
   type YardLayout,
 } from '../../render/yard.ts';
 import { h } from '../dom.ts';
+import { button } from '../kit.ts';
 import type { PageView } from './page.ts';
 
 export interface DecorCallbacks {
@@ -47,9 +49,12 @@ export interface DecorCallbacks {
 }
 
 type ToolId = 'undo' | 'rotate' | 'remove' | 'save';
+type CraftTab = 'owned' | 'craft';
 
 const GRID = YARD_GRID;
 const ROSTER_BY_ID = new Map(ROSTER.map((entry) => [entry.id, entry]));
+/** 手作只认这四样材料，顺序固定，与远行同一套 id */
+const CRAFT_MATERIALS: AdventureMaterial[] = ['wood', 'fiber', 'dew', 'ore'];
 
 function conflictText(reason: string | null): string {
   if (reason === 'occupied') return DECOR.blockedOccupied;
@@ -87,6 +92,13 @@ export class DecorPage implements PageView {
     save: h('button', 'btn btn-primary decor-tool'),
   };
   private readonly cards = new Map<string, HTMLButtonElement>();
+  private readonly craftEntry: HTMLButtonElement;
+  private craftLayer!: HTMLDivElement;
+  private craftStock!: HTMLDivElement;
+  private craftBody!: HTMLDivElement;
+  private craftTabs!: Record<CraftTab, HTMLButtonElement>;
+  private craftTab: CraftTab = 'owned';
+  private craftOpen = false;
   private ownedKey = '';
   private ghost: HTMLDivElement | null = null;
   private drag: {
@@ -168,14 +180,65 @@ export class DecorPage implements PageView {
     this.el.appendChild(this.grid);
 
     const panel = h('div', 'decor-panel');
-    panel.appendChild(h('span', 'decor-panel-label', DECOR.panel));
+    this.craftEntry = button({
+      label: DECOR.craftEntry,
+      variant: 'ghost',
+      size: 'sm',
+      ariaLabel: DECOR.craft,
+      onClick: () => this.setCraftOpen(!this.craftOpen),
+    });
+    this.craftEntry.classList.add('decor-craft-entry');
+    panel.appendChild(this.craftEntry);
     this.panel = h('div', 'decor-list');
     panel.appendChild(this.panel);
     this.el.appendChild(panel);
+    this.el.appendChild(this.buildCraftLayer());
 
     window.addEventListener('resize', () => this.syncGeometry());
     this.syncItems();
     this.refresh();
+  }
+
+  /** 手作抽屉：材料条 + 已拥有／可手作两页；容器语法，动作全部走 kit 按钮 */
+  private buildCraftLayer(): HTMLDivElement {
+    const layer = h('div', 'kit-layer decor-craft-layer');
+    layer.hidden = true;
+    const sheet = h('div', 'kit-sheet decor-craft');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', DECOR.craft);
+
+    const head = h('div', 'decor-craft__head');
+    head.appendChild(h('h3', 'kit-sheet__title', DECOR.craft));
+    head.appendChild(
+      button({
+        label: DECOR.craftClose,
+        variant: 'ghost',
+        size: 'sm',
+        onClick: () => this.setCraftOpen(false),
+      })
+    );
+    sheet.appendChild(head);
+
+    this.craftStock = h('div', 'decor-craft__stock');
+    sheet.appendChild(this.craftStock);
+
+    const tabs = h('div', 'kit-segmented decor-craft__tabs');
+    const owned = button({ label: DECOR.ownedTab, variant: 'ghost', size: 'sm' });
+    const craft = button({ label: DECOR.craftTab, variant: 'ghost', size: 'sm' });
+    owned.classList.add('kit-segmented__item');
+    craft.classList.add('kit-segmented__item');
+    owned.addEventListener('click', () => this.setCraftTab('owned'));
+    craft.addEventListener('click', () => this.setCraftTab('craft'));
+    tabs.appendChild(owned);
+    tabs.appendChild(craft);
+    sheet.appendChild(tabs);
+    this.craftTabs = { owned, craft };
+
+    this.craftBody = h('div', 'decor-craft__body');
+    sheet.appendChild(this.craftBody);
+    layer.appendChild(sheet);
+    this.craftLayer = layer;
+    return layer;
   }
 
   /** Shell 每次切到本页都会调用；首次进入时从存档加载草稿 */
@@ -200,11 +263,167 @@ export class DecorPage implements PageView {
     this.active = false;
     this.endDrag();
     this.pickedId = null;
+    this.setCraftOpen(false);
   }
 
   /** 布置中给 App 的预览；不在布置页返回 null，让 App 用存档值 */
   previewItems(): readonly PlacementInput[] | null {
     return this.active ? this.draft : null;
+  }
+
+  /* ---------------- S2b 手作抽屉 ---------------- */
+
+  private setCraftOpen(open: boolean): void {
+    this.craftOpen = open;
+    this.craftLayer.hidden = !open;
+    if (!open) return;
+    this.craftTab = 'owned';
+    this.renderCraft();
+  }
+
+  private setCraftTab(tab: CraftTab): void {
+    this.craftTab = tab;
+    this.renderCraft();
+  }
+
+  /** 缺料清单：只列差额，够料返回空数组 */
+  private missingOf(def: FurnitureDef): Array<{ material: string; amount: number }> {
+    const cost = new Map<string, number>();
+    for (const row of def.costs) cost.set(row.material, (cost.get(row.material) ?? 0) + row.amount);
+    const missing: Array<{ material: string; amount: number }> = [];
+    for (const [material, amount] of cost) {
+      const have = Math.max(0, Math.floor(this.store.data.inventory[material] ?? 0));
+      if (have < amount) missing.push({ material, amount: amount - have });
+    }
+    return missing;
+  }
+
+  private missingText(missing: ReadonlyArray<{ material: string; amount: number }>): string {
+    return missing
+      .map((row) => `${MATERIAL_NAMES[row.material as AdventureMaterial] ?? row.material}×${row.amount}`)
+      .join('、');
+  }
+
+  /** 抽屉整体重画：材料条随库存，列表随 owned／配方，切页只换 body */
+  private renderCraft(): void {
+    for (const tab of ['owned', 'craft'] as CraftTab[]) {
+      const el = this.craftTabs[tab];
+      const on = tab === this.craftTab;
+      el.classList.toggle('is-selected', on);
+      el.setAttribute('aria-pressed', String(on));
+    }
+
+    this.craftStock.textContent = `${CRAFT_MATERIALS.map(
+      (id) => `${MATERIAL_NAMES[id]}${Math.max(0, this.store.data.inventory[id] ?? 0)}`
+    ).join(' · ')} · ${DECOR.craftQuota}${Math.max(0, this.store.data.inventoryQuotaLeft)}`;
+
+    this.craftBody.replaceChildren();
+    if (this.craftTab === 'owned') this.renderOwned();
+    else this.renderCraftList();
+  }
+
+  private renderOwned(): void {
+    const owned = new Set(this.store.data.homestead.owned);
+    const list = FURNITURE_CATALOG.filter((def) => owned.has(def.id));
+    if (list.length === 0) {
+      // 空态：只给「去手作」，点了切到可手作页，不留死链
+      const empty = h('div', 'kit-empty');
+      empty.appendChild(h('div', 'kit-empty__art'));
+      empty.appendChild(h('div', 'kit-empty__title', DECOR.ownedEmpty));
+      empty.appendChild(h('div', 'kit-empty__hint', DECOR.ownedEmptyHint));
+      empty.appendChild(
+        button({ label: DECOR.goCraft, size: 'sm', onClick: () => this.setCraftTab('craft') })
+      );
+      this.craftBody.appendChild(empty);
+      return;
+    }
+    for (const def of list) {
+      this.craftBody.appendChild(this.craftRow(def, 'owned'));
+    }
+  }
+
+  private renderCraftList(): void {
+    const owned = new Set(this.store.data.homestead.owned);
+    const list = FURNITURE_CATALOG.filter((def) => !owned.has(def.id));
+    if (list.length === 0) {
+      this.craftBody.appendChild(h('div', 'decor-craft__none', DECOR.craftAll));
+      return;
+    }
+    for (const def of list) {
+      this.craftBody.appendChild(this.craftRow(def, 'craft'));
+    }
+  }
+
+  /** 一行一件：缩略图 + 名字 + 材料/差料 + 一个动作（去摆放或手作） */
+  private craftRow(def: FurnitureDef, mode: CraftTab): HTMLDivElement {
+    const row = h('div', 'decor-craft__row');
+    row.dataset.furniture = def.id;
+    const entry = FURNITURE_MANIFEST.furniture.find((item) => item.artId === def.artId);
+    row.appendChild(this.swatchNode(entry, def));
+
+    const meta = h('div', 'decor-craft__meta');
+    meta.appendChild(h('span', 'decor-craft__name', def.name));
+    const missing = this.missingOf(def);
+    if (mode === 'craft') {
+      meta.appendChild(
+        h(
+          'span',
+          'decor-craft__note',
+          def.costs.map((row) => `${MATERIAL_NAMES[row.material]}×${row.amount}`).join(' ')
+        )
+      );
+      if (missing.length > 0) {
+        meta.appendChild(
+          h('span', 'decor-craft__missing', `${DECOR.craftMissing} ${this.missingText(missing)}`)
+        );
+      }
+    }
+    row.appendChild(meta);
+
+    if (mode === 'owned') {
+      row.appendChild(
+        button({ label: DECOR.goPlace, size: 'sm', onClick: () => this.goPlace(def.id) })
+      );
+    } else {
+      row.appendChild(
+        button({
+          label: DECOR.craftEntry,
+          size: 'sm',
+          disabled: missing.length > 0,
+          onClick: () => this.craft(def.id),
+        })
+      );
+    }
+    return row;
+  }
+
+  /** 去摆放：收起抽屉、把该件挂到待落位，等玩家点格子 */
+  private goPlace(furnitureId: string): void {
+    this.pickedId = furnitureId;
+    this.selectedId = null;
+    this.setCraftOpen(false);
+    this.refresh();
+  }
+
+  /** 手作：料够才扣料写 owned，结果用 toast 说清楚 */
+  private craft(furnitureId: string): void {
+    const def = FURNITURE_CATALOG.find((item) => item.id === furnitureId);
+    if (!def) return;
+    const result = this.store.craftFurniture(furnitureId);
+    if (!result.ok) {
+      if (result.reason === 'materials') {
+        this.cb.onToast(`${DECOR.craftMissing} ${this.missingText(this.missingOf(def))}`);
+      } else if (result.reason === 'owned') {
+        this.cb.onToast(DECOR.craftOwned);
+      } else {
+        this.cb.onToast(TOAST.clockLocked);
+      }
+      this.renderCraft();
+      return;
+    }
+    this.cb.onToast(`${def.name} ${DECOR.craftDone}`);
+    this.craftTab = 'owned';
+    this.refresh();
   }
 
   private syncGeometry(): void {
@@ -296,11 +515,13 @@ export class DecorPage implements PageView {
     this.tools.rotate.disabled = !selected;
     this.tools.remove.disabled = !selected;
     this.tools.save.disabled = this.draft.length === 0 && this.store.data.homestead.placed.length === 0;
-    if (this.draft.length === 0) this.hint.textContent = DECOR.empty;
+    if (this.pickedId) this.hint.textContent = `${this.nameOf(this.pickedId)} · ${DECOR.pickHint}`;
+    else if (this.draft.length === 0) this.hint.textContent = DECOR.empty;
     else if (selected) this.hint.textContent = `${this.nameOf(selected.furnitureId)} · ${DECOR.selected}`;
     else this.hint.textContent = DECOR.hint;
     // 进入布置页与每次摆放/收起/撤销/保存都走 refresh，面板始终跟草稿一致
     this.refreshTags();
+    if (this.craftOpen) this.renderCraft();
   }
 
   /** 六标签三档 + 当前时段候选 3 只；候选只出名字与族名 */

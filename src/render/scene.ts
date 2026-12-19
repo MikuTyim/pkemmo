@@ -1,5 +1,6 @@
 import { COLORS, INK } from '../core/constants.ts';
 import { dayKey } from '../core/time.ts';
+import { pickMorning } from '../data/morning.ts';
 import { drawCreature, drawShadow, type CreatureLook } from './creature.ts';
 import { drawPuppet, puppetVisibleBounds, type PuppetState } from './sprite.ts';
 import { ART_FRAME } from '../data/outfits.ts';
@@ -19,6 +20,8 @@ export interface MiniGame {
 export type SceneMode = 'create' | 'home' | 'game';
 
 const BASE_RADIUS = 118;
+/** 定场历史只存逻辑日与最近用过的正文 id */
+const MORNING_KEY = 'qishou.morn';
 
 function rgba(hex: string, a: number): string {
   const h = hex.replace('#', '');
@@ -46,6 +49,10 @@ export class Scene {
   private happyUntil = 0;
   /** 小院家具：后景／前景两层离屏烘焙，缓存独立于主宠帧 */
   private yard = new YardPainter();
+  /** S3a 定场：每个逻辑日只在首次回到小院时出现一次 */
+  private mDay = '';
+  private mItems: string[] = [];
+  private mNode: HTMLDivElement | null = null;
 
   constructor(viewport: Viewport) {
     this.viewport = viewport;
@@ -106,6 +113,7 @@ export class Scene {
   /** 摆放变化时调用；只标记数据，真正烘焙发生在下一次 draw */
   setYard(items: readonly YardItem[]): void {
     this.yard.setItems(items);
+    this.mItems = items.map((item) => item.furnitureId);
   }
 
   setMode(mode: SceneMode): void {
@@ -130,6 +138,41 @@ export class Scene {
       this.entrance = Math.min(1, this.entrance + dt / 1600);
     }
     this.game?.update(dt);
+    this.tickMorning();
+  }
+
+  /** 定场调度：跨 06:00 进入新逻辑日才换一场；同日刷新不重放，也不重复记历史 */
+  private tickMorning(): void {
+    if (this.mode !== 'home' || this.game) return this.hideMorning();
+    const key = dayKey(Date.now());
+    if (key === this.mDay) return;
+    this.mDay = key;
+    let used: string[] = [];
+    try {
+      // 存成 day|id|id… 最近 6 条够 7 日不重复
+      const saved = (localStorage.getItem(MORNING_KEY) ?? '').split('|');
+      if (saved[0] === key) return;
+      used = saved.slice(1);
+    } catch {
+      used = [];
+    }
+    const pick = pickMorning(key, 0, { used, placed: this.mItems });
+    try {
+      localStorage.setItem(MORNING_KEY, [key, pick.bodyId, ...used].slice(0, 7).join('|'));
+    } catch {
+      // 隐私模式不落史，仍播这一场
+    }
+    this.hideMorning();
+    const node = document.createElement('div');
+    node.className = 'morning-scene kit-bubble';
+    node.textContent = pick.text;
+    document.body.appendChild(node);
+    this.mNode = node;
+  }
+
+  private hideMorning(): void {
+    this.mNode?.remove();
+    this.mNode = null;
   }
 
   pointerDown(x: number, y: number): void {
@@ -152,8 +195,12 @@ export class Scene {
       if (this.mode === 'create') {
         this.drawCreateStage(ctx);
       } else {
-        // 后景（地面层）→ 主宠 → 前景（桌面/挂件层）
+        // 后景（地面层）→ 定场晨光 → 主宠 → 前景（桌面/挂件层）
         this.yard.draw(ctx, 'back', vp);
+        if (this.mNode) {
+          ctx.fillStyle = 'rgba(255,232,190,.18)';
+          ctx.fillRect(0, 0, vp.width, vp.height);
+        }
         this.drawHomeStage(ctx);
         this.yard.draw(ctx, 'front', vp);
       }
