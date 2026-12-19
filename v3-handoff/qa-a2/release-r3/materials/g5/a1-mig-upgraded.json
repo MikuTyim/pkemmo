@@ -1,0 +1,42 @@
+{
+  "ver": 2,
+  "unlockedAreas": [
+    "front"
+  ],
+  "owned": [
+    "FU-01",
+    "FU-02",
+    "FU-03",
+    "FU-11"
+  ],
+  "placed": [
+    {
+      "id": "qa-0",
+      "furnitureId": "FU-01",
+      "x": 0.75,
+      "y": 0.75,
+      "cx": 4,
+      "cy": 4,
+      "rot": 0,
+      "layer": 0,
+      "color": 0
+    },
+    {
+      "id": "qa-2",
+      "furnitureId": "FU-03",
+      "x": 0.25,
+      "y": 0.25,
+      "cx": 1,
+      "cy": 1,
+      "rot": 0,
+      "layer": 0,
+      "color": 0
+    }
+  ],
+  "presets": [],
+  "comfort": 0,
+  "tags": {
+    "sun": 1,
+    "warm": 1
+  }
+}

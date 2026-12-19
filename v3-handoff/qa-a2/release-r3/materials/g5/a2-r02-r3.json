@@ -1,0 +1,415 @@
+{
+  "at": "2026-12-19T09:54:14.859Z",
+  "dev": "/trae/shared/agv2_2c0f9d043c5bd9dab3eed7fd1d945351dfdd94e4/v3-handoff/a2-b10-r2/index.html",
+  "viewports": [
+    {
+      "viewport": "360×800",
+      "rows": [
+        {
+          "name": "360-01-yard",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-02-daily",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-03-codex",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-04-codex-detail",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-05-dress",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-06-shop",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-07-journal",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-08-album",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-09-decor",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-10-settings",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": {
+            "cw": 360,
+            "sw": 360
+          }
+        },
+        {
+          "name": "360-11-create-s1",
+          "iw": 360,
+          "ih": 800,
+          "scrollW": 360,
+          "scrollH": 800,
+          "bad": [],
+          "main": null
+        }
+      ]
+    },
+    {
+      "viewport": "390×844",
+      "rows": [
+        {
+          "name": "390-01-yard",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-02-daily",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-03-codex",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-04-codex-detail",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-05-dress",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-06-shop",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-07-journal",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-08-album",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-09-decor",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-10-settings",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": {
+            "cw": 390,
+            "sw": 390
+          }
+        },
+        {
+          "name": "390-11-create-s1",
+          "iw": 390,
+          "ih": 844,
+          "scrollW": 390,
+          "scrollH": 844,
+          "bad": [],
+          "main": null
+        }
+      ]
+    },
+    {
+      "viewport": "430×932",
+      "rows": [
+        {
+          "name": "430-01-yard",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-02-daily",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-03-codex",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-04-codex-detail",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-05-dress",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-06-shop",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-07-journal",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-08-album",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-09-decor",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-10-settings",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": {
+            "cw": 430,
+            "sw": 430
+          }
+        },
+        {
+          "name": "430-11-create-s1",
+          "iw": 430,
+          "ih": 932,
+          "scrollW": 430,
+          "scrollH": 932,
+          "bad": [],
+          "main": null
+        }
+      ]
+    }
+  ],
+  "screens": 33,
+  "failures": [],
+  "summary": {
+    "screens": 33,
+    "failures": 0,
+    "status": "PASS"
+  }
+}

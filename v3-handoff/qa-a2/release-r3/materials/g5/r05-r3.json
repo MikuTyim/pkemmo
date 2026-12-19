@@ -1,0 +1,61 @@
+{
+  "at": "2026-12-19T10:02:19.381Z",
+  "base": "http://127.0.0.1:5188/",
+  "results": [
+    {
+      "id": "A1-SIZE-01",
+      "title": "单文件 ≤1,992,294 B（1.90 MiB，预警 1,966,080 B）",
+      "status": "PASS",
+      "reason": "1934350 B（1.84 MB），未超预警",
+      "evidence": ""
+    },
+    {
+      "id": "A1-SIZE-02",
+      "title": "单文件自包含（无外链 JS/CSS）",
+      "status": "PASS",
+      "reason": "内联图片 386 处",
+      "evidence": ""
+    },
+    {
+      "id": "A1-NET-01",
+      "title": "发布形态 0 个非文档请求",
+      "status": "PASS",
+      "reason": "总请求 2（含 document）",
+      "evidence": ""
+    },
+    {
+      "id": "A1-NET-02",
+      "title": "无第三方域请求",
+      "status": "PASS",
+      "reason": "全部落在本地 origin",
+      "evidence": ""
+    },
+    {
+      "id": "A1-NET-03",
+      "title": "无音视频与真实付费入口",
+      "status": "PASS",
+      "reason": "未命中 <audio>/<video>/支付字样",
+      "evidence": ""
+    },
+    {
+      "id": "ENV-03",
+      "title": "运行期控制台 0 error",
+      "status": "PASS",
+      "reason": "未捕获 console.error/exception",
+      "evidence": ""
+    }
+  ],
+  "consoleErrors": [],
+  "netRequests": [
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    }
+  ],
+  "catalog": 24,
+  "saveBytes": 0
+}

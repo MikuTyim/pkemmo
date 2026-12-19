@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-19T16:04:21.967Z",
+  "pack": "A2-B10-r3",
+  "warnLine": 1966080,
+  "passLine": 1992294,
+  "hardLine": 6291456,
+  "method": "window.__ART_INLINE__ 图片段 + <style> CSS + type=module JS + HTML 骨架；四项相加==文件字节",
+  "packs": {
+    "dev": {
+      "file": "v3-handoff/a2-b10-r3/index.html",
+      "bytes": 1937679,
+      "sha256": "1113a83a7693736ccda1ce582c5dc72f13b4c7bff6d2e38dc36317101ca309c5",
+      "style": 73594,
+      "module": 371600,
+      "atlas": 1491538,
+      "shell": 947,
+      "code": 445194,
+      "sumCheck": true,
+      "pct": {
+        "atlas": 76.98,
+        "code": 22.98,
+        "shell": 0.05
+      },
+      "marginWarn": 28401,
+      "marginPass": 54615,
+      "marginHard": 4353777
+    },
+    "prod": {
+      "file": "v3-handoff/a2-b10-r3/prod.html",
+      "bytes": 1934350,
+      "sha256": "b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a",
+      "style": 73594,
+      "module": 368271,
+      "atlas": 1491538,
+      "shell": 947,
+      "code": 441865,
+      "sumCheck": true,
+      "pct": {
+        "atlas": 77.11,
+        "code": 22.84,
+        "shell": 0.05
+      },
+      "marginWarn": 31730,
+      "marginPass": 57944,
+      "marginHard": 4357106
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-19T09:52:43.402Z",
+  "dev": "/trae/shared/agv2_2c0f9d043c5bd9dab3eed7fd1d945351dfdd94e4/v3-handoff/a2-b10-r2/index.html",
+  "viewport": "768×1024",
+  "home": {
+    "scrollW": 768,
+    "iw": 768,
+    "overflow": false
+  },
+  "decor": {
+    "cells": 36,
+    "min": 120,
+    "scrollW": 768,
+    "iw": 768,
+    "overflow": false
+  },
+  "status": "PASS"
+}
