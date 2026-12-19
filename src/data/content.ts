@@ -1334,7 +1334,7 @@ export const JOURNAL_CATALOG: JournalTemplate[] = [
   },
   {
     "id": "JN-18",
-    "trigger": "雨天（P1）",
+    "trigger": "雨天（内部）",
     "text": "雨下了一天，它躲在屋檐下看水。",
     "tags": [
       "weather",
@@ -1345,7 +1345,7 @@ export const JOURNAL_CATALOG: JournalTemplate[] = [
   },
   {
     "id": "JN-19",
-    "trigger": "雾天（P1）",
+    "trigger": "雾天（内部）",
     "text": "雾很厚，院子只剩下轮廓。",
     "tags": [
       "weather",

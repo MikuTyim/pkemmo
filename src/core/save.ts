@@ -3,6 +3,10 @@ import {
   FOOD_IDS,
   FOOD_STOCK_START,
   FULLNESS_MAX,
+  FURNITURE_OWNED_LIMIT,
+  INVENTORY_ITEM_MAX,
+  INVENTORY_QUOTA_DAILY,
+  INVENTORY_QUOTA_MAX,
   LEGACY_MEMENTO_MAP,
   NEEDS_DEFAULT,
   PURCHASE_LOG_LIMIT,
@@ -26,10 +30,26 @@ import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/rost
 import { beastTraits } from '../data/arrival.ts';
 import type { BeastReason } from './beast.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
-import { FURNITURE_CATALOG } from '../data/content.ts';
+import { CONSUMABLE_CATALOG, FURNITURE_CATALOG, RECIPE_CATALOG, VISITOR_CATALOG } from '../data/content.ts';
 
 /** 合法族冠 id：旧档/手改档里的未知值在归一化时丢弃 */
 const CROWN_IDS = new Set(CROWN_ART.map((crown) => crown.artId));
+/** 合法家具 id：owned 只保留当前 24 件表内的 id */
+const FURNITURE_IDS = new Set(FURNITURE_CATALOG.map((item) => item.id));
+/** 朋友礼里的家具 id：与访客表 friendGiftId 同源，不另写名单 */
+const FURNITURE_GIFT_IDS = new Set(
+  VISITOR_CATALOG.map((item) => item.friendGiftId).filter((id) => FURNITURE_IDS.has(id))
+);
+/** 合法库存 id：食物、四种材料、食谱食材、商城耗材 */
+const INVENTORY_IDS = new Set<string>([
+  ...FOOD_IDS,
+  'wood',
+  'fiber',
+  'dew',
+  'ore',
+  ...RECIPE_CATALOG.flatMap((row) => row.ingredients.map((item) => item.itemId)),
+  ...CONSUMABLE_CATALOG.flatMap((row) => row.grants.map((item) => item.itemId)),
+]);
 
 export type ActionId = 'study' | 'play' | 'feed';
 export type WeatherId = 'sunny' | 'rainy' | 'foggy';
@@ -405,6 +425,10 @@ export interface SaveData {
   wardrobe: WardrobeState;
   wallet: WalletState;
   inventory: Record<string, number>;
+  /** 材料配额：当日剩余可发放材料数（0–24） */
+  inventoryQuotaLeft: number;
+  /** 材料配额最近重置的逻辑日 */
+  inventoryQuotaDay: string;
   codex: CodexState;
   journal: JournalEntry[];
   visitors: VisitorState;
@@ -444,6 +468,20 @@ function bool(v: unknown): boolean {
 function stringList(v: unknown): string[] {
   if (!Array.isArray(v)) return [];
   return v.filter((item): item is string => typeof item === 'string');
+}
+
+/** owned 归一化：去重 → 只留当前家具表 id → 截断到 24 */
+export function normalizeOwnedFurniture(v: unknown): string[] {
+  const ids = new Set<string>();
+  for (const id of stringList(v)) {
+    if (FURNITURE_IDS.has(id)) ids.add(id);
+  }
+  return [...ids].slice(0, FURNITURE_OWNED_LIMIT);
+}
+
+/** 库存白名单：未知 id 由归一化丢弃 */
+export function isInventoryItem(id: string): boolean {
+  return INVENTORY_IDS.has(id);
 }
 
 function roundInt(v: number, min: number, max: number): number {
@@ -600,6 +638,16 @@ function defaultInventory(): Record<string, number> {
   return inventory;
 }
 
+export interface InventoryQuota {
+  left: number;
+  day: string;
+}
+
+/** 材料配额默认值：新档与旧档都从“今天已拨 12 点”起步 */
+export function defaultInventoryQuota(now: number): InventoryQuota {
+  return { left: INVENTORY_QUOTA_DAILY, day: dayKey(now) };
+}
+
 export function newSave(input: {
   name: string;
   species: SpeciesId;
@@ -609,6 +657,7 @@ export function newSave(input: {
   now: number;
 }): SaveData {
   const needs: Needs = { ...NEEDS_DEFAULT };
+  const quota = defaultInventoryQuota(input.now);
   return {
     version: SAVE_VERSION,
     name: input.name,
@@ -633,6 +682,8 @@ export function newSave(input: {
     wardrobe: defaultWardrobe(input.colorIndex),
     wallet: defaultWallet(COINS_INITIAL),
     inventory: defaultInventory(),
+    inventoryQuotaLeft: quota.left,
+    inventoryQuotaDay: quota.day,
     codex: defaultCodex(input.species, []),
     journal: [],
     visitors: defaultVisitors(),
@@ -781,8 +832,8 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
   }
   // 旧档可能只记摆放没记拥有：摆着的家具视为已拥有。
   // 被 acceptPlacements 拦下的件（重叠／越界／已下架）不删除，退回 owned，
-  // 保证迁移前后总件数不减；合法件继续留在 placed。
-  const owned = stringList(raw.owned);
+  // 合法件继续留在 placed；owned 最终只保留当前家具表内的 id。
+  const owned = normalizeOwnedFurniture(raw.owned);
   for (const item of placedInput) {
     if (!owned.includes(item.furnitureId)) owned.push(item.furnitureId);
   }
@@ -792,7 +843,7 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
     // 迁移完成即写回 2：此后一律按格坐标存储，x/y 只作旧档只读兼容
     ver: 2,
     unlockedAreas: stringList(raw.unlockedAreas).length > 0 ? stringList(raw.unlockedAreas) : ['front'],
-    owned,
+    owned: normalizeOwnedFurniture(owned),
     placed,
     presets,
     comfort: clamp(num(raw.comfort, 0), 0, 100),
@@ -887,12 +938,11 @@ function normalizeInventory(p: Record<string, unknown>): Record<string, number> 
   const out: Record<string, number> = {};
   let hasFood = false;
   for (const key of Object.keys(raw)) {
-    const count = Math.round(num(raw[key], 0));
+    // 白名单：手改档里的未知 id 直接丢弃
+    if (!INVENTORY_IDS.has(key)) continue;
+    const count = roundInt(num(raw[key], 0), 0, INVENTORY_ITEM_MAX);
     if (count > 0) out[key] = count;
-    else if ((FOOD_IDS as readonly string[]).includes(key)) {
-      out[key] = 0;
-      hasFood = true;
-    }
+    else if ((FOOD_IDS as readonly string[]).includes(key)) out[key] = 0;
     if ((FOOD_IDS as readonly string[]).includes(key)) hasFood = true;
   }
   // 旧档没有食物库存：补上初始口粮，避免远行永远不可用
@@ -900,6 +950,17 @@ function normalizeInventory(p: Record<string, unknown>): Record<string, number> 
     for (const id of FOOD_IDS) out[id] = FOOD_STOCK_START;
   }
   return out;
+}
+
+function normalizeInventoryQuota(p: Record<string, unknown>, now: number): InventoryQuota {
+  const fallback = defaultInventoryQuota(now);
+  return {
+    left: roundInt(num(p.inventoryQuotaLeft, fallback.left), 0, INVENTORY_QUOTA_MAX),
+    day:
+      typeof p.inventoryQuotaDay === 'string' && p.inventoryQuotaDay
+        ? p.inventoryQuotaDay
+        : fallback.day,
+  };
 }
 
 function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collection: string[]): CodexState {
@@ -1106,6 +1167,25 @@ function normalizePendingGifts(v: unknown): PendingGift[] {
   return out.slice(-8);
 }
 
+/**
+ * 朋友礼补发：家具类幂等移入 owned，食谱留在 pendingGift；
+ * FU-18 在已见访客 ≥4 后发放。每次读档从同一存档重算，读两次不增长。
+ */
+function acceptPendingGifts(
+  owned: string[],
+  pending: PendingGift[],
+  metVisitors: number
+): { owned: string[]; pending: PendingGift[] } {
+  const next = new Set(owned);
+  const rest: PendingGift[] = [];
+  for (const gift of pending) {
+    if (FURNITURE_GIFT_IDS.has(gift.id)) next.add(gift.id);
+    else rest.push(gift);
+  }
+  if (metVisitors >= 4) next.add('FU-18');
+  return { owned: normalizeOwnedFurniture([...next]), pending: rest };
+}
+
 function normalizeAchievements(p: Record<string, unknown>): AchievementState {
   const raw = isRecord(p.achievements) ? p.achievements : {};
   return { claimed: stringList(raw.claimed) };
@@ -1245,6 +1325,13 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
   const legacyFullness = p.fullness;
   const lastSeenAt = Math.max(0, num(p.lastSeenAt, now));
   const createdAt = Math.max(0, num(p.createdAt, lastSeenAt));
+  const quota = normalizeInventoryQuota(p, now);
+  const homestead = normalizeHomestead(p);
+  const codex = normalizeCodex(p, core.species, collection);
+  const visitors = normalizeVisitors(p);
+  const gifts = acceptPendingGifts(homestead.owned, visitors.pendingGift, codex.visitors.length);
+  homestead.owned = gifts.owned;
+  visitors.pendingGift = gifts.pending;
   return {
     version: SAVE_VERSION,
     ...core,
@@ -1259,14 +1346,16 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     lastSeenAt,
     createdAt,
     creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, now),
-    homestead: normalizeHomestead(p),
+    homestead,
     album: normalizeAlbum(p),
     wardrobe: normalizeWardrobe(p, core.colorIndex),
     wallet: normalizeWallet(p, migratedFrom === null ? 0 : COINS_INITIAL),
     inventory: normalizeInventory(p),
-    codex: normalizeCodex(p, core.species, collection),
+    inventoryQuotaLeft: quota.left,
+    inventoryQuotaDay: quota.day,
+    codex,
     journal: normalizeJournal(p),
-    visitors: normalizeVisitors(p),
+    visitors,
     beast: normalizeBeast(p),
     achievements: normalizeAchievements(p),
     ui: normalizeUi(p),
