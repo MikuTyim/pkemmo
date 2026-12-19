@@ -53,5 +53,31 @@ r.check(
   `furniture target=${CONTENT_TARGETS.furniture} rows=${FURNITURE_CATALOG.length}`
 );
 
+/* G3-⑥：metric 白名单（R4 §4.1 T-V31-S0）
+ * 成就指标的唯一来源是 store.achievementMetrics() 的返回键；每日目标指标按 P-01 DG-1～DG-8 登记。
+ * 新增/改名 metric 必须同一批改本白名单，避免拼写错误静默变成 0 进度。 */
+const DAILY_GOAL_METRICS = ['walk', 'play', 'study', 'touch', 'cook', 'groom', 'visitor_interact', 'decorate_or_dress'];
+const { ACHIEVEMENT_CATALOG, DAILY_GOAL_CATALOG } = await import(
+  pathToFileURL(resolve(ROOT, 'src/data/content.ts')).href
+);
+const store = read('src/core/store.ts');
+const metricsBlock = store.slice(
+  store.indexOf('achievementMetrics(): Record<string, number>'),
+  store.indexOf('awardAchievements(now')
+);
+const metricKeys = [...metricsBlock.matchAll(/^\s{6}([a-z_]+):/gm)].map((match) => match[1]);
+const badAchievement = ACHIEVEMENT_CATALOG.filter((row) => !metricKeys.includes(row.metric));
+const badGoal = DAILY_GOAL_CATALOG.filter((row) => !DAILY_GOAL_METRICS.includes(row.metric));
+r.check(
+  'G3-⑥',
+  'metric 白名单：成就 ∈ achievementMetrics 返回键，每日目标 ∈ P-01 登记表',
+  metricKeys.length === ACHIEVEMENT_CATALOG.length &&
+    badAchievement.length === 0 &&
+    badGoal.length === 0,
+  `成就 ${ACHIEVEMENT_CATALOG.length}/${metricKeys.length}；越界 ${[...badAchievement, ...badGoal]
+    .map((row) => `${row.id}:${row.metric}`)
+    .join('、') || '0'}`
+);
+
 const failed = r.done('G3 依赖批次 2 的内容表与校验层');
 process.exit(failed > 0 ? 1 : 0);
