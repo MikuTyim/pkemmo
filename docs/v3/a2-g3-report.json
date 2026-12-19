@@ -1,0 +1,81 @@
+{
+  "suite": "A2-G3",
+  "batch": 9,
+  "generatedAt": "2026-12-19T07:16:22.768Z",
+  "pass": 12,
+  "fail": 0,
+  "cases": [
+    {
+      "id": "A2-B-01",
+      "title": "相册 ≤30 条，第 31 条淘汰最旧（同 at 按 id 小者）",
+      "status": "PASS",
+      "detail": "30 条封顶；第 31 条写入后淘汰 1 条，最旧条目不在表中"
+    },
+    {
+      "id": "A2-B-02",
+      "title": "相册序列化无 data:image，单条含 8 槽元数据＋主色",
+      "status": "PASS",
+      "detail": "590 B，data:image 0；8 槽含 furnitureId/cx/cy/rot/color"
+    },
+    {
+      "id": "A2-B-03",
+      "title": "8 槽家具元数据完整、顺序稳定",
+      "status": "PASS",
+      "detail": "FU-01@0,0/0/0 FU-01@1,0/90/1 FU-01@2,0/0/2 FU-01@3,0/90/3 FU-01@4,0/0/4 FU-01@5,0/90/5 FU-01@0,1/0/6 FU-01@1,1/90/7"
+    },
+    {
+      "id": "A2-B-06",
+      "title": "P-12 30 段：键各一次、60–90 字、全表去重、无阈值词",
+      "status": "PASS",
+      "detail": "30 键各 1 次；汉字 61–72；无重复段；无阈值/版本词；逗号 4–6"
+    },
+    {
+      "id": "A2-B-07",
+      "title": "beastVisits==0 只出剪影，不出观察文",
+      "status": "PASS",
+      "detail": "新档 CH-04 未入册、visits=0、观察文锁定；图鉴出剪影与「？？？」"
+    },
+    {
+      "id": "A2-B-08",
+      "title": "观察文按来访次数解锁，重复来访不重复计数",
+      "status": "PASS",
+      "detail": "visits 1→2，解锁态保持 true（只升不降、不重复叠加文案）"
+    },
+    {
+      "id": "A2-B-09",
+      "title": "图鉴二级不计入 50 分母",
+      "status": "PASS",
+      "detail": "分母 50；拍照前后已记录 4→4（观察/合影不入分母）"
+    },
+    {
+      "id": "A2-B-10",
+      "title": "30 组 (artFamily,palette) 两两唯一",
+      "status": "PASS",
+      "detail": "unique 30/30"
+    },
+    {
+      "id": "A2-B-11",
+      "title": "合影幂等：连点 5 次仍 1 条",
+      "status": "PASS",
+      "detail": "5 次点击 → added 1 次、entries 1 条"
+    },
+    {
+      "id": "A2-B-12",
+      "title": "合影不改布置、不结束停留",
+      "status": "PASS",
+      "detail": "placed 字节一致；兽客仍在院且未结算"
+    },
+    {
+      "id": "A2-B-15",
+      "title": "相册与图鉴来访次数同源",
+      "status": "PASS",
+      "detail": "albumVisits=beast.visits=2；条目不再另存一份计数"
+    },
+    {
+      "id": "A2-B-16",
+      "title": "相册满 30 后新增可读，旧条目不损坏",
+      "status": "PASS",
+      "detail": "满 30 后新增 1 条：长度仍 30、次旧条目完整、无位图"
+    }
+  ]
+}

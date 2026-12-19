@@ -6,6 +6,8 @@ import { SaveRepository, type StorageLike } from './core/saveStore.ts';
 import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
 import {
   ADVENTURE,
+  ALBUM,
+  BEAST,
   CREATE,
   ERROR,
   FEED,
@@ -24,6 +26,7 @@ import type { GameData } from './data/index.ts';
 import { MemoryGame } from './minigames/memory.ts';
 import { RhythmGame } from './minigames/rhythm.ts';
 import { Scene } from './render/scene.ts';
+import { yardViewportLayout } from './render/yard.ts';
 import {
   DPR_MAX,
   Viewport,
@@ -39,8 +42,10 @@ import { mountErrorScreen, type ErrorAction } from './ui/errorScreen.ts';
 import { GuideBar } from './ui/guide.ts';
 import { lookFromSave, puppetFromLook, puppetFromSave } from './ui/look.ts';
 import { OverlayHost, paintFood } from './ui/overlays.ts';
+import { AlbumPage } from './ui/pages/album.ts';
 import { CodexPage } from './ui/pages/codex.ts';
 import { DailyPage } from './ui/pages/daily.ts';
+import { DecorPage } from './ui/pages/decor.ts';
 import { DressPage } from './ui/pages/dress.ts';
 import { JournalPage } from './ui/pages/journal.ts';
 import { ShopPage } from './ui/pages/shop.ts';
@@ -66,6 +71,7 @@ export class App {
   private repo: SaveRepository;
   private store: Store | null = null;
   private shell: Shell | null = null;
+  private decorPage: DecorPage | null = null;
   private router = new Router();
   private overlays: OverlayHost;
   private guide: GuideBar;
@@ -175,6 +181,13 @@ export class App {
       if (arrived && arrived.id !== beforeVisitor) {
         this.overlays.toast(`${arrived.name}${VISITOR.event}`);
       }
+      // 兽客心跳：独立判定与停留，门口只给人客
+      const beforeBeast = store.currentBeast();
+      store.beastTick(Date.now(), this.router.currentPage === 'yard');
+      const beast = store.currentBeastCard();
+      if (beast && beast.id !== beforeBeast) {
+        this.overlays.toast(`${beast.name}${BEAST.event}`);
+      }
       const returned = store.checkAdventureReturn();
       if (returned) {
         this.overlays.toast(ADVENTURE.pending);
@@ -201,15 +214,69 @@ export class App {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('debug') !== '1') return;
+    // P-11 §13：仅 dev 构建挂载；正式单文件即使带 ?debug=1 也不暴露
+    const env = (import.meta as unknown as { env?: { DEV?: boolean; MODE?: string } }).env;
+    if (!env?.DEV && env?.MODE !== 'development') return;
     const bridge = {
       state: () => this.store?.data ?? null,
       forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
       leaveVisitor: () => this.store?.debugLeaveVisitor() ?? false,
       resetVisitor: () => this.store?.debugResetVisitorMiss(),
+      place: (id: string, cx: number, cy: number, rot?: number) =>
+        this.store?.debugPlace(id, cx, cy, rot ?? 0) ?? false,
+      forceBeast: (id: string | null) => this.store?.debugForceBeast(id) ?? null,
+      setDay: (key: string | null) => this.store?.debugSetDay(key) ?? null,
+      pickBeast: (options?: Parameters<Store['debugPickBeast']>[1]) =>
+        this.store?.debugPickBeast(Date.now(), options) ?? null,
+      pool: (options?: Parameters<Store['debugPool']>[1]) =>
+        this.store?.debugPool(Date.now(), options) ?? null,
       claimGift: () => this.store?.claimDoorGift() ?? null,
+      // 批次 8：兽客观测（只读状态 + 内存注入，均不落盘）
+      arriveBeast: (id?: string | null) =>
+        this.store?.debugArriveBeast(id ?? null) ?? null,
+      beastTick: (allowJudge?: boolean) =>
+        this.store?.beastTick(Date.now(), allowJudge ?? true) ?? false,
+      interactBeast: () => this.store?.interactBeast() ?? null,
+      beastCard: () => this.store?.currentBeastCard() ?? null,
+      beastState: () => this.store?.data.beast ?? null,
+      // 批次 9：相册 / 观察文 / 二级页观测（只读或内存写入，均不落盘）
+      photo: () => this.store?.takePhoto() ?? null,
+      album: () => this.store?.data.album ?? null,
+      visits: (id: string) => this.store?.albumVisits(id) ?? 0,
+      observations: () =>
+        this.store
+          ? this.data.roster.map((entry) => ({
+              id: entry.id,
+              name: entry.name,
+              family: entry.family,
+              ...this.store!.observationState(entry.id),
+            }))
+          : [],
+      openAlbum: () => this.router.openSub('album'),
+      openCodex: () => this.router.select('codex'),
       toast: (text: string) => this.overlays.toast(text),
     };
     (window as unknown as Record<string, unknown>).__pkemmo = bridge;
+    // P-11 §13：QA 可直接调用 window.debugPlace(...)，同样只在 ?debug=1 下挂载
+    const globals = window as unknown as Record<string, unknown>;
+    globals.debugPlace = (id: string, cx: number, cy: number, rot?: number) =>
+      this.store?.debugPlace(id, cx, cy, rot ?? 0) ?? false;
+    globals.debugForceBeast = (id: string | null) =>
+      this.store?.debugForceBeast(id) ?? null;
+    globals.debugSetDay = (key: string | null) => this.store?.debugSetDay(key) ?? null;
+    globals.debugPickBeast = (options?: Parameters<Store['debugPickBeast']>[1]) =>
+      this.store?.debugPickBeast(Date.now(), options) ?? null;
+    globals.debugPool = (options?: Parameters<Store['debugPool']>[1]) =>
+      this.store?.debugPool(Date.now(), options) ?? null;
+    globals.debugArriveBeast = (id: string | null = null) =>
+      this.store?.debugArriveBeast(id) ?? null;
+    globals.debugBeastTick = (allowJudge = true) =>
+      this.store?.beastTick(Date.now(), allowJudge) ?? false;
+    globals.debugInteractBeast = () => this.store?.interactBeast() ?? null;
+    globals.debugPhoto = () => this.store?.takePhoto() ?? null;
+    globals.debugAlbum = () => this.store?.data.album ?? null;
+    globals.debugVisits = (id: string) => this.store?.albumVisits(id) ?? 0;
+    globals.debugOpenAlbum = () => this.router.openSub('album');
   }
 
   private defaultStorage(): StorageLike | null {
@@ -574,6 +641,11 @@ export class App {
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#${state.page}`);
       }
+      if (state.page !== 'decor') {
+        // 离开布置页：丢弃未保存草稿，画面回到存档值
+        this.decorPage?.leave();
+        this.refreshLook();
+      }
       if (state.page === 'codex') {
         window.setTimeout(() => {
           this.store?.markCodexSeen();
@@ -595,7 +667,10 @@ export class App {
         onDaily: () => this.router.select('daily'),
         onTouch: (kind) => this.handleTouch(kind),
         onAdventure: () => this.openAdventure(),
+        onDecorate: () => this.router.openSub('decor'),
         onVisitor: () => this.handleVisitor(),
+        onBeast: () => this.handleBeast(),
+        onPhoto: () => this.handlePhoto(),
         onGift: () => this.handleGift(),
         getCreatureBounds: () => this.scene.creatureBounds(),
       })
@@ -625,8 +700,26 @@ export class App {
     );
     this.shell.registerPage(
       'journal',
-      new JournalPage(store, { onGoDaily: () => this.router.select('daily') })
+      new JournalPage(store, {
+        onGoDaily: () => this.router.select('daily'),
+        onAlbum: () => this.router.openSub('album'),
+      })
     );
+    this.shell.registerPage('album', new AlbumPage(store));
+    this.decorPage = new DecorPage(store, {
+      onToast: (text) => this.overlays.toast(text),
+      getYardLayout: () => {
+        const rect = this.frame.getBoundingClientRect();
+        const layout = yardViewportLayout(this.viewport);
+        return {
+          ...layout,
+          left: layout.left + rect.left,
+          top: layout.top + rect.top,
+        };
+      },
+      onPreview: (items) => this.scene.setYard(items),
+    });
+    this.shell.registerPage('decor', this.decorPage);
 
     this.screenLayer.replaceChildren(this.shell.el);
     this.shell.attachBelowTopbar(this.guide.el);
@@ -635,6 +728,12 @@ export class App {
     if (restored === 'shop') {
       this.router.select('dress');
       this.router.openSub('shop');
+    } else if (restored === 'decor') {
+      this.router.select('yard');
+      this.router.openSub('decor');
+    } else if (restored === 'album') {
+      this.router.select('journal');
+      this.router.openSub('album');
     } else if (restored !== 'yard') {
       this.router.select(restored);
     } else {
@@ -648,6 +747,9 @@ export class App {
     const look = lookFromSave(this.store.data);
     this.scene.setLook(look);
     this.scene.setPuppet(puppetFromSave(this.store.data));
+    this.scene.setYard(
+      this.decorPage?.previewItems() ?? this.store.data.homestead.placed
+    );
     this.scene.mood = this.store.data.creature.needs.mood;
     this.setAccent(look.color);
   }
@@ -672,6 +774,7 @@ export class App {
     this.shell.setVisible(true);
     this.shell.setActive(this.router.currentPage);
     this.store.visitorTick(Date.now(), true);
+    this.store.beastTick(Date.now(), true);
     this.applyMotion();
     window.clearTimeout(this.returnTipTimer);
     this.returnTipTimer = window.setTimeout(() => this.maybeShowReturnTip(), 1600);
@@ -692,6 +795,7 @@ export class App {
     this.scene.setMode('create');
     this.scene.setLook(null);
     this.scene.setPuppet(null);
+    this.scene.setYard([]);
     this.scene.entrance = 1;
     this.scene.game = null;
     this.setAccent(null);
@@ -833,6 +937,40 @@ export class App {
     const line = def.arrivalLines[index] ?? def.arrivalLines[0] ?? def.intro;
     const suffix = result.bond > 0 ? `（${VISITOR.bondLabel} +${result.bond}）` : '';
     this.overlays.toast(`${line}${suffix}`);
+  }
+
+  /** 和院内兽客打招呼：首次互动结算材料与羁绊，结算后它自己离开 */
+  private handleBeast(): void {
+    const store = this.store;
+    if (!store || this.busy) return;
+    if (!store.currentBeast()) return;
+    const result = store.interactBeast();
+    if (!result) return;
+    if (result.exhausted || !result.ok) {
+      this.overlays.toast(result.line);
+      return;
+    }
+    const parts: string[] = [];
+    if (result.material) {
+      const name = MATERIAL_NAMES[result.material.itemId as AdventureMaterial] ?? result.material.itemId;
+      parts.push(`${name} ×${result.material.count}`);
+    }
+    if (result.bond > 0) parts.push(`羁绊 +${result.bond}`);
+    this.overlays.toast(parts.length > 0 ? `${result.line}（${parts.join(' · ')}）` : result.line);
+    this.updateChrome();
+  }
+
+  /** 和在场客人合影：写入相册，不改布置、不结束停留 */
+  private handlePhoto(): void {
+    const store = this.store;
+    if (!store) return;
+    const result = store.takePhoto();
+    if (!result) {
+      this.overlays.toast(ALBUM.noGuest);
+      return;
+    }
+    this.overlays.toast(result.added ? ALBUM.taken : ALBUM.again);
+    emit('album.photo');
   }
 
   /** 收下门口包裹：材料 +1，领取后清空 */

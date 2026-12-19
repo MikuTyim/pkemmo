@@ -76,7 +76,7 @@
         5.5,
         18.2,
         83.8,
-        90.0
+        90
       ],
       "shadowBox": [
         9,
@@ -144,7 +144,7 @@
       "box": [
         13.2,
         26.8,
-        163.0,
+        163,
         172.2
       ],
       "shadowBox": [
@@ -211,7 +211,7 @@
       "icon": "furniture/icon/fu-03-seat-icon.png",
       "box": [
         8.8,
-        71.0,
+        71,
         167.5,
         172.8
       ],
@@ -223,7 +223,7 @@
       ],
       "pivot": [
         79.2,
-        105.0
+        105
       ],
       "pivotLocal": [
         88,
@@ -1170,7 +1170,7 @@
       "shadowFile": "furniture/shadow/fu-17-decor-shadow@2x.png",
       "icon": "furniture/icon/fu-17-decor-icon.png",
       "box": [
-        19.0,
+        19,
         18.8,
         74.8,
         88.8
@@ -1182,7 +1182,7 @@
         96
       ],
       "pivot": [
-        25.0,
+        25,
         69.2
       ],
       "pivotLocal": [
@@ -1241,7 +1241,7 @@
       "box": [
         11.5,
         61.5,
-        158.0,
+        158,
         170.5
       ],
       "shadowBox": [
@@ -1514,7 +1514,7 @@
       "icon": "furniture/icon/fu-22-plant-icon.png",
       "box": [
         7.2,
-        43.0,
+        43,
         80.2,
         83.8
       ],
@@ -1526,7 +1526,7 @@
       ],
       "pivot": [
         36.8,
-        45.0
+        45
       ],
       "pivotLocal": [
         44,
@@ -1651,9 +1651,9 @@
       "icon": "furniture/icon/fu-24-decor-icon.png",
       "box": [
         31.5,
-        10.0,
+        10,
         144.5,
-        173.0
+        173
       ],
       "shadowBox": [
         51,
@@ -1663,7 +1663,7 @@
       ],
       "pivot": [
         56.5,
-        166.0
+        166
       ],
       "pivotLocal": [
         88,

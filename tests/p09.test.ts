@@ -21,7 +21,7 @@ function fresh(): SaveData {
 test('P09-CX-01 新档入册 3 只，总分母 50，食谱/家具不计入', () => {
   const data = fresh();
   assert.deepEqual(data.codex.creatures, ['CH-01', 'CH-06', 'CH-11']);
-  assert.equal(codexTotalTarget(GAME_DATA), 50);
+  assert.equal(codexTotalTarget(), 50);
   assert.equal(codexTarget(GAME_DATA, 'creatures'), 30);
   assert.equal(codexTarget(GAME_DATA, 'visitors'), 8);
   assert.equal(codexTarget(GAME_DATA, 'mementos'), 12);
@@ -38,9 +38,11 @@ test('P09-CX-03 等级/远行/图鉴总数三类来源可入册，写入去重',
   data.adventure.totalCompleted = 1;
   const adventureAdded = store.syncCodex(NOW);
   assert.equal(adventureAdded.includes('CH-02'), true);
-  // 图鉴总数随入册增加，CH-04 会在同一轮或下一轮解锁
+  // 图鉴门槛只数非契兽条目（访客/食谱/家具/纪念），契兽 30 只不计入
   data.codex.mementos = ['ME-01', 'ME-02'];
-  assert.equal(data.codex.creatures.includes('CH-04'), true);
+  data.codex.recipes = ['RC-01', 'RC-02', 'RC-03'];
+  data.codex.furniture = ['FU-01', 'FU-02', 'FU-03'];
+  assert.equal(data.codex.creatures.includes('CH-04'), false);
   assert.equal(store.syncCodex(NOW).includes('CH-09'), true);
   const again = store.syncCodex(NOW);
   assert.deepEqual(again, []);

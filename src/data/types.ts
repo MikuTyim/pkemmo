@@ -82,6 +82,14 @@ export interface FurnitureDef {
   extraSource: string;
   unlock: UnlockCondition;
   artKey: string;
+  /** A-12 资源 id：fu-NN-<category>，全局唯一 */
+  artId: string;
+  /** 占格：1=1×1，2=2×2 */
+  footprint: 1 | 2;
+  /** 可用朝向档位：4=四向，2=两向 */
+  rot: 2 | 4;
+  /** 层级：0=地面，1=桌面/挂件 */
+  layer: 0 | 1;
 }
 
 export type VisitorPeriod = 'morning' | 'day' | 'dusk' | 'night';

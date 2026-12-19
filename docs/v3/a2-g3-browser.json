@@ -1,0 +1,234 @@
+{
+  "generatedAt": "2026-12-19T07:10:46.227Z",
+  "checks": [
+    {
+      "id": "A2-B-04",
+      "title": "相册开页 ≤250ms（首屏渲染）",
+      "status": "PASS",
+      "detail": "360x640 3.4ms；390x844 2.8ms；430x932 2.7ms"
+    },
+    {
+      "id": "A2-B-05",
+      "title": "缩略图独立 96×64 尺寸，不加载全尺寸位图",
+      "status": "PASS",
+      "detail": "360x640 96×64；390x844 96×64；430x932 96×64"
+    },
+    {
+      "id": "A2-B-07",
+      "title": "visits=0／未入册只出剪影与「？？？」",
+      "status": "PASS",
+      "detail": "标题「？？？」；观察文 false；名牌 false"
+    },
+    {
+      "id": "A2-B-13",
+      "title": "族冠 6 族 × 3 体型可解码",
+      "status": "PASS",
+      "detail": "18/18 解码成功"
+    },
+    {
+      "id": "A2-B-14",
+      "title": "名牌边饰三档可见且不遮五官",
+      "status": "PASS",
+      "detail": "360x640 名牌 160px；390x844 名牌 160px；430x932 名牌 160px；截图人工判读"
+    }
+  ],
+  "rows": [
+    {
+      "viewport": "360x640",
+      "detail": {
+        "observation": "露团从雾里滚出来，草叶上的水珠被它一路收走，到花丛边才停下，抖出一小圈湿印，然后挨着最矮的那株花坐下，直到雾散，才沿着湿印慢慢滚回门边。",
+        "visits": "来院 3 次",
+        "plate": true,
+        "plateWidth": 160,
+        "emblem": true,
+        "stages": 3
+      },
+      "silhouette": {
+        "title": "？？？",
+        "hasObservation": false,
+        "hasPlate": false
+      },
+      "album": {
+        "renderMs": 3.4,
+        "cards": 30,
+        "thumbWidth": 96,
+        "thumbHeight": 64,
+        "hasDataImage": false
+      }
+    },
+    {
+      "viewport": "390x844",
+      "detail": {
+        "observation": "露团从雾里滚出来，草叶上的水珠被它一路收走，到花丛边才停下，抖出一小圈湿印，然后挨着最矮的那株花坐下，直到雾散，才沿着湿印慢慢滚回门边。",
+        "visits": "来院 3 次",
+        "plate": true,
+        "plateWidth": 160,
+        "emblem": true,
+        "stages": 3
+      },
+      "silhouette": {
+        "title": "？？？",
+        "hasObservation": false,
+        "hasPlate": false
+      },
+      "album": {
+        "renderMs": 2.8,
+        "cards": 30,
+        "thumbWidth": 96,
+        "thumbHeight": 64,
+        "hasDataImage": false
+      }
+    },
+    {
+      "viewport": "430x932",
+      "detail": {
+        "observation": "露团从雾里滚出来，草叶上的水珠被它一路收走，到花丛边才停下，抖出一小圈湿印，然后挨着最矮的那株花坐下，直到雾散，才沿着湿印慢慢滚回门边。",
+        "visits": "来院 3 次",
+        "plate": true,
+        "plateWidth": 160,
+        "emblem": true,
+        "stages": 3
+      },
+      "silhouette": {
+        "title": "？？？",
+        "hasObservation": false,
+        "hasPlate": false
+      },
+      "album": {
+        "renderMs": 2.7,
+        "cards": 30,
+        "thumbWidth": 96,
+        "thumbHeight": 64,
+        "hasDataImage": false
+      }
+    }
+  ],
+  "crowns": [
+    {
+      "family": "bud",
+      "stage": "s1",
+      "ok": true,
+      "width": 86,
+      "height": 68
+    },
+    {
+      "family": "bud",
+      "stage": "s2",
+      "ok": true,
+      "width": 93,
+      "height": 74
+    },
+    {
+      "family": "bud",
+      "stage": "s3",
+      "ok": true,
+      "width": 96,
+      "height": 50
+    },
+    {
+      "family": "crystal",
+      "stage": "s1",
+      "ok": true,
+      "width": 86,
+      "height": 68
+    },
+    {
+      "family": "crystal",
+      "stage": "s2",
+      "ok": true,
+      "width": 94,
+      "height": 74
+    },
+    {
+      "family": "crystal",
+      "stage": "s3",
+      "ok": true,
+      "width": 100,
+      "height": 64
+    },
+    {
+      "family": "tide",
+      "stage": "s1",
+      "ok": true,
+      "width": 92,
+      "height": 56
+    },
+    {
+      "family": "tide",
+      "stage": "s2",
+      "ok": true,
+      "width": 99,
+      "height": 61
+    },
+    {
+      "family": "tide",
+      "stage": "s3",
+      "ok": true,
+      "width": 106,
+      "height": 53
+    },
+    {
+      "family": "ember",
+      "stage": "s1",
+      "ok": true,
+      "width": 86,
+      "height": 68
+    },
+    {
+      "family": "ember",
+      "stage": "s2",
+      "ok": true,
+      "width": 93,
+      "height": 74
+    },
+    {
+      "family": "ember",
+      "stage": "s3",
+      "ok": true,
+      "width": 94,
+      "height": 52
+    },
+    {
+      "family": "chime",
+      "stage": "s1",
+      "ok": true,
+      "width": 86,
+      "height": 68
+    },
+    {
+      "family": "chime",
+      "stage": "s2",
+      "ok": true,
+      "width": 93,
+      "height": 74
+    },
+    {
+      "family": "chime",
+      "stage": "s3",
+      "ok": true,
+      "width": 94,
+      "height": 54
+    },
+    {
+      "family": "gloomcap",
+      "stage": "s1",
+      "ok": true,
+      "width": 105,
+      "height": 44
+    },
+    {
+      "family": "gloomcap",
+      "stage": "s2",
+      "ok": true,
+      "width": 112,
+      "height": 49
+    },
+    {
+      "family": "gloomcap",
+      "stage": "s3",
+      "ok": true,
+      "width": 96,
+      "height": 26
+    }
+  ]
+}

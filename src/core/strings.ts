@@ -223,7 +223,7 @@ export const ADVENTURE = {
   resonance: '共鸣',
   materials: '材料',
   ingredients: '食材',
-  rare: '稀有掉落',
+  rare: '特别掉落',
   noEvent: '这次路上很安静。',
   offlineTitle: '你不在的时候',
   offlineSub: '它自己过了这一段时间',
@@ -348,7 +348,7 @@ export const SETTINGS = {
   importHint: '粘贴导出的存档文本，读得出来才会写入。',
   importPlaceholder: '在这里粘贴存档文本',
   importOk: '存档已导入',
-  importFail: '导入失败：',
+  importFail: '导入未完成：',
   copy: '复制',
   copied: '已复制',
   download: '下载文件',
@@ -511,6 +511,28 @@ export const YARD = {
   },
 };
 
+export const DECOR = {
+  title: '布置小院',
+  entry: '布置',
+  hint: '拖动家具到格子里，点选后可旋转',
+  panel: '家具',
+  noFurniture: '还没有家具，先去合成一件',
+  undo: '撤销',
+  rotate: '旋转',
+  remove: '收起',
+  save: '保存',
+  saved: '布置已保存',
+  empty: '院子还是空的，从下面拖一件进来',
+  blockedOccupied: '这块地方已经放东西了',
+  blockedBounds: '这里放不下，换个位置',
+  blockedLimit: '小院最多放 36 件',
+  selected: '已选中',
+  tagsLabel: '小院气质',
+  candidates: '可能来院',
+  candidatesEmpty: '还没有合适的客人',
+  tagLevels: { 0: '未亮', 1: '微亮', 2: '明亮' },
+};
+
 export const VISITOR = {
   nameplate: '客人',
   tip: '摸摸它',
@@ -522,6 +544,17 @@ export const VISITOR = {
   giftFrom: '留下的东西',
   gone: '客人往门口走去了',
   stayHint: '坐一会儿就走',
+};
+
+/** P-11 兽客：门口只给人客，兽客在院内固定位 */
+export const BEAST = {
+  nameplate: '兽客',
+  tip: '点一下，打个招呼',
+  event: '在院里歇脚',
+  greeted: '它收下了你的问候，慢慢往院外走去。',
+  gift: '它把带来的东西放在你脚边',
+  repeat: '它又来看你了',
+  cardLabel: '来院卡',
 };
 
 export const DAILY = {
@@ -605,6 +638,31 @@ export const CODEX = {
   achievementCount: '已达成',
   detailLocked: '还没有遇见',
   detailMarkLater: '驻院切换版本开放',
+  observation: '观察',
+  observationHint: '等它来过院子，这里会记下它当时在做什么。',
+  visits: '来院',
+  visitsUnit: '次',
+  albumEntry: '相册',
+};
+
+/** 相册：一次合影一条，最多 30 条，只存家具元数据 */
+export const ALBUM = {
+  title: '相册',
+  sub: '院里有客人时合影一张，最多留 30 张',
+  countPrefix: '已记',
+  countUnit: '张',
+  emptyTitle: '还没有合影',
+  emptyHint: '院里有客人时，点一下合影就能留下一张。',
+  photo: '合影',
+  taken: '合影收进相册了',
+  again: '这张已经收过了',
+  noGuest: '院里现在没有客人',
+  visitsPrefix: '来过',
+  visitsUnit: '次',
+  slotsPrefix: '当时院里',
+  slotsUnit: '件家具',
+  full: '相册满了，新的一张会换掉最早那张',
+  lockedNote: '旧照片没有留下家具记录',
 };
 
 export const DRESS = {

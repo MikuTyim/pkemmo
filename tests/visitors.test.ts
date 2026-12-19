@@ -119,13 +119,13 @@ test('P09-VS-06 离开后门口留包裹，可领取且未领状态持久化', (
   const store = new Store(data, NOW);
   store.visitorTick(NOW, true);
   store.visitorTick(NOW + VISITOR_STAY_MS + 1, true);
-  const gift = data.visitors.doorGift;
+  const gift = data.visitors.doorQueue[0];
   assert.ok(gift);
   const before = data.inventory[gift.itemId] ?? 0;
   const claim = store.claimDoorGift(NOW + VISITOR_STAY_MS + 2);
   assert.equal(claim?.itemId, gift.itemId);
   assert.equal(data.inventory[gift.itemId], before + 1);
-  assert.equal(data.visitors.doorGift, null);
+  assert.equal(data.visitors.doorQueue.length, 0);
   assert.equal(store.claimDoorGift(NOW + VISITOR_STAY_MS + 3), null);
 });
 
@@ -139,14 +139,14 @@ test('P09-VS-06 跨 06:00 清当天到访，在场访客留下包裹', () => {
   store.tick(next);
   assert.equal(data.visitors.today.length, 0);
   assert.equal(data.visitors.current, null);
-  assert.ok(data.visitors.doorGift);
+  assert.ok(data.visitors.doorQueue.length > 0);
   assert.equal(data.visitors.friends.length, 0);
 });
 
 test('P09-VS-04 访客默认按小院气质（安静 + 温暖）匹配', () => {
   const data = fresh();
   const store = new Store(data, NOW);
-  assert.deepEqual(store.yardTags(), ['安静', '温暖']);
+  assert.deepEqual(store.yardTags(), []);
 });
 
 test('PM-GATE-03 访客锁死的 3 件装扮 / 1 花纹随到访解锁', () => {

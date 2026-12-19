@@ -69,9 +69,16 @@ import type {
   TouchKind,
 } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
+import { recomputeYardTags, yardTagLabels, type YardTagCounts } from './homestead.ts';
+import {
+  ALBUM_SLOT_LIMIT,
+  addAlbumEntry,
+  acceptPlacements,
+  type PlacementInput,
+  type PlacementReject,
+} from './placement.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
 import {
-  DEFAULT_YARD_TAGS,
   VISITOR_BOND_GAIN,
   VISITOR_FRIEND_VISITS,
   VISITOR_GUARANTEE_DAYS,
@@ -85,8 +92,20 @@ import {
   visitorRoll,
 } from './visitors.ts';
 import type { VisitorDef } from '../data/types.ts';
-import { ROSTER, type RosterEntry } from '../data/roster.ts';
-import { ACHIEVEMENT_CATALOG } from '../data/content.ts';
+import { ROSTER, rosterById, type RosterEntry } from '../data/roster.ts';
+import {
+  ARRIVAL,
+  arrivalPool,
+  arrivalPeriodOf,
+  beastTraits,
+  type ArrivalPeriod,
+  type TagId,
+} from '../data/arrival.ts';
+import { beastPoolReport, pickBeast, type BeastPick, type BeastPoolReport, type BeastReason } from './beast.ts';
+import { beastLine, beastMaterial, beastReasonLine, beastFeatureLine } from './beastArrival.ts';
+import { CROWN_ART } from '../data/identityArt.ts';
+import { observationUnlocked } from '../data/observations.ts';
+import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
 export interface ActionCheck {
@@ -158,6 +177,49 @@ export interface DoorGiftClaim {
   from: string;
 }
 
+/** 相册合影结果：`added=false` 表示同一天同一只已入册（幂等） */
+export interface AlbumTakeResult {
+  id: string;
+  subjectId: string;
+  subjectKind: 'visitor' | 'beast';
+  added: boolean;
+  evicted: number;
+  count: number;
+}
+
+/** 兽客首次互动：结算材料与羁绊，随后离开；第二次返回 exhausted 且不产出 */
+export interface BeastInteract {
+  ok: boolean;
+  exhausted: boolean;
+  bond: number;
+  material: { itemId: string; count: number } | null;
+  line: string;
+  reasonLine: string;
+  visits: number;
+}
+
+/** 来院卡三段＋归因句：族名／本名／一句特征＋一句归因 */
+export interface BeastCard {
+  id: string;
+  family: string;
+  familyLabel: string;
+  name: string;
+  feature: string;
+  reasonLine: string;
+  line: string;
+  visits: number;
+}
+
+/** P-11 §13 观测入参覆盖（只影响 debug 调用，不写存档） */
+export interface DebugBeastOptions {
+  period?: ArrivalPeriod;
+  dayKey?: string;
+  seed?: number;
+  tags?: Partial<Record<TagId, number>>;
+  missStreak?: number;
+  pool?: readonly string[];
+}
+
 export class Store {
   data: SaveData;
   locked = false;
@@ -167,6 +229,11 @@ export class Store {
   private persistImmediateFn: PersistFn;
   /** 10 秒防刷滚动窗口只放内存；antiSpamUntil 会写存档 */
   private hitTimes: number[] = [];
+  /** P-11 §13 调试注入：只放内存，不写存档 */
+  private debugOverride: { forcedId: string | null; dayKey: string | null } = {
+    forcedId: null,
+    dayKey: null,
+  };
 
   constructor(
     data: SaveData,
@@ -180,6 +247,7 @@ export class Store {
     this.locked = now < data.lastSeenAt - CLOCK_ROLLBACK_TOLERANCE_MS;
     if (!this.locked) {
       const rolled = this.rolloverIfNeeded(now);
+      this.syncYardTags();
       this.lastSaveAt = now;
       if (rolled) this.persist(now);
     }
@@ -222,6 +290,13 @@ export class Store {
       if (this.data.visitors.today.length > 0 || this.data.visitors.judgeDay !== '') {
         this.data.visitors.today = [];
         this.data.visitors.judgeDay = '';
+      }
+      // 兽客停留到次日 06:00：跨日直接离开，不做补发
+      if (
+        this.data.beast.current &&
+        dayKey(this.data.beast.current.arrivedAt) !== key
+      ) {
+        this.data.beast.current = null;
       }
       changed = true;
     }
@@ -777,12 +852,25 @@ export class Store {
     );
   }
 
+  /**
+   * P-08 修订稿 §4.3：图鉴门槛只数“非契兽”条目
+   * （访客 8＋食谱 12＋家具 24＋纪念 12），30 只契兽不计入。
+   */
+  codexNonCreatureCount(): number {
+    return (
+      this.data.codex.visitors.length +
+      this.data.codex.recipes.length +
+      this.data.codex.furniture.length +
+      this.data.codex.mementos.length
+    );
+  }
+
   /** 名册条目是否已入册 */
   isRosterOwned(entry: RosterEntry): boolean {
     return this.data.codex.creatures.includes(entry.id);
   }
 
-  /** 四类来源判定：等级 / 远行带回 / 访客相遇 / 图鉴总数；商城来源本版不发放 */
+  /** 三/四类来源判定：等级 / 远行带回 / 访客相遇 / 非契兽图鉴总数；商城与来院单独处理 */
   isRosterUnlockable(entry: RosterEntry): boolean {
     const unlock = entry.unlock;
     switch (unlock.kind) {
@@ -795,7 +883,7 @@ export class Store {
       case 'visitor':
         return this.data.codex.visitors.length >= (unlock.value ?? 0);
       case 'codex':
-        return this.codexTotalOwned() >= (unlock.value ?? 0);
+        return this.codexNonCreatureCount() >= (unlock.value ?? 0);
       default:
         return false;
     }
@@ -836,10 +924,168 @@ export class Store {
 
   /* ---------------- 访客最小闭环 ---------------- */
 
-  /** 院子气质：布置过家具用自己的标签，否则默认「安静 + 温暖」 */
+  /**
+   * 气质唯一写入点：布置变化后重算并落档。
+   * 派生规则在 core/homestead.ts，面板与来院判定都读 yardTags()。
+   */
+  syncYardTags(): void {
+    const result = recomputeYardTags(this.data.homestead.placed, FURNITURE_CATALOG);
+    this.data.homestead.tags = result.tags;
+  }
+
+  /** 当前气质计数：只读派生结果，空院返回 {} */
+  yardTagCounts(): YardTagCounts {
+    return this.data.homestead.tags;
+  }
+
+  /** 当前气质：只读派生结果，返回已亮的六个中文标签，空院返回 [] */
   yardTags(): string[] {
-    const tags = this.data.homestead.tags;
-    return tags.length > 0 ? tags : DEFAULT_YARD_TAGS;
+    return yardTagLabels(this.data.homestead.tags);
+  }
+
+  /**
+   * 布置页保存：整表替换 placed，写回 ver=2，重算气质并立即落盘。
+   * 非法坐标／越界／同格冲突／超 36 件由 acceptPlacements 拦掉；
+   * 摆进院子的家具补进 owned，保证“已摆放 ⊆ 已拥有”。
+   */
+  saveYardLayout(
+    items: readonly PlacementInput[],
+    now = Date.now()
+  ): { placed: PlacementInput[]; rejected: PlacementReject[] } {
+    const result = acceptPlacements(items);
+    this.data.homestead.placed = result.placed.map((item) => ({ ...item }));
+    this.data.homestead.ver = 2;
+    const owned = new Set(this.data.homestead.owned);
+    for (const item of result.placed) owned.add(item.furnitureId);
+    this.data.homestead.owned = [...owned];
+    this.syncYardTags();
+    this.persistImmediate(now);
+    this.emit();
+    return { placed: result.placed, rejected: result.rejected };
+  }
+
+  /* ---------------- P-11 §13 调试注入（仅 ?debug=1 暴露，不写存档） ---------------- */
+
+  /**
+   * 直接摆放 1 件家具并重算气质。
+   * 只改内存：不调用 persist，调用后存档字节不变。
+   */
+  debugPlace(furnitureId: string, cx: number, cy: number, rot = 0): boolean {
+    const def = FURNITURE_CATALOG.find((item) => item.id === furnitureId);
+    if (!def) return false;
+    const next: PlacementInput[] = this.data.homestead.placed.map((item) => ({ ...item }));
+    const id = `debug-${next.length + 1}`;
+    next.push({
+      id,
+      furnitureId,
+      cx,
+      cy,
+      rot,
+      x: (cx + 0.5) / 6,
+      y: (cy + 0.5) / 6,
+      layer: def.layer,
+      color: 0,
+    });
+    const result = acceptPlacements(next);
+    if (!result.placed.some((item) => item.id === id)) return false;
+    this.data.homestead.placed = result.placed.map((item) => ({ ...item }));
+    this.syncYardTags();
+    this.emit();
+    return true;
+  }
+
+  /** 下一次判定强制返回该 ID；优先于保底，传 null 清除 */
+  debugForceBeast(id: string | null): string | null {
+    if (id === null) {
+      this.debugOverride.forcedId = null;
+      return null;
+    }
+    if (!beastTraits(id)) return null;
+    this.debugOverride.forcedId = id;
+    return id;
+  }
+
+  /** 覆盖判定用 dayKey；不改 visitors.judgeDay 与任何缓存，传 null 恢复 */
+  debugSetDay(key: string | null): string | null {
+    if (key === null) {
+      this.debugOverride.dayKey = null;
+      return null;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+    this.debugOverride.dayKey = key;
+    return key;
+  }
+
+  /** 观测/抽样入参覆盖：QA 不传时按当前存档与当前时刻 */
+  debugPickBeast(now = Date.now(), options: DebugBeastOptions = {}): BeastPick {
+    const forced = this.debugOverride.forcedId;
+    // 强制通道按保底口径返回（必出），不扩展 reason 联合；优先于 pity
+    if (forced) return { id: forced, reason: 'pity' as BeastReason };
+    const input = this.debugBeastInput(now, options);
+    return pickBeast(
+      input.dayKey,
+      input.seed,
+      input.period,
+      input.tags,
+      input.pool,
+      input.missStreak,
+      this.beastContext()
+    );
+  }
+
+  /**
+   * 观测候选池与排序键／权重（P-11 §8／§10）：
+   * 返回过滤后的 pool、被丢掉的未知 ID、时段候选、三级回退与保底顺位。
+   */
+  debugPool(now = Date.now(), options: DebugBeastOptions = {}): BeastPoolReport {
+    const input = this.debugBeastInput(now, options);
+    return beastPoolReport(input.period, input.tags, input.pool, input.missStreak, this.beastContext());
+  }
+
+  /** 默认：当前时刻时段、调试 dayKey、存档种子、院中气质、真实候选池、beast.missStreak */
+  private debugBeastInput(
+    now: number,
+    options: DebugBeastOptions
+  ): {
+    dayKey: string;
+    seed: number;
+    period: ArrivalPeriod;
+    tags: Partial<Record<TagId, number>>;
+    pool: readonly string[];
+    missStreak: number;
+  } {
+    return {
+      dayKey: options.dayKey ?? this.debugOverride.dayKey ?? dayKey(now),
+      seed: options.seed ?? this.data.appearance.seed,
+      period: options.period ?? arrivalPeriodOf(now),
+      tags: options.tags ?? this.data.homestead.tags,
+      pool: options.pool ?? arrivalPool(this.data.codex.creatures, ROSTER),
+      missStreak: options.missStreak ?? this.data.beast.missStreak,
+    };
+  }
+
+  /**
+   * 直接让一只兽客到院（QA 观测用，只改内存）。
+   * 与真实判定同样写 `visits`／`lastVisitDay`／结契；不落盘、不发包裹、不加绒币。
+   */
+  debugArriveBeast(id: string | null, now = Date.now()): string | null {
+    const target = id ?? this.debugPickBeast(now).id;
+    if (!target || beastTraits(target) === null) return null;
+    const key = dayKey(now);
+    const beast = this.data.beast;
+    beast.lastJudgeDayKey = key;
+    beast.lastPick = { id: target, reason: 'pity' };
+    beast.missStreak = 0;
+    beast.lastBeastId = target;
+    beast.visits[target] = (beast.visits[target] ?? 0) + 1;
+    beast.lastVisitDay[target] = key;
+    beast.current = { id: target, arrivedAt: now, interacted: false };
+    const entry = rosterById(target);
+    if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(target)) {
+      this.data.codex.creatures.push(target);
+    }
+    this.emit();
+    return target;
   }
 
   currentVisitor(): VisitorDef | null {
@@ -950,19 +1196,26 @@ export class Store {
     this.persistImmediate(now);
   }
 
-  /** 离开：门口留 1 个包裹，未领取会一直保留 */
+  /** 离开：门口留 1 个包裹，进串行队列（人客与兽客同日各一份，不互相覆盖） */
   private departVisitor(now: number): void {
     const visitors = this.data.visitors;
     const current = visitors.current;
     if (!current) return;
     visitors.current = null;
-    if (!visitors.doorGift) {
-      const key = dayKey(current.arrivedAt);
-      visitors.doorGift = {
-        from: current.id,
-        itemId: visitorPackageItem(current.id, key, this.data.appearance.seed),
-        dayKey: key,
-      };
+    const key = dayKey(current.arrivedAt);
+    const gift = {
+      from: current.id,
+      itemId: visitorPackageItem(current.id, key, this.data.appearance.seed),
+      dayKey: key,
+    };
+    const exists = visitors.doorQueue.some(
+      (item) => item.from === gift.from && item.dayKey === gift.dayKey
+    );
+    if (!exists) {
+      visitors.doorQueue.push(gift);
+      if (visitors.doorQueue.length > 8) {
+        visitors.doorQueue.splice(0, visitors.doorQueue.length - 8);
+      }
     }
     this.persistImmediate(now);
   }
@@ -988,16 +1241,264 @@ export class Store {
     return { ok: true, exhausted: false, bond, count: current.headCount };
   }
 
-  /** 领取门口包裹：材料 +1，领取后清空并落档 */
+  /** 领取门口包裹：按队列先到先领，材料 +1 */
   claimDoorGift(now = Date.now()): DoorGiftClaim | null {
-    const gift = this.data.visitors.doorGift;
+    const gift = this.data.visitors.doorQueue[0];
     if (!gift) return null;
     this.data.inventory[gift.itemId] = (this.data.inventory[gift.itemId] ?? 0) + 1;
-    this.data.visitors.doorGift = null;
+    this.data.visitors.doorQueue.shift();
     this.persistImmediate(now);
     this.emit();
     return { itemId: gift.itemId, from: gift.from };
   }
+
+  /** 门口包裹数量：人客与兽客合计 */
+  doorGiftCount(): number {
+    return this.data.visitors.doorQueue.length;
+  }
+
+  /* ---------------- 相册与合影（批次 9） ---------------- */
+
+  /**
+   * 合影：把当前在场客人（人客或兽客）连同院内 8 件家具的元数据记进相册。
+   *  - 同一只、同一逻辑日只入册一次（幂等，连点不叠加）；
+   *  - 只存家具 id／格坐标／朝向／主色，不存位图；
+   *  - 不碰布置、不结束停留、不加羁绊与绒币。
+   */
+  takePhoto(now = Date.now()): AlbumTakeResult | null {
+    const beast = this.currentBeast();
+    const visitor = this.data.visitors.current;
+    let subjectId: string | null = null;
+    let subjectKind: 'visitor' | 'beast' = 'beast';
+    if (beast) {
+      subjectId = beast;
+      subjectKind = 'beast';
+    } else if (visitor) {
+      subjectId = visitor.id;
+      subjectKind = 'visitor';
+    }
+    if (!subjectId) return null;
+
+    const slots = this.data.homestead.placed
+      .slice()
+      .sort((a, b) => {
+        if (a.layer !== b.layer) return a.layer - b.layer;
+        if (a.cy !== b.cy) return a.cy - b.cy;
+        if (a.cx !== b.cx) return a.cx - b.cx;
+        return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+      })
+      .slice(0, ALBUM_SLOT_LIMIT)
+      .map((item) => ({
+        furnitureId: item.furnitureId,
+        cx: item.cx,
+        cy: item.cy,
+        rot: item.rot,
+        color: item.color,
+      }));
+
+    const key = dayKey(now);
+    const result = addAlbumEntry(this.data.album.entries, {
+      id: '',
+      subjectId,
+      subjectKind,
+      dayKey: key,
+      at: now,
+      slots,
+    });
+    this.data.album.entries = result.entries;
+    if (result.added) {
+      this.data.touch.counts.photo += 1;
+      this.persistImmediate(now);
+      this.emit();
+    }
+    return {
+      id: result.entry.id,
+      subjectId,
+      subjectKind,
+      added: result.added,
+      evicted: result.evicted,
+      count: this.data.album.entries.length,
+    };
+  }
+
+  /** 相册条目的来访次数：与图鉴、来院判定同源（beast.visits），不另存一份 */
+  albumVisits(subjectId: string): number {
+    return this.data.beast.visits[subjectId] ?? 0;
+  }
+
+  /** 某只的观察文来源信息：到访次数与解锁态 */
+  observationState(id: string): { visits: number; unlocked: boolean } {
+    const visits = this.albumVisits(id);
+    return { visits, unlocked: observationUnlocked(visits) };
+  }
+
+  /* ---------------- P-11 兽客来院链路（批次 8） ---------------- */
+
+  /** 当前在场兽客 ID；无客为 null */
+  currentBeast(): string | null {
+    return this.data.beast.current?.id ?? null;
+  }
+
+  /** 某只兽客的累计到访次数（含本次）；不传则读在场那只 */
+  beastVisits(id?: string): number {
+    const target = id ?? this.data.beast.current?.id;
+    if (!target) return 0;
+    return this.data.beast.visits[target] ?? 0;
+  }
+
+  /** 来院卡：族名＋本名＋一句特征＋归因句＋重复来访台词 */
+  currentBeastCard(): BeastCard | null {
+    const current = this.data.beast.current;
+    if (!current) return null;
+    const entry = rosterById(current.id);
+    if (!entry) return null;
+    const visits = this.data.beast.visits[current.id] ?? 1;
+    return {
+      id: current.id,
+      family: entry.family,
+      familyLabel: entry.familyLabel,
+      name: entry.name,
+      feature: beastFeatureLine(current.id),
+      reasonLine: beastReasonLine(current.id, this.data.homestead.tags),
+      line: beastLine(current.id, visits),
+      visits,
+    };
+  }
+
+  /**
+   * 兽客心跳：先处理次日 06:00 离开，再做当日判定。
+   * allowJudge 只在玩家进小院时为 true；时钟回拨锁定期间完全不判定。
+   */
+  beastTick(now = Date.now(), allowJudge = true): boolean {
+    if (this.locked) return false;
+    const beast = this.data.beast;
+    let changed = false;
+    if (beast.current && dayKey(now) !== dayKey(beast.current.arrivedAt)) {
+      beast.current = null;
+      changed = true;
+    }
+    const key = dayKey(now);
+    if (allowJudge && !beast.current && beast.lastJudgeDayKey !== key) {
+      this.judgeBeast(now, key);
+      changed = true;
+    }
+    if (changed) this.emit();
+    return changed;
+  }
+
+  /**
+   * 每逻辑日 1 次判定（P-11 §6）：
+   *  - 缓存键始终写本地 `dayKey`，`debugSetDay` 只改判定入参；
+   *  - `missStreak` 仅在 `none` 时 +1，成功清零；
+   *  - 成功即写 `visits++`／`lastVisitDay`；来院专属未入册时结契（source=beast）。
+   */
+  private judgeBeast(now: number, key: string): void {
+    const beast = this.data.beast;
+    beast.lastJudgeDayKey = key;
+    const judgeKey = this.debugOverride.dayKey ?? key;
+    const forced = this.debugOverride.forcedId;
+    let pick: BeastPick;
+    if (forced) {
+      // §13：强制 ID 优先于保底；只生效一次
+      pick = { id: forced, reason: 'pity' };
+      this.debugOverride.forcedId = null;
+    } else {
+      pick = pickBeast(
+        judgeKey,
+        this.data.appearance.seed,
+        arrivalPeriodOf(now),
+        this.data.homestead.tags,
+        arrivalPool(this.data.codex.creatures, ROSTER),
+        beast.missStreak,
+        this.beastContext()
+      );
+    }
+    beast.lastPick = { id: pick.id, reason: pick.reason };
+    if (!pick.id) {
+      beast.missStreak = Math.min(999, beast.missStreak + 1);
+      this.persist(now);
+      return;
+    }
+    beast.missStreak = 0;
+    beast.lastBeastId = pick.id;
+    beast.visits[pick.id] = (beast.visits[pick.id] ?? 0) + 1;
+    beast.lastVisitDay[pick.id] = key;
+    beast.current = { id: pick.id, arrivedAt: now, interacted: false };
+    const entry = rosterById(pick.id);
+    if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(pick.id)) {
+      this.data.codex.creatures.push(pick.id);
+    }
+    // 兽客不留门口包裹、不加绒币、到院羁绊为 0
+    this.persistImmediate(now);
+  }
+
+  /**
+   * 首次互动：结算材料（1–2，直接进 inventory）与羁绊 +1，随后离开。
+   * 第二次返回 exhausted，不重复产出；跨 06:00 视为已离开。
+   */
+  interactBeast(now = Date.now()): BeastInteract | null {
+    if (this.locked) return null;
+    const beast = this.data.beast;
+    const current = beast.current;
+    if (!current) return null;
+    if (dayKey(now) !== dayKey(current.arrivedAt)) {
+      beast.current = null;
+      this.persistImmediate(now);
+      this.emit();
+      return null;
+    }
+    const visits = beast.visits[current.id] ?? 1;
+    if (current.interacted) {
+      return {
+        ok: false,
+        exhausted: true,
+        bond: 0,
+        material: null,
+        line: beastLine(current.id, visits),
+        reasonLine: beastReasonLine(current.id, this.data.homestead.tags),
+        visits,
+      };
+    }
+    const material = beastMaterial(
+      this.data.homestead.tags,
+      current.id,
+      dayKey(current.arrivedAt),
+      this.data.appearance.seed
+    );
+    this.data.inventory[material.itemId] = (this.data.inventory[material.itemId] ?? 0) + material.count;
+    const bond = this.addBond(ARRIVAL.bondMax);
+    const reasonLine = beastReasonLine(current.id, this.data.homestead.tags);
+    const line = beastLine(current.id, visits);
+    current.interacted = true;
+    beast.current = null;
+    this.persistImmediate(now);
+    this.emit();
+    return {
+      ok: true,
+      exhausted: false,
+      bond,
+      material: { itemId: material.itemId, count: material.count },
+      line,
+      reasonLine,
+      visits,
+    };
+  }
+
+  /** §8／§10 上下文：到访次数、上次到访日、昨日同只、已解锁集 */
+  private beastContext(): {
+    visits: Record<string, number>;
+    lastVisitDay: Record<string, string>;
+    lastBeastId: string | null;
+    unlocked: readonly string[];
+  } {
+    return {
+      visits: this.data.beast.visits,
+      lastVisitDay: this.data.beast.lastVisitDay,
+      lastBeastId: this.data.beast.lastBeastId,
+      unlocked: this.data.codex.creatures,
+    };
+  }
+
 
   /* ---------------- QA 调试开关（仅 ?debug=1 时由 App 暴露） ---------------- */
 
@@ -1110,6 +1611,8 @@ export class Store {
     const preset = this.data.wardrobe.outfitPresets[index];
     if (!preset) return false;
     this.data.wardrobe.slots = { ...preset.slots };
+    // 预设带头部件时，同槽族冠必须让位
+    if (preset.slots.head !== null) this.data.wardrobe.crown = null;
     this.data.wardrobe.palette.primary = preset.primary;
     this.data.wardrobe.palette.secondary =
       preset.secondary !== null && this.hasDye(preset.secondary) ? preset.secondary : null;
@@ -1160,6 +1663,21 @@ export class Store {
     }
     if (this.data.wardrobe.slots[slot] === id) return true;
     this.data.wardrobe.slots[slot] = id;
+    // 族冠与头部装扮同槽互斥：戴 v1 头饰时先卸族冠
+    if (slot === 'head' && id !== null) this.data.wardrobe.crown = null;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  /**
+   * 族冠：与 slots.head 同槽互斥，戴冠前先卸旧头饰。
+   * A-2 才进渲染；本批只接资源与互斥逻辑。
+   */
+  equipCrown(artId: string | null, now = Date.now()): boolean {
+    if (artId !== null && !CROWN_ART.some((crown) => crown.artId === artId)) return false;
+    this.data.wardrobe.crown = artId;
+    if (artId !== null) this.data.wardrobe.slots.head = null;
     this.persistImmediate(now);
     this.emit();
     return true;

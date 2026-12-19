@@ -15,6 +15,7 @@ import {
   type GameData,
 } from '../src/data/index.ts';
 import { PART_CATALOG, PATTERN_CATALOG, SLOT_CATALOG } from '../src/data/wardrobe.ts';
+import { UNLOCK_NOTES } from '../src/data/roster.ts';
 
 test('启动数据：结构校验无错误，数量缺口为 0', () => {
   const issues = validateGameData(GAME_DATA);
@@ -71,7 +72,7 @@ test('图鉴 5 类目标数量与方案一致（成就为第 6 分类，不计�
   assert.equal(codexTarget(GAME_DATA, 'creatures'), 30);
   assert.equal(codexTarget(GAME_DATA, 'visitors'), 8);
   assert.equal(codexTarget(GAME_DATA, 'recipes'), 12);
-  assert.equal(codexTarget(GAME_DATA, 'furniture'), 20);
+  assert.equal(codexTarget(GAME_DATA, 'furniture'), 24);
   assert.equal(codexTarget(GAME_DATA, 'mementos'), 12);
   assert.equal(codexTarget(GAME_DATA, 'achievements'), 12);
 });
@@ -135,7 +136,7 @@ test('P-05 首发数量：11 类内容全部到位', () => {
     parts: 24,
     patterns: 6,
     visitors: 8,
-    furniture: 20,
+    furniture: 24,
     recipes: 12,
     mementos: 12,
     journal: 30,
@@ -235,4 +236,81 @@ test('P-01 每日目标池：DG-1 至 DG-8，DG-7 为条件型', () => {
   );
   assert.equal(GAME_DATA.dailyGoals.filter((goal) => goal.kind === 'conditional').length, 1);
   assert.equal(GAME_DATA.dailyGoals[6]?.metric, 'visitor_interact');
+});
+
+test('P-08 修订稿：30 组外观两两不同，来源 3／6／6／6／3／3／3', () => {
+  const roster = GAME_DATA.roster;
+  assert.equal(roster.length, 30);
+  assert.equal(new Set(roster.map((entry) => entry.id)).size, 30);
+  assert.equal(new Set(roster.map((entry) => `${entry.artFamily}:${entry.palette}`)).size, 30);
+  for (const art of ['bud', 'crystal', 'tide']) {
+    assert.equal(roster.filter((entry) => entry.artFamily === art).length, 10);
+  }
+  assert.deepEqual(
+    ['CH-01', 'CH-06', 'CH-11'].map((id) => roster.find((entry) => entry.id === id)?.palette),
+    [2, 1, 0]
+  );
+  assert.equal('rarity' in roster[0], false);
+  const counts = roster.reduce<Record<string, number>>((acc, entry) => {
+    acc[entry.unlock.kind] = (acc[entry.unlock.kind] ?? 0) + 1;
+    return acc;
+  }, {});
+  assert.deepEqual(counts, {
+    starter: 3,
+    level: 6,
+    adventure: 6,
+    visitor: 6,
+    codex: 3,
+    shop: 3,
+    beast: 3,
+  });
+  assert.deepEqual(
+    roster.filter((entry) => entry.unlock.kind === 'beast').map((entry) => entry.id),
+    ['CH-04', 'CH-14', 'CH-18']
+  );
+  assert.deepEqual(
+    roster.filter((entry) => entry.unlock.kind === 'codex').map((entry) => entry.unlock.value),
+    [8, 16, 24]
+  );
+  const shop = roster.filter((entry) => entry.unlock.kind === 'shop');
+  assert.deepEqual(
+    shop.map((entry) => entry.id),
+    ['CH-20', 'CH-25', 'CH-30']
+  );
+  assert.equal(shop.reduce((sum, entry) => sum + (entry.unlock.value ?? 0), 0), 360);
+  for (const entry of roster) {
+    assert.equal(entry.unlockNote, UNLOCK_NOTES[entry.unlock.kind]);
+  }
+});
+
+test('P-14 家具：24 件、材料合计 125、六标签 6/7/7/6/6/6', () => {
+  const furniture = GAME_DATA.furniture;
+  assert.equal(furniture.length, 24);
+  assert.equal(new Set(furniture.map((item) => item.artId)).size, 24);
+  const total = furniture.reduce(
+    (sum, item) => sum + item.costs.reduce((cost, entry) => cost + entry.amount, 0),
+    0
+  );
+  assert.equal(total, 125);
+  const tags = furniture.reduce<Record<string, number>>((acc, item) => {
+    for (const tag of item.tags) acc[tag] = (acc[tag] ?? 0) + 1;
+    return acc;
+  }, {});
+  assert.deepEqual(tags, { 花香: 6, 温暖: 7, 安静: 7, 向阳: 6, 阴凉: 6, 湿润: 6 });
+  assert.equal(furniture.filter((item) => item.rot === 2).length, 4);
+  assert.equal(furniture.filter((item) => item.rot === 4).length, 20);
+  assert.deepEqual(
+    furniture.filter((item) => ['FU-21', 'FU-22', 'FU-23', 'FU-24'].includes(item.id)).map((item) => [
+      item.name,
+      item.category,
+      item.artId,
+      item.costs.reduce((sum, cost) => sum + cost.amount, 0),
+    ]),
+    [
+      ['花枝挂架', 'plant', 'fu-21-plant', 3],
+      ['湿苔石盆', 'plant', 'fu-22-plant', 3],
+      ['香草晾台', 'decor', 'fu-23-decor', 4],
+      ['干花小束', 'decor', 'fu-24-decor', 4],
+    ]
+  );
 });

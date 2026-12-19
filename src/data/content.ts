@@ -230,7 +230,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-01-seat",
+    "artId": "fu-01-seat",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-02",
@@ -255,7 +259,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-02-seat",
+    "artId": "fu-02-seat",
+    "footprint": 2,
+    "rot": 2,
+    "layer": 0
   },
   {
     "id": "FU-03",
@@ -279,7 +287,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-03-seat",
+    "artId": "fu-03-seat",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-04",
@@ -300,7 +312,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-04-seat",
+    "artId": "fu-04-seat",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-05",
@@ -324,7 +340,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-05-table",
+    "artId": "fu-05-table",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 1
   },
   {
     "id": "FU-06",
@@ -349,7 +369,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-06-table",
+    "artId": "fu-06-table",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 1
   },
   {
     "id": "FU-07",
@@ -373,7 +397,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-07-table",
+    "artId": "fu-07-table",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 1
   },
   {
     "id": "FU-08",
@@ -397,7 +425,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-08-table",
+    "artId": "fu-08-table",
+    "footprint": 2,
+    "rot": 2,
+    "layer": 1
   },
   {
     "id": "FU-09",
@@ -422,7 +454,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-09-plant",
+    "artId": "fu-09-plant",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-10",
@@ -447,7 +483,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-10-plant",
+    "artId": "fu-10-plant",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-11",
@@ -472,7 +512,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-11-plant",
+    "artId": "fu-11-plant",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-12",
@@ -497,7 +541,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-12-plant",
+    "artId": "fu-12-plant",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-13",
@@ -522,7 +570,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-13-plant",
+    "artId": "fu-13-plant",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-14",
@@ -547,7 +599,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-14-lamp",
+    "artId": "fu-14-lamp",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-15",
@@ -571,7 +627,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-15-lamp",
+    "artId": "fu-15-lamp",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-16",
@@ -596,7 +656,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-16-lamp",
+    "artId": "fu-16-lamp",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-17",
@@ -620,7 +684,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-17-decor",
+    "artId": "fu-17-decor",
+    "footprint": 1,
+    "rot": 2,
+    "layer": 0
   },
   {
     "id": "FU-18",
@@ -645,7 +713,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-18-decor",
+    "artId": "fu-18-decor",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 0
   },
   {
     "id": "FU-19",
@@ -669,7 +741,11 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
+    "artKey": "fu-19-decor",
+    "artId": "fu-19-decor",
+    "footprint": 2,
+    "rot": 2,
+    "layer": 0
   },
   {
     "id": "FU-20",
@@ -693,8 +769,127 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "A-06"
-  }
+    "artKey": "fu-20-decor",
+    "artId": "fu-20-decor",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
+  },
+  {
+    "id": "FU-21",
+    "name": "花枝挂架",
+    "category": "plant",
+    "tags": [
+      "花香",
+      "向阳"
+    ],
+    "costs": [
+      {
+        "material": "wood",
+        "amount": 2
+      },
+      {
+        "material": "fiber",
+        "amount": 1
+      }
+    ],
+    "extraSource": "",
+    "unlock": {
+      "kind": "craft",
+      "note": "在布置模式用材料合成"
+    },
+    "artKey": "fu-21-plant",
+    "artId": "fu-21-plant",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
+  },
+  {
+    "id": "FU-22",
+    "name": "湿苔石盆",
+    "category": "plant",
+    "tags": [
+      "花香",
+      "阴凉"
+    ],
+    "costs": [
+      {
+        "material": "ore",
+        "amount": 1
+      },
+      {
+        "material": "dew",
+        "amount": 2
+      }
+    ],
+    "extraSource": "",
+    "unlock": {
+      "kind": "craft",
+      "note": "在布置模式用材料合成"
+    },
+    "artKey": "fu-22-plant",
+    "artId": "fu-22-plant",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
+  },
+  {
+    "id": "FU-23",
+    "name": "香草晾台",
+    "category": "decor",
+    "tags": [
+      "花香",
+      "湿润"
+    ],
+    "costs": [
+      {
+        "material": "dew",
+        "amount": 2
+      },
+      {
+        "material": "fiber",
+        "amount": 2
+      }
+    ],
+    "extraSource": "",
+    "unlock": {
+      "kind": "craft",
+      "note": "在布置模式用材料合成"
+    },
+    "artKey": "fu-23-decor",
+    "artId": "fu-23-decor",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
+  },
+  {
+    "id": "FU-24",
+    "name": "干花小束",
+    "category": "decor",
+    "tags": [
+      "花香"
+    ],
+    "costs": [
+      {
+        "material": "fiber",
+        "amount": 1
+      },
+      {
+        "material": "wood",
+        "amount": 3
+      }
+    ],
+    "extraSource": "",
+    "unlock": {
+      "kind": "craft",
+      "note": "在布置模式用材料合成"
+    },
+    "artKey": "fu-24-decor",
+    "artId": "fu-24-decor",
+    "footprint": 2,
+    "rot": 4,
+    "layer": 0
+  },
 ];
 
 export const RECIPE_CATALOG: RecipeDef[] = [
@@ -2283,7 +2478,7 @@ export const CONSUMABLE_CATALOG: ConsumableDef[] = [
   },
   {
     "id": "IT-11",
-    "name": "明信片边框·暖纸",
+    "name": "留影边框·暖纸",
     "category": "postcard",
     "price": 40,
     "description": "米色的边，像旧照片。",
@@ -2306,7 +2501,7 @@ export const CONSUMABLE_CATALOG: ConsumableDef[] = [
   },
   {
     "id": "IT-12",
-    "name": "明信片边框·夜灯",
+    "name": "留影边框·夜灯",
     "category": "postcard",
     "price": 60,
     "description": "夜里导出会好看。",

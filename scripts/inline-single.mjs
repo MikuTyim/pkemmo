@@ -2,8 +2,8 @@ import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'n
 import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
-const DIST = join(ROOT, 'dist');
-const OUT = join(ROOT, 'dist-single');
+const DIST = join(ROOT, process.argv[2] ?? 'dist');
+const OUT = join(ROOT, process.argv[3] ?? 'dist-single');
 
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const jsMatch = html.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/);

@@ -26,6 +26,19 @@ const BANNED = [
   '校验',
   'JSON',
   '尚未相遇',
+  // S3 / B-A-003：A-1 准出前必须清零的存量词（与 A1-CNT-04 词表同源）
+  '失败',
+  '稀有',
+  '明信片',
+  '错过',
+  '来不及',
+  '没了',
+  '捕捉',
+  '概率',
+  '联机',
+  '好友',
+  '串门',
+  '排行榜',
 ];
 
 const BANNED_PATTERNS = [/收集\s*\d+\s*只/];
@@ -56,7 +69,9 @@ function stringLiterals(text) {
 const content = read('src/data/content.ts');
 const sources = [
   ['src/core/strings.ts', stripComments(read('src/core/strings.ts'))],
+  ['src/core/beastArrival.ts', stripComments(read('src/core/beastArrival.ts'))],
   ['src/data/roster.ts', stripComments(read('src/data/roster.ts'))],
+  ['src/data/observations.ts', stripComments(read('src/data/observations.ts'))],
   ['src/data/wardrobe.ts', stripComments(read('src/data/wardrobe.ts'))],
   [
     'src/data/content.ts#visitors',

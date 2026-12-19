@@ -1,12 +1,25 @@
 import { DAY_BOUNDARY_HOUR } from './constants.ts';
 
-/** 以本地 06:00 为界的逻辑日期键 */
+/** P-11 §1：时区固定 Asia/Shanghai（UTC+8），不读设备时区 */
+const SHANGHAI_OFFSET_MINUTES = 8 * 60;
+
+/**
+ * 以北京时间 06:00 为界的逻辑日期键。
+ * 用 UTC 存取偏移后的时刻，三时区下同一 `ts` 得到同一 `dayKey`（A2-G1-05）。
+ */
 export function dayKey(ts: number): string {
-  const d = new Date(ts - DAY_BOUNDARY_HOUR * 3600 * 1000);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const d = new Date(ts + (SHANGHAI_OFFSET_MINUTES - DAY_BOUNDARY_HOUR * 60) * 60 * 1000);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+/** 下一个逻辑日 06:00（北京时间）的时间戳：兽客停留到此刻为止 */
+export function nextDayStart(ts: number): number {
+  const shifted = ts + (SHANGHAI_OFFSET_MINUTES - DAY_BOUNDARY_HOUR * 60) * 60 * 1000;
+  const day = Math.floor(shifted / 86_400_000);
+  return (day + 1) * 86_400_000 - (SHANGHAI_OFFSET_MINUTES - DAY_BOUNDARY_HOUR * 60) * 60 * 1000;
 }
 
 /** 秒级剩余，向上取整，用于冷却展示 */

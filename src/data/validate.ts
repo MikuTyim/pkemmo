@@ -18,6 +18,8 @@ import {
   type VisitorDef,
 } from './types.ts';
 import { PART_PRICE_RANGE, PART_SLOT_IDS } from './wardrobe.ts';
+import { BEAST_TRAITS } from './arrival.ts';
+import type { RosterEntry } from './roster.ts';
 
 const TABLE_KEYS: DataTableId[] = [
   'species',
@@ -38,7 +40,28 @@ const TABLE_KEYS: DataTableId[] = [
 
 const FURNITURE_CATEGORIES = ['seat', 'table', 'plant', 'lamp', 'decor'];
 const MATERIAL_IDS = ['wood', 'fiber', 'dew', 'ore'];
-const JOURNAL_TIMES = ['morning', 'day', 'night', 'any'];
+
+/* P-08 修订稿 §2／§4：来源枚举、族→素体映射、分布与主色范围 */
+const ROSTER_KINDS = ['starter', 'level', 'adventure', 'visitor', 'codex', 'shop', 'beast'];
+const ROSTER_FAMILY_ART: Record<string, string> = {
+  bud: 'bud',
+  crystal: 'crystal',
+  tide: 'tide',
+  ember: 'crystal',
+  chime: 'tide',
+  gloomcap: 'bud',
+};
+const ROSTER_KIND_COUNTS: Record<string, number> = {
+  starter: 3,
+  level: 6,
+  adventure: 6,
+  visitor: 6,
+  codex: 3,
+  shop: 3,
+  beast: 3,
+};
+const PALETTE_COUNT = 12;
+const PERIODS = ['dawn', 'day', 'dusk', 'night'];const JOURNAL_TIMES = ['morning', 'day', 'night', 'any'];
 const WEATHERS = ['sunny', 'rainy', 'foggy', 'any'];
 const DIALOGUE_GROUPS = [
   'greeting',
@@ -162,6 +185,88 @@ function checkSpecies(rows: SpeciesDef[], issues: DataIssue[]): void {
   }
 }
 
+/**
+ * P-08 修订稿 §6 同步清单第 4 项：
+ * `(artFamily, palette)` 唯一、`beast` 枚举合法、商城计数 == 3、来源分布 30 条。
+ * 同时交叉校验 P-11 §4 的 30 只来客字段（favTags 2 个、periods 1–2 个）。
+ */
+function checkRoster(rows: RosterEntry[], issues: DataIssue[]): void {
+  checkUnique(rows, 'roster', issues);
+
+  const artSlots = new Set<string>();
+  const perArt = new Map<string, Set<number>>();
+  const kindCount = new Map<string, number>();
+
+  for (const row of rows) {
+    const expectedArt = ROSTER_FAMILY_ART[row.family];
+    if (!expectedArt) {
+      error(issues, 'roster', `族「${row.family}」未登记素体映射（${row.id}）`, row.id);
+    } else if (row.artFamily !== expectedArt) {
+      error(issues, 'roster', `族「${row.family}」应使用素体「${expectedArt}」（${row.id}）`, row.id);
+    }
+    if (!Number.isInteger(row.palette) || row.palette < 0 || row.palette >= PALETTE_COUNT) {
+      error(issues, 'roster', `palette 应为 0–${PALETTE_COUNT - 1} 的整数（${row.id}）`, row.id);
+    }
+    const key = `${row.artFamily}:${row.palette}`;
+    if (artSlots.has(key)) {
+      error(issues, 'roster', `外观撞色「${key}」（${row.id}）`, row.id);
+    } else {
+      artSlots.add(key);
+    }
+    const set = perArt.get(row.artFamily) ?? new Set<number>();
+    set.add(row.palette);
+    perArt.set(row.artFamily, set);
+
+    if (!ROSTER_KINDS.includes(row.unlock.kind)) {
+      error(issues, 'roster', `来源「${row.unlock.kind}」不在 7 类之内（${row.id}）`, row.id);
+    }
+    kindCount.set(row.unlock.kind, (kindCount.get(row.unlock.kind) ?? 0) + 1);
+  }
+
+  for (const [kind, expected] of Object.entries(ROSTER_KIND_COUNTS)) {
+    const actual = kindCount.get(kind) ?? 0;
+    if (actual !== expected) {
+      error(issues, 'roster', `来源「${kind}」应为 ${expected} 只，当前 ${actual} 只`);
+    }
+  }
+  for (const art of Object.values(ROSTER_FAMILY_ART)) {
+    const set = perArt.get(art);
+    if (!set || set.size !== 10) {
+      error(issues, 'roster', `素体「${art}」应有 10 只且主色两两不同，当前 ${set?.size ?? 0} 个`);
+    }
+  }
+
+  checkBeastTraits(rows, issues);
+}
+
+/** P-11 §4：每只 2 个偏好标签、1–2 个时段，ID 与名册一致且不重复 */
+function checkBeastTraits(roster: RosterEntry[], issues: DataIssue[]): void {
+  const ids = new Set(roster.map((row) => row.id));
+  const seen = new Set<string>();
+  for (const traits of BEAST_TRAITS) {
+    if (!ids.has(traits.id)) {
+      error(issues, 'roster', `来客字段「${traits.id}」不在 30 只名册内`, traits.id);
+    }
+    if (seen.has(traits.id)) error(issues, 'roster', `来客字段「${traits.id}」重复`, traits.id);
+    seen.add(traits.id);
+    if (traits.favTags.length !== 2) {
+      error(issues, 'roster', `偏好标签应为 2 个（${traits.id}）`, traits.id);
+    }
+    if (traits.periods.length < 1 || traits.periods.length > 2) {
+      error(issues, 'roster', `到访时段应为 1–2 个（${traits.id}）`, traits.id);
+    }
+    for (const period of traits.periods) {
+      if (!PERIODS.includes(period)) {
+        error(issues, 'roster', `时段「${period}」不合法（${traits.id}）`, traits.id);
+      }
+    }
+  }
+  if (seen.size !== roster.length) {
+    error(issues, 'roster', `来客字段 ${seen.size} 条，应与名册 ${roster.length} 条一致`);
+  }
+}
+
+
 function checkSlots(rows: SlotDef[], issues: DataIssue[]): void {
   checkUnique(rows, 'slots', issues);
   if (rows.length !== SLOT_IDS.length) {
@@ -268,18 +373,51 @@ function checkVisitorGifts(
   }
 }
 
+/** 六标签白名单：气质面板与来院判定共用（G2/G3） */
+export const YARD_TAG_WHITELIST = ['花香', '温暖', '安静', '向阳', '阴凉', '湿润'];
+
 function checkFurniture(rows: FurnitureDef[], issues: DataIssue[]): void {
   checkUnique(rows, 'furniture', issues);
+  const artIds = new Set<string>();
   for (const row of rows) {
     if (!FURNITURE_CATEGORIES.includes(row.category)) {
       error(issues, 'furniture', `类别「${row.category}」不在 5 类之内（${row.id}）`, row.id);
     }
     if (!Array.isArray(row.tags) || row.tags.length === 0) {
       error(issues, 'furniture', `缺少标签（${row.id}）`, row.id);
+    } else {
+      for (const tag of row.tags) {
+        if (!YARD_TAG_WHITELIST.includes(tag)) {
+          error(
+            issues,
+            'furniture',
+            `标签「${tag}」不在 6 类白名单内（${row.id}，允许：${YARD_TAG_WHITELIST.join('/')}）`,
+            row.id
+          );
+        }
+      }
+    }
+    // A-12：artId 形如 fu-01-seat，全局唯一
+    if (typeof row.artId !== 'string' || !/^fu-\d{2}-[a-z]+$/.test(row.artId)) {
+      error(issues, 'furniture', `artId 缺失或格式不是 fu-NN-xxx（${row.id}）`, row.id);
+    } else if (artIds.has(row.artId)) {
+      error(issues, 'furniture', `artId 重复「${row.artId}」（${row.id}）`, row.id);
+    } else {
+      artIds.add(row.artId);
+    }
+    if (row.footprint !== 1 && row.footprint !== 2) {
+      error(issues, 'furniture', `footprint 只能是 1 或 2（${row.id}）`, row.id);
+    }
+    if (row.rot !== 2 && row.rot !== 4) {
+      error(issues, 'furniture', `rot 只能是 2 或 4（${row.id}）`, row.id);
+    }
+    if (row.layer !== 0 && row.layer !== 1) {
+      error(issues, 'furniture', `layer 只能是 0 或 1（${row.id}）`, row.id);
     }
     if (!Array.isArray(row.costs) || row.costs.length === 0) {
       error(issues, 'furniture', `缺少合成材料（${row.id}）`, row.id);
     } else {
+      let total = 0;
       for (const cost of row.costs) {
         if (typeof cost.material !== 'string' || !MATERIAL_IDS.includes(cost.material)) {
           error(issues, 'furniture', `材料「${cost.material}」不在 4 类之内（${row.id}）`, row.id);
@@ -289,6 +427,10 @@ function checkFurniture(rows: FurnitureDef[], issues: DataIssue[]): void {
         } else if (cost.amount > 12) {
           warn(issues, 'furniture', `材料成本 ${cost.amount} 超出 1–12（${row.id}）`, row.id);
         }
+        total += Math.max(0, cost.amount);
+      }
+      if (total < 3 || total > 12) {
+        error(issues, 'furniture', `材料合计 ${total} 不在 3–12（${row.id}）`, row.id);
       }
     }
     if (typeof row.extraSource !== 'string') {
@@ -480,6 +622,7 @@ export function validateGameData(data: GameData): DataIssue[] {
   }
 
   const species = Array.isArray(data.species) ? data.species : [];
+  const roster = Array.isArray(data.roster) ? data.roster : [];
   const slots = Array.isArray(data.slots) ? data.slots : [];
   const parts = Array.isArray(data.parts) ? data.parts : [];
   const patterns = Array.isArray(data.patterns) ? data.patterns : [];
@@ -494,6 +637,7 @@ export function validateGameData(data: GameData): DataIssue[] {
   const consumables = Array.isArray(data.consumables) ? data.consumables : [];
 
   checkSpecies(species, issues);
+  checkRoster(roster, issues);
   checkSlots(slots, issues);
   checkParts(parts, slots, issues);
   checkPatterns(patterns, issues);

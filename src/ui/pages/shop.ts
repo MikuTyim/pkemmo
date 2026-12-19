@@ -10,8 +10,12 @@ import type { PageView } from './page.ts';
 
 type ShopCategory = 'part' | 'pattern' | 'dye' | 'creature';
 
-/** 商城契兽 3 只（CH-20/25/30），与图鉴同源 */
+/** 商城契兽 3 只（CH-20/25/30），单价读名册 unlock.value，与图鉴同源 */
 const CREATURE_PRICE = 120;
+
+function creaturePrice(id: string): number {
+  return ROSTER.find((entry) => entry.id === id)?.unlock.value ?? CREATURE_PRICE;
+}
 
 interface PartRef {
   part: PartDef;
@@ -304,7 +308,7 @@ export class ShopPage implements PageView {
       card.appendChild(h('div', 'shop-name', entry.name));
       const meta = h('div', 'shop-meta');
       meta.appendChild(h('span', 'shop-slot', entry.familyLabel));
-      const price = h('span', 'shop-price', `${CREATURE_PRICE} ${SHOP.priceUnit}`);
+      const price = h('span', 'shop-price', `${creaturePrice(entry.id)} ${SHOP.priceUnit}`);
       meta.appendChild(price);
       card.appendChild(meta);
 
@@ -321,7 +325,8 @@ export class ShopPage implements PageView {
   private actCreature(id: string): void {
     this.onInspect?.(id);
     if (this.store.data.codex.creatures.includes(id)) return;
-    const result = this.store.buyCreature(id, CREATURE_PRICE);
+    const price = creaturePrice(id);
+    const result = this.store.buyCreature(id, price);
     this.onToast(
       result.ok ? SHOP.bought : result.reason === 'coins' ? SHOP.coinsShort : SHOP.empty
     );
@@ -467,9 +472,10 @@ export class ShopPage implements PageView {
 
     for (const ref of this.creatureRefs) {
       const owned = this.store.data.codex.creatures.includes(ref.id);
-      const canBuy = coins >= CREATURE_PRICE;
+      const price = creaturePrice(ref.id);
+      const canBuy = coins >= price;
       ref.card.classList.toggle('is-owned', owned);
-      ref.price.textContent = owned ? SHOP.owned : `${CREATURE_PRICE} ${SHOP.priceUnit}`;
+      ref.price.textContent = owned ? SHOP.owned : `${price} ${SHOP.priceUnit}`;
       ref.button.textContent = owned ? SHOP.owned : canBuy ? SHOP.buy : SHOP.needCoins;
       ref.button.disabled = owned || !canBuy;
     }

@@ -13,7 +13,23 @@ import {
 } from './constants.ts';
 import { mulberry32, type Appearance } from './rng.ts';
 import { dayKey } from './time.ts';
+import {
+  ALBUM_LIMIT,
+  ALBUM_SLOT_LIMIT,
+  acceptAlbumEntries,
+  migrateAlbumSlots,
+  acceptPlacements,
+  type PlacementInput,
+} from './placement.ts';
+import { recomputeYardTags, type YardTagCounts } from './homestead.ts';
 import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
+import { beastTraits } from '../data/arrival.ts';
+import type { BeastReason } from './beast.ts';
+import { CROWN_ART } from '../data/identityArt.ts';
+import { FURNITURE_CATALOG } from '../data/content.ts';
+
+/** 合法族冠 id：旧档/手改档里的未知值在归一化时丢弃 */
+const CROWN_IDS = new Set(CROWN_ART.map((crown) => crown.artId));
 
 export type ActionId = 'study' | 'play' | 'feed';
 export type WeatherId = 'sunny' | 'rainy' | 'foggy';
@@ -50,11 +66,35 @@ export interface CreatureState {
   idle: { id: string; since: number };
 }
 
+/** 小院网格与上限：定义在 data/yardGrid.ts，这里再导出以保持旧引用可用 */
+import {
+  YARD_GRID_CELLS,
+  YARD_GRID_COLS,
+  YARD_GRID_ROWS,
+  YARD_PLACED_LIMIT,
+  YARD_PRESET_ITEM_LIMIT,
+} from '../data/yardGrid.ts';
+export {
+  YARD_GRID_CELLS,
+  YARD_GRID_COLS,
+  YARD_GRID_ROWS,
+  YARD_PLACED_LIMIT,
+  YARD_PRESET_ITEM_LIMIT,
+};
+/** 每条合影最多记录 8 件家具的元数据；相册最多 30 条，第 31 条淘汰最旧 */
+export { ALBUM_LIMIT, ALBUM_SLOT_LIMIT };
+
 export interface PlacedFurniture {
   id: string;
   furnitureId: string;
+  /** 旧坐标（0~1 归一化）：只读兼容旧档，不再写回 */
   x: number;
   y: number;
+  /** 格坐标 0..5，与 x/y 并存；旧档由 floor(x*6) 折算 */
+  cx: number;
+  cy: number;
+  /** 朝向角度 0/90/180/270，可用档位由家具表的 rot（2/4）决定 */
+  rot: number;
   layer: number;
   color: number;
 }
@@ -65,11 +105,40 @@ export interface LayoutPreset {
 }
 
 export interface HomesteadState {
+  /** 子版本：1=旧坐标，2=格坐标；不换存档 key */
+  ver: number;
   unlockedAreas: string[];
+  /** 已合成/已拥有的家具 id */
+  owned: string[];
   placed: PlacedFurniture[];
   presets: LayoutPreset[];
   comfort: number;
-  tags: string[];
+  /** 六标签计数：只含 count>0 的键；由 placed 重算，不手写 */
+  tags: YardTagCounts;
+}
+
+/** 合影里的一件家具：只存元数据，不存位图 */
+export interface AlbumSlotMeta {
+  furnitureId: string;
+  cx: number;
+  cy: number;
+  rot: number;
+  color: number;
+}
+
+/** 相册条目：一次合影一条，幂等键为 `subjectKind + subjectId + dayKey` */
+export interface AlbumEntry {
+  id: string;
+  subjectId: string;
+  subjectKind: 'visitor' | 'beast';
+  dayKey: string;
+  at: number;
+  slots: AlbumSlotMeta[];
+}
+
+/** 相册：≤30 条，按 at 倒序（新在前）；不存位图 base64 */
+export interface AlbumState {
+  entries: AlbumEntry[];
 }
 
 export type WardrobeSlots = Record<SlotId, string | null>;
@@ -93,6 +162,8 @@ export interface WardrobeState {
   presets: WardrobePreset[];
   outfitPresets: OutfitPreset[];
   palette: { primary: number; secondary: number | null };
+  /** 族冠：与 slots.head 同槽互斥，同一时刻只戴一件；A-2 才渲染 */
+  crown: string | null;
 }
 
 export interface PurchaseRecord {
@@ -204,7 +275,38 @@ export interface VisitorState {
   /** 连续无客天数，用于第 4 天保底 */
   missStreak: number;
   current: VisitorSession | null;
-  doorGift: DoorGift | null;
+  /** 门口包裹：串行队列，人客与兽客同日各留一份，先到先领 */
+  doorQueue: DoorGift[];
+}
+
+/* ---------------- P-11 兽客（来院链路） ---------------- */
+
+/** 在场兽客：停留到次日 06:00 或首次互动，无 30 分钟倒计时 */
+export interface BeastSession {
+  id: string;
+  arrivedAt: number;
+  /** 首次互动已结算；结算即离开 */
+  interacted: boolean;
+}
+
+/**
+ * 兽客状态：与人客 `visitors` 完全独立的一套判定与停留。
+ * 字段名对齐 P-11 §3／§10／§12：`lastJudgeDayKey`、`missStreak`、`beastVisits`。
+ */
+export interface BeastState {
+  /** S1 缓存键：相等时直接返回 `lastPick`，不重掷 */
+  lastJudgeDayKey: string;
+  /** 当日判定缓存；`id == null` 表示当日无客，只影响内部状态 */
+  lastPick: { id: string | null; reason: BeastReason } | null;
+  /** 连续无客天数：仅 `none` +1，成功清零，每日最多 +1 */
+  missStreak: number;
+  /** 上一次到院兽客；§8 昨日同只降权用 */
+  lastBeastId: string | null;
+  /** §12 beastVisits：每只到访次数（含本次），台词按 `(visits-1) % 3` */
+  visits: Record<string, number>;
+  /** §12 lastVisitDay：每只上次到访日键 */
+  lastVisitDay: Record<string, string>;
+  current: BeastSession | null;
 }
 
 /* ---------------- P-07 点触互动 ---------------- */
@@ -299,12 +401,15 @@ export interface SaveData {
   createdAt: number;
   creature: CreatureState;
   homestead: HomesteadState;
+  album: AlbumState;
   wardrobe: WardrobeState;
   wallet: WalletState;
   inventory: Record<string, number>;
   codex: CodexState;
   journal: JournalEntry[];
   visitors: VisitorState;
+  /** P-11 兽客：与人客独立判定、独立停留 */
+  beast: BeastState;
   achievements: AchievementState;
   ui: UiState;
   offline: OfflineState;
@@ -395,12 +500,19 @@ function defaultCreature(
 
 function defaultHomestead(): HomesteadState {
   return {
+    ver: 2,
     unlockedAreas: ['front'],
+    owned: [],
     placed: [],
     presets: [],
     comfort: 0,
-    tags: [],
+    // 空院按 P-11 输出 {}；运行期只含 count>0 的键
+    tags: {} as YardTagCounts,
   };
+}
+
+function defaultAlbum(): AlbumState {
+  return { entries: [] };
 }
 
 function defaultWardrobe(colorIndex: number): WardrobeState {
@@ -410,6 +522,7 @@ function defaultWardrobe(colorIndex: number): WardrobeState {
     presets: [],
     outfitPresets: [],
     palette: { primary: colorIndex, secondary: null },
+    crown: null,
   };
 }
 
@@ -442,7 +555,19 @@ function defaultVisitors(): VisitorState {
     judgeDay: '',
     missStreak: 0,
     current: null,
-    doorGift: null,
+    doorQueue: [],
+  };
+}
+
+function defaultBeast(): BeastState {
+  return {
+    lastJudgeDayKey: '',
+    lastPick: null,
+    missStreak: 0,
+    lastBeastId: null,
+    visits: {},
+    lastVisitDay: {},
+    current: null,
   };
 }
 
@@ -504,12 +629,14 @@ export function newSave(input: {
     createdAt: input.now,
     creature: defaultCreature(input.appearance.seed, needs, input.stats.bond, input.now),
     homestead: defaultHomestead(),
+    album: defaultAlbum(),
     wardrobe: defaultWardrobe(input.colorIndex),
     wallet: defaultWallet(COINS_INITIAL),
     inventory: defaultInventory(),
     codex: defaultCodex(input.species, []),
     journal: [],
     visitors: defaultVisitors(),
+    beast: defaultBeast(),
     achievements: { claimed: [] },
     ui: {
       lastSeen: { codexAt: 0, journalAt: 0 },
@@ -606,45 +733,85 @@ function normalizeCreature(
   };
 }
 
+function normalizePlaced(item: Record<string, unknown>): PlacementInput | null {
+  if (typeof item.id !== 'string' || typeof item.furnitureId !== 'string') return null;
+  const x = clamp(num(item.x, 0.5), 0, 1);
+  const y = clamp(num(item.y, 0.5), 0, 1);
+  // 旧档没有 cx/cy：按 floor(x*6) 折算，落格线取 floor，且不回写 x/y；
+  // 已有 cx/cy 时原样传入，非整数会由 acceptPlacements 以 'coord' 拦截
+  const cx = item.cx === undefined ? Math.floor(x * YARD_GRID_COLS) : num(item.cx, -99);
+  const cy = item.cy === undefined ? Math.floor(y * YARD_GRID_ROWS) : num(item.cy, -99);
+  return {
+    id: item.id,
+    furnitureId: item.furnitureId,
+    x,
+    y,
+    cx,
+    cy,
+    rot: num(item.rot, 0),
+    layer: 0,
+    color: Math.max(0, Math.round(num(item.color, 0))),
+  };
+}
+
 function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
   const raw = isRecord(p.homestead) ? p.homestead : {};
   const placedRaw = Array.isArray(raw.placed) ? raw.placed : [];
-  const placed: PlacedFurniture[] = [];
+  const placedInput: PlacementInput[] = [];
   for (const item of placedRaw) {
     if (!isRecord(item)) continue;
-    if (typeof item.id !== 'string' || typeof item.furnitureId !== 'string') continue;
-    placed.push({
-      id: item.id,
-      furnitureId: item.furnitureId,
-      x: num(item.x, 0.5),
-      y: num(item.y, 0.5),
-      layer: Math.max(0, Math.round(num(item.layer, 0))),
-      color: Math.max(0, Math.round(num(item.color, 0))),
-    });
+    const entry = normalizePlaced(item);
+    if (entry) placedInput.push(entry);
   }
+  // 非法坐标 / 越界 / 同格重复 / 重复 id / 超 36 件都在这里拦掉
+  const placed = acceptPlacements(placedInput).placed;
+
   const presets: LayoutPreset[] = [];
   const presetRaw = Array.isArray(raw.presets) ? raw.presets : [];
   for (const item of presetRaw.slice(0, 2)) {
     if (!isRecord(item) || typeof item.name !== 'string' || !Array.isArray(item.items)) continue;
-    presets.push({
-      name: item.name,
-      items: item.items.filter(isRecord).map((entry) => ({
-        id: str(entry.id, ''),
-        furnitureId: str(entry.furnitureId, ''),
-        x: num(entry.x, 0.5),
-        y: num(entry.y, 0.5),
-        layer: Math.max(0, Math.round(num(entry.layer, 0))),
-        color: Math.max(0, Math.round(num(entry.color, 0))),
-      })),
-    });
+    const input: PlacementInput[] = [];
+    for (const entry of item.items) {
+      if (!isRecord(entry)) continue;
+      const placedItem = normalizePlaced(entry);
+      if (placedItem) input.push(placedItem);
+    }
+    const items = acceptPlacements(input).placed.slice(0, YARD_PRESET_ITEM_LIMIT);
+    presets.push({ name: item.name, items });
   }
+  // 旧档可能只记摆放没记拥有：摆着的家具视为已拥有。
+  // 被 acceptPlacements 拦下的件（重叠／越界／已下架）不删除，退回 owned，
+  // 保证迁移前后总件数不减；合法件继续留在 placed。
+  const owned = stringList(raw.owned);
+  for (const item of placedInput) {
+    if (!owned.includes(item.furnitureId)) owned.push(item.furnitureId);
+  }
+  // 旧档 tags 是去重数组或缺失：一律从 placed 重算计数，不沿用旧结构
+  const tags = recomputeYardTags(placed, FURNITURE_CATALOG).tags;
   return {
+    // 迁移完成即写回 2：此后一律按格坐标存储，x/y 只作旧档只读兼容
+    ver: 2,
     unlockedAreas: stringList(raw.unlockedAreas).length > 0 ? stringList(raw.unlockedAreas) : ['front'],
+    owned,
     placed,
     presets,
     comfort: clamp(num(raw.comfort, 0), 0, 100),
-    tags: stringList(raw.tags),
+    tags,
   };
+}
+
+/**
+ * 相册归一化：
+ *  - 新档 `entries` 数组：逐条校验、同 id 去重、按 at 倒序后截断 30；
+ *  - 旧档 `slots`（固定 8 槽）：逐槽转成条目（无家具元数据），不丢旧照片。
+ */
+function normalizeAlbum(p: Record<string, unknown>): AlbumState {
+  const raw = isRecord(p.album) ? p.album : {};
+  if (Array.isArray(raw.entries)) {
+    return { entries: acceptAlbumEntries(raw.entries).entries };
+  }
+  const legacy = Array.isArray(raw.slots) ? raw.slots : [];
+  return { entries: acceptAlbumEntries(migrateAlbumSlots(legacy)).entries };
 }
 
 function normalizeSlots(v: unknown): WardrobeSlots {
@@ -689,6 +856,8 @@ function normalizeWardrobe(p: Record<string, unknown>, colorIndex: number): Ward
           ? roundInt(palette.secondary, 0, 5)
           : null,
     },
+    crown:
+      typeof raw.crown === 'string' && CROWN_IDS.has(raw.crown) ? raw.crown : null,
   };
 }
 
@@ -819,7 +988,62 @@ function normalizeVisitors(p: Record<string, unknown>): VisitorState {
     judgeDay: typeof raw.judgeDay === 'string' ? raw.judgeDay : '',
     missStreak: roundInt(num(raw.missStreak, 0), 0, 999),
     current: normalizeVisitorSession(raw.current),
-    doorGift: normalizeDoorGift(raw.doorGift),
+    doorQueue: normalizeDoorQueue(raw),
+  };
+}
+
+/** 判定缓存：reason 只接受联合值；未知 ID 视为缓存失效 */
+function normalizeBeastPick(v: unknown): { id: string | null; reason: BeastReason } | null {
+  if (!isRecord(v)) return null;
+  const reason = v.reason;
+  if (
+    reason !== 'tag2' &&
+    reason !== 'tag1' &&
+    reason !== 'pool' &&
+    reason !== 'pity' &&
+    reason !== 'none'
+  ) {
+    return null;
+  }
+  if (v.id === null) return reason === 'none' ? { id: null, reason } : null;
+  if (typeof v.id !== 'string' || beastTraits(v.id) === null) return null;
+  return { id: v.id, reason };
+}
+
+function normalizeBeast(p: Record<string, unknown>): BeastState {
+  const raw = isRecord(p.beast) ? p.beast : {};
+  const visits: Record<string, number> = {};
+  if (isRecord(raw.visits)) {
+    for (const key of Object.keys(raw.visits)) {
+      if (beastTraits(key) === null) continue;
+      visits[key] = roundInt(num(raw.visits[key], 0), 0, 9999);
+    }
+  }
+  const lastVisitDay: Record<string, string> = {};
+  if (isRecord(raw.lastVisitDay)) {
+    for (const key of Object.keys(raw.lastVisitDay)) {
+      if (beastTraits(key) === null) continue;
+      const value = raw.lastVisitDay[key];
+      if (typeof value === 'string' && value) lastVisitDay[key] = value;
+    }
+  }
+  let current: BeastSession | null = null;
+  if (isRecord(raw.current) && typeof raw.current.id === 'string' && beastTraits(raw.current.id)) {
+    const arrivedAt = Math.max(0, Math.round(num(raw.current.arrivedAt, 0)));
+    if (arrivedAt > 0) {
+      current = { id: raw.current.id, arrivedAt, interacted: bool(raw.current.interacted) };
+    }
+  }
+  const lastBeastId =
+    typeof raw.lastBeastId === 'string' && beastTraits(raw.lastBeastId) ? raw.lastBeastId : null;
+  return {
+    lastJudgeDayKey: typeof raw.lastJudgeDayKey === 'string' ? raw.lastJudgeDayKey : '',
+    lastPick: normalizeBeastPick(raw.lastPick),
+    missStreak: roundInt(num(raw.missStreak, 0), 0, 999),
+    lastBeastId,
+    visits,
+    lastVisitDay,
+    current,
   };
 }
 
@@ -843,6 +1067,30 @@ function normalizeDoorGift(v: unknown): DoorGift | null {
     itemId: v.itemId,
     dayKey: typeof v.dayKey === 'string' ? v.dayKey : '',
   };
+}
+
+/**
+ * 串行队列：旧档的单份 doorGift 迁到队首，人客与兽客同日不互相覆盖。
+ * 若队列里已有同一份（同 from/itemId/dayKey），不重复插入。
+ */
+function normalizeDoorQueue(raw: Record<string, unknown>): DoorGift[] {
+  const queue: DoorGift[] = [];
+  const list = Array.isArray(raw.doorQueue) ? raw.doorQueue : [];
+  for (const item of list.slice(0, 8)) {
+    const gift = normalizeDoorGift(item);
+    if (gift) queue.push(gift);
+  }
+  const legacy = normalizeDoorGift(raw.doorGift);
+  if (legacy) {
+    const exists = queue.some(
+      (item) =>
+        item.from === legacy.from &&
+        item.itemId === legacy.itemId &&
+        item.dayKey === legacy.dayKey
+    );
+    if (!exists) queue.unshift(legacy);
+  }
+  return queue.slice(0, 8);
 }
 
 function normalizePendingGifts(v: unknown): PendingGift[] {
@@ -1012,12 +1260,14 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     createdAt,
     creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, now),
     homestead: normalizeHomestead(p),
+    album: normalizeAlbum(p),
     wardrobe: normalizeWardrobe(p, core.colorIndex),
     wallet: normalizeWallet(p, migratedFrom === null ? 0 : COINS_INITIAL),
     inventory: normalizeInventory(p),
     codex: normalizeCodex(p, core.species, collection),
     journal: normalizeJournal(p),
     visitors: normalizeVisitors(p),
+    beast: normalizeBeast(p),
     achievements: normalizeAchievements(p),
     ui: normalizeUi(p),
     offline: normalizeOffline(p, lastSeenAt),

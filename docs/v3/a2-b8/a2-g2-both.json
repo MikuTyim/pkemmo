@@ -1,0 +1,92 @@
+{
+  "360": {
+    "gate": {
+      "x": 16,
+      "y": 318,
+      "w": 112,
+      "h": 147,
+      "visible": true
+    },
+    "beast": {
+      "x": 232,
+      "y": 241,
+      "w": 112,
+      "h": 224,
+      "visible": true
+    },
+    "hint": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    "event": {
+      "x": 16,
+      "y": 469,
+      "w": 328,
+      "h": 40,
+      "visible": true
+    }
+  },
+  "390": {
+    "gate": {
+      "x": 16,
+      "y": 506,
+      "w": 128,
+      "h": 163,
+      "visible": true
+    },
+    "beast": {
+      "x": 246,
+      "y": 455.5,
+      "w": 128,
+      "h": 213.5,
+      "visible": true
+    },
+    "hint": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    "event": {
+      "x": 16,
+      "y": 673,
+      "w": 358,
+      "h": 40,
+      "visible": true
+    }
+  },
+  "430": {
+    "gate": {
+      "x": 16,
+      "y": 594,
+      "w": 128,
+      "h": 163,
+      "visible": true
+    },
+    "beast": {
+      "x": 286,
+      "y": 543.5,
+      "w": 128,
+      "h": 213.5,
+      "visible": true
+    },
+    "hint": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    "event": {
+      "x": 16,
+      "y": 761,
+      "w": 398,
+      "h": 40,
+      "visible": true
+    }
+  }
+}

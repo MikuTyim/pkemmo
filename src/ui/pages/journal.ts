@@ -7,6 +7,7 @@ import type { PageView } from './page.ts';
 
 export interface JournalCallbacks {
   onGoDaily(): void;
+  onAlbum(): void;
 }
 
 export class JournalPage implements PageView {
@@ -28,6 +29,10 @@ export class JournalPage implements PageView {
     const head = h('div', 'page-head');
     head.appendChild(h('h1', 'page-title', JOURNAL.title));
     head.appendChild(h('p', 'page-sub', JOURNAL.sub));
+    const albumBtn = h('button', 'journal-album', CODEX.albumEntry);
+    albumBtn.type = 'button';
+    albumBtn.addEventListener('click', () => this.cb.onAlbum());
+    head.appendChild(albumBtn);
     this.el.appendChild(head);
 
     const today = h('div', 'journal-today');
