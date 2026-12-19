@@ -86,3 +86,96 @@ test('时间回拨时进入锁定，动作不可用', () => {
   assert.equal(store.locked, true);
   assert.deepEqual(store.canAct('study', NOW), { ok: false, reason: 'locked' });
 });
+
+test('冷启动回拨：persist／settleBoot 不写低 lastSeenAt，锁定期不判', () => {
+  const seen = NOW;
+  const rolled = seen - 24 * 3_600_000;
+  const save = newSave({
+    name: '苔团',
+    species: 'bud',
+    colorIndex: 0,
+    appearance: { crown: 1, back: 0, pattern: 2, eyes: 1, seed: 4242 },
+    stats: { vigor: 10, wit: 10, bond: 20 },
+    now: seen,
+  });
+  const writes: Array<{ at: number; lastSeenAt: number }> = [];
+  const store = new Store(save, rolled, (data, at) => {
+    writes.push({ at, lastSeenAt: data.lastSeenAt });
+  });
+  assert.equal(store.locked, true);
+
+  // 回拨期间页隐藏／关键时点落盘：不得把水位写低
+  store.persist(rolled + 1_000);
+  store.persistImmediate(rolled + 2_000);
+  assert.equal(store.data.lastSeenAt, seen);
+  assert.equal(writes.at(-1)?.lastSeenAt, seen);
+
+  // 冷启动结算：锁定期间返回空、不判、不动 missStreak
+  const miss = store.data.beast.missStreak;
+  const settled = store.settleBoot(seen, rolled + 2_000);
+  assert.equal(settled.adventure, null);
+  assert.deepEqual(settled.offline, []);
+  assert.deepEqual(settled.slices, { totalMs: 0, adventureMs: 0, idleMs: 0 });
+  assert.equal(store.locked, true);
+  assert.equal(store.beastTick(rolled + 2_000, true), false);
+  assert.equal(store.data.beast.missStreak, miss);
+  assert.equal(store.data.lastSeenAt, seen);
+
+  // 时间恢复后解锁，水位只前进不后退
+  store.tick(seen + 1_000);
+  assert.equal(store.locked, false);
+  assert.equal(store.data.lastSeenAt, seen + 1_000);
+
+  // 容差内回拨（未锁定）：settleBoot 同样不把水位写低
+  const save2 = newSave({
+    name: '苔团',
+    species: 'bud',
+    colorIndex: 0,
+    appearance: { crown: 1, back: 0, pattern: 2, eyes: 1, seed: 4242 },
+    stats: { vigor: 10, wit: 10, bond: 20 },
+    now: seen,
+  });
+  const store2 = new Store(save2, seen - 60_000, () => undefined);
+  assert.equal(store2.locked, false);
+  const settled2 = store2.settleBoot(seen, seen - 60_000);
+  assert.deepEqual(settled2.offline, []);
+  assert.equal(store2.data.lastSeenAt, seen);
+});
+
+test('运行中回拨：锁定期间 persist 不覆写 lastSeenAt，恢复后横幅收起', () => {
+  const save = newSave({
+    name: '苔团',
+    species: 'bud',
+    colorIndex: 0,
+    appearance: { crown: 1, back: 0, pattern: 2, eyes: 1, seed: 4242 },
+    stats: { vigor: 10, wit: 10, bond: 20 },
+    now: NOW,
+  });
+  const writes: Array<{ at: number; lastSeenAt: number }> = [];
+  const record = (data: typeof save, at: number): void => {
+    writes.push({ at, lastSeenAt: data.lastSeenAt });
+  };
+  const store = new Store(save, NOW, record, record);
+  assert.equal(store.locked, false);
+
+  const rolled = NOW - 24 * 3_600_000;
+  store.tick(rolled);
+  assert.equal(store.locked, true);
+
+  store.persist(rolled + 1_000);
+  store.persistImmediate(rolled + 2_000);
+  assert.equal(store.data.lastSeenAt, NOW);
+  assert.equal(writes.at(-1)?.lastSeenAt, NOW);
+
+  const miss = store.data.beast.missStreak;
+  assert.equal(store.beastTick(rolled + 2_000, true), false);
+  assert.equal(store.data.beast.missStreak, miss);
+  store.tick(rolled + 3_000);
+  assert.equal(store.locked, true);
+  assert.equal(store.data.lastSeenAt, NOW);
+
+  // 时间恢复：横幅条件（locked）收起，水位前进
+  store.tick(NOW + 6_000);
+  assert.equal(store.locked, false);
+  assert.equal(store.data.lastSeenAt, NOW + 6_000);
+});

@@ -72,6 +72,7 @@ export class App {
   private store: Store | null = null;
   private shell: Shell | null = null;
   private decorPage: DecorPage | null = null;
+  private codexPage: CodexPage | null = null;
   private router = new Router();
   private overlays: OverlayHost;
   private guide: GuideBar;
@@ -254,6 +255,10 @@ export class App {
           : [],
       openAlbum: () => this.router.openSub('album'),
       openCodex: () => this.router.select('codex'),
+      // 批次 10：A2-G4 判读（单只 × 单档大图；只改 DOM，不落盘）
+      stageView: (id: string, stage: string) => this.codexPage?.debugStageView(id, stage) ?? false,
+      stageClose: () => this.codexPage?.debugCloseStageView() ?? false,
+      stageState: () => this.codexPage?.debugStageViewInfo() ?? null,
       toast: (text: string) => this.overlays.toast(text),
     };
     (window as unknown as Record<string, unknown>).__pkemmo = bridge;
@@ -277,6 +282,9 @@ export class App {
     globals.debugAlbum = () => this.store?.data.album ?? null;
     globals.debugVisits = (id: string) => this.store?.albumVisits(id) ?? 0;
     globals.debugOpenAlbum = () => this.router.openSub('album');
+    globals.debugStageView = (id: string, stage: string) =>
+      this.codexPage?.debugStageView(id, stage) ?? false;
+    globals.debugStageClose = () => this.codexPage?.debugCloseStageView() ?? false;
   }
 
   private defaultStorage(): StorageLike | null {
@@ -683,7 +691,8 @@ export class App {
         onAdventure: () => this.openAdventure(),
       })
     );
-    this.shell.registerPage('codex', new CodexPage(store, this.data));
+    this.codexPage = new CodexPage(store, this.data);
+    this.shell.registerPage('codex', this.codexPage);
     this.shell.registerPage(
       'dress',
       new DressPage(store, this.data, () => this.openShop())
@@ -812,6 +821,7 @@ export class App {
     );
     this.screenLayer.replaceChildren(this.createFlow.el);
     this.shell = null;
+    this.codexPage = null;
     emit('create.enter');
   }
 
@@ -1239,6 +1249,7 @@ export class App {
     this.repo.clear();
     this.store = null;
     this.shell = null;
+    this.codexPage = null;
     this.busy = false;
     this.lastLocked = false;
     this.scene.game = null;

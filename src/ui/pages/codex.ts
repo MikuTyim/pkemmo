@@ -44,6 +44,12 @@ export class CodexPage implements PageView {
   private detailRefs: Array<{ canvas: HTMLCanvasElement; entry: RosterEntry; stage: BodyGroup; owned: boolean }> = [];
   private detailEmblem: HTMLCanvasElement | null = null;
   private detailAtlasOff: (() => void) | null = null;
+  /** A2-G4 判读：单只 × 单档大图（仅 dev + ?debug=1 由 App 调起） */
+  private stageView: HTMLDivElement | null = null;
+  private stageViewArt: HTMLCanvasElement | null = null;
+  private stageViewEmblem: HTMLCanvasElement | null = null;
+  private stageViewRef: { entry: RosterEntry; stage: BodyGroup } | null = null;
+  private stageViewAtlasOff: (() => void) | null = null;
 
   constructor(store: Store, data: GameData) {
     this.store = store;
@@ -502,5 +508,141 @@ export class CodexPage implements PageView {
       this.detailAtlasOff();
       this.detailAtlasOff = null;
     }
+  }
+
+  /**
+   * A2-G4 人工判读：把任意一只名册成员锁到指定档位，出单张大图。
+   *
+   * - 只给 dev 构建 + `?debug=1` 的调试桥调用，正式游玩没有任何入口；
+   * - 只改 DOM，不写存档、不动图鉴解锁状态；
+   * - 未入册的只也按「已入册」口径出族冠/族徽/名牌，保证六族判读不被解锁进度挡住；
+   * - `artFamily` 决定体型（三素体），`family` 决定族冠===族徽配色，两者分开标注。
+   */
+  debugStageView(id: string, stage: string): boolean {
+    const entry = this.data.roster.find((item) => item.id === id) ?? null;
+    if (!entry) return false;
+    if (stage !== 's1' && stage !== 's2' && stage !== 's3') return false;
+    this.debugCloseStageView();
+
+    const bodyStage = stage as BodyGroup;
+    const index = STAGE_KEYS.indexOf(bodyStage);
+    const overlay = h('div', 'codex-stageview');
+    overlay.dataset.beastId = entry.id;
+    overlay.dataset.stage = bodyStage;
+    overlay.dataset.family = entry.family;
+    overlay.dataset.artFamily = entry.artFamily;
+
+    const card = h('div', 'codex-stageview-card');
+    const head = h('div', 'codex-stageview-head');
+    const emblem = document.createElement('canvas');
+    emblem.className = 'codex-stageview-emblem';
+    emblem.width = 128;
+    emblem.height = 128;
+    head.appendChild(emblem);
+
+    const label = h('div', 'codex-stageview-label');
+    label.appendChild(h('h2', 'codex-stageview-title', `${entry.id} · ${entry.name}`));
+    label.appendChild(
+      h(
+        'p',
+        'codex-stageview-sub',
+        `${entry.familyLabel} · ${entry.stageNames[index]} · ${bodyStage}`
+      )
+    );
+    head.appendChild(label);
+
+    const close = h('button', 'codex-stageview-close', '关闭');
+    close.type = 'button';
+    close.addEventListener('click', () => this.debugCloseStageView());
+    head.appendChild(close);
+    card.appendChild(head);
+
+    const art = document.createElement('canvas');
+    art.className = 'codex-stageview-art';
+    art.width = 600;
+    art.height = 780;
+    card.appendChild(art);
+
+    const plate = createNameplate(entry.family as CrownFamily);
+    if (plate) card.appendChild(plate);
+
+    card.appendChild(
+      h(
+        'p',
+        'codex-stageview-meta',
+        `族冠 ${entry.family}·${bodyStage} ｜ 体型 ${entry.artFamily} ｜ 档位 ${index + 1}/3`
+      )
+    );
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    this.stageView = overlay;
+    this.stageViewArt = art;
+    this.stageViewEmblem = emblem;
+    this.stageViewRef = { entry, stage: bodyStage };
+    this.paintStageView();
+    this.stageViewAtlasOff = onAtlasReady(() => this.paintStageView());
+    window.setTimeout(() => this.paintStageView(), 400);
+    return true;
+  }
+
+  /** 关闭判读大图；未打开时返回 false */
+  debugCloseStageView(): boolean {
+    if (!this.stageView) return false;
+    this.stageView.remove();
+    this.stageView = null;
+    this.stageViewArt = null;
+    this.stageViewEmblem = null;
+    this.stageViewRef = null;
+    if (this.stageViewAtlasOff) {
+      this.stageViewAtlasOff();
+      this.stageViewAtlasOff = null;
+    }
+    return true;
+  }
+
+  /** 当前判读大图的锁档状态，供 QA 脚本断言 */
+  debugStageViewInfo(): { id: string; stage: BodyGroup } | null {
+    if (!this.stageViewRef) return null;
+    return { id: this.stageViewRef.entry.id, stage: this.stageViewRef.stage };
+  }
+
+  private paintStageView(): void {
+    const ref = this.stageViewRef;
+    const canvas = this.stageViewArt;
+    if (!ref || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = canvas.width / 2;
+    const hgt = canvas.height / 2;
+    const groundY = hgt - 18;
+    const height = hgt - 44;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, w, hgt);
+    drawPuppet(
+      ctx,
+      {
+        family: ref.entry.artFamily,
+        stage: ref.stage,
+        slots: {},
+        palettePrimary: ref.entry.palette,
+        pattern: 0,
+        back: 0,
+        eyes: 0,
+        mood: 60,
+      },
+      { t: 0, happy: 0, entrance: 1, mood: 60 },
+      w / 2,
+      groundY,
+      { height }
+    );
+    paintCrown(
+      ctx,
+      ref.entry.family as CrownFamily,
+      ref.stage as CrownStage,
+      { x: w / 2, groundY, height },
+      () => this.paintStageView()
+    );
+    if (this.stageViewEmblem) paintEmblem(this.stageViewEmblem, ref.entry.family, 64);
   }
 }
