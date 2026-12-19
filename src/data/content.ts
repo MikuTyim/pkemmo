@@ -234,7 +234,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-01-seat",
     "footprint": 1,
     "rot": 4,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.55
   },
   {
     "id": "FU-02",
@@ -263,7 +264,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-02-seat",
     "footprint": 2,
     "rot": 2,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.5
   },
   {
     "id": "FU-03",
@@ -291,7 +293,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-03-seat",
     "footprint": 2,
     "rot": 4,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.55
   },
   {
     "id": "FU-04",
@@ -316,7 +319,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-04-seat",
     "footprint": 1,
     "rot": 4,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.6
   },
   {
     "id": "FU-05",
