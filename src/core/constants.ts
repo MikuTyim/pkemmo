@@ -12,6 +12,8 @@ export const SAVE_KEY = 'qishou.save.v3';
 export const V1_SAVE_KEY = 'qishou.save.v1';
 /** 最近 3 天备份 key */
 export const BACKUP_KEY = 'qishou.save.v3.backups';
+/** S5 埋点 key：独立于存档，清档同删 */
+export const TELEMETRY_KEY = 'qishou.telemetry.v1';
 
 /** 逻辑跨天边界：本地时间 06:00 */
 export const DAY_BOUNDARY_HOUR = 6;

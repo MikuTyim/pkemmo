@@ -4,6 +4,7 @@ import { isGoalReady } from './core/logic.ts';
 import { newSave, type ActionId, type SaveData, type TouchKind } from './core/save.ts';
 import { SaveRepository, type StorageLike } from './core/saveStore.ts';
 import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
+import { telemetrySummary, track } from './core/telemetry.ts';
 import {
   ADVENTURE,
   ALBUM,
@@ -222,6 +223,7 @@ export class App {
     const bridge = {
       state: () => this.store?.data ?? null,
       store: () => this.store,
+      telemetry: () => telemetrySummary(),
       forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
       leaveVisitor: () => this.store?.debugLeaveVisitor() ?? false,
       resetVisitor: () => this.store?.debugResetVisitorMiss(),
@@ -291,6 +293,7 @@ export class App {
   }
 
   private boot(): void {
+    track('open');
     const now = Date.now();
     const loaded = this.repo.load(now);
     if (loaded.status === 'ok') {
@@ -342,6 +345,7 @@ export class App {
   }
 
   private bootSave(save: SaveData): void {
+    track('create');
     const now = Date.now();
     const lastSeen = save.lastSeenAt;
     const store = new Store(
@@ -687,7 +691,9 @@ export class App {
         onGoal: () => this.openGoal(),
         onAdventure: () => this.openAdventure(),
         onOrderPick: (id) => store.pickOrder(id),
-        onOrderClaim: () => store.claimOrder(),
+        onOrderClaim: () => {
+          if (store.claimOrder()) track('order');
+        },
       })
     );
     this.shell.registerPage('codex', new CodexPage(store, this.data));
@@ -842,6 +848,7 @@ export class App {
     this.store = store;
     store.subscribe(() => this.onStoreChange());
     store.awardAchievements(now);
+    track('create');
     this.lastLocked = false;
     this.busy = true;
 
@@ -924,7 +931,10 @@ export class App {
       return;
     }
     const result = store.touch(kind);
-    if (result.applied) this.completeGuideTouch();
+    if (result.applied) {
+      this.completeGuideTouch();
+      track('touch');
+    }
     this.showTouchResult(result);
   }
 
@@ -1101,6 +1111,7 @@ export class App {
   }
 
   private showReward(reward: ReturnType<Store['finishStudy']>): void {
+    track('action');
     this.busy = true;
     emit('result.show');
     if (reward.capped) this.overlays.toast(TOAST.dailyCap);

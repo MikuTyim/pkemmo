@@ -1,6 +1,6 @@
 import './style.css';
 import { App } from './app.ts';
-import { BACKUP_KEY, SAVE_KEY, V1_SAVE_KEY } from './core/constants.ts';
+import { BACKUP_KEY, SAVE_KEY, TELEMETRY_KEY, V1_SAVE_KEY } from './core/constants.ts';
 import { ERROR } from './core/strings.ts';
 import { DataValidationError, loadGameData } from './data/index.ts';
 import { downloadText } from './ui/download.ts';
@@ -25,6 +25,7 @@ function clearStoredSave(): void {
     window.localStorage.removeItem(SAVE_KEY);
     window.localStorage.removeItem(V1_SAVE_KEY);
     window.localStorage.removeItem(BACKUP_KEY);
+    window.localStorage.removeItem(TELEMETRY_KEY);
   } catch {
     // 存储不可用时保持原样
   }
