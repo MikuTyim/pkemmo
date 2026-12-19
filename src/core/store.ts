@@ -83,6 +83,15 @@ import {
 } from './placement.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
 import {
+  ORDER_COINS,
+  nextOrderStreak,
+  orderDayGap,
+  orderDef,
+  orderOptions,
+  orderProgress,
+  type OrderOption,
+} from './orders.ts';
+import {
   VISITOR_BOND_GAIN,
   VISITOR_FRIEND_VISITS,
   VISITOR_GUARANTEE_DAYS,
@@ -301,6 +310,16 @@ export class Store {
       this.data.dailyExp = 0;
       this.data.goalClaimed = false;
       this.data.goalPicked = null;
+      // 委托跨日：昨日完成且只隔 1 天才续连击，否则清零；选中与结算状态重置
+      if (key > this.data.orderDay) {
+        const continued =
+          this.data.orderDone && orderDayGap(this.data.orderDay, key) === 1;
+        if (!continued) this.data.orderStreak = 0;
+        this.data.orderDay = key;
+        this.data.orderPicked = null;
+        this.data.orderDone = false;
+        changed = true;
+      }
       // 跨 06:00：在场访客提前离开留包裹，清当天到访与判定标记
       if (this.data.visitors.current) this.departVisitor(now);
       if (this.data.visitors.today.length > 0 || this.data.visitors.judgeDay !== '') {
@@ -637,6 +656,62 @@ export class Store {
     if (!this.data.codex.mementos.includes(id)) this.data.codex.mementos.push(id);
     this.grantCoins(COINS_GOAL_REWARD);
     this.persist(now);
+    this.emit();
+    return true;
+  }
+
+  /* ---------------- G9 每日委托（与 legacy goal* 分离） ---------------- */
+
+  /** 今日三选一：可达集确定性抽取，进度取自现有存档字段 */
+  get orderOptions(): OrderOption[] {
+    return orderOptions(this.data);
+  }
+
+  orderOption(id: string): OrderOption | null {
+    return this.orderOptions.find((option) => option.id === id) ?? null;
+  }
+
+  get orderStreak(): number {
+    return this.data.orderStreak;
+  }
+
+  /** 抽单：当日只能选 1 条，选中即锁；回拨日/锁定态一律不写档 */
+  pickOrder(id: string, now = Date.now()): boolean {
+    if (this.locked) return false;
+    const today = dayKey(now);
+    if (this.data.orderDay === '') this.data.orderDay = today;
+    if (today < this.data.orderDay) return false;
+    if (today !== this.data.orderDay) this.rolloverIfNeeded(now);
+    if (this.data.orderDay !== today) return false;
+    if (this.data.orderPicked !== null) return false;
+    if (!this.orderOption(id)) return false;
+    this.data.orderPicked = id;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  /** 结算：单笔 15 绒币，每日最多 1 单；legacy 30 + 委托 15 = 日总 45 上限 */
+  claimOrder(now = Date.now()): boolean {
+    if (this.locked) return false;
+    const today = dayKey(now);
+    if (today < this.data.orderDay) return false;
+    if (today !== this.data.orderDay) return false;
+    if (this.data.orderDone || this.data.orderPicked === null) return false;
+    const def = orderDef(this.data.orderPicked);
+    if (!def) return false;
+    if (orderProgress(this.data, def.metric) < def.target) return false;
+    this.data.orderDone = true;
+    this.data.orderStreak = nextOrderStreak(this.data.orderStreak, this.data.orderStreak > 0);
+    this.writeJournal(
+      this.data.orderStreak >= 2
+        ? '今天的委托也完成了，它把印章按得很正。'
+        : '今天的委托完成了，它把印章按得很正。',
+      'order',
+      now
+    );
+    this.grantCoins(ORDER_COINS);
+    this.persistImmediate(now);
     this.emit();
     return true;
   }
