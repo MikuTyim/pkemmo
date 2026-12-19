@@ -703,7 +703,8 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
     presets.push({ name: item.name, items });
   }
   return {
-    ver: clamp(Math.round(num(raw.ver, 1)), 1, 2),
+    // 迁移完成即写回 2：此后一律按格坐标存储，x/y 只作旧档只读兼容
+    ver: 2,
     unlockedAreas: stringList(raw.unlockedAreas).length > 0 ? stringList(raw.unlockedAreas) : ['front'],
     owned: stringList(raw.owned),
     placed,
@@ -918,7 +919,10 @@ function normalizeDoorGift(v: unknown): DoorGift | null {
   };
 }
 
-/** 串行队列：旧档的单份 doorGift 迁进队列头部，不做覆盖 */
+/**
+ * 串行队列：旧档的单份 doorGift 迁到队首，人客与兽客同日不互相覆盖。
+ * 若队列里已有同一份（同 from/itemId/dayKey），不重复插入。
+ */
 function normalizeDoorQueue(raw: Record<string, unknown>): DoorGift[] {
   const queue: DoorGift[] = [];
   const list = Array.isArray(raw.doorQueue) ? raw.doorQueue : [];
@@ -926,11 +930,17 @@ function normalizeDoorQueue(raw: Record<string, unknown>): DoorGift[] {
     const gift = normalizeDoorGift(item);
     if (gift) queue.push(gift);
   }
-  if (queue.length === 0) {
-    const legacy = normalizeDoorGift(raw.doorGift);
-    if (legacy) queue.push(legacy);
+  const legacy = normalizeDoorGift(raw.doorGift);
+  if (legacy) {
+    const exists = queue.some(
+      (item) =>
+        item.from === legacy.from &&
+        item.itemId === legacy.itemId &&
+        item.dayKey === legacy.dayKey
+    );
+    if (!exists) queue.unshift(legacy);
   }
-  return queue;
+  return queue.slice(0, 8);
 }
 
 function normalizePendingGifts(v: unknown): PendingGift[] {

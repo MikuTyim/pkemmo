@@ -778,12 +778,25 @@ export class Store {
     );
   }
 
+  /**
+   * P-08 修订稿 §4.3：图鉴门槛只数“非契兽”条目
+   * （访客 8＋食谱 12＋家具 24＋纪念 12），30 只契兽不计入。
+   */
+  codexNonCreatureCount(): number {
+    return (
+      this.data.codex.visitors.length +
+      this.data.codex.recipes.length +
+      this.data.codex.furniture.length +
+      this.data.codex.mementos.length
+    );
+  }
+
   /** 名册条目是否已入册 */
   isRosterOwned(entry: RosterEntry): boolean {
     return this.data.codex.creatures.includes(entry.id);
   }
 
-  /** 四类来源判定：等级 / 远行带回 / 访客相遇 / 图鉴总数；商城来源本版不发放 */
+  /** 三/四类来源判定：等级 / 远行带回 / 访客相遇 / 非契兽图鉴总数；商城与来院单独处理 */
   isRosterUnlockable(entry: RosterEntry): boolean {
     const unlock = entry.unlock;
     switch (unlock.kind) {
@@ -796,7 +809,7 @@ export class Store {
       case 'visitor':
         return this.data.codex.visitors.length >= (unlock.value ?? 0);
       case 'codex':
-        return this.codexTotalOwned() >= (unlock.value ?? 0);
+        return this.codexNonCreatureCount() >= (unlock.value ?? 0);
       default:
         return false;
     }

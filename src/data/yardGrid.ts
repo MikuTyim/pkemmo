@@ -35,7 +35,7 @@ export interface FurnitureFootprint {
   rot: 2 | 4;
 }
 
-/** 24 件家具的格子占位（20 现有 + 4 新增；新增 4 件为 P-14 占位，等数值定稿） */
+/** 24 件家具的格子占位（20 现有 + 4 新增；FU-21～24 名称与类目按 P-14 定稿） */
 export const FURNITURE_FOOTPRINTS: FurnitureFootprint[] = [
   { furnitureId: 'FU-01', name: '苔垫矮凳', category: 'seat', w: 1, h: 1, rot: 4 },
   { furnitureId: 'FU-02', name: '藤编摇椅', category: 'seat', w: 1, h: 1, rot: 2 },
@@ -57,10 +57,10 @@ export const FURNITURE_FOOTPRINTS: FurnitureFootprint[] = [
   { furnitureId: 'FU-18', name: '石臼水景', category: 'decor', w: 2, h: 2, rot: 4 },
   { furnitureId: 'FU-19', name: '风车小旗', category: 'decor', w: 1, h: 1, rot: 2 },
   { furnitureId: 'FU-20', name: '陶土小兽', category: 'decor', w: 1, h: 1, rot: 4 },
-  { furnitureId: 'FU-21', name: '花瓶边几', category: 'table', w: 1, h: 1, rot: 4 },
-  { furnitureId: 'FU-22', name: '晒花架', category: 'decor', w: 1, h: 1, rot: 4 },
-  { furnitureId: 'FU-23', name: '湿石水盆', category: 'decor', w: 1, h: 1, rot: 4 },
-  { furnitureId: 'FU-24', name: '阴生花槽', category: 'plant', w: 2, h: 2, rot: 4 },
+  { furnitureId: 'FU-21', name: '花枝挂架', category: 'plant', w: 1, h: 1, rot: 4 },
+  { furnitureId: 'FU-22', name: '湿苔石盆', category: 'plant', w: 1, h: 1, rot: 4 },
+  { furnitureId: 'FU-23', name: '香草晾台', category: 'decor', w: 1, h: 1, rot: 4 },
+  { furnitureId: 'FU-24', name: '干花小束', category: 'decor', w: 2, h: 2, rot: 4 },
 ];
 
 /** 格宽：扣除左右留白与列间距后等分；360 宽 = 52px */

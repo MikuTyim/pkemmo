@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newSave, parseSave, type SaveData } from '../src/core/save.ts';
+
+/**
+ * A-1 批次 3：homestead.ver 写回 2 与旧档三档迁移。
+ * 三档口径：
+ *  ① 纯旧档：无 ver，placed 只有 x/y（无 cx/cy/rot）
+ *  ② 半新档：ver=1，placed 已带 cx/cy/rot，x/y 仍是旧值
+ *  ③ 已迁移：ver=2，placed 字段完整
+ */
+
+const NOW = new Date('2026-12-19T10:00:00+08:00').getTime();
+
+function baseSave(): SaveData {
+  return newSave({
+    name: '苔团',
+    species: 'bud',
+    colorIndex: 0,
+    appearance: { crown: 0, back: 0, pattern: 0, eyes: 0, seed: 20261219 },
+    stats: { vigor: 10, wit: 10, bond: 20 },
+    now: NOW,
+  });
+}
+
+/** 用 JSON 往返拿到可改写的旧档结构 */
+function rawSave(): Record<string, unknown> {
+  return JSON.parse(JSON.stringify(baseSave())) as Record<string, unknown>;
+}
+
+function parse(raw: Record<string, unknown>) {
+  const parsed = parseSave(raw, NOW);
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) throw new Error(parsed.detail);
+  return parsed.data;
+}
+
+test('迁移① 纯旧档：无 ver 时折算 cx/cy，rot 补 0，x/y 原样保留，ver 写回 2', () => {
+  const raw = rawSave();
+  raw.homestead = {
+    owned: ['FU-01'],
+    placed: [
+      { id: 'A', furnitureId: 'FU-01', x: 0.2, y: 0.4 },
+      { id: 'B', furnitureId: 'FU-10', x: 0.9, y: 0.6 },
+    ],
+  };
+  const data = parse(raw);
+  assert.equal(data.homestead.ver, 2);
+  assert.equal(data.homestead.owned[0], 'FU-01');
+  assert.deepEqual(
+    data.homestead.placed.map((item) => [item.id, item.cx, item.cy, item.rot]),
+    [
+      ['A', 1, 2, 0],
+      ['B', 5, 3, 0],
+    ]
+  );
+  // 旧坐标只读兼容，不按格坐标回写
+  assert.equal(data.homestead.placed[0].x, 0.2);
+  assert.equal(data.homestead.placed[0].y, 0.4);
+  assert.equal(data.homestead.placed[1].x, 0.9);
+});
+
+test('迁移② 半新档：ver=1 已有 cx/cy/rot，保留格坐标，不重算 x/y，ver 写回 2', () => {
+  const raw = rawSave();
+  raw.homestead = {
+    ver: 1,
+    placed: [
+      { id: 'A', furnitureId: 'FU-06', x: 0.1, y: 0.1, cx: 1, cy: 1, rot: 90 },
+    ],
+  };
+  const data = parse(raw);
+  assert.equal(data.homestead.ver, 2);
+  const placed = data.homestead.placed[0];
+  assert.equal(placed.cx, 1);
+  assert.equal(placed.cy, 1);
+  assert.equal(placed.rot, 90);
+  assert.equal(placed.x, 0.1);
+  assert.equal(placed.y, 0.1);
+});
+
+test('迁移③ 已迁移档：ver=2 完整字段原样保留，非法坐标仍被拦截', () => {
+  const raw = rawSave();
+  raw.homestead = {
+    ver: 2,
+    placed: [
+      { id: 'A', furnitureId: 'FU-02', x: 0.5, y: 0.5, cx: 2, cy: 3, rot: 180, layer: 0, color: 2 },
+      { id: 'B', furnitureId: 'FU-06', x: 0.5, y: 0.5, cx: 5, cy: 5, rot: 0 },
+      { id: 'C', furnitureId: 'FU-01', x: 0.5, y: 0.5, cx: 1.5, cy: 1, rot: 0 },
+    ],
+  };
+  const data = parse(raw);
+  assert.equal(data.homestead.ver, 2);
+  assert.deepEqual(
+    data.homestead.placed.map((item) => [item.id, item.cx, item.cy, item.rot, item.color]),
+    [['A', 2, 3, 180, 2]]
+  );
+});
+
+test('旧档门口包裹：doorGift 迁到 doorQueue 队首，与已有队列串行不覆盖', () => {
+  const raw = rawSave();
+  const visitors = raw.visitors as Record<string, unknown>;
+  visitors.doorGift = { from: 'VS-01', itemId: 'wood', dayKey: '2026-12-18' };
+  visitors.doorQueue = [{ from: 'CH-04', itemId: 'dew', dayKey: '2026-12-19' }];
+  const data = parse(raw);
+  assert.deepEqual(
+    data.visitors.doorQueue.map((gift) => `${gift.from}:${gift.itemId}`),
+    ['VS-01:wood', 'CH-04:dew']
+  );
+});
+
+test('旧档门口包裹：只有 doorGift 时迁成单元素队列；重复迁移不重复入队', () => {
+  const raw = rawSave();
+  const visitors = raw.visitors as Record<string, unknown>;
+  visitors.doorGift = { from: 'VS-02', itemId: 'fiber', dayKey: '2026-12-18' };
+  const once = parse(raw);
+  assert.deepEqual(
+    once.visitors.doorQueue.map((gift) => gift.from),
+    ['VS-02']
+  );
+  const twice = parse(JSON.parse(JSON.stringify(once)) as Record<string, unknown>);
+  assert.deepEqual(
+    twice.visitors.doorQueue.map((gift) => gift.from),
+    ['VS-02']
+  );
+});
+
+test('相册迁移：不足 8 槽补 null，超出 8 槽截断', () => {
+  const short = rawSave();
+  short.album = {
+    slots: [{ id: 'P-1', subjectId: 'CH-01', dayKey: '2026-12-18', at: NOW }],
+  };
+  const padded = parse(short);
+  assert.equal(padded.album.slots.length, 8);
+  assert.equal(padded.album.slots[0]?.id, 'P-1');
+  assert.equal(padded.album.slots[7], null);
+
+  const long = rawSave();
+  long.album = {
+    slots: Array.from({ length: 10 }, (_, index) => ({
+      id: `P-${index}`,
+      subjectId: 'CH-01',
+      dayKey: '2026-12-18',
+      at: NOW + index,
+    })),
+  };
+  const trimmed = parse(long);
+  assert.equal(trimmed.album.slots.length, 8);
+  assert.equal(trimmed.album.slots[7]?.id, 'P-7');
+});

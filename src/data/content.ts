@@ -777,36 +777,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
   },
   {
     "id": "FU-21",
-    "name": "花瓶边几",
-    "category": "table",
-    "tags": [
-      "花香"
-    ],
-    "costs": [
-      {
-        "material": "wood",
-        "amount": 3
-      },
-      {
-        "material": "fiber",
-        "amount": 1
-      }
-    ],
-    "extraSource": "",
-    "unlock": {
-      "kind": "craft",
-      "note": "在布置模式用材料合成"
-    },
-    "artKey": "fu-21-table",
-    "artId": "fu-21-table",
-    "footprint": 1,
-    "rot": 4,
-    "layer": 0
-  },
-  {
-    "id": "FU-22",
-    "name": "晒花架",
-    "category": "decor",
+    "name": "花枝挂架",
+    "category": "plant",
     "tags": [
       "花香",
       "向阳"
@@ -818,6 +790,35 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       },
       {
         "material": "fiber",
+        "amount": 1
+      }
+    ],
+    "extraSource": "",
+    "unlock": {
+      "kind": "craft",
+      "note": "在布置模式用材料合成"
+    },
+    "artKey": "fu-21-plant",
+    "artId": "fu-21-plant",
+    "footprint": 1,
+    "rot": 4,
+    "layer": 0
+  },
+  {
+    "id": "FU-22",
+    "name": "湿苔石盆",
+    "category": "plant",
+    "tags": [
+      "花香",
+      "阴凉"
+    ],
+    "costs": [
+      {
+        "material": "ore",
+        "amount": 1
+      },
+      {
+        "material": "dew",
         "amount": 2
       }
     ],
@@ -826,15 +827,15 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "fu-22-decor",
-    "artId": "fu-22-decor",
+    "artKey": "fu-22-plant",
+    "artId": "fu-22-plant",
     "footprint": 1,
     "rot": 4,
     "layer": 0
   },
   {
     "id": "FU-23",
-    "name": "湿石水盆",
+    "name": "香草晾台",
     "category": "decor",
     "tags": [
       "花香",
@@ -842,12 +843,12 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     ],
     "costs": [
       {
-        "material": "ore",
+        "material": "dew",
         "amount": 2
       },
       {
-        "material": "wood",
-        "amount": 1
+        "material": "fiber",
+        "amount": 2
       }
     ],
     "extraSource": "",
@@ -863,20 +864,19 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
   },
   {
     "id": "FU-24",
-    "name": "阴生花槽",
-    "category": "plant",
+    "name": "干花小束",
+    "category": "decor",
     "tags": [
-      "花香",
-      "阴凉"
+      "花香"
     ],
     "costs": [
       {
-        "material": "wood",
-        "amount": 2
-      },
-      {
         "material": "fiber",
         "amount": 1
+      },
+      {
+        "material": "wood",
+        "amount": 3
       }
     ],
     "extraSource": "",
@@ -884,8 +884,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
       "kind": "craft",
       "note": "在布置模式用材料合成"
     },
-    "artKey": "fu-24-plant",
-    "artId": "fu-24-plant",
+    "artKey": "fu-24-decor",
+    "artId": "fu-24-decor",
     "footprint": 2,
     "rot": 4,
     "layer": 0

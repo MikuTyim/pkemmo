@@ -648,6 +648,7 @@ export class App {
     const look = lookFromSave(this.store.data);
     this.scene.setLook(look);
     this.scene.setPuppet(puppetFromSave(this.store.data));
+    this.scene.setYard(this.store.data.homestead.placed);
     this.scene.mood = this.store.data.creature.needs.mood;
     this.setAccent(look.color);
   }
@@ -692,6 +693,7 @@ export class App {
     this.scene.setMode('create');
     this.scene.setLook(null);
     this.scene.setPuppet(null);
+    this.scene.setYard([]);
     this.scene.entrance = 1;
     this.scene.game = null;
     this.setAccent(null);

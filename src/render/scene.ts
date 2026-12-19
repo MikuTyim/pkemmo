@@ -4,6 +4,7 @@ import { drawCreature, drawShadow, type CreatureLook } from './creature.ts';
 import { drawPuppet, puppetVisibleBounds, type PuppetState } from './sprite.ts';
 import { ART_FRAME } from '../data/outfits.ts';
 import type { Viewport } from './viewport.ts';
+import { YardPainter, type YardItem } from './yard.ts';
 
 export interface MiniGame {
   update(dt: number): void;
@@ -43,6 +44,8 @@ export class Scene {
   private texture: HTMLCanvasElement | null = null;
   private textureKey = '';
   private happyUntil = 0;
+  /** 小院家具：后景／前景两层离屏烘焙，缓存独立于主宠帧 */
+  private yard = new YardPainter();
 
   constructor(viewport: Viewport) {
     this.viewport = viewport;
@@ -100,6 +103,11 @@ export class Scene {
     this.puppet = puppet;
   }
 
+  /** 摆放变化时调用；只标记数据，真正烘焙发生在下一次 draw */
+  setYard(items: readonly YardItem[]): void {
+    this.yard.setItems(items);
+  }
+
   setMode(mode: SceneMode): void {
     this.mode = mode;
   }
@@ -141,8 +149,14 @@ export class Scene {
       this.drawGameBackdrop(ctx);
     } else {
       this.drawAmbient(ctx);
-      if (this.mode === 'create') this.drawCreateStage(ctx);
-      else this.drawHomeStage(ctx);
+      if (this.mode === 'create') {
+        this.drawCreateStage(ctx);
+      } else {
+        // 后景（地面层）→ 主宠 → 前景（桌面/挂件层）
+        this.yard.draw(ctx, 'back', vp);
+        this.drawHomeStage(ctx);
+        this.yard.draw(ctx, 'front', vp);
+      }
     }
 
     if (this.game) this.game.draw(ctx);
