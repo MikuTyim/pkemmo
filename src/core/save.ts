@@ -757,6 +757,7 @@ function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collecti
 function normalizeUi(p: Record<string, unknown>): UiState {
   const raw = isRecord(p.ui) ? p.ui : {};
   const lastSeen = isRecord(raw.lastSeen) ? raw.lastSeen : {};
+  const hasGuide = isRecord(raw.guide);
   const guide = isRecord(raw.guide) ? raw.guide : {};
   return {
     lastSeen: {
@@ -765,12 +766,15 @@ function normalizeUi(p: Record<string, unknown>): UiState {
     },
     codexSeen: Math.max(0, Math.round(num(raw.codexSeen, 0))),
     motion: raw.motion !== false,
-    guide: {
-      step: roundInt(num(guide.step, 1), 1, 4),
-      done: bool(guide.done),
-      bought: bool(guide.bought),
-      viewed: bool(guide.viewed),
-    },
+    // 旧档没有引导字段：视为已走完，避免老玩家被重置到 G1
+    guide: hasGuide
+      ? {
+          step: roundInt(num(guide.step, 1), 1, 4),
+          done: bool(guide.done),
+          bought: bool(guide.bought),
+          viewed: bool(guide.viewed),
+        }
+      : { step: 4, done: true, bought: false, viewed: false },
     tips: stringList(raw.tips).slice(0, 3),
   };
 }

@@ -414,8 +414,10 @@ export class App {
     const store = this.store;
     if (!store) return;
     const step = store.data.ui.guide.step;
-    if (step === 1) this.handleTouch('head');
-    else if (step === 2) this.router.select('daily');
+    if (step === 1) {
+      if (this.router.currentPage === 'yard') this.handleTouch('head');
+      else this.router.select('yard');
+    } else if (step === 2) this.router.select('daily');
     else if (step === 3) this.openShop();
     else this.router.select('dress');
   }
@@ -435,16 +437,15 @@ export class App {
       return;
     }
     if (guide.step === 3) {
-      if (!this.canBuyForGuide()) {
-        if (guide.viewed) {
-          guide.done = true;
-          store.persist();
-        }
-        return;
-      }
+      // 先看是否已经买过：买完余额可能低于 60，不能因此落进降级分支
       if (store.data.wallet.purchases.length > this.guideBuyBaseline) {
         guide.bought = true;
         guide.step = 4;
+        store.persist();
+        return;
+      }
+      if (!this.canBuyForGuide() && guide.viewed) {
+        guide.done = true;
         store.persist();
       }
       return;
@@ -478,10 +479,12 @@ export class App {
     let action = '';
     let stepKey = '';
     if (guide.step === 1) {
-      title = GUIDE.step1;
-      hint = GUIDE.step1Hint;
-      action = GUIDE.step1Action;
-      stepKey = 'g1';
+      // 不在小院时不提示「摸头」，改成先回小院
+      const onYard = this.router.currentPage === 'yard';
+      title = onYard ? GUIDE.step1 : GUIDE.step1Elsewhere;
+      hint = onYard ? GUIDE.step1Hint : GUIDE.step1ElsewhereHint;
+      action = onYard ? GUIDE.step1Action : GUIDE.step1Back;
+      stepKey = onYard ? 'g1' : 'g1-elsewhere';
     } else if (guide.step === 2) {
       title = GUIDE.step2;
       hint = GUIDE.step2Hint;
@@ -626,7 +629,7 @@ export class App {
     );
 
     this.screenLayer.replaceChildren(this.shell.el);
-    this.shell.attachOverlay(this.guide.el);
+    this.shell.attachBelowTopbar(this.guide.el);
     const raw = window.location.hash.replace('#', '');
     const restored = (ALL_PAGE_IDS as string[]).includes(raw) ? (raw as PageId) : 'yard';
     if (restored === 'shop') {

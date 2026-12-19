@@ -34,7 +34,9 @@ test('P09-SET-01 旧档缺 ui 新字段时补默认值，不换存档 key', () =
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.data.ui.motion, true);
-  assert.equal(parsed.data.ui.guide.step, 1);
+  // 旧档没有引导字段：视为已走完，不能被重置到 G1
+  assert.equal(parsed.data.ui.guide.done, true);
+  assert.equal(parsed.data.ui.guide.step, 4);
   assert.deepEqual(parsed.data.ui.tips, []);
 });
 

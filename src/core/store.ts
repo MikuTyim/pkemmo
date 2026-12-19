@@ -567,7 +567,7 @@ export class Store {
 
     this.data.inventory[foodId] = this.foodCount(foodId) - 1;
     const eventSeed = Math.max(1, seed >>> 0);
-    const riskSnapshot = adventureRisk(tier, this.data.creature.needs);
+    const riskSnapshot = adventureRisk(tier);
     const events = rollAdventureEvents(tier, eventSeed, riskSnapshot);
     const active: AdventureActive = {
       tierId: tier.id,
@@ -923,6 +923,11 @@ export class Store {
 
     const becameFriend =
       visitors.affinity[def.id] >= VISITOR_FRIEND_VISITS && !visitors.friends.includes(def.id);
+    const alreadyFriend = visitors.friends.includes(def.id);
+    // 同一天同一位访客只记一条，避免重复 arrivalLine
+    const loggedToday = this.data.journal.some(
+      (entry) => entry.dayKey === key && entry.visitorIds.includes(def.id)
+    );
     if (becameFriend) {
       visitors.friends.push(def.id);
       this.grantCoins(def.friendCoins || COINS_VISITOR_FRIEND);
@@ -933,11 +938,11 @@ export class Store {
           visitors.pendingGift.splice(0, visitors.pendingGift.length - 8);
         }
       }
-      this.writeJournal(def.friendLine, 'visitor', now, [def.id]);
-    } else {
+      if (!loggedToday) this.writeJournal(def.friendLine, 'visitor-friend', now, [def.id]);
+    } else if (!loggedToday) {
       this.writeJournal(
         visitorArrivalLine(def, key, this.data.appearance.seed),
-        'visitor',
+        alreadyFriend ? 'visitor-friend' : 'visitor',
         now,
         [def.id]
       );

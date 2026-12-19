@@ -143,11 +143,9 @@ export function tierLock(tier: AdventureTierDef, data: SaveData): TierLock {
   return { ok: true, reason: 'ok', text: '' };
 }
 
-/** 需求低于 50 的项数 ×10%，叠加档位风险，封顶 40% */
-export function adventureRisk(tier: AdventureTierDef, needs: SaveData['creature']['needs']): number {
-  const low =
-    (needs.fullness < 50 ? 1 : 0) + (needs.mood < 50 ? 1 : 0) + (needs.neat < 50 ? 1 : 0);
-  return Math.min(0.4, tier.risk + low * 0.1);
+/** 档位风险：显示值、引擎投骰与数据表同一口径，不再叠加需求惩罚 */
+export function adventureRisk(tier: AdventureTierDef): number {
+  return Math.min(0.4, Math.max(0, tier.risk));
 }
 
 /* ---------------- 途中事件 ---------------- */

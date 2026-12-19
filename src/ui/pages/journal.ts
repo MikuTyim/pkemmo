@@ -89,8 +89,10 @@ export class JournalPage implements PageView {
       const card = h('article', 'journal-entry');
       const head = h('div', 'journal-entry-head');
       head.appendChild(h('div', 'journal-entry-date', formatDayLabel(entry.dayKey)));
-      // 印记：访客条目记「初见」，远行条目记「同行」，其余不盖印
-      if (entry.visitorIds.length > 0) {
+      // 印记按来源：首次到访盖「初见」，朋友留言/再次到访盖「同行」，远行盖「同行」
+      if (entry.id.startsWith('JN-visitor-friend')) {
+        head.appendChild(h('span', 'journal-stamp', CODEX.stampTogether));
+      } else if (entry.id.startsWith('JN-visitor')) {
         head.appendChild(h('span', 'journal-stamp', CODEX.stampFirst));
       } else if (entry.id.startsWith('JN-adventure')) {
         head.appendChild(h('span', 'journal-stamp', CODEX.stampTogether));

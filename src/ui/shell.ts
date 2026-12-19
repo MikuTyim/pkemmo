@@ -138,9 +138,11 @@ export class Shell {
     this.backBtn.classList.toggle('is-hidden', !canBack);
   }
 
-  /** 引导条浮在页面区底部：不挤压舞台，不遮底栏与角色 */
-  attachOverlay(node: HTMLElement): void {
-    this.pageHost.appendChild(node);
+  /** 引导条挂在顶栏下方：页面区从顶部缩短，动作格与底栏位置不变 */
+  attachBelowTopbar(node: HTMLElement): void {
+    const top = this.el.firstElementChild;
+    if (top) top.insertAdjacentElement('afterend', node);
+    else this.el.prepend(node);
   }
 
   updatePages(): void {

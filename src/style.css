@@ -5255,19 +5255,25 @@ body {
 }
 
 .guide-bar {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 6px;
+  position: relative;
+  flex: none;
+  margin: 0 12px 6px;
   z-index: 30;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   border-radius: 16px;
   border: 1.5px solid rgba(127, 160, 122, 0.6);
-  background: rgba(251, 247, 238, 0.96);
+  background: rgba(251, 247, 238, 0.98);
   box-shadow: 0 6px 16px rgba(43, 42, 40, 0.12);
+  pointer-events: auto;
+}
+
+.guide-bar .btn {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .guide-bar.is-hidden {

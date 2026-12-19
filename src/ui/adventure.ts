@@ -178,7 +178,7 @@ export class AdventureOverlay {
           h(
             'span',
             'adv-tier-risk',
-            `${ADVENTURE.risk} ${Math.round(adventureRisk(tier, data.creature.needs) * 100)}%`
+            `${ADVENTURE.risk} ${Math.round(adventureRisk(tier) * 100)}%`
           )
         );
         card.appendChild(base);
@@ -231,7 +231,7 @@ export class AdventureOverlay {
           h(
             'div',
             'adv-confirm-row',
-            `${ADVENTURE.risk} ${Math.round(adventureRisk(tier, store.data.creature.needs) * 100)}%`
+            `${ADVENTURE.risk} ${Math.round(adventureRisk(tier) * 100)}%`
           )
         );
         panel.appendChild(rows);
