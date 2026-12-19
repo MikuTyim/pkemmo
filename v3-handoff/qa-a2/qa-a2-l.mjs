@@ -504,6 +504,7 @@ const T0 = cst(2026, 12, 19, 10, 0);
   await sleep(1500);
   const rtBanner = await s.ev(`document.querySelector('.clock-banner')?.className`);
   const rt = await s.beastState();
+  const rtSeen = (await s.state())?.lastSeenAt;
   await s.ev(`Date.now = () => ${clock};`);
   await sleep(300);
   await s.close();
@@ -513,14 +514,14 @@ const T0 = cst(2026, 12, 19, 10, 0);
   const backOk = !/is-visible/.test(backBanner ?? '') && back?.lastJudgeDayKey === base?.lastJudgeDayKey
     && back?.missStreak === base?.missStreak && same(back?.visits);
   const rtLocked = /is-visible/.test(rtBanner ?? '') && rt?.lastJudgeDayKey === base?.lastJudgeDayKey
-    && rt?.missStreak === base?.missStreak;
+    && rt?.missStreak === base?.missStreak && rtSeen >= baseSeen;
   bootLocked && backOk && rtLocked
     ? pass('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
         `冷启动回拨：横幅 is-visible、judgeDay 仍 ${boot?.lastJudgeDayKey}、missStreak 仍 ${boot?.missStreak}；恢复后横幅收起且不重判；运行中回拨同样进锁`,
-        { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak, lastSeenAt: baseSeen }, boot: { day: boot?.lastJudgeDayKey, miss: boot?.missStreak, banner: bootBanner, lastSeenAt: bootSeen }, back: { day: back?.lastJudgeDayKey, miss: back?.missStreak, banner: backBanner }, runtime: { day: rt?.lastJudgeDayKey, miss: rt?.missStreak, banner: rtBanner } })
+        { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak, lastSeenAt: baseSeen }, boot: { day: boot?.lastJudgeDayKey, miss: boot?.missStreak, banner: bootBanner, lastSeenAt: bootSeen }, back: { day: back?.lastJudgeDayKey, miss: back?.missStreak, banner: backBanner }, runtime: { day: rt?.lastJudgeDayKey, miss: rt?.missStreak, banner: rtBanner, lastSeenAt: rtSeen } })
     : fail('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
         `冷启动回拨=${bootLocked ? 'PASS' : `FAIL（横幅=${bootBanner} day=${boot?.lastJudgeDayKey} miss=${boot?.missStreak}）`}；恢复=${backOk ? 'PASS' : `FAIL（day=${back?.lastJudgeDayKey} miss=${back?.missStreak} 横幅=${backBanner}）`}；运行中回拨=${rtLocked ? 'PASS' : `FAIL（横幅=${rtBanner} day=${rt?.lastJudgeDayKey} miss=${rt?.missStreak}）`}`,
-        { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak, lastSeenAt: baseSeen }, boot: { day: boot?.lastJudgeDayKey, miss: boot?.missStreak, banner: bootBanner, lastSeenAt: bootSeen }, back: { day: back?.lastJudgeDayKey, miss: back?.missStreak, banner: backBanner }, runtime: { day: rt?.lastJudgeDayKey, miss: rt?.missStreak, banner: rtBanner } });
+        { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak, lastSeenAt: baseSeen }, boot: { day: boot?.lastJudgeDayKey, miss: boot?.missStreak, banner: bootBanner, lastSeenAt: bootSeen }, back: { day: back?.lastJudgeDayKey, miss: back?.missStreak, banner: backBanner }, runtime: { day: rt?.lastJudgeDayKey, miss: rt?.missStreak, banner: rtBanner, lastSeenAt: rtSeen } });
 }
 
 /* ================= L-09 人客与兽客同日互不遮挡（三档） ================= */

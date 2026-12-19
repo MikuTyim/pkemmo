@@ -1,0 +1,57 @@
+{
+  "at": "2026-12-19T08:30:39.042Z",
+  "prod": "/trae/shared/agv2_2c0f9d043c5bd9dab3eed7fd1d945351dfdd94e4/v3-build/index.html",
+  "bytes": 1930675,
+  "status": {
+    "PASS": 3
+  },
+  "results": [
+    {
+      "id": "A2-B-11P",
+      "title": "prod 合影幂等（满 30 连点 5 次仍 1 条新增）",
+      "status": "PASS",
+      "reason": "按钮=ok 条目=30 photo=1 e30 已淘汰=true",
+      "detail": {}
+    },
+    {
+      "id": "A2-B-02P",
+      "title": "prod 相册序列化无 data:image、单条 8 槽＋主色",
+      "status": "PASS",
+      "reason": "条目 553 B；data:image=0；8 槽=true；槽数样本 [4,8,0,0]；placed=4",
+      "detail": {
+        "keys": [
+          "id",
+          "subjectId",
+          "subjectKind",
+          "dayKey",
+          "at",
+          "slots"
+        ],
+        "slotLens": [
+          4,
+          8,
+          0,
+          0
+        ],
+        "placed": 4
+      }
+    },
+    {
+      "id": "A2-B-04P",
+      "title": "prod 相册开页 ≤250ms、30 条可读、缩略图独立尺寸",
+      "status": "PASS",
+      "reason": "开页=true 卡片=30 渲染=3ms 缩略图=192×128/96px 计数「已记 30/30 张」",
+      "detail": {
+        "cards": 30,
+        "thumbs": 30,
+        "renderMs": 3,
+        "w": 192,
+        "h": 128,
+        "sw": "96px",
+        "sh": "64px",
+        "imgs": 0,
+        "head": "已记 30/30 张"
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档编号 | QA-A2-CASES |
-| 版本 | V1.5（批次 8／9 实测回填；P12-11／12 门禁复核；prod 交付缺件记账） |
+| 版本 | V1.6（L-08 修复回归通过；prod 重传后体积/相册复核；B-14 三档签字） |
 | 日期 | 2026-12-19 |
 | 依据 | `PM-A-FINAL §4.3 批次 7–11`、`P-11-arrival-rules §5–§14`、`P-12-observations`、`P-08-roster-rev`、`A-12 v1.1`、`QA-A1-CASES V1.4` |
 | 前置 | A-1 已过闸（GO）；A-2 签名 `pickBeast` 冻结；P-12 30 段文案 W4 前入库 |
@@ -71,8 +71,8 @@
 | 预警线 | **1,966,080 B** | `1,966,081–1,992,294` 记「预警区」，仍判 PASS，备注字节数 |
 | 旧口径 | 1,887,437 B（1.8 MiB） | 作废（T-A-012） |
 | 批次 8 处理 | b8 dev 1,910,527 B / prod 1,908,399 B | 体积项**不判 FAIL**，按预警区记 PASS；其余 12 项有效 |
-| 批次 9 实测 | dev **1,933,449 B**（低于预警线 32,631 B）／prod 交付件缺失 | dev PASS；共享 `v3-build/index.html` 仍为 1,845,954 B 旧构建，prod 体积与相册项记 BLOCKED |
-| 复跑时点 | 批次 9 开工前用最终构建重跑 | 证据 `a2-g3/a2-g3-report.json` 的 `size` 段 |
+| 批次 9 实测 | dev **1,933,534 B**（低于预警线 32,546 B）／prod **1,930,675 B**（低于预警线 35,405 B） | 双端 PASS；prod SHA-256 `dfb36220…c0b29`、dev `221e6af1…8c134` |
+| 复跑时点 | 批次 9 开工前用最终构建重跑 | 证据 `a2-g3-r2/a2-g3-report.json`、`a2-g2-b9-r2/a2-l-report.json` |
 
 > 同步范围：本单 A2-R-05、`QA-A1-CASES` A1-SIZE-01（b6 体积项）、`v3-handoff/qa-a1/qa-a1.mjs` 的 `caseSize`（`SIZE_HARD=1992294`／`SIZE_WARN=1966080`）。
 
@@ -82,35 +82,48 @@
 
 | 构建 | 结果 | 说明 |
 | --- | --- | --- |
-| b8 dev 1,910,527 B（原批次） | 12 PASS／1 UNIMPL／1 FAIL | L-05 合影入口未交付（包内「合影/相册」0 处）；L-08 回拨锁定未生效 |
-| b9 dev 1,933,449 B（批次 9 复跑） | **13 PASS／1 FAIL** | L-05 随合影交付转 PASS；L-08 仍 FAIL，已定位根因 |
+| b8 dev 1,910,527 B（原批次） | 12 PASS／1 UNIMPL／1 FAIL | L-05 合影未交付；L-08 回拨锁定失效 |
+| b9 dev 1,933,449 B（首轮复跑） | 13 PASS／1 FAIL | L-05 转 PASS；L-08 复现并定位根因 |
+| **b9 dev 1,933,534 B（修复后终跑）** | **14 PASS／0 FAIL** | SHA-256 `221e6af1…8c134`；L-08 关闭 |
 
-关键实测（b9 dev）：L-02 绒币 80→80→80→80；L-03 花香 4>湿润 3 → 纤维×2；L-04 到院 +0、首次 +1、二次 0；L-06 跨 06:00 判 1 次、重进 2 次 visits 不增；L-07 离线 3 天 missStreak +1；L-09 三档人/兽客区间不重叠；L-11 台词按 `visits%3` 轮换（1→2→3→1）且材料每次照发；L-12「绒芽族｜露团｜喜欢湿润和花香的角落。」；L-13 命中句与族回退句各 1 句；L-14 `caught=0`、禁用词 0。
+关键实测（终跑）：L-02 绒币 80→80→80→80；L-03 花香 4>湿润 3 → 纤维×2；L-04 到院 +0、首次 +1、二次 0；L-06 跨 06:00 判 1 次、重进 2 次 visits 不增；L-07 离线 3 天 missStreak +1；L-09 三档人/兽客区间不重叠；L-11 台词 1→2→3→1 且材料每次照发；L-12「绒芽族｜露团｜喜欢湿润和花香的角落。」；L-13 命中句与族回退句各 1 句；L-14 `caught=0`、禁用词 0。
 
-### 0.4.1 A2-L-08 缺陷（S2，未修，阻塞 A2-G2 过闸）
+### 0.4.1 A2-L-08 回拨（S2，已修复，回归 PASS）
 
 | 项 | 内容 |
 | --- | --- |
-| 现象 | 冷启动回拨 1 天进入后 700–1500ms 内即完成一次判定：`lastJudgeDayKey` 2026-12-19→**2026-12-18**、`missStreak` 2→**3**、`lastSeenAt` 被改写为回拨时间；`.clock-banner` 存在但无 `is-visible` |
-| 复现步骤 | ①注入存档 `lastSeenAt=2026-12-19 12:00`、`lastJudgeDayKey=2026-12-19`、`missStreak=2`；②`Date.now` 固定为 `2026-12-18 12:00` 冷启动；③读 `__pkemmo.state()` |
-| 预期 | 横幅 `is-visible`；锁定期不判、不清保底；恢复同 `dayKey` 不重判 |
-| 实际 | 启动期 `persist()` 把 `lastSeenAt` 写成回拨后的 now，下一次 `tick()` 因 `t < lastSeenAt - 5min` 不成立而解锁，`beastTick` 立即按 2026-12-18 判定 |
-| 根因定位 | `persist(t){ this.data.lastSeenAt = t ... }` 无条件覆盖；`locked` 仅在构造与 `tick()` 计算，`beastTick/visitorTick` 只读旧 `locked`。回拨窗口内任一落盘即抹掉锁定依据 |
-| 备注 | 运行中回拨（不重进）同样复现；L-08 需开发修复后回归 |
+| 原缺陷 | 回拨后 `persist()` 用回拨时间覆盖 `lastSeenAt`，下一次 `tick()` 解锁，`beastTick` 按 2026-12-18 补判（`missStreak` 2→3），横幅不亮 |
+| 修复 | `persist/persistImmediate` 改走 `markSeen(t)=Math.max(lastSeenAt,t)`，`lastSeenAt` 单调不回退 |
+| 回归证据 | 基线／冷启动回拨／运行中回拨三处 `lastSeenAt` 均 1797652800000；冷启动与运行中横幅 `clock-banner is-visible`；恢复后横幅收起；`lastJudgeDayKey` 全程 2026-12-19、`missStreak` 全程 2、`visits` 不变 |
+| 结论 | **关闭**，A2-G2 转绿 |
 
 ## 0.5 批次 9 执行结果（A2-G3 16 条＋P12-11／12）
 
 | 项 | 结果 |
 | --- | --- |
-| A2-B-01～16 | **16 PASS／0 FAIL**（B-14 程序判 PASS，人工签字待补） |
+| A2-B-01～16（dev 1,933,534 B） | **16 PASS／0 FAIL** |
 | P12-11 单段逗号 ≤6 | PASS（30/30，逗号 4–6） |
 | P12-12 0 次隐藏／≥1 显示／不叠加 | PASS（text 节点恒 1） |
-| prod 相册序列化复核（A2-B-02P） | **BLOCKED**：共享 `v3-build/index.html` 为 1,845,954 B 旧构建，无「相册」与 P-12 文本 |
-| dev 体积 | 1,933,449 B → PASS（低于预警线 32,631 B） |
+| dev 体积 | 1,933,534 B → PASS（低于预警线 32,546 B） |
+| prod 体积（1,930,675 B，SHA `dfb36220…c0b29`） | PASS（低于预警线 35,405 B） |
+| prod 运行时：合影幂等／相册序列化／开页 | **3 PASS**（`a2-g3-prod/a2-prod-report.json`） |
+| A2-B-14 三档签字 | **QA 已签字**（见 §0.5.1） |
 
-关键实测：相册 30 封顶、第 31 条淘汰最旧（同 `at` 淘汰 id 小者 e01）；条目 557 B、`data:image`=0、8 槽 `furnitureId/cx/cy/rot/color` 齐全且按 layer→cy→cx→id 稳定；开页渲染 2.8ms（墙钟 28.3ms）、390×844 首屏 8 张；缩略图 192×128 @2x／逻辑 96×64、相册页 `img`=0；30 段汉字 61–72、含标点最长 80、段/锚点各 unique 30、禁用词 0；visits=0 锁定占位句且未泄露正文、未入册只出「？？？」剪影；visits 1→2 文本节点恒 1；图鉴分母恒 50；合影连点 5 次仅 1 条且 `photo` 计数 1；`placed` 字节一致、访客未结算；相册/图鉴 visits 同源（=2）；族冠 18/18 解码、三阶画布非空；六族名牌边饰逐一匹配、与三阶画布/族徽无重叠。
+关键实测：相册 30 封顶、第 31 条淘汰最旧（同 `at` 淘汰 id 小者）；序列化条目 557 B、`data:image`=0、8 槽 `furnitureId/cx/cy/rot/color` 齐全且按 layer→cy→cx→id 稳定；dev 开页渲染 2.9ms（墙钟 19.8ms）、390×844 首屏 8 张；缩略图 192×128 @2x／逻辑 96×64、相册页 `img`=0；30 段汉字 61–72、含标点最长 80、段/锚点各 unique 30、禁用词 0；visits=0 锁定占位句且未泄露正文、未入册只出「？？？」剪影；visits 1→2 文本节点恒 1；图鉴分母恒 50；合影连点 5 次仅 1 条且 `photo` 计数 1；`placed` 字节一致、访客未结算；相册/图鉴 visits 同源（=2）；族冠 18/18 解码、三阶画布非空；六族名牌边饰逐一匹配、与三阶画布/族徽无重叠。
 
-> 证据：`qa-shots/v3a/a2-g3/`（`a2-g3-report.json`、`a2-g3-album-390.png`、`a2-g3-silhouette-390.png`、`a2-g3-crown-390.png`、`a2-g3-plate-360/390/430.png`）；脚本 `v3-handoff/qa-a2/qa-a2-b.mjs`。
+prod 运行时（无 debug 钩子，全程 UI）：满 30 连点合影 5 次仍 30 条、`photo`=1、最旧 e30 被淘汰；条目 553 B、`data:image`=0、8 槽齐全；相册页 30 卡、3.0ms、缩略图 192×128、`img`=0、计数「已记 30/30 张」。
+
+### 0.5.1 A2-B-14 名牌三档人工签字
+
+| 项 | 内容 |
+| --- | --- |
+| 判读人 | QA（测试QA） |
+| 日期 | 2026-12-19 |
+| 证据 | `qa-shots/v3a/a2-g3-r2/a2-g3-plate-360/390/430.png`（SHA-256 前 24 位：`f3fb925252a34f8467c8e417`／`e3587c3d8cfbd8ef50255bbf`／`1caa8133d9710f19f2de1a69`） |
+| 判读 | 三档名牌均在标题区、不压三阶画幅与族徽；绒芽族边饰与族徽一致；六族 src 逐一匹配；无越界、无缺图 |
+| 结论 | **签字通过**（B-14 PASS） |
+
+> 证据：`qa-shots/v3a/a2-g3-r2/`（`a2-g3-report.json`、`a2-g3-album-390.png`、`a2-g3-silhouette-390.png`、`a2-g3-crown-390.png`、`a2-g3-plate-360/390/430.png`）；`qa-shots/v3a/a2-g3-prod/`（`a2-prod-report.json`、`prod-album-390.png`）；脚本 `v3-handoff/qa-a2/qa-a2-b.mjs`、`qa-a2-prod.mjs`。
 
 ---
 
@@ -263,3 +276,4 @@
 | V1.3 | 2026-12-19 | 新 dev 构建（`24c0cdd3…`）带 `debugPool` 复跑：16/16 PASS；J-01 按 P-11 V1.1 四时段锁 ID 判；J-02/03/04/12/13/14 由 UNIMPL 转 PASS；上一轮 J-01 FAIL 确认为采样时段口径问题，撤回缺陷 |
 | V1.4 | 2026-12-19 | T-A-012：A2-R-05 与 b6 体积项改用硬限 1,992,294 B／预警 1,966,080 B；新增 §0.3 裁定表 |
 | V1.5 | 2026-12-19 | 批次 8 在 b8／b9 dev 双跑（12→13 PASS），L-05 转 PASS，L-08 定位为 `persist()` 覆盖 `lastSeenAt` 导致回拨解锁（S2）；批次 9 A2-B-01～16＋P12-11／12 实测 18 PASS，prod 交付缺件记 BLOCKED；新增 `qa-a2-b.mjs` 与 §0.4／§0.5 |
+| V1.6 | 2026-12-19 | 新 dev（1,933,534 B／`221e6af1…`）L-08 双场景回归 PASS（`lastSeenAt` 单调、横幅亮、不补判、恢复不重判），A2-G2 **14/14**；新 prod（1,930,675 B／`dfb36220…`）体积 PASS，运行时合影幂等/相册序列化/开页 3 PASS；B-14 三档签字；新增 `qa-a2-prod.mjs` |
