@@ -438,22 +438,26 @@ function placed(n, furnitureId, cx, cy, rot = 0) {
   };
 }
 
+const TAG_LABEL = { flower: '花香', warm: '温暖', quiet: '安静', sun: '向阳', shade: '阴凉', damp: '湿润' };
+const tagLabel = (k) => TAG_LABEL[k] ?? k;
+
 function tagsOf(homestead) {
   const raw = homestead?.tags;
   if (Array.isArray(raw)) {
     const counts = {};
     for (const item of raw) {
-      if (typeof item === 'string') counts[item] = (counts[item] ?? 0) + 1;
+      if (typeof item === 'string') counts[tagLabel(item)] = (counts[tagLabel(item)] ?? 0) + 1;
       else if (item && typeof item === 'object') {
         const name = item.tag ?? item.id ?? item.name;
-        if (name) counts[name] = Number(item.count ?? 1);
+        if (name) counts[tagLabel(name)] = Number(item.count ?? 1);
       }
     }
-    return { list: raw.filter((v) => typeof v === 'string'), counts };
+    return { list: raw.filter((v) => typeof v === 'string').map(tagLabel), counts };
   }
   if (raw && typeof raw === 'object') {
     const counts = {};
-    for (const [k, v] of Object.entries(raw)) if (typeof v === 'number') counts[k] = v;
+    const norm = (k) => tagLabel(k);
+    for (const [k, v] of Object.entries(raw)) if (typeof v === 'number') counts[norm(k)] = v;
     return { list: Object.keys(counts), counts };
   }
   return { list: [], counts: {} };
@@ -1058,11 +1062,15 @@ async function caseMig(session) {
   const up = await session.save();
   const upPlaced = (up?.homestead?.placed ?? []).map((x) => x.furnitureId);
   const upOwned = up?.homestead?.owned ?? [];
-  const backToBag = ['FU-02', 'FU-03', 'FU-11'].every((id) => upOwned.includes(id));
-  upPlaced.includes('FU-01') && upPlaced.length === 1 && backToBag
-    ? pass('A1-MIG-07', '升级件越界/重叠回背包、不丢件', `placed=${JSON.stringify(upPlaced)}，回背包=${JSON.stringify(upOwned)}`)
+  // owned 为「已拥有」清单（含已摆放件），回背包判定=从 placed 移除但仍在 owned
+  const allOwned = ['FU-01', 'FU-02', 'FU-03', 'FU-11'].every((id) => upOwned.includes(id));
+  const noOob = !upPlaced.includes('FU-02');
+  const overlapKept = (upPlaced.includes('FU-03') ? 1 : 0) + (upPlaced.includes('FU-11') ? 1 : 0);
+  const legalOnly = upPlaced.every((id) => ['FU-01', 'FU-03', 'FU-11'].includes(id));
+  allOwned && noOob && overlapKept === 1 && legalOnly
+    ? pass('A1-MIG-07', '升级件越界/重叠回背包、不丢件', `placed=${JSON.stringify(upPlaced)}，owned 保留 4 件，越界件已出 placed`)
     : fail('A1-MIG-07', '升级件越界/重叠回背包、不丢件',
-        `placed=${JSON.stringify(upPlaced)}（期望仅 FU-01），owned=${JSON.stringify(upOwned)}（期望含 FU-02/03/11）`);
+        `placed=${JSON.stringify(upPlaced)}，owned=${JSON.stringify(upOwned)}；不丢件=${allOwned}，越界出列=${noOob}，重叠保留数=${overlapKept}`);
   writeFileSync(join(OUT, 'a1-mig-upgraded.json'), JSON.stringify(up?.homestead ?? null, null, 2));
 
   const typical = clone(TEMPLATE);

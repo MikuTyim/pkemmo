@@ -1,0 +1,72 @@
+QA-A1 执行汇总 2026-12-19T05:58:08.581Z
+目标：http://127.0.0.1:5188/
+结果：PASS 65 / FAIL 1 / UNIMPL 0 / SKIP 2
+
+PASS	ENV-01	页面可打开、脚本可注入	title="契兽·共鸣"
+PASS	ENV-02	存档可导出（qishou.save.v3）	1954 字节
+PASS	A1-GEO-01	360 宽格宽 ≥44（期望 52）	实测 52.0px，格 36
+PASS	A1-GEO-02	390 宽格宽 ≥44（期望 57）	实测 57.0px，格 36
+PASS	A1-GEO-03	430 宽格宽 ≥44（期望 64）	实测 64.0px，格 36
+PASS	A1-GEO-04	三档无横向滚动	scrollWidth 430 ≤ innerWidth 430
+PASS	A1-GEO-05	<44 降级 5×5 探针	320 宽格宽 46.0px ≥44，6×6 无需降级
+PASS	A1-DEC-01	布置页独立子页可进入	入口 already；卡片 24，计数 0/36
+PASS	A1-DEC-02	摆放→旋转→保存→刷新还原	rot=90，ver=2，placed 等值
+PASS	A1-DEC-04	同格冲突拒绝并提示	提示「拖动家具到格子里，点选后可旋转」
+PASS	A1-DEC-05	2×2 覆盖 4 格且四格同选	selected=4 occupied=4
+PASS	A1-DEC-06	rot:4 每 90°、rot:2 只 0/180	[["FU-01",[90,180,270,0]],["FU-02",[180,0]]]
+PASS	A1-DEC-07	非法角度回落、rot:2 折 0/180	rot=[90,0]
+PASS	A1-DEC-08	撤销回退到空布置	2/36 → 0/36
+PASS	A1-DEC-09	2×2 右下越界不落盘	计数 0/36
+PASS	A1-DEC-09b	负值/非整数坐标载入即丢弃	保留 0
+SKIP	A1-DEC-10	离页丢弃草稿	本版为点击「保存」落盘，未做离页草稿丢弃；按即时保存语义记录不适用
+PASS	A1-DEC-11	卡片/工具命中区 ≥44×44	card=56 tool=48
+PASS	A1-CAP-01	36 格满后第 37 件被拒	计数 36/36，提示「拖动家具到格子里，点选后可旋转」，落盘 36
+PASS	A1-CAP-02	2×2 按 4 格计（32×1×1 + 1×2×2 = 36 格/33 件）	占用 36，件 33
+PASS	A1-CAP-03	收纳后空出格位可复用	35 → 36
+PASS	A1-CAP-05	9 件 2×2 填满 36 格、第 10 件被拒	占用 36，件 9→9，提示「拖动家具到格子里，点选后可旋转」
+PASS	A1-CAP-04	预设封顶 36、拥有去重 ≤44	preset=36 owned=48（去重 24）
+PASS	A1-TAG-01	空院六标签全部未亮	panel=花香温暖安静向阳阴凉湿润可能来院苔团 · 绒芽族棱晶 · 棱晶族潮泡 · 潮泡族
+PASS	A1-TAG-02	1–2 件微亮、≥3 件明亮	花香 1 → 2
+PASS	A1-TAG-03	六标签 6/7/7/6/6/6＝38	材料合计 125
+PASS	A1-TAG-04	多标签逐项命中、档位与件数一致	{"花香":1,"温暖":1,"安静":1,"向阳":0,"阴凉":1,"湿润":1}
+PASS	A1-TAG-05	同实例重复只算一次	花香去重为 1
+PASS	A1-TAG-06	旧档无 tags 回填后重算	花香档位 2
+PASS	A1-TAG-07	候选 3 只（名字＋族名）、无数字与概率	潮泡 · 潮泡族 | 苔团 · 绒芽族 | 棱晶 · 棱晶族
+PASS	A1-MIG-01	V1 旧档：ver=2、坐标折算、x/y 不写回、已购不丢	cx/cy=[[1,2],[5,3]]
+PASS	A1-MIG-02	V2 半新档：格坐标与角度保留	cx=4 cy=2 rot=90
+PASS	A1-MIG-03	V3 缺字段：ver=2、rot=0、tags 重算	["花香","湿润"]
+PASS	A1-MIG-04	未知 furnitureId 全丢弃	10 → 0
+PASS	A1-MIG-05	坐标折叠逐条对表（越界丢弃）	rows=[[0,0],[5,5]]
+PASS	A1-MIG-07	升级件越界/重叠回背包、不丢件	placed=["FU-01","FU-03"]，owned 保留 4 件，越界件已出 placed
+PASS	A1-MIG-06	序列化往返等值、≤512 KB、无位图	2504 字节
+PASS	A1-SIZE-03	存档 ≤512 KB 且不含位图	2504 字节
+PASS	A1-PW-01	空院 + 1×1 落格与气质	计数 1/36，花香×1
+PASS	A1-PW-02	空院 + 2×2 + 90° 占 4 格	occupied=4 rot=90
+PASS	A1-PW-03	同格重复拒绝且不动门口包裹	placed=1，doorQueue=1，提示「拖动家具到格子里，点选后可旋转」
+PASS	A1-PW-04	2×2 局部重叠拒绝	计数 1/36，占用 1
+PASS	A1-PW-05	满格 + 第 37 件 limit	计数 36/36，落盘 36，提示「拖动家具到格子里，点选后可旋转」
+PASS	A1-PW-06	满格 + 2×2 先判 limit	计数 36/36，doorQueue 不变
+PASS	A1-PW-07	2×2 右下越界拦截	计数 0/36，提示「院子还是空的，从下面拖一件进来」
+PASS	A1-PW-08	越界不落且包裹队列不重复	placed=0，doorQueue=1
+PASS	A1-PW-09	rot:2 件旋转折 0/180	rot=180
+PASS	A1-PW-10	自身拖回原格不判冲突	计数 1/36
+PASS	A1-PW-11	满格 2×2 选中四格并旋转	selected 4→4，doorQueue 不变
+PASS	A1-PW-12	同日门口包裹串行且去重	doorQueue=1，队首 FU-16
+PASS	A1-PW-13	重叠失败不改布置与包裹	placed=1，doorQueue=1
+PASS	A1-PW-14	满格 + 同格重复：limit 优先、不写入	计数 36/36，提示「拖动家具到格子里，点选后可旋转」
+PASS	A1-ART-01	FU-06 四向旋转留证	rot 序列 [0,90,180,270]，截图 a1-fu06-rot-0/90/180/270.png（90/270 按裁定为水平镜像）
+PASS	A1-ART-02	FU-02 rot:2 只落 0/180	0 → 180，截图 a1-fu02-rot2-0/after.png
+PASS	A1-ART-03	FU-11 cy=0 三档留证	占用 [[360,4],[390,4],[430,4]]（2×2 计 4 格），截图 a1-fu11-cy0-360/390/430.png（溢出按裁定允许）
+FAIL	A1-CNT-04	文案门禁：禁用词 0 命中、无「24 件全部可摆」	命中词：失败、稀有、明信片；旧口径措辞=false（另有家具名「旧木信箱」，单列不计）
+SKIP	A1-CNT-03	codex.furniture ≥10 触发 CL-05	需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过
+PASS	A1-CNT-01	24 件逐件可摆（24/24）与占格/旋转表一致	2×2=12 件，1×1=12 件，逐件落格 24/24
+PASS	A1-CNT-05	混摆上限 18 件（36 格），不要求同时摆满	占用 36，件 18→18
+PASS	A1-CNT-02	家具页签 24 计数、不进 50 分母	页面同时出现 24 与 50
+PASS	A1-SIZE-01	单文件 ≤1.8 MB	1.76 MB / 上限 1.80 MB
+PASS	A1-SIZE-02	单文件自包含（无外链 JS/CSS）	内联图片 385 处
+PASS	A1-NET-01	发布形态 0 个非文档请求	总请求 58（含 document）
+PASS	A1-NET-02	无第三方域请求	全部落在本地 origin
+PASS	A1-NET-03	无音视频与真实付费入口	未命中 <audio>/<video>/支付字样
+PASS	A1-PERF-01	满格 36 格／18 件混摆帧率（软阈值 ≥50）	60.4 fps
+PASS	A1-PERF-02	家具走 canvas/格层，无每件 DOM	DOM 节点 917，布置卡片 24
+PASS	ENV-03	运行期控制台 0 error	未捕获 console.error/exception
