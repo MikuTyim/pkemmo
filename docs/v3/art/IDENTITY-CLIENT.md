@@ -1,6 +1,6 @@
 # A-13 族识标契约 · 客户端接入口径
 
-- 版本：v1（24 张交付）
+- 版本：v1.1（24 张交付；A-13-CO-001 挂点修订）
 - 日期：2026-12-19
 - 范围：族冠 6 族 × 3 体型 = 18 张；名牌边饰 6 张。**族徽 6 枚复用门口标识图集，本包不出图。**
 - 数据源：`identity/manifest.identity.json`
@@ -50,12 +50,13 @@
 | crown-chime-s1 | s1 | 86×68 | 230 | 43.2, 65.8 | 7.6 KB |
 | crown-chime-s2 | s2 | 93×74 | 173 | 46.8, 71.5 | 8.5 KB |
 | crown-chime-s3 | s3 | 94×54 | 79 | 47.5, 50.8 | 6.9 KB |
-| crown-gloomcap-s1 | s1 | 105×44 | 175 | 52.5, 41.8 | 6.7 KB |
+| crown-gloomcap-s1 | s1 | 105×44 | 194 | 52.5, 41.8 | 6.7 KB |
 | crown-gloomcap-s2 | s2 | 112×49 | 122 | 56.0, 46.0 | 7.6 KB |
-| crown-gloomcap-s3 | s3 | 96×26 | 31 | 48.2, 23.5 | 4.2 KB |
+| crown-gloomcap-s3 | s3 | 96×26 | 65 | 48.2, 23.5 | 4.2 KB |
 
 - 绘制：`dx = 256 - pivot.x`，`dy = anchor.y - pivot.y`，按图片原始尺寸贴图，**不缩放**（18 张已按体型出图）。
 - 三人组（s1/s2/s3）共用同一 `artId` 前缀，客户端按当前阶段取对应文件，不做缩放兼容。
+- **A-13-CO-001（2026-12-19）**：`gloomcap` s1／s3 按 in-game 借用的 `bud` 素体颅顶重校，`anchor.y` 由 175→**194**、31→**65**（@2x）；gap 由 +9.5／+17 逻辑 px 压到 **0**（接触），`pivot`／`size`／`box`／PNG／WebP 字节均未变，s2=122 原样作对照。
 
 ## 2. 名牌边饰（6 张）
 
@@ -88,6 +89,7 @@ drawNineSlice(assets.get(plate.file), x, y, w, 44, [28, 28, 20, 20]);
 
 - 18 张族冠已逐张叠到对应 `actor-<family>-<stage>-body@2x.png` 上检查（`preview/family-badges-24.png`）。
 - 结论：冠座均落在颅顶/菌盖上方 0–8px 内，不遮眼线、不压嘴；`bud` 的叶芽会从冠后露出，属预期。
+- **注意**：`preview/family-badges-24.png` 中 `gloomcap` s1／s3 仍按夜蕈本体头型示意，非 in-game 借用的 `bud` 素体；该两格的挂点以 A-13-CO-001 后的 manifest（194／65）与运行期 A2-A-03 为准，预览图未重出。
 - 与 v1 头部装扮互斥，未做同屏叠戴验证（设计上不允许）。
 
 ## 5. 体积

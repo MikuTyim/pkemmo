@@ -400,7 +400,7 @@ export const CROWN_ART: CrownArt[] = [
     ],
     "anchor": [
       256,
-      175
+      194
     ],
     "box": [
       -52.5,
@@ -448,7 +448,7 @@ export const CROWN_ART: CrownArt[] = [
     ],
     "anchor": [
       256,
-      31
+      65
     ],
     "box": [
       -48.2,
