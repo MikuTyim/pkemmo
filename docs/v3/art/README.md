@@ -1,7 +1,7 @@
 # pkemmo v3 美术资源包 · 客户端接入说明
 
-- 版本：v3.3（批 3 · 30 种收尾 + 24 件部位装扮独立件层）
-- 日期：2026-12-18
+- 版本：v3.4（批 3 · 30 种收尾 + 24 件家具 + 24 张族识标 + A-2 识标第一批 8 张）
+- 日期：2026-12-19
 - 仓库提交：`954f04d`
 - 适用范围：养成主线单只契兽（六族 × 5 只 = 30 种 × 三阶段）
 
@@ -20,6 +20,7 @@ v3-art/
 ├─ FURNITURE-CLIENT.md       # A-12 家具契约：网格/锚点/前后景/染色分区 + 24 件清单
 ├─ IDENTITY-CLIENT.md        # A-13 族识标契约：族冠 18 挂点 + 名牌 6 九宫
 ├─ A-12-CO-001-ART-SIGNOFF.md # A-12 v1.1 变更单美术会签回执（同意·附备注）
+├─ A2-IDENTITY-CLIENT.md     # A-2 识标第一批：门口双客 2 + 六族徽 6 + 图集
 ├─ furniture/                # 院子家具 24 件（528×528 @2x 帧，1×1 / 2×2 占格）
 │  ├─ <category>/<artId>@2x.png    # 件层（seat/table/plant/lamp/decor）
 │  ├─ shadow/<artId>-shadow@2x.png # 软阴影独立层
@@ -29,6 +30,12 @@ v3-art/
 │  ├─ crown/crown-<family>-<s1|s2|s3>@2x.png   # 族冠（按体型出图）
 │  ├─ nameplate/nameplate-<family>@2x.png      # 名牌边饰（9-slice）
 │  └─ manifest.identity.json                   # 挂点/九宫/体积
+├─ a2/                       # A-2 识标第一批 8 张（门口双客 2 + 六族徽 6）
+│  ├─ door/door-<human|beast>@2x.png           # 门口人客牌 / 院内兽客牌（256×256）
+│  ├─ emblem/emblem-<family>@2x.png            # 六族徽（128×128，插槽 104）
+│  ├─ atlas/atlas-guests-a2@2x.png             # 1024×256 图集（2 牌 + 6 徽）
+│  ├─ preview/                                 # 8 张总览 + 12 组合
+│  └─ manifest.a2-identity.json                # A-2 32 张登记（8 新 + 24 引用 A-1）
 ├─ outfits/                  # 商城 24 件部位装扮（每件一个独立件层，按体型组出图）
 │  ├─ <drxx>/outfit-<drxx>-<s1|s2|s3>@2x.png
 │  └─ thumbs/thumb-<drxx>.png      # 商城卡片缩略图 256×256
@@ -157,3 +164,13 @@ wear_back → body_base → wear_foot → wear_body → wear_pattern → head_ba
 - 接入：见 `docs/OUTFITS-CLIENT.md`（槽位 → 图层 → z 映射、加载与合成流程、验收自查）。
 
 > ⚠️ 仓库内当前**没有** `src/render/sprite.ts`；角色仍是 `src/render/creature.ts` 的程序化绘制。接入需新建该模块或等价加载器，映射表见 `OUTFITS-CLIENT.md`。
+
+## 10. A-2 识标第一批 8 张（v3.4）
+
+- 口径：A-2 共 32 张 = **8 张新出**（门口人客标识 1／院内兽客标识 1／六族徽 6）＋ **24 张引用 A-1**（族冠 18／名牌 6），族徽与门口牌同图集，不重复出图。
+- 数据：`a2/manifest.a2-identity.json`，含 `doorSigns[2]`、`emblems[6]`、`atlas`、`deliveredInA1[24]` 与 `counts { new 8, reusedA1 24, totalA2 32 }`。
+- 规格：牌 256×256 @2x（逻辑 128，底边中点锚点，插槽 `[64,52,128,128]`）；徽 128×128 @2x（圆盘 104，中心锚点）；图集 1024×256。
+- 槽位：`door-human → gate`（门口只给人客）、`door-beast → yardBeast`（兽客在院内，不占家具格）。
+- 体积：8 张 PNG 144.3 KB／WebP 52.6 KB；图集 131.3 KB／WebP 38.8 KB。
+- 验收图：`a2/preview/a2-identity-8.png`、`a2/preview/door-signs-12.png`。
+- 接入：见 `A2-IDENTITY-CLIENT.md`（插槽合成、图集格位、三处场景与 24 张引用表）。
