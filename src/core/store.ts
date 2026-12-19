@@ -8,6 +8,9 @@ import {
   FOOD_IDS,
   FOOD_STOCK_DAILY,
   FULLNESS_MAX,
+  INVENTORY_ITEM_MAX,
+  INVENTORY_QUOTA_DAILY,
+  INVENTORY_QUOTA_MAX,
   TOUCH_ANTISPAM_LIMIT,
   TOUCH_ANTISPAM_MS,
   TOUCH_ANTISPAM_WINDOW_MS,
@@ -68,6 +71,7 @@ import type {
   Stats,
   TouchKind,
 } from './save.ts';
+import { isInventoryItem, normalizeOwnedFurniture } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
 import { recomputeYardTags, yardTagLabels, type YardTagCounts } from './homestead.ts';
 import {
@@ -175,6 +179,18 @@ export interface VisitorInteract {
 export interface DoorGiftClaim {
   itemId: string;
   from: string;
+  /** 实际入账数量：材料配额耗尽时为 0，包裹照常清空 */
+  count: number;
+}
+
+export type CraftReason = 'locked' | 'unknown' | 'owned' | 'materials' | 'invalid';
+
+/** 合成结果：失败时带上缺料清单，供 UI 显示差多少 */
+export interface CraftResult {
+  ok: boolean;
+  id: string;
+  reason?: CraftReason;
+  missing: Array<{ material: string; amount: number }>;
 }
 
 /** 相册合影结果：`added=false` 表示同一天同一只已入册（幂等） */
@@ -317,6 +333,16 @@ export class Store {
       adventure.dailyCount = 0;
       adventure.remoteTouchDayKey = key;
       adventure.remoteTouchUsed = false;
+      changed = true;
+    }
+
+    // 材料配额：跨日只 +12（时钟前拨多天同样只 +12），桶上限 24
+    if (this.data.inventoryQuotaDay !== key) {
+      this.data.inventoryQuotaDay = key;
+      this.data.inventoryQuotaLeft = Math.min(
+        INVENTORY_QUOTA_MAX,
+        this.data.inventoryQuotaLeft + INVENTORY_QUOTA_DAILY
+      );
       changed = true;
     }
 
@@ -600,6 +626,7 @@ export class Store {
   }
 
   claimGoal(id: string, now = Date.now()): boolean {
+    if (this.locked) return false;
     if (!isGoalReady(this.data)) return false;
     if (!this.goalCandidates.includes(id)) return false;
     this.data.goalClaimed = true;
@@ -697,9 +724,8 @@ export class Store {
     const pending = adventure.pendingResult;
     if (!pending || pending.claimed) return null;
 
-    for (const [id, count] of Object.entries(pending.materialItems)) {
-      this.data.inventory[id] = (this.data.inventory[id] ?? 0) + count;
-    }
+    const granted = this.grantMaterials(pending.materialItems);
+    pending.materialItems = granted;
     for (const [id, count] of Object.entries(pending.ingredientItems)) {
       this.data.inventory[id] = (this.data.inventory[id] ?? 0) + count;
     }
@@ -775,7 +801,9 @@ export class Store {
     if (slices.idleMs > 0) {
       const seed = hashString(`${lastSeenAt}:${now}:${this.data.createdAt}`);
       const plan = buildOfflinePlan(slices.idleMs, seed, now);
-      applyOfflinePlan(this.data, plan);
+      // 材料走统一配额桶：超桶不发，但事件卡照旧写入
+      this.grantMaterials(plan.materials);
+      applyOfflinePlan(this.data, { ...plan, materials: {} });
       this.data.offline.lastLeftAt = lastSeenAt;
       this.data.offline.events = plan.events;
       offline = plan.events;
@@ -854,13 +882,12 @@ export class Store {
 
   /**
    * P-08 修订稿 §4.3：图鉴门槛只数“非契兽”条目
-   * （访客 8＋食谱 12＋家具 24＋纪念 12），30 只契兽不计入。
+   * （访客 8＋食谱 12＋纪念 12）；家具只做分类页签，不进门槛。
    */
   codexNonCreatureCount(): number {
     return (
       this.data.codex.visitors.length +
       this.data.codex.recipes.length +
-      this.data.codex.furniture.length +
       this.data.codex.mementos.length
     );
   }
@@ -943,6 +970,84 @@ export class Store {
     return yardTagLabels(this.data.homestead.tags);
   }
 
+  /* ---------------- V3.1 G1 工坊核心 ---------------- */
+
+  /**
+   * 材料统一入口：所有水源共用同一配额桶。
+   * 只发白名单 id；超出当日剩余配额或单种上限的部分丢弃，返回实际入账数。
+   */
+  grantMaterials(items: Record<string, number>): Record<string, number> {
+    const granted: Record<string, number> = {};
+    if (this.locked) return granted;
+    let left = Math.max(
+      0,
+      Math.min(INVENTORY_QUOTA_MAX, Math.round(this.data.inventoryQuotaLeft))
+    );
+    for (const [id, raw] of Object.entries(items)) {
+      if (!isInventoryItem(id)) continue;
+      const count = Math.floor(raw);
+      if (!(count > 0)) continue;
+      const current = Math.max(0, Math.round(this.data.inventory[id] ?? 0));
+      const add = Math.min(count, left, INVENTORY_ITEM_MAX - current);
+      if (add <= 0) continue;
+      this.data.inventory[id] = current + add;
+      granted[id] = add;
+      left -= add;
+    }
+    this.data.inventoryQuotaLeft = left;
+    return granted;
+  }
+
+  /**
+   * 新档赠件：与止血共用同一 `extraSource` 判据，只在新档 owned/placed 都为空时发一次。
+   * 刷新两次不会双赠；旧档回填过 owned 或 placed 不会误赠。
+   */
+  grantStarter(now = Date.now()): boolean {
+    if (this.locked) return false;
+    const home = this.data.homestead;
+    if (home.owned.length > 0 || home.placed.length > 0) return false;
+    const starter = FURNITURE_CATALOG.find((item) => item.extraSource.includes('引导赠送'));
+    if (!starter) return false;
+    home.owned = normalizeOwnedFurniture([starter.id]);
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  /**
+   * 合成家具：校验通过后扣料并写 owned，两处改动只触发一次 persistImmediate。
+   * 料不足／已拥有／未知 id／非法成本都不写档。
+   */
+  craftFurniture(id: string, now = Date.now()): CraftResult {
+    const def = FURNITURE_CATALOG.find((item) => item.id === id);
+    const missing: Array<{ material: string; amount: number }> = [];
+    const fail = (reason: CraftReason): CraftResult => ({ ok: false, id, reason, missing });
+    if (!def) return fail('unknown');
+    if (this.locked) return fail('locked');
+    const owned = this.data.homestead.owned;
+    if (owned.includes(id)) return fail('owned');
+    const costs = new Map<string, number>();
+    for (const row of def.costs) {
+      if (!Number.isInteger(row.amount) || row.amount <= 0 || !isInventoryItem(row.material)) {
+        return fail('invalid');
+      }
+      costs.set(row.material, (costs.get(row.material) ?? 0) + row.amount);
+    }
+    for (const [material, amount] of costs) {
+      const have = Math.max(0, Math.floor(this.data.inventory[material] ?? 0));
+      if (have < amount) missing.push({ material, amount: amount - have });
+    }
+    if (missing.length > 0) return fail('materials');
+
+    for (const [material, amount] of costs) {
+      this.data.inventory[material] = Math.max(0, (this.data.inventory[material] ?? 0) - amount);
+    }
+    this.data.homestead.owned = normalizeOwnedFurniture([...owned, id]);
+    this.persistImmediate(now);
+    this.emit();
+    return { ok: true, id, missing };
+  }
+
   /**
    * 布置页保存：整表替换 placed，写回 ver=2，重算气质并立即落盘。
    * 非法坐标／越界／同格冲突／超 36 件由 acceptPlacements 拦掉；
@@ -957,7 +1062,7 @@ export class Store {
     this.data.homestead.ver = 2;
     const owned = new Set(this.data.homestead.owned);
     for (const item of result.placed) owned.add(item.furnitureId);
-    this.data.homestead.owned = [...owned];
+    this.data.homestead.owned = normalizeOwnedFurniture([...owned]);
     this.syncYardTags();
     this.persistImmediate(now);
     this.emit();
@@ -1245,11 +1350,11 @@ export class Store {
   claimDoorGift(now = Date.now()): DoorGiftClaim | null {
     const gift = this.data.visitors.doorQueue[0];
     if (!gift) return null;
-    this.data.inventory[gift.itemId] = (this.data.inventory[gift.itemId] ?? 0) + 1;
+    const granted = this.grantMaterials({ [gift.itemId]: 1 });
     this.data.visitors.doorQueue.shift();
     this.persistImmediate(now);
     this.emit();
-    return { itemId: gift.itemId, from: gift.from };
+    return { itemId: gift.itemId, from: gift.from, count: granted[gift.itemId] ?? 0 };
   }
 
   /** 门口包裹数量：人客与兽客合计 */
@@ -1465,7 +1570,8 @@ export class Store {
       dayKey(current.arrivedAt),
       this.data.appearance.seed
     );
-    this.data.inventory[material.itemId] = (this.data.inventory[material.itemId] ?? 0) + material.count;
+    const granted = this.grantMaterials({ [material.itemId]: material.count });
+    const got = granted[material.itemId] ?? 0;
     const bond = this.addBond(ARRIVAL.bondMax);
     const reasonLine = beastReasonLine(current.id, this.data.homestead.tags);
     const line = beastLine(current.id, visits);
@@ -1477,7 +1583,7 @@ export class Store {
       ok: true,
       exhausted: false,
       bond,
-      material: { itemId: material.itemId, count: material.count },
+      material: got > 0 ? { itemId: material.itemId, count: got } : null,
       line,
       reasonLine,
       visits,
