@@ -478,6 +478,11 @@ const T0 = cst(2026, 12, 19, 10, 0);
   const base = await s.beastState();
   // 运行时回拨 1 天（不重载，避免夹具在 unload 时把 lastSeenAt 覆写成本次时钟）
   await s.setClock(clock - DAY_MS);
+  const trace = [];
+  for (let i = 0; i < 8; i += 1) {
+    trace.push(await s.ev(`JSON.stringify({b:document.querySelector('.clock-banner')?.className, d:window.__pkemmo.state().beast.lastJudgeDayKey, m:window.__pkemmo.state().beast.missStreak, ls:window.__pkemmo.state().lastSeenAt, now:Date.now()})`));
+    await sleep(150);
+  }
   const banner1 = await s.ev(`document.querySelector('.clock-banner')?.className`);
   const l1 = await s.beastState();
   await sleep(500);
@@ -501,7 +506,7 @@ const T0 = cst(2026, 12, 19, 10, 0);
         { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak }, lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, visits: u1?.visits, banner: banner2 } })
     : fail('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
         `锁定横幅=${banner1}；锁定期 day=${l1?.lastJudgeDayKey} miss=${l2?.missStreak}；恢复后 day=${u1?.lastJudgeDayKey} miss=${u1?.missStreak} 横幅=${banner2}`,
-        { lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, banner: banner2 } });
+        { lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, banner: banner2 }, trace });
   await s.close();
 }
 
