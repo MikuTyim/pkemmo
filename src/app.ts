@@ -353,6 +353,8 @@ export class App {
     store.awardAchievements(now);
     this.lastLocked = store.locked;
     this.buildShell();
+    // 新档赠件：只在 owned/placed 都为空时发一次，旧档与刷新都不会双赠
+    store.grantStarter(now);
     const settled: BootSettlement = store.settleBoot(lastSeen, now);
     const offlineEvents = store.data.offline.events.filter((event) => !event.claimed);
     this.enterHome(!settled.adventure && offlineEvents.length === 0);
@@ -681,6 +683,8 @@ export class App {
         onAction: (id) => this.handleAction(id),
         onGoal: () => this.openGoal(),
         onAdventure: () => this.openAdventure(),
+        onOrderPick: (id) => store.pickOrder(id),
+        onOrderClaim: () => store.claimOrder(),
       })
     );
     this.shell.registerPage('codex', new CodexPage(store, this.data));
@@ -973,12 +977,16 @@ export class App {
     emit('album.photo');
   }
 
-  /** 收下门口包裹：材料 +1，领取后清空 */
+  /** 收下门口包裹：按当日材料配额入账，配额用尽时不加料也不假装收下 */
   private handleGift(): void {
     const claim = this.store?.claimDoorGift();
     if (!claim) return;
+    if (claim.count <= 0) {
+      this.overlays.toast(TOAST.materialQuota);
+      return;
+    }
     const name = MATERIAL_NAMES[claim.itemId as AdventureMaterial] ?? claim.itemId;
-    this.overlays.toast(`${VISITOR.giftClaimed}：${name} ×1`);
+    this.overlays.toast(`${VISITOR.giftClaimed}：${name} ×${claim.count}`);
   }
 
   private showTouchResult(result: TouchResult): void {    if (result.reason === 'locked') {
