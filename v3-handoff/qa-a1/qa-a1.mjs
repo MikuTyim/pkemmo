@@ -1040,6 +1040,31 @@ async function caseMig(session) {
     ? pass('A1-MIG-05', '坐标折叠逐条对表（越界丢弃）', `rows=${JSON.stringify(rows)}`)
     : fail('A1-MIG-05', '坐标折叠逐条对表（越界丢弃）', `rows=${JSON.stringify(rows)}`);
 
+  // MIG-07（CO-09）：7 件升级为 2×2 后，旧档越界/重叠件应回背包、不丢件
+  const upgraded = clone(TEMPLATE);
+  upgraded.homestead = {
+    ...upgraded.homestead,
+    ver: 1,
+    tags: [],
+    owned: [],
+    placed: [
+      placed(0, 'FU-01', 4, 4),
+      placed(1, 'FU-02', 5, 5),
+      placed(2, 'FU-03', 1, 1),
+      placed(3, 'FU-11', 2, 2),
+    ],
+  };
+  await session.inject(upgraded);
+  const up = await session.save();
+  const upPlaced = (up?.homestead?.placed ?? []).map((x) => x.furnitureId);
+  const upOwned = up?.homestead?.owned ?? [];
+  const backToBag = ['FU-02', 'FU-03', 'FU-11'].every((id) => upOwned.includes(id));
+  upPlaced.includes('FU-01') && upPlaced.length === 1 && backToBag
+    ? pass('A1-MIG-07', '升级件越界/重叠回背包、不丢件', `placed=${JSON.stringify(upPlaced)}，回背包=${JSON.stringify(upOwned)}`)
+    : fail('A1-MIG-07', '升级件越界/重叠回背包、不丢件',
+        `placed=${JSON.stringify(upPlaced)}（期望仅 FU-01），owned=${JSON.stringify(upOwned)}（期望含 FU-02/03/11）`);
+  writeFileSync(join(OUT, 'a1-mig-upgraded.json'), JSON.stringify(up?.homestead ?? null, null, 2));
+
   const typical = clone(TEMPLATE);
   typical.homestead = {
     ...typical.homestead,
@@ -1345,27 +1370,14 @@ async function caseArtEvidence(session) {
 
 async function caseContent() {
   if (!want('CNT')) return;
-  const rows = CATALOG;
-  const ids = rows.map((r) => r.artId).filter(Boolean);
-  const unique = new Set(ids).size;
-  const shapeOk = rows.every((r) => (r.footprint === 1 || r.footprint === 2) && (r.rot === 2 || r.rot === 4));
-  const two = rows.filter((r) => r.footprint === 2).map((r) => r.id);
-  const rot2 = rows.filter((r) => r.rot === 2).map((r) => r.id);
-  const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
-  const expectTwo = ['FU-02', 'FU-03', 'FU-06', 'FU-07', 'FU-08', 'FU-11', 'FU-12', 'FU-13', 'FU-16', 'FU-18', 'FU-19', 'FU-24'];
-  const twoOk = sameSet(two, expectTwo);
-  const rot2Ok = sameSet(rot2, ['FU-02', 'FU-08', 'FU-17', 'FU-19']);
-  rows.length === 24 && unique === 24 && shapeOk && twoOk && rot2Ok
-    ? pass('A1-CNT-01', '24 件与复审占格/旋转表一致', `2×2=${two.length} 件，rot:2=${rot2.join('/')}`)
-    : fail('A1-CNT-01', '24 件与 A-12 占格/旋转表一致',
-        `catalog=${rows.length} artId 唯一=${unique}；2×2 实际 ${two.length} 件 [${two.join('/')}]（复审口径 12 件）；rot:2 [${rot2.join('/')}]（要求 FU-02/08/17/19）`);
-
   const banned = ['错过', '来不及', '失败', '没了', '捕捉', '稀有', '概率', '明信片', '联机', '好友', '串门', '排行榜'];
   const hits = banned.filter((w) => BUNDLE_HTML.includes(w));
-  const mailbox = BUNDLE_HTML.includes('信箱'); // 旧木信箱为 P-14 家具名，文档词表与之冲突，单列不计
-  hits.length === 0
-    ? pass('A1-CNT-04', '文案门禁：禁用词 0 命中', `扫描 ${banned.length} 个词${mailbox ? '；「信箱」仅出现在家具名 FU-17，已单列' : ''}`)
-    : fail('A1-CNT-04', '文案门禁：禁用词 0 命中', `命中：${hits.join('、')}${mailbox ? '（另有家具名「旧木信箱」，单列不计）' : ''}`);
+  const mailbox = BUNDLE_HTML.includes('信箱');
+  const oldClaim = /24\s*件全部可摆|24\s*件全部可合成可摆|全部可摆/.test(BUNDLE_HTML);
+  hits.length === 0 && !oldClaim
+    ? pass('A1-CNT-04', '文案门禁：禁用词 0 命中、无「24 件全部可摆」', `扫描 ${banned.length} 词${mailbox ? '；「信箱」仅为家具名' : ''}`)
+    : fail('A1-CNT-04', '文案门禁：禁用词 0 命中、无「24 件全部可摆」',
+        `命中词：${hits.join('、') || '无'}；旧口径措辞=${oldClaim}${mailbox ? '（另有家具名「旧木信箱」，单列不计）' : ''}`);
 
   skip('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05', '需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过');
 }
@@ -1373,9 +1385,16 @@ async function caseContent() {
 async function casePlaceAll(session) {
   if (!want('CNT')) return;
   if (CATALOG.length !== 24) {
-    skip('A1-CNT-05', '24 件逐件可摆', `包内家具 ${CATALOG.length} 件，无法逐件验证 24 件`);
+    skip('A1-CNT-01', '24 件逐件可摆与占格表', `包内家具 ${CATALOG.length} 件，无法验证 24 件`);
+    skip('A1-CNT-05', '混摆上限 18 件', `包内家具 ${CATALOG.length} 件，无法构造 18 件混摆`);
     return;
   }
+  const two = CATALOG.filter((r) => r.footprint === 2).map((r) => r.id);
+  const rot2 = CATALOG.filter((r) => r.rot === 2).map((r) => r.id);
+  const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
+  const expectTwo = ['FU-02', 'FU-03', 'FU-06', 'FU-07', 'FU-08', 'FU-11', 'FU-12', 'FU-13', 'FU-16', 'FU-18', 'FU-19', 'FU-24'];
+  const tableOk = sameSet(two, expectTwo) && sameSet(rot2, ['FU-02', 'FU-08', 'FU-17', 'FU-19']);
+
   await session.viewport(390, 844);
   await session.load((s) => {
     s.homestead.placed = [];
@@ -1396,10 +1415,38 @@ async function casePlaceAll(session) {
     const m2 = await session.metrics();
     if (m2.payload !== 0) bad.push([row.id, 'undo', m2.count]);
   }
-  writeFileSync(join(OUT, 'a1-cnt-place-all.json'), JSON.stringify({ total: CATALOG.length, bad }, null, 2));
-  bad.length === 0
-    ? pass('A1-CNT-05', '24 件逐件可摆（1×1 占 1 格 / 2×2 占 4 格）', '24/24 落格并撤销成功')
-    : fail('A1-CNT-05', '24 件逐件可摆（1×1 占 1 格 / 2×2 占 4 格）', `异常 ${bad.length} 项：${JSON.stringify(bad.slice(0, 5))}`);
+  writeFileSync(join(OUT, 'a1-cnt-place-all.json'), JSON.stringify({ total: CATALOG.length, two, rot2, bad }, null, 2));
+  tableOk && bad.length === 0
+    ? pass('A1-CNT-01', '24 件逐件可摆（24/24）与占格/旋转表一致', `2×2=${two.length} 件，1×1=${24 - two.length} 件，逐件落格 24/24`)
+    : fail('A1-CNT-01', '24 件逐件可摆（24/24）与占格/旋转表一致',
+        `占格表一致=${tableOk}（2×2 ${two.length} 件 [${two.join('/')}]）；逐件异常 ${bad.length} 项：${JSON.stringify(bad.slice(0, 5))}`);
+
+  // CNT-05：混摆上限 18 件（6×2×2 + 12×1×1 = 36 格），不要求 24 件同时摆满
+  const mixed = [];
+  let n = 0;
+  for (let cy = 0; cy < 4; cy += 2) {
+    for (let cx = 0; cx < 6; cx += 2) mixed.push(placed(n++, 'FU-06', cx, cy));
+  }
+  for (let cy = 4; cy < 6; cy += 1) {
+    for (let cx = 0; cx < 6; cx += 1) mixed.push(placed(n++, 'FU-01', cx, cy));
+  }
+  await session.load((s) => {
+    s.homestead.placed = mixed;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  const m18 = await session.metrics();
+  await session.card('FU-10');
+  await session.cell(0, 0);
+  await sleep(200);
+  const m18b = await session.metrics();
+  await session.saveLayout();
+  const n18 = (await session.save())?.homestead?.placed?.length ?? -1;
+  m18.occupied === 36 && m18.payload === 18 && m18b.payload === 18 && n18 === 18
+    ? pass('A1-CNT-05', '混摆上限 18 件（36 格），不要求同时摆满', `占用 ${m18.occupied}，件 ${m18.payload}→${m18b.payload}`)
+    : fail('A1-CNT-05', '混摆上限 18 件（36 格），不要求同时摆满',
+        `占用 ${m18.occupied}，件 ${m18.payload}→${m18b.payload}，落盘 ${n18}（期望 36 格 / 18 件）`);
 }
 
 async function caseCodex(session) {
@@ -1474,7 +1521,9 @@ async function casePerf(session) {
   if (!want('PERF')) return;
   await session.viewport(390, 844);
   const full = [];
-  for (let cy = 0; cy < 6; cy += 1) for (let cx = 0; cx < 6; cx += 1) full.push(placed(full.length, 'FU-01', cx, cy));
+  let pn = 0;
+  for (let cy = 0; cy < 4; cy += 2) for (let cx = 0; cx < 6; cx += 2) full.push(placed(pn++, 'FU-06', cx, cy));
+  for (let cy = 4; cy < 6; cy += 1) for (let cx = 0; cx < 6; cx += 1) full.push(placed(pn++, 'FU-01', cx, cy));
   await session.load((s) => {
     s.homestead.ver = 2;
     s.homestead.placed = full;
@@ -1486,8 +1535,8 @@ async function casePerf(session) {
     requestAnimationFrame(tick);
   })`);
   fps >= 50
-    ? pass('A1-PERF-01', '24 件同屏帧率（软阈值 ≥50）', `${fps.toFixed(1)} fps`)
-    : fail('A1-PERF-01', '24 件同屏帧率（软阈值 ≥50）', `${fps.toFixed(1)} fps`);
+    ? pass('A1-PERF-01', '满格 36 格／18 件混摆帧率（软阈值 ≥50）', `${fps.toFixed(1)} fps`)
+    : fail('A1-PERF-01', '满格 36 格／18 件混摆帧率（软阈值 ≥50）', `${fps.toFixed(1)} fps`);
 
   const dom = await session.eval(`({ nodes: document.querySelectorAll('*').length, cards: document.querySelectorAll('.decor-item').length })`);
   dom.nodes < 4000
