@@ -1,0 +1,632 @@
+{
+  "schema": "identity-badges-v1",
+  "pack": "qishou-identity-v1",
+  "status": "release",
+  "date": "2026-12-19",
+  "frame": {
+    "logical": {
+      "w": 256,
+      "h": 320
+    },
+    "export": {
+      "w": 512,
+      "h": 640
+    },
+    "scale": 2
+  },
+  "anchor": {
+    "default": [
+      256,
+      600
+    ]
+  },
+  "layers": {
+    "crown": "wear_head（head_base 之后、wear_hand 之前）",
+    "nameplate": "UI 覆盖层（不随纸偶）"
+  },
+  "note": "族冠与 v1 头部装扮互斥，同一时刻只戴一件；族徽沿用门口标识图集，本包不出图。",
+  "crowns": [
+    {
+      "stage": "s1",
+      "file": "identity/crown/crown-bud-s1@2x.png",
+      "size": [
+        86,
+        68
+      ],
+      "pivot": [
+        43.2,
+        65.0
+      ],
+      "anchor": [
+        256,
+        229
+      ],
+      "box": [
+        -43.2,
+        -65.0,
+        42.8,
+        2.8
+      ],
+      "bytes": 8522,
+      "artId": "crown-bud-s1",
+      "family": "bud",
+      "webp": "identity/crown/crown-bud-s1@2x.webp",
+      "webpBytes": 3618
+    },
+    {
+      "stage": "s2",
+      "file": "identity/crown/crown-bud-s2@2x.png",
+      "size": [
+        93,
+        74
+      ],
+      "pivot": [
+        46.8,
+        70.8
+      ],
+      "anchor": [
+        256,
+        156
+      ],
+      "box": [
+        -46.8,
+        -70.8,
+        46.2,
+        2.8
+      ],
+      "bytes": 9413,
+      "artId": "crown-bud-s2",
+      "family": "bud",
+      "webp": "identity/crown/crown-bud-s2@2x.webp",
+      "webpBytes": 3972
+    },
+    {
+      "stage": "s3",
+      "file": "identity/crown/crown-bud-s3@2x.png",
+      "size": [
+        96,
+        50
+      ],
+      "pivot": [
+        48.2,
+        47.5
+      ],
+      "anchor": [
+        256,
+        52
+      ],
+      "box": [
+        -48.2,
+        -47.5,
+        47.8,
+        2.8
+      ],
+      "bytes": 7492,
+      "artId": "crown-bud-s3",
+      "family": "bud",
+      "webp": "identity/crown/crown-bud-s3@2x.webp",
+      "webpBytes": 3126
+    },
+    {
+      "stage": "s1",
+      "file": "identity/crown/crown-crystal-s1@2x.png",
+      "size": [
+        86,
+        68
+      ],
+      "pivot": [
+        43.2,
+        65.2
+      ],
+      "anchor": [
+        256,
+        218
+      ],
+      "box": [
+        -43.2,
+        -65.2,
+        43.2,
+        2.8
+      ],
+      "bytes": 10482,
+      "artId": "crown-crystal-s1",
+      "family": "crystal",
+      "webp": "identity/crown/crown-crystal-s1@2x.webp",
+      "webpBytes": 4146
+    },
+    {
+      "stage": "s2",
+      "file": "identity/crown/crown-crystal-s2@2x.png",
+      "size": [
+        94,
+        74
+      ],
+      "pivot": [
+        46.8,
+        71.2
+      ],
+      "anchor": [
+        256,
+        197
+      ],
+      "box": [
+        -46.8,
+        -71.2,
+        46.8,
+        2.8
+      ],
+      "bytes": 11866,
+      "artId": "crown-crystal-s2",
+      "family": "crystal",
+      "webp": "identity/crown/crown-crystal-s2@2x.webp",
+      "webpBytes": 4566
+    },
+    {
+      "stage": "s3",
+      "file": "identity/crown/crown-crystal-s3@2x.png",
+      "size": [
+        100,
+        64
+      ],
+      "pivot": [
+        50.2,
+        61.5
+      ],
+      "anchor": [
+        256,
+        73
+      ],
+      "box": [
+        -50.2,
+        -61.5,
+        50.2,
+        2.8
+      ],
+      "bytes": 11325,
+      "artId": "crown-crystal-s3",
+      "family": "crystal",
+      "webp": "identity/crown/crown-crystal-s3@2x.webp",
+      "webpBytes": 4402
+    },
+    {
+      "stage": "s1",
+      "file": "identity/crown/crown-tide-s1@2x.png",
+      "size": [
+        92,
+        56
+      ],
+      "pivot": [
+        46.0,
+        53.5
+      ],
+      "anchor": [
+        256,
+        229
+      ],
+      "box": [
+        -46.0,
+        -53.5,
+        45.5,
+        2.8
+      ],
+      "bytes": 7684,
+      "artId": "crown-tide-s1",
+      "family": "tide",
+      "webp": "identity/crown/crown-tide-s1@2x.webp",
+      "webpBytes": 2378
+    },
+    {
+      "stage": "s2",
+      "file": "identity/crown/crown-tide-s2@2x.png",
+      "size": [
+        99,
+        61
+      ],
+      "pivot": [
+        49.8,
+        58.2
+      ],
+      "anchor": [
+        256,
+        135
+      ],
+      "box": [
+        -49.8,
+        -58.2,
+        49.5,
+        2.8
+      ],
+      "bytes": 8626,
+      "artId": "crown-tide-s2",
+      "family": "tide",
+      "webp": "identity/crown/crown-tide-s2@2x.webp",
+      "webpBytes": 2490
+    },
+    {
+      "stage": "s3",
+      "file": "identity/crown/crown-tide-s3@2x.png",
+      "size": [
+        106,
+        53
+      ],
+      "pivot": [
+        53.2,
+        50.5
+      ],
+      "anchor": [
+        256,
+        94
+      ],
+      "box": [
+        -53.2,
+        -50.5,
+        53.0,
+        2.8
+      ],
+      "bytes": 8074,
+      "artId": "crown-tide-s3",
+      "family": "tide",
+      "webp": "identity/crown/crown-tide-s3@2x.webp",
+      "webpBytes": 2528
+    },
+    {
+      "stage": "s1",
+      "file": "identity/crown/crown-ember-s1@2x.png",
+      "size": [
+        86,
+        68
+      ],
+      "pivot": [
+        43.2,
+        65.2
+      ],
+      "anchor": [
+        256,
+        226
+      ],
+      "box": [
+        -43.2,
+        -65.2,
+        42.8,
+        2.8
+      ],
+      "bytes": 9352,
+      "artId": "crown-ember-s1",
+      "family": "ember",
+      "webp": "identity/crown/crown-ember-s1@2x.webp",
+      "webpBytes": 3578
+    },
+    {
+      "stage": "s2",
+      "file": "identity/crown/crown-ember-s2@2x.png",
+      "size": [
+        93,
+        74
+      ],
+      "pivot": [
+        46.8,
+        71.2
+      ],
+      "anchor": [
+        256,
+        173
+      ],
+      "box": [
+        -46.8,
+        -71.2,
+        46.2,
+        2.8
+      ],
+      "bytes": 10390,
+      "artId": "crown-ember-s2",
+      "family": "ember",
+      "webp": "identity/crown/crown-ember-s2@2x.webp",
+      "webpBytes": 3990
+    },
+    {
+      "stage": "s3",
+      "file": "identity/crown/crown-ember-s3@2x.png",
+      "size": [
+        94,
+        52
+      ],
+      "pivot": [
+        47.5,
+        49.8
+      ],
+      "anchor": [
+        256,
+        79
+      ],
+      "box": [
+        -47.5,
+        -49.8,
+        47.0,
+        2.8
+      ],
+      "bytes": 8189,
+      "artId": "crown-ember-s3",
+      "family": "ember",
+      "webp": "identity/crown/crown-ember-s3@2x.webp",
+      "webpBytes": 3230
+    },
+    {
+      "stage": "s1",
+      "file": "identity/crown/crown-chime-s1@2x.png",
+      "size": [
+        86,
+        68
+      ],
+      "pivot": [
+        43.2,
+        65.8
+      ],
+      "anchor": [
+        256,
+        230
+      ],
+      "box": [
+        -43.2,
+        -65.8,
+        42.8,
+        2.8
+      ],
+      "bytes": 7787,
+      "artId": "crown-chime-s1",
+      "family": "chime",
+      "webp": "identity/crown/crown-chime-s1@2x.webp",
+      "webpBytes": 3232
+    },
+    {
+      "stage": "s2",
+      "file": "identity/crown/crown-chime-s2@2x.png",
+      "size": [
+        93,
+        74
+      ],
+      "pivot": [
+        46.8,
+        71.5
+      ],
+      "anchor": [
+        256,
+        173
+      ],
+      "box": [
+        -46.8,
+        -71.5,
+        46.2,
+        2.8
+      ],
+      "bytes": 8754,
+      "artId": "crown-chime-s2",
+      "family": "chime",
+      "webp": "identity/crown/crown-chime-s2@2x.webp",
+      "webpBytes": 3476
+    },
+    {
+      "stage": "s3",
+      "file": "identity/crown/crown-chime-s3@2x.png",
+      "size": [
+        94,
+        54
+      ],
+      "pivot": [
+        47.5,
+        50.8
+      ],
+      "anchor": [
+        256,
+        79
+      ],
+      "box": [
+        -47.5,
+        -50.8,
+        47.0,
+        2.8
+      ],
+      "bytes": 7087,
+      "artId": "crown-chime-s3",
+      "family": "chime",
+      "webp": "identity/crown/crown-chime-s3@2x.webp",
+      "webpBytes": 2828
+    },
+    {
+      "stage": "s1",
+      "file": "identity/crown/crown-gloomcap-s1@2x.png",
+      "size": [
+        105,
+        44
+      ],
+      "pivot": [
+        52.5,
+        41.8
+      ],
+      "anchor": [
+        256,
+        175
+      ],
+      "box": [
+        -52.5,
+        -41.8,
+        52.5,
+        2.8
+      ],
+      "bytes": 6851,
+      "artId": "crown-gloomcap-s1",
+      "family": "gloomcap",
+      "webp": "identity/crown/crown-gloomcap-s1@2x.webp",
+      "webpBytes": 2490
+    },
+    {
+      "stage": "s2",
+      "file": "identity/crown/crown-gloomcap-s2@2x.png",
+      "size": [
+        112,
+        49
+      ],
+      "pivot": [
+        56.0,
+        46.0
+      ],
+      "anchor": [
+        256,
+        122
+      ],
+      "box": [
+        -56.0,
+        -46.0,
+        56.0,
+        2.8
+      ],
+      "bytes": 7800,
+      "artId": "crown-gloomcap-s2",
+      "family": "gloomcap",
+      "webp": "identity/crown/crown-gloomcap-s2@2x.webp",
+      "webpBytes": 2704
+    },
+    {
+      "stage": "s3",
+      "file": "identity/crown/crown-gloomcap-s3@2x.png",
+      "size": [
+        96,
+        26
+      ],
+      "pivot": [
+        48.2,
+        23.5
+      ],
+      "anchor": [
+        256,
+        31
+      ],
+      "box": [
+        -48.2,
+        -23.5,
+        48.2,
+        2.8
+      ],
+      "bytes": 4267,
+      "artId": "crown-gloomcap-s3",
+      "family": "gloomcap",
+      "webp": "identity/crown/crown-gloomcap-s3@2x.webp",
+      "webpBytes": 1732
+    }
+  ],
+  "nameplates": [
+    {
+      "fam": "bud",
+      "file": "identity/nameplate/nameplate-bud@2x.png",
+      "size": [
+        320,
+        88
+      ],
+      "slice": [
+        28,
+        28,
+        20,
+        20
+      ],
+      "bytes": 26040,
+      "artId": "plate-bud",
+      "category": "nameplate",
+      "webp": "identity/nameplate/nameplate-bud@2x.webp",
+      "webpBytes": 2664
+    },
+    {
+      "fam": "crystal",
+      "file": "identity/nameplate/nameplate-crystal@2x.png",
+      "size": [
+        320,
+        88
+      ],
+      "slice": [
+        28,
+        28,
+        20,
+        20
+      ],
+      "bytes": 26151,
+      "artId": "plate-crystal",
+      "category": "nameplate",
+      "webp": "identity/nameplate/nameplate-crystal@2x.webp",
+      "webpBytes": 2558
+    },
+    {
+      "fam": "tide",
+      "file": "identity/nameplate/nameplate-tide@2x.png",
+      "size": [
+        320,
+        88
+      ],
+      "slice": [
+        28,
+        28,
+        20,
+        20
+      ],
+      "bytes": 27164,
+      "artId": "plate-tide",
+      "category": "nameplate",
+      "webp": "identity/nameplate/nameplate-tide@2x.webp",
+      "webpBytes": 2774
+    },
+    {
+      "fam": "ember",
+      "file": "identity/nameplate/nameplate-ember@2x.png",
+      "size": [
+        320,
+        88
+      ],
+      "slice": [
+        28,
+        28,
+        20,
+        20
+      ],
+      "bytes": 26156,
+      "artId": "plate-ember",
+      "category": "nameplate",
+      "webp": "identity/nameplate/nameplate-ember@2x.webp",
+      "webpBytes": 2624
+    },
+    {
+      "fam": "chime",
+      "file": "identity/nameplate/nameplate-chime@2x.png",
+      "size": [
+        320,
+        88
+      ],
+      "slice": [
+        28,
+        28,
+        20,
+        20
+      ],
+      "bytes": 26148,
+      "artId": "plate-chime",
+      "category": "nameplate",
+      "webp": "identity/nameplate/nameplate-chime@2x.webp",
+      "webpBytes": 2540
+    },
+    {
+      "fam": "gloomcap",
+      "file": "identity/nameplate/nameplate-gloomcap@2x.png",
+      "size": [
+        320,
+        88
+      ],
+      "slice": [
+        28,
+        28,
+        20,
+        20
+      ],
+      "bytes": 26249,
+      "artId": "plate-gloomcap",
+      "category": "nameplate",
+      "webp": "identity/nameplate/nameplate-gloomcap@2x.webp",
+      "webpBytes": 2682
+    }
+  ]
+}

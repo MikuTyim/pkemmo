@@ -1,0 +1,1699 @@
+{
+  "schema": "furniture-pack-v1",
+  "pack": "qishou-furniture-v1",
+  "status": "release-24",
+  "date": "2026-12-19",
+  "source": "P-14-furniture-materials.md（材料/标签/artId）+ A-12 契约（格/锚点/层）",
+  "frame": {
+    "logical": {
+      "w": 264,
+      "h": 264
+    },
+    "export": {
+      "w": 528,
+      "h": 528
+    },
+    "scale": 2
+  },
+  "grid": {
+    "cols": 6,
+    "rows": 6,
+    "cell": {
+      "logical": 44,
+      "export": 88
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "maxPieces": 36
+  },
+  "anchorRule": "footprint bottom-center；pivotLocal = [44*fw, 88*fh]（@2x）",
+  "layers": [
+    {
+      "id": "back",
+      "order": "behind-actor"
+    },
+    {
+      "id": "front",
+      "order": "in-front-of-actor"
+    }
+  ],
+  "sorting": "back 层按 cy 升序；front 层按 cy 升序；同 cy 按 artId 升序；阴影并入 back 层",
+  "units": {
+    "box": "@2x px，相对 footprint 左上角",
+    "pivot": "@2x px，相对图片左上角"
+  },
+  "sizeBudget": {
+    "1x1": "≤18KB",
+    "2x2": "≤35KB",
+    "runtime": "WebP（打包时统一转）"
+  },
+  "items": [
+    {
+      "artId": "fu-01-seat",
+      "fuId": "01",
+      "name": "苔垫矮凳",
+      "category": "seat",
+      "categoryName": "座椅",
+      "tags": [
+        "温暖"
+      ],
+      "materials": {
+        "木": 2,
+        "纤维": 2
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/seat/fu-01-seat@2x.png",
+      "shadowFile": "furniture/shadow/fu-01-seat-shadow@2x.png",
+      "icon": "furniture/icon/fu-01-seat-icon.png",
+      "box": [
+        5.5,
+        18.2,
+        83.8,
+        90.0
+      ],
+      "shadowBox": [
+        9,
+        72,
+        80,
+        96
+      ],
+      "pivot": [
+        38.5,
+        69.8
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        78,
+        72
+      ],
+      "bytes": 10221,
+      "dyePartitions": [
+        {
+          "id": "cushion",
+          "name": "苔垫",
+          "defaultColor": "#6F8F6A"
+        },
+        {
+          "id": "frame",
+          "name": "木框",
+          "defaultColor": "#6E5246"
+        },
+        {
+          "id": "cord",
+          "name": "绑绳",
+          "defaultColor": "#C9A227"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/seat/fu-01-seat@2x.webp",
+      "webpBytes": 3402
+    },
+    {
+      "artId": "fu-02-seat",
+      "fuId": "02",
+      "name": "藤编摇椅",
+      "category": "seat",
+      "categoryName": "座椅",
+      "tags": [
+        "安静",
+        "向阳"
+      ],
+      "materials": {
+        "木": 5,
+        "纤维": 4
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 2,
+      "file": "furniture/seat/fu-02-seat@2x.png",
+      "shadowFile": "furniture/shadow/fu-02-seat-shadow@2x.png",
+      "icon": "furniture/icon/fu-02-seat-icon.png",
+      "box": [
+        13.2,
+        26.8,
+        163.0,
+        172.2
+      ],
+      "shadowBox": [
+        19,
+        145,
+        160,
+        184
+      ],
+      "pivot": [
+        74.8,
+        149.2
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        150,
+        146
+      ],
+      "bytes": 23997,
+      "dyePartitions": [
+        {
+          "id": "rattan",
+          "name": "藤编",
+          "defaultColor": "#C9A227"
+        },
+        {
+          "id": "cushion",
+          "name": "坐垫",
+          "defaultColor": "#EFE4CE"
+        },
+        {
+          "id": "frame",
+          "name": "木架",
+          "defaultColor": "#8A6A3E"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/seat/fu-02-seat@2x.webp",
+      "webpBytes": 7234
+    },
+    {
+      "artId": "fu-03-seat",
+      "fuId": "03",
+      "name": "原木长凳",
+      "category": "seat",
+      "categoryName": "座椅",
+      "tags": [
+        "向阳"
+      ],
+      "materials": {
+        "木": 3,
+        "纤维": 1
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/seat/fu-03-seat@2x.png",
+      "shadowFile": "furniture/shadow/fu-03-seat-shadow@2x.png",
+      "icon": "furniture/icon/fu-03-seat-icon.png",
+      "box": [
+        8.8,
+        71.0,
+        167.5,
+        172.8
+      ],
+      "shadowBox": [
+        11,
+        147,
+        166,
+        184
+      ],
+      "pivot": [
+        79.2,
+        105.0
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        159,
+        102
+      ],
+      "bytes": 12288,
+      "dyePartitions": [
+        {
+          "id": "log",
+          "name": "原木",
+          "defaultColor": "#96693F"
+        },
+        {
+          "id": "moss",
+          "name": "苔点",
+          "defaultColor": "#6F8F6A"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/seat/fu-03-seat@2x.webp",
+      "webpBytes": 3030
+    },
+    {
+      "artId": "fu-04-seat",
+      "fuId": "04",
+      "name": "蒲团",
+      "category": "seat",
+      "categoryName": "座椅",
+      "tags": [
+        "安静",
+        "温暖"
+      ],
+      "materials": {
+        "纤维": 4
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/seat/fu-04-seat@2x.png",
+      "shadowFile": "furniture/shadow/fu-04-seat-shadow@2x.png",
+      "icon": "furniture/icon/fu-04-seat-icon.png",
+      "box": [
+        7.5,
+        35.5,
+        80.8,
+        88.8
+      ],
+      "shadowBox": [
+        7,
+        67,
+        82,
+        95
+      ],
+      "pivot": [
+        36.5,
+        52.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        73,
+        53
+      ],
+      "bytes": 6512,
+      "dyePartitions": [
+        {
+          "id": "fabric",
+          "name": "布面",
+          "defaultColor": "#E7D8BC"
+        },
+        {
+          "id": "weave",
+          "name": "织带",
+          "defaultColor": "#B5764E"
+        },
+        {
+          "id": "tassel",
+          "name": "流苏",
+          "defaultColor": "#C9A227"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/seat/fu-04-seat@2x.webp",
+      "webpBytes": 2044
+    },
+    {
+      "artId": "fu-05-table",
+      "fuId": "05",
+      "name": "苔石小几",
+      "category": "table",
+      "categoryName": "桌台",
+      "tags": [
+        "阴凉"
+      ],
+      "materials": {
+        "矿": 3,
+        "木": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "front",
+      "rot": 4,
+      "file": "furniture/table/fu-05-table@2x.png",
+      "shadowFile": "furniture/shadow/fu-05-table-shadow@2x.png",
+      "icon": "furniture/icon/fu-05-table-icon.png",
+      "box": [
+        5.5,
+        25.5,
+        83.2,
+        87.5
+      ],
+      "shadowBox": [
+        10,
+        71,
+        79,
+        96
+      ],
+      "pivot": [
+        38.5,
+        62.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        78,
+        62
+      ],
+      "bytes": 6701,
+      "dyePartitions": [
+        {
+          "id": "stone",
+          "name": "石板",
+          "defaultColor": "#B4AB9A"
+        },
+        {
+          "id": "base",
+          "name": "石座",
+          "defaultColor": "#918878"
+        },
+        {
+          "id": "moss",
+          "name": "苔边",
+          "defaultColor": "#6F8F6A"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/table/fu-05-table@2x.webp",
+      "webpBytes": 2080
+    },
+    {
+      "artId": "fu-06-table",
+      "fuId": "06",
+      "name": "木作茶台",
+      "category": "table",
+      "categoryName": "桌台",
+      "tags": [
+        "温暖",
+        "安静"
+      ],
+      "materials": {
+        "木": 6,
+        "纤维": 3
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "front",
+      "rot": 4,
+      "file": "furniture/table/fu-06-table@2x.png",
+      "shadowFile": "furniture/shadow/fu-06-table-shadow@2x.png",
+      "icon": "furniture/icon/fu-06-table-icon.png",
+      "box": [
+        10.8,
+        47.5,
+        164.8,
+        170.8
+      ],
+      "shadowBox": [
+        13,
+        147,
+        164,
+        184
+      ],
+      "pivot": [
+        77.2,
+        128.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        154,
+        123
+      ],
+      "bytes": 15422,
+      "dyePartitions": [
+        {
+          "id": "wood",
+          "name": "台木",
+          "defaultColor": "#A2743F"
+        },
+        {
+          "id": "pottery",
+          "name": "茶器",
+          "defaultColor": "#5E7068"
+        },
+        {
+          "id": "tray",
+          "name": "茶盘",
+          "defaultColor": "#6C4326"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/table/fu-06-table@2x.webp",
+      "webpBytes": 4556
+    },
+    {
+      "artId": "fu-07-table",
+      "fuId": "07",
+      "name": "露台矮桌",
+      "category": "table",
+      "categoryName": "桌台",
+      "tags": [
+        "湿润"
+      ],
+      "materials": {
+        "木": 3,
+        "露": 2
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "front",
+      "rot": 4,
+      "file": "furniture/table/fu-07-table@2x.png",
+      "shadowFile": "furniture/shadow/fu-07-table-shadow@2x.png",
+      "icon": "furniture/icon/fu-07-table-icon.png",
+      "box": [
+        6.8,
+        81.5,
+        168.8,
+        170.8
+      ],
+      "shadowBox": [
+        9,
+        147,
+        168,
+        184
+      ],
+      "pivot": [
+        81.2,
+        94.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        162,
+        89
+      ],
+      "bytes": 9925,
+      "dyePartitions": [
+        {
+          "id": "wood",
+          "name": "桌板",
+          "defaultColor": "#B08A57"
+        },
+        {
+          "id": "metal",
+          "name": "包边",
+          "defaultColor": "#9AA0A6"
+        },
+        {
+          "id": "cloth",
+          "name": "布巾",
+          "defaultColor": "#D8C6A8"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/table/fu-07-table@2x.webp",
+      "webpBytes": 2884
+    },
+    {
+      "artId": "fu-08-table",
+      "fuId": "08",
+      "name": "石砌灶台",
+      "category": "table",
+      "categoryName": "桌台",
+      "tags": [
+        "温暖"
+      ],
+      "materials": {
+        "矿": 6,
+        "木": 3
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "front",
+      "rot": 2,
+      "file": "furniture/table/fu-08-table@2x.png",
+      "shadowFile": "furniture/shadow/fu-08-table-shadow@2x.png",
+      "icon": "furniture/icon/fu-08-table-icon.png",
+      "box": [
+        4.5,
+        40.5,
+        172.5,
+        175.2
+      ],
+      "shadowBox": [
+        13,
+        145,
+        164,
+        186
+      ],
+      "pivot": [
+        83.5,
+        135.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        168,
+        135
+      ],
+      "bytes": 29386,
+      "dyePartitions": [
+        {
+          "id": "stone",
+          "name": "石体",
+          "defaultColor": "#8D857A"
+        },
+        {
+          "id": "iron",
+          "name": "铁锅",
+          "defaultColor": "#3C3B40"
+        },
+        {
+          "id": "fire",
+          "name": "灶火",
+          "defaultColor": "#C9A227"
+        },
+        {
+          "id": "wood",
+          "name": "柴薪",
+          "defaultColor": "#4A3830"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/table/fu-08-table@2x.webp",
+      "webpBytes": 6488
+    },
+    {
+      "artId": "fu-09-plant",
+      "fuId": "09",
+      "name": "苔球盆栽",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "湿润",
+        "阴凉"
+      ],
+      "materials": {
+        "露": 2,
+        "纤维": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-09-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-09-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-09-plant-icon.png",
+      "box": [
+        17.5,
+        9.5,
+        70.8,
+        84.8
+      ],
+      "shadowBox": [
+        13,
+        71,
+        76,
+        96
+      ],
+      "pivot": [
+        26.5,
+        78.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        53,
+        75
+      ],
+      "bytes": 7954,
+      "dyePartitions": [
+        {
+          "id": "moss",
+          "name": "苔球",
+          "defaultColor": "#6F8F6A"
+        },
+        {
+          "id": "fern",
+          "name": "蕨叶",
+          "defaultColor": "#7FA469"
+        },
+        {
+          "id": "dish",
+          "name": "陶盘",
+          "defaultColor": "#B9A98C"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/plant/fu-09-plant@2x.webp",
+      "webpBytes": 2588
+    },
+    {
+      "artId": "fu-10-plant",
+      "fuId": "10",
+      "name": "铃兰丛",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "花香",
+        "湿润"
+      ],
+      "materials": {
+        "露": 3,
+        "纤维": 2
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-10-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-10-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-10-plant-icon.png",
+      "box": [
+        7.2,
+        9.5,
+        80.8,
+        89.8
+      ],
+      "shadowBox": [
+        20,
+        73,
+        72,
+        97
+      ],
+      "pivot": [
+        36.8,
+        78.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        74,
+        80
+      ],
+      "bytes": 12111,
+      "dyePartitions": [
+        {
+          "id": "leaves",
+          "name": "叶丛",
+          "defaultColor": "#5E7F4A"
+        },
+        {
+          "id": "bloom",
+          "name": "花铃",
+          "defaultColor": "#F5EFE4"
+        },
+        {
+          "id": "pot",
+          "name": "陶盆",
+          "defaultColor": "#A67F6B"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/plant/fu-10-plant@2x.webp",
+      "webpBytes": 4828
+    },
+    {
+      "artId": "fu-11-plant",
+      "fuId": "11",
+      "name": "小竹丛",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "向阳",
+        "安静"
+      ],
+      "materials": {
+        "木": 2,
+        "露": 2
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-11-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-11-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-11-plant-icon.png",
+      "box": [
+        27.5,
+        -7.2,
+        154.8,
+        178.8
+      ],
+      "shadowBox": [
+        27,
+        151,
+        156,
+        186
+      ],
+      "pivot": [
+        60.5,
+        183.2
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        127,
+        186
+      ],
+      "bytes": 26758,
+      "dyePartitions": [
+        {
+          "id": "bamboo",
+          "name": "竹秆",
+          "defaultColor": "#8FA653"
+        },
+        {
+          "id": "leaf",
+          "name": "竹叶",
+          "defaultColor": "#7FA469"
+        },
+        {
+          "id": "soil",
+          "name": "土丘",
+          "defaultColor": "#6E5844"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/plant/fu-11-plant@2x.webp",
+      "webpBytes": 9566
+    },
+    {
+      "artId": "fu-12-plant",
+      "fuId": "12",
+      "name": "藤蔓架",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "花香",
+        "阴凉"
+      ],
+      "materials": {
+        "木": 6,
+        "纤维": 6
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-12-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-12-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-12-plant-icon.png",
+      "box": [
+        21.5,
+        27.5,
+        154.8,
+        174.8
+      ],
+      "shadowBox": [
+        19,
+        151,
+        162,
+        186
+      ],
+      "pivot": [
+        66.5,
+        148.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        133,
+        147
+      ],
+      "bytes": 20736,
+      "dyePartitions": [
+        {
+          "id": "wood",
+          "name": "木架",
+          "defaultColor": "#94693D"
+        },
+        {
+          "id": "vine",
+          "name": "藤叶",
+          "defaultColor": "#5A7A42"
+        },
+        {
+          "id": "bloom",
+          "name": "白花",
+          "defaultColor": "#F7F0DE"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/plant/fu-12-plant@2x.webp",
+      "webpBytes": 7430
+    },
+    {
+      "artId": "fu-13-plant",
+      "fuId": "13",
+      "name": "星苔圃",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "湿润",
+        "向阳"
+      ],
+      "materials": {
+        "露": 4,
+        "矿": 1
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-13-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-13-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-13-plant-icon.png",
+      "box": [
+        13.5,
+        109.2,
+        162.8,
+        174.8
+      ],
+      "shadowBox": [
+        19,
+        149,
+        160,
+        184
+      ],
+      "pivot": [
+        74.5,
+        66.8
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        149,
+        66
+      ],
+      "bytes": 15268,
+      "dyePartitions": [
+        {
+          "id": "moss",
+          "name": "苔床",
+          "defaultColor": "#6F8F6A"
+        },
+        {
+          "id": "stone",
+          "name": "石框",
+          "defaultColor": "#8E8576"
+        },
+        {
+          "id": "bloom",
+          "name": "星苔花",
+          "defaultColor": "#F2E3A6"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/plant/fu-13-plant@2x.webp",
+      "webpBytes": 3670
+    },
+    {
+      "artId": "fu-14-lamp",
+      "fuId": "14",
+      "name": "萤石灯",
+      "category": "lamp",
+      "categoryName": "灯具",
+      "tags": [
+        "温暖",
+        "阴凉"
+      ],
+      "materials": {
+        "矿": 3,
+        "露": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/lamp/fu-14-lamp@2x.png",
+      "shadowFile": "furniture/shadow/fu-14-lamp-shadow@2x.png",
+      "icon": "furniture/icon/fu-14-lamp-icon.png",
+      "box": [
+        16.5,
+        21.5,
+        70.8,
+        91.2
+      ],
+      "shadowBox": [
+        18,
+        73,
+        71,
+        96
+      ],
+      "pivot": [
+        27.5,
+        66.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        54,
+        70
+      ],
+      "bytes": 6655,
+      "dyePartitions": [
+        {
+          "id": "stone",
+          "name": "石灯",
+          "defaultColor": "#9A9184"
+        },
+        {
+          "id": "crystal",
+          "name": "萤石",
+          "defaultColor": "#8FD8C8"
+        },
+        {
+          "id": "moss",
+          "name": "苔",
+          "defaultColor": "#6F8F6A"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/lamp/fu-14-lamp@2x.webp",
+      "webpBytes": 2472
+    },
+    {
+      "artId": "fu-15-lamp",
+      "fuId": "15",
+      "name": "纸灯笼",
+      "category": "lamp",
+      "categoryName": "灯具",
+      "tags": [
+        "温暖"
+      ],
+      "materials": {
+        "纤维": 3,
+        "木": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/lamp/fu-15-lamp@2x.png",
+      "shadowFile": "furniture/shadow/fu-15-lamp-shadow@2x.png",
+      "icon": "furniture/icon/fu-15-lamp-icon.png",
+      "box": [
+        19.8,
+        25.5,
+        68.5,
+        88.8
+      ],
+      "shadowBox": [
+        28,
+        75,
+        63,
+        96
+      ],
+      "pivot": [
+        24.2,
+        62.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        49,
+        63
+      ],
+      "bytes": 4954,
+      "dyePartitions": [
+        {
+          "id": "paper",
+          "name": "纸面",
+          "defaultColor": "#F8E3AE"
+        },
+        {
+          "id": "frame",
+          "name": "木杆",
+          "defaultColor": "#7C5730"
+        },
+        {
+          "id": "cap",
+          "name": "灯口",
+          "defaultColor": "#4E3420"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/lamp/fu-15-lamp@2x.webp",
+      "webpBytes": 1832
+    },
+    {
+      "artId": "fu-16-lamp",
+      "fuId": "16",
+      "name": "月光灯柱",
+      "category": "lamp",
+      "categoryName": "灯具",
+      "tags": [
+        "安静",
+        "阴凉"
+      ],
+      "materials": {
+        "矿": 4,
+        "木": 2
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/lamp/fu-16-lamp@2x.png",
+      "shadowFile": "furniture/shadow/fu-16-lamp-shadow@2x.png",
+      "icon": "furniture/icon/fu-16-lamp-icon.png",
+      "box": [
+        59.5,
+        15.5,
+        118.8,
+        174.8
+      ],
+      "shadowBox": [
+        53,
+        151,
+        126,
+        184
+      ],
+      "pivot": [
+        28.5,
+        160.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        59,
+        159
+      ],
+      "bytes": 12807,
+      "dyePartitions": [
+        {
+          "id": "stone",
+          "name": "石柱",
+          "defaultColor": "#9A9184"
+        },
+        {
+          "id": "moon",
+          "name": "月灯",
+          "defaultColor": "#CFE2F5"
+        },
+        {
+          "id": "vine",
+          "name": "藤叶",
+          "defaultColor": "#5A7A42"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/lamp/fu-16-lamp@2x.webp",
+      "webpBytes": 4630
+    },
+    {
+      "artId": "fu-17-decor",
+      "fuId": "17",
+      "name": "旧木信箱",
+      "category": "decor",
+      "categoryName": "摆件",
+      "tags": [
+        "安静"
+      ],
+      "materials": {
+        "木": 4,
+        "矿": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 2,
+      "file": "furniture/decor/fu-17-decor@2x.png",
+      "shadowFile": "furniture/shadow/fu-17-decor-shadow@2x.png",
+      "icon": "furniture/icon/fu-17-decor-icon.png",
+      "box": [
+        19.0,
+        18.8,
+        74.8,
+        88.8
+      ],
+      "shadowBox": [
+        20,
+        73,
+        73,
+        96
+      ],
+      "pivot": [
+        25.0,
+        69.2
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        56,
+        70
+      ],
+      "bytes": 5113,
+      "dyePartitions": [
+        {
+          "id": "wood",
+          "name": "木箱",
+          "defaultColor": "#8E6540"
+        },
+        {
+          "id": "flag",
+          "name": "小旗",
+          "defaultColor": "#D06A58"
+        },
+        {
+          "id": "moss",
+          "name": "苔",
+          "defaultColor": "#6F8F6A"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/decor/fu-17-decor@2x.webp",
+      "webpBytes": 1846
+    },
+    {
+      "artId": "fu-18-decor",
+      "fuId": "18",
+      "name": "石臼水景",
+      "category": "decor",
+      "categoryName": "摆件",
+      "tags": [
+        "湿润",
+        "安静"
+      ],
+      "materials": {
+        "矿": 5,
+        "露": 3
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/decor/fu-18-decor@2x.png",
+      "shadowFile": "furniture/shadow/fu-18-decor-shadow@2x.png",
+      "icon": "furniture/icon/fu-18-decor-icon.png",
+      "box": [
+        11.5,
+        61.5,
+        158.0,
+        170.5
+      ],
+      "shadowBox": [
+        17,
+        149,
+        162,
+        186
+      ],
+      "pivot": [
+        76.5,
+        114.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        146,
+        109
+      ],
+      "bytes": 15161,
+      "dyePartitions": [
+        {
+          "id": "stone",
+          "name": "石臼",
+          "defaultColor": "#918878"
+        },
+        {
+          "id": "water",
+          "name": "水面",
+          "defaultColor": "#8FBDB6"
+        },
+        {
+          "id": "bamboo",
+          "name": "竹引",
+          "defaultColor": "#8FA653"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/decor/fu-18-decor@2x.webp",
+      "webpBytes": 3722
+    },
+    {
+      "artId": "fu-19-decor",
+      "fuId": "19",
+      "name": "风车小旗",
+      "category": "decor",
+      "categoryName": "摆件",
+      "tags": [
+        "向阳"
+      ],
+      "materials": {
+        "木": 2,
+        "纤维": 2
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 2,
+      "file": "furniture/decor/fu-19-decor@2x.png",
+      "shadowFile": "furniture/shadow/fu-19-decor-shadow@2x.png",
+      "icon": "furniture/icon/fu-19-decor-icon.png",
+      "box": [
+        49.5,
+        21.5,
+        142.8,
+        178.2
+      ],
+      "shadowBox": [
+        55,
+        153,
+        128,
+        186
+      ],
+      "pivot": [
+        38.5,
+        154.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        93,
+        157
+      ],
+      "bytes": 12083,
+      "dyePartitions": [
+        {
+          "id": "blade",
+          "name": "风车叶",
+          "defaultColor": "#D06A58"
+        },
+        {
+          "id": "post",
+          "name": "立柱",
+          "defaultColor": "#86613A"
+        },
+        {
+          "id": "flag",
+          "name": "小旗",
+          "defaultColor": "#E8B45A"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/decor/fu-19-decor@2x.webp",
+      "webpBytes": 4400
+    },
+    {
+      "artId": "fu-20-decor",
+      "fuId": "20",
+      "name": "陶土小兽",
+      "category": "decor",
+      "categoryName": "摆件",
+      "tags": [
+        "温暖"
+      ],
+      "materials": {
+        "矿": 2,
+        "露": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/decor/fu-20-decor@2x.png",
+      "shadowFile": "furniture/shadow/fu-20-decor-shadow@2x.png",
+      "icon": "furniture/icon/fu-20-decor-icon.png",
+      "box": [
+        15.5,
+        19.5,
+        72.8,
+        88.8
+      ],
+      "shadowBox": [
+        15,
+        71,
+        74,
+        96
+      ],
+      "pivot": [
+        28.5,
+        68.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        57,
+        69
+      ],
+      "bytes": 7102,
+      "dyePartitions": [
+        {
+          "id": "clay",
+          "name": "陶土",
+          "defaultColor": "#CB8E6B"
+        },
+        {
+          "id": "base",
+          "name": "底座",
+          "defaultColor": "#A67F6B"
+        },
+        {
+          "id": "moss",
+          "name": "苔",
+          "defaultColor": "#6F8F6A"
+        }
+      ],
+      "source": "P-02",
+      "webp": "furniture/decor/fu-20-decor@2x.webp",
+      "webpBytes": 2478
+    },
+    {
+      "artId": "fu-21-plant",
+      "fuId": "21",
+      "name": "花枝挂架",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "花香",
+        "向阳"
+      ],
+      "materials": {
+        "木": 2,
+        "矿": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-21-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-21-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-21-plant-icon.png",
+      "box": [
+        9.5,
+        33.5,
+        77.8,
+        88.8
+      ],
+      "shadowBox": [
+        12,
+        73,
+        79,
+        96
+      ],
+      "pivot": [
+        34.5,
+        54.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        68,
+        55
+      ],
+      "bytes": 7560,
+      "dyePartitions": [
+        {
+          "id": "wood",
+          "name": "木架",
+          "defaultColor": "#96693F"
+        },
+        {
+          "id": "bloom",
+          "name": "花枝",
+          "defaultColor": "#E8A0B4"
+        },
+        {
+          "id": "leaf",
+          "name": "叶",
+          "defaultColor": "#5A7A42"
+        }
+      ],
+      "source": "P-14",
+      "webp": "furniture/plant/fu-21-plant@2x.webp",
+      "webpBytes": 3190
+    },
+    {
+      "artId": "fu-22-plant",
+      "fuId": "22",
+      "name": "湿苔石盆",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "花香",
+        "阴凉"
+      ],
+      "materials": {
+        "露": 2,
+        "矿": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-22-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-22-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-22-plant-icon.png",
+      "box": [
+        7.2,
+        43.0,
+        80.2,
+        83.8
+      ],
+      "shadowBox": [
+        8,
+        71,
+        81,
+        96
+      ],
+      "pivot": [
+        36.8,
+        45.0
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        73,
+        41
+      ],
+      "bytes": 5664,
+      "dyePartitions": [
+        {
+          "id": "stone",
+          "name": "石盆",
+          "defaultColor": "#918878"
+        },
+        {
+          "id": "moss",
+          "name": "湿苔",
+          "defaultColor": "#54744C"
+        },
+        {
+          "id": "bloom",
+          "name": "小白花",
+          "defaultColor": "#FBF6E8"
+        }
+      ],
+      "source": "P-14",
+      "webp": "furniture/plant/fu-22-plant@2x.webp",
+      "webpBytes": 1768
+    },
+    {
+      "artId": "fu-23-decor",
+      "fuId": "23",
+      "name": "香草晾台",
+      "category": "decor",
+      "categoryName": "摆件",
+      "tags": [
+        "花香",
+        "湿润"
+      ],
+      "materials": {
+        "木": 3,
+        "纤维": 1
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/decor/fu-23-decor@2x.png",
+      "shadowFile": "furniture/shadow/fu-23-decor-shadow@2x.png",
+      "icon": "furniture/icon/fu-23-decor-icon.png",
+      "box": [
+        11.5,
+        20.8,
+        76.8,
+        88.8
+      ],
+      "shadowBox": [
+        12,
+        73,
+        79,
+        96
+      ],
+      "pivot": [
+        32.5,
+        67.2
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        65,
+        68
+      ],
+      "bytes": 6806,
+      "dyePartitions": [
+        {
+          "id": "wood",
+          "name": "台架",
+          "defaultColor": "#96693F"
+        },
+        {
+          "id": "herb",
+          "name": "香草束",
+          "defaultColor": "#8FA653"
+        },
+        {
+          "id": "jar",
+          "name": "陶罐",
+          "defaultColor": "#A67F6B"
+        }
+      ],
+      "source": "P-14",
+      "webp": "furniture/decor/fu-23-decor@2x.webp",
+      "webpBytes": 3030
+    },
+    {
+      "artId": "fu-24-decor",
+      "fuId": "24",
+      "name": "干花小束",
+      "category": "decor",
+      "categoryName": "摆件",
+      "tags": [
+        "花香"
+      ],
+      "materials": {
+        "露": 2,
+        "纤维": 2
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/decor/fu-24-decor@2x.png",
+      "shadowFile": "furniture/shadow/fu-24-decor-shadow@2x.png",
+      "icon": "furniture/icon/fu-24-decor-icon.png",
+      "box": [
+        31.5,
+        10.0,
+        144.5,
+        173.0
+      ],
+      "shadowBox": [
+        51,
+        149,
+        130,
+        184
+      ],
+      "pivot": [
+        56.5,
+        166.0
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        113,
+        163
+      ],
+      "bytes": 25192,
+      "dyePartitions": [
+        {
+          "id": "wrap",
+          "name": "包装纸",
+          "defaultColor": "#D0B894"
+        },
+        {
+          "id": "stem",
+          "name": "花枝",
+          "defaultColor": "#C97B62"
+        },
+        {
+          "id": "rope",
+          "name": "绑绳",
+          "defaultColor": "#B08A4E"
+        }
+      ],
+      "source": "P-14",
+      "webp": "furniture/decor/fu-24-decor@2x.webp",
+      "webpBytes": 9052
+    }
+  ]
+}

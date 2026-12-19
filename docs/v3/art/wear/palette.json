@@ -1,0 +1,113 @@
+{
+  "channel": "wear_palette",
+  "note": "配色不单独出图层：客户端对 wear_* 层按通道染色（multiply + 保留 alpha），body_base / face_* 不参与染色，避免改到体色与五官。",
+  "apply": {
+    "canvas2d": "globalCompositeOperation='multiply'，染色后以原 alpha 反向遮罩裁回",
+    "pixijs": "Sprite.tint（逐层，仅 wear_*）",
+    "budget": "每族 ≤ 8 套；本项目先出 4 套"
+  },
+  "families": {
+    "bud": [
+      {
+        "id": "v1",
+        "name": "苔绿",
+        "main": "#6F8F6A",
+        "sub": "#5E7F4A",
+        "accent": "#C9A227",
+        "paper": "#EDE4D3"
+      },
+      {
+        "id": "v2",
+        "name": "竹青",
+        "main": "#7E9C74",
+        "sub": "#4C6B45",
+        "accent": "#D9B44A",
+        "paper": "#F5EFE4"
+      },
+      {
+        "id": "v3",
+        "name": "秋芽",
+        "main": "#9A9C5A",
+        "sub": "#7A6B3A",
+        "accent": "#C03E4C",
+        "paper": "#EDE4D3"
+      },
+      {
+        "id": "v4",
+        "name": "夜苔",
+        "main": "#4F6A55",
+        "sub": "#374551",
+        "accent": "#A67F6B",
+        "paper": "#DAD5D9"
+      }
+    ],
+    "crystal": [
+      {
+        "id": "v1",
+        "name": "灰蓝",
+        "main": "#688290",
+        "sub": "#B06A86",
+        "accent": "#C9A227",
+        "paper": "#EDE4D3"
+      },
+      {
+        "id": "v2",
+        "name": "藕荷",
+        "main": "#B06A86",
+        "sub": "#573092",
+        "accent": "#D9B44A",
+        "paper": "#F5EFE4"
+      },
+      {
+        "id": "v3",
+        "name": "冰青",
+        "main": "#7FA0B0",
+        "sub": "#4E7A80",
+        "accent": "#C2ABA9",
+        "paper": "#DAD5D9"
+      },
+      {
+        "id": "v4",
+        "name": "暮紫",
+        "main": "#5A4E7A",
+        "sub": "#8E1C2C",
+        "accent": "#A67F6B",
+        "paper": "#EDE4D3"
+      }
+    ],
+    "tide": [
+      {
+        "id": "v1",
+        "name": "石青",
+        "main": "#374551",
+        "sub": "#4E7A80",
+        "accent": "#C9A227",
+        "paper": "#EDE4D3"
+      },
+      {
+        "id": "v2",
+        "name": "潮绿",
+        "main": "#3F6F6A",
+        "sub": "#688290",
+        "accent": "#C2ABA9",
+        "paper": "#F5EFE4"
+      },
+      {
+        "id": "v3",
+        "name": "珠白",
+        "main": "#A8BCC2",
+        "sub": "#688290",
+        "accent": "#C03E4C",
+        "paper": "#EDE4D3"
+      },
+      {
+        "id": "v4",
+        "name": "深海",
+        "main": "#2A3644",
+        "sub": "#573092",
+        "accent": "#A67F6B",
+        "paper": "#DAD5D9"
+      }
+    ]
+  }
+}
