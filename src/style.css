@@ -3704,7 +3704,7 @@ body {
 
 /* 页面切换：140ms 淡入 + 6px 上移，不阻塞点击 */
 .page.is-active.is-enter {
-  animation: pageEnter 140ms ease-out both;
+  animation: pageEnter 140ms ease-out;
 }
 
 @keyframes pageEnter {
@@ -3714,7 +3714,7 @@ body {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -5488,6 +5488,15 @@ body {
   image-rendering: auto;
 }
 
+/* 兽客卡固定 128×222 口径：略收画幅与提示行高，长文案不顶出卡片 */
+.kit-card.yard-beast .yard-beast-art {
+  height: calc(var(--guest-sign) - 12px);
+}
+
+.kit-card.yard-beast .yard-beast-tip {
+  line-height: 1.2;
+}
+
 .yard-visitor-name {
   font-size: 11px;
   letter-spacing: 1px;
@@ -5549,9 +5558,9 @@ body {
 }
 
 .kit-btn.yard-photo {
-  position: absolute;
+  position: fixed;
   right: 16px;
-  bottom: 118px;
+  bottom: calc(130px + var(--safe-bottom));
   z-index: 5;
   min-width: 72px;
   min-height: 44px;
@@ -6352,6 +6361,23 @@ body {
   margin: 0 auto;
   pointer-events: none;
   animation: morningVeil 6.4s ease-out both;
+}
+
+/* 院中语气气泡只在当前页为小院、且没有浮层时出现 */
+body:not(:has(.page-yard.is-active)) .morning-scene,
+body:has(.modal-layer) .morning-scene {
+  display: none;
+}
+
+/* 短屏设置面板：收紧行距，让「清空存档」完整落在卡片内 */
+@media (max-height: 820px) {
+  .settings-panel .setting-row {
+    padding: 10px 0;
+  }
+
+  .settings-panel .setting-head {
+    margin-bottom: 3px;
+  }
 }
 
 @keyframes morningVeil {
