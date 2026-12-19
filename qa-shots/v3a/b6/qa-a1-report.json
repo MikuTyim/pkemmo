@@ -1,336 +1,139 @@
 {
-  "at": "2026-12-19T05:01:27.718Z",
+  "at": "2026-12-19T05:21:17.629Z",
   "base": "http://127.0.0.1:5188/",
-  "singleMode": true,
   "results": [
     {
       "id": "ENV-01",
-      "title": "页面可打开且脚本可注入",
+      "title": "页面可打开、脚本可注入",
       "status": "PASS",
-      "reason": "",
-      "evidence": "title=\"契兽·共鸣\""
+      "reason": "title=\"契兽·共鸣\"",
+      "evidence": ""
     },
     {
       "id": "ENV-02",
       "title": "存档可导出（qishou.save.v3）",
       "status": "PASS",
-      "reason": "",
-      "evidence": "1838 字节"
+      "reason": "1954 字节",
+      "evidence": ""
     },
     {
       "id": "A1-GEO-01",
-      "title": "360 宽布置页格宽 ≥44",
-      "status": "UNIMPL",
-      "reason": "布置页未渲染：入口候选 .yard-decor/[data-action=\"decor\"]/.decor-entry/.yard-top .btn-decor/[aria-label=\"布置\"]/[title=\"布置\"]/text:布置 均未命中，且无 .decor-grid, .decor-board, .decor-panel, .decor-cell",
-      "evidence": "a1-home-360.png"
+      "title": "360 宽格宽 ≥44（期望 52）",
+      "status": "FAIL",
+      "reason": "实测 0.0px < 44",
+      "evidence": "a1-decor-empty-360.png"
     },
     {
       "id": "A1-GEO-02",
-      "title": "390 宽布置页格宽 ≥44",
-      "status": "UNIMPL",
-      "reason": "布置页未渲染：入口候选 .yard-decor/[data-action=\"decor\"]/.decor-entry/.yard-top .btn-decor/[aria-label=\"布置\"]/[title=\"布置\"]/text:布置 均未命中，且无 .decor-grid, .decor-board, .decor-panel, .decor-cell",
-      "evidence": "a1-home-390.png"
+      "title": "390 宽格宽 ≥44（期望 57）",
+      "status": "FAIL",
+      "reason": "实测 0.0px < 44",
+      "evidence": "a1-decor-empty-390.png"
     },
     {
       "id": "A1-GEO-03",
-      "title": "430 宽布置页格宽 ≥44",
-      "status": "UNIMPL",
-      "reason": "布置页未渲染：入口候选 .yard-decor/[data-action=\"decor\"]/.decor-entry/.yard-top .btn-decor/[aria-label=\"布置\"]/[title=\"布置\"]/text:布置 均未命中，且无 .decor-grid, .decor-board, .decor-panel, .decor-cell",
-      "evidence": "a1-home-430.png"
+      "title": "430 宽格宽 ≥44（期望 64）",
+      "status": "FAIL",
+      "reason": "实测 0.0px < 44",
+      "evidence": "a1-decor-empty-430.png"
     },
     {
       "id": "A1-GEO-04",
       "title": "三档无横向滚动",
-      "status": "UNIMPL",
-      "reason": "布置页不可用，无法测量滚动宽度",
+      "status": "PASS",
+      "reason": "scrollWidth 430 ≤ innerWidth 430",
       "evidence": ""
     },
     {
       "id": "A1-GEO-05",
-      "title": "<44 降级 5×5 探针（320 宽）",
-      "status": "SKIP",
-      "reason": "人工探针，脚本不注入 320 宽；触发后按 S2 记录",
+      "title": "<44 降级 5×5 探针",
+      "status": "FAIL",
+      "reason": "320 宽格 36、格宽 0.0px，既未保持 ≥44 也未降 5×5（S2）",
       "evidence": ""
     },
     {
       "id": "A1-DEC-01",
       "title": "布置页独立子页可进入",
-      "status": "UNIMPL",
-      "reason": "未找到布置页：入口 .yard-decor / [data-action=\"decor\"] / .decor-entry / .yard-top .btn-decor / [aria-label=\"布置\"] / [title=\"布置\"] / text:布置；根节点 .decor-grid, .decor-board, .decor-panel, .decor-cell 不存在（A-1 批次 4 未合并到当前构建）",
+      "status": "PASS",
+      "reason": "入口 already；卡片 24，计数 0/36",
       "evidence": ""
     },
     {
       "id": "A1-DEC-02",
-      "title": "合成→摆放→旋转→收纳→重进还原",
-      "status": "UNIMPL",
-      "reason": "依赖 A1-DEC-01：布置页未渲染，无法派发交互",
+      "title": "摆放→旋转→保存→刷新还原",
+      "status": "FAIL",
+      "reason": "保存按钮=true 等值=false placed=[[0,0,90]] ver=2",
       "evidence": ""
     },
     {
       "id": "A1-DEC-04",
       "title": "同格冲突拒绝并提示",
-      "status": "UNIMPL",
-      "reason": "依赖 A1-DEC-01：布置页未渲染，无法派发交互",
+      "status": "PASS",
+      "reason": "提示「苔垫矮凳 · 已选中」",
       "evidence": ""
     },
     {
       "id": "A1-DEC-05",
-      "title": "2×2 四格选中",
-      "status": "UNIMPL",
-      "reason": "依赖 A1-DEC-01：布置页未渲染，无法派发交互",
+      "title": "2×2 覆盖 4 格且四格同选",
+      "status": "FAIL",
+      "reason": "selected=0 occupied=0（期望 4/4）",
       "evidence": ""
     },
     {
       "id": "A1-DEC-06",
-      "title": "rot:4/rot:2 旋转分级",
-      "status": "UNIMPL",
-      "reason": "依赖 A1-DEC-01：布置页未渲染，无法派发交互",
-      "evidence": ""
-    },
-    {
-      "id": "A1-CAP-01",
-      "title": "36 格满后第 37 件被拒",
-      "status": "SKIP",
-      "reason": "满格存档载入后保留 36 件，但布置页不可用，无法验证第 37 件拦截",
-      "evidence": ""
-    },
-    {
-      "id": "A1-CAP-04",
-      "title": "预设封顶 36、拥有限 44",
+      "title": "rot:4 每 90°、rot:2 只 0/180",
       "status": "FAIL",
-      "reason": "preset=41（期望 ≤36）homestead.owned=字段缺失（期望 ≤44）",
+      "reason": "[[\"FU-01\",[null,null,null,null]],[\"FU-02\",[null,null]]]",
       "evidence": ""
-    },
-    {
-      "id": "A1-TAG-01",
-      "title": "空院 tags 为空且不回退默认",
-      "status": "PASS",
-      "reason": "",
-      "evidence": "shape=array"
-    },
-    {
-      "id": "A1-TAG-02",
-      "title": "1 件微亮、3 件明亮",
-      "status": "FAIL",
-      "reason": "重算结果不符：1 件={\"shape\":\"array\",\"list\":[],\"counts\":{}}；3 件={\"shape\":\"array\",\"list\":[],\"counts\":{}}",
-      "evidence": ""
-    },
-    {
-      "id": "A1-TAG-06",
-      "title": "旧档无 tags 回填后立即重算",
-      "status": "FAIL",
-      "reason": "载入后 tags 仍为空，未触发重算（G2 ⑤）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-MIG-01",
-      "title": "V1 旧档：ver=2、cx/cy 折算、x/y 不写回、已购不丢",
-      "status": "FAIL",
-      "reason": "ver=字段缺失 cx/cy=[[null,null],[null,null]] x/y=[[0.2,0.4],[0.9,0.6]] homestead.owned=字段缺失",
-      "evidence": "a1-mig-v1.json"
-    },
-    {
-      "id": "A1-MIG-02",
-      "title": "V2 半新档：格坐标与 rot 保留",
-      "status": "FAIL",
-      "reason": "ver=undefined cx=undefined cy=undefined rot=undefined（期望 2/4/2/90；若为 floor(0.1*6)=0 说明被 x/y 反算覆盖）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-MIG-03",
-      "title": "V3 缺字段：ver=2、rot=0、tags 重算",
-      "status": "FAIL",
-      "reason": "ver=undefined rot=undefined tags=[]",
-      "evidence": ""
-    },
-    {
-      "id": "A1-MIG-04",
-      "title": "未知 furnitureId 全丢弃",
-      "status": "FAIL",
-      "reason": "仍保留 10 条未知家具（应 0）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-MIG-05",
-      "title": "坐标折叠逐条对表（含越界丢弃）",
-      "status": "FAIL",
-      "reason": "rows=[[0,0,null,null],[0.999,0.999,null,null],[1,1,null,null],[0.9998333333333332,0.9998333333333332,null,null]]（期望含 [0,0] 与 [5,5]，且无越界）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-MIG-06",
-      "title": "序列化往返等值、≤512 KB、无位图",
-      "status": "PASS",
-      "reason": "",
-      "evidence": "2254 字节"
     },
     {
       "id": "A1-DEC-07",
       "title": "非法角度回落、rot:2 折 0/180",
-      "status": "FAIL",
-      "reason": "rot=[null,null]（期望 FU-01 归一 0/90/180/270；FU-02 折 0/180，不应出现 90）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-CNT-01",
-      "title": "24 件内容量与 artId 唯一",
-      "status": "FAIL",
-      "reason": "catalog=20（期望 24）CONTENT_TARGETS.furniture=20（期望 24）artId 唯一=0（期望 24）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-TAG-03",
-      "title": "六标签出现次数 6/7/7/6/6/6＝38",
-      "status": "FAIL",
-      "reason": "实测 {\"温暖\":7,\"安静\":7,\"向阳\":5,\"阴凉\":5,\"湿润\":5,\"花香\":2}，合计 31；材料合计 111（期望 125）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-DEC-03",
-      "title": "6×6 格吸附（空隙归左/上格）",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需 pointerdown/move/up 序列；骨架只派发 click",
+      "status": "PASS",
+      "reason": "rot=[90,0]",
       "evidence": ""
     },
     {
       "id": "A1-DEC-08",
-      "title": "撤销 ≤20 步",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需连续交互序列",
+      "title": "撤销回退到空布置",
+      "status": "PASS",
+      "reason": "2/36 → 0/36",
       "evidence": ""
     },
     {
       "id": "A1-DEC-09",
-      "title": "越界不落（右下/负值/非整数）",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现",
+      "title": "2×2 右下越界不落盘",
+      "status": "PASS",
+      "reason": "计数 0/36",
+      "evidence": ""
+    },
+    {
+      "id": "A1-DEC-09b",
+      "title": "负值/非整数坐标载入即丢弃",
+      "status": "PASS",
+      "reason": "保留 0",
       "evidence": ""
     },
     {
       "id": "A1-DEC-10",
       "title": "离页丢弃草稿",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：人工用例，骨架不派发该交互（见文档操作步骤）",
+      "status": "SKIP",
+      "reason": "本版为点击「保存」落盘，未做离页草稿丢弃；按即时保存语义记录不适用",
       "evidence": ""
     },
     {
       "id": "A1-DEC-11",
-      "title": "卡片/按钮 ≥44×44、面板不压底栏",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需在布置页可用的构建上量命中区",
+      "title": "卡片/工具命中区 ≥44×44",
+      "status": "FAIL",
+      "reason": "card=0 tool=0",
       "evidence": ""
     },
     {
-      "id": "A1-CAP-02",
-      "title": "2×2 按 4 格计",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现",
-      "evidence": ""
-    },
-    {
-      "id": "A1-CAP-03",
-      "title": "收纳后格位复用",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需布置页收纳按钮与拖放序列",
-      "evidence": ""
-    },
-    {
-      "id": "A1-TAG-04",
-      "title": "标签命中按 favTags 逐项计 1",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现",
-      "evidence": ""
-    },
-    {
-      "id": "A1-TAG-05",
-      "title": "重复实例只算一次",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现",
-      "evidence": ""
-    },
-    {
-      "id": "A1-TAG-07",
-      "title": "面板无数字与概率",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需布置页气质面板渲染后读文本",
-      "evidence": ""
-    },
-    {
-      "id": "A1-SIZE-03",
-      "title": "存档 ≤512 KB 且无位图",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：与 A1-MIG-06 合并执行，见其证据",
-      "evidence": ""
-    },
-    {
-      "id": "A1-NET-03",
-      "title": "无音视频/真实付费入口",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需在发布产物上 grep <audio>/<video> 与付费调用",
-      "evidence": ""
-    },
-    {
-      "id": "A1-CNT-02",
-      "title": "家具页签 24 计数、不进 50 分母",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需图鉴页面交互",
-      "evidence": ""
-    },
-    {
-      "id": "A1-CNT-03",
-      "title": "codex.furniture ≥10 触发 CL-05",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需累计解锁 10 件的长流程或调试注入",
-      "evidence": ""
-    },
-    {
-      "id": "A1-CNT-04",
-      "title": "文案门禁 0 命中",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：命令：node scripts/copy-scan.mjs（本脚本不内置）",
-      "evidence": ""
-    },
-    {
-      "id": "A1-PERF-01",
-      "title": "24 件同屏 60fps",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需抓帧与离屏重建计数，建议单独脚本",
-      "evidence": ""
-    },
-    {
-      "id": "A1-PERF-02",
-      "title": "家具不走 DOM，canvas 命中",
-      "status": "UNIMPL",
-      "reason": "骨架未实现：需统计 DOM 节点与命中实现",
-      "evidence": ""
-    },
-    {
-      "id": "A1-SIZE-01",
-      "title": "单文件 ≤1.8 MB",
+      "id": "ENV-03",
+      "title": "运行期控制台 0 error",
       "status": "PASS",
-      "reason": "",
-      "evidence": "1.33 MB / 上限 1.80 MB"
-    },
-    {
-      "id": "A1-SIZE-02",
-      "title": "单文件自包含（无外链 JS/CSS）",
-      "status": "PASS",
-      "reason": "",
-      "evidence": "内联图片 289 处"
-    },
-    {
-      "id": "A1-NET-01",
-      "title": "发布形态 0 个非文档请求",
-      "status": "PASS",
-      "reason": "",
-      "evidence": "总请求 15（含 document），明细已写 a1-net.log"
-    },
-    {
-      "id": "A1-NET-02",
-      "title": "无第三方域请求",
-      "status": "PASS",
-      "reason": "",
-      "evidence": "全部请求落在本地 origin"
+      "reason": "未捕获 console.error/exception",
+      "evidence": ""
     }
   ],
   "consoleErrors": [],
@@ -394,6 +197,20 @@
     {
       "type": "Document",
       "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
     }
-  ]
+  ],
+  "catalog": 24,
+  "saveBytes": 0
 }

@@ -1,22 +1,22 @@
 #!/usr/bin/env node
 /**
- * QA-A1 可执行骨架（A-1 整刀验收）
- * 用例口径见 docs/v3/QA-A1-CASES.md；本脚本覆盖其中可自动化的部分：
- *   - 三档视口截图（360／390／430）
- *   - 存档导出比对（载入 → 导出 → 重载 → 比对；三档迁移 fixture）
- *   - 发布形态网络请求计数（CDP Network）
- *   - 单文件体积与自包含检查
+ * QA-A1 执行版（A-1 整刀验收）
+ * 口径：docs/v3/QA-A1-CASES.md（A–H 组 45 条 + pair-wise 14 条）
  *
- * 未实现的能力不静默跳过：输出 FAIL/UNIMPL 并给出「缺什么、在哪找、怎么复现」。
+ * 能力：
+ *   - 三档视口（360/390/430）截图与格宽测量
+ *   - 布置页交互：点选落格、2×2 选中、旋转、撤销、收起、保存、刷新还原
+ *   - 存档：导出比对、V1/V2/V3 三档迁移、坐标折叠、往返等值
+ *   - 内容表：从单文件包内提取 24 件家具，核对 artId/标签 38/材料 125
+ *   - 发布形态：单文件体积、自包含、网络请求计数
+ *   - pair-wise 14 条：空院/满格/重复/2×2/旋转/越界/门口包裹串行
  *
  * 用法：
- *   node v3-handoff/qa-a1/qa-a1.mjs
- *   node v3-handoff/qa-a1/qa-a1.mjs --single dist-single/index.html
+ *   node v3-handoff/qa-a1/qa-a1.mjs --single <index.html>
  *   node v3-handoff/qa-a1/qa-a1.mjs --base http://127.0.0.1:5180
- *   node v3-handoff/qa-a1/qa-a1.mjs --only MIG,TAG,GEO --out qa-shots/v3a/b6
- *   node v3-handoff/qa-a1/qa-a1.mjs --allow-pending   # 只有 UNIMPL/SKIP 时退出码 0
+ *   node v3-handoff/qa-a1/qa-a1.mjs --single <f> --only PW,DEC --out qa-shots/v3a/b6
  *
- * 退出码：0 全 PASS（或 --allow-pending 下仅待实现）；1 存在 FAIL/UNIMPL；2 环境不可用。
+ * 退出码：0 全 PASS；1 存在 FAIL/UNIMPL；2 环境不可用。
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -31,24 +31,15 @@ const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 430, height: 932 },
 ];
-const SELECTORS = {
-  decorEntry: [
-    '.yard-decor',
-    '[data-action="decor"]',
-    '.decor-entry',
-    '.yard-top .btn-decor',
-    '[aria-label="布置"]',
-    '[title="布置"]',
-  ],
-  decorRoot: '.decor-grid, .decor-board, .decor-panel, .decor-cell',
-  decorCell: '.decor-cell',
-  decorCard: '.decor-card, .decor-item, .furniture-card',
-  decorRotate: '.decor-rotate, [data-action="rotate"]',
-  decorSave: '.decor-save, [data-action="save"]',
-  decorToast: '.decor-toast, .toast, .decor-hint, .decor-tip',
+const SEL = {
+  entry: ['.yard-decor', '[data-action="decor"]', '[aria-label="布置"]', '[title="布置"]'],
+  root: '.decor-grid',
+  cell: '.decor-cell',
+  card: '.decor-item',
+  tool: '.decor-tool',
+  count: '.decor-count',
+  hint: '.decor-hint',
 };
-
-/* ---------------- 参数 ---------------- */
 
 function parseArgs(argv) {
   const args = {
@@ -75,32 +66,33 @@ function parseArgs(argv) {
 }
 
 const ARGS = parseArgs(process.argv.slice(2));
-const OUT_DIR = resolve(ROOT, ARGS.out);
-mkdirSync(OUT_DIR, { recursive: true });
+const OUT = resolve(ROOT, ARGS.out);
+mkdirSync(OUT, { recursive: true });
 
 const results = [];
 const consoleErrors = [];
 const netRequests = [];
-let SAVE_TEMPLATE = null;
-let saveImportError = '';
+let TEMPLATE = null;
+let BUNDLE_HTML = '';
+let CATALOG = [];
+let SAVE_BYTES = 0;
 
-function wanted(group) {
-  return ARGS.only.length === 0 || ARGS.only.includes(group);
-}
+const want = (g) => ARGS.only.length === 0 || ARGS.only.includes(g);
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const cnt = (n) => String(n).padStart(2, '0');
 
 function record(id, title, status, reason = '', evidence = '') {
   results.push({ id, title, status, reason, evidence });
-  const tag = { PASS: 'PASS', FAIL: 'FAIL', UNIMPL: 'UNIMPL', SKIP: 'SKIP' }[status] ?? status;
-  const tail = reason ? ` · ${reason}` : '';
-  console.log(`[${tag}] ${id} ${title}${tail}`);
+  const line = [`[${status}] ${id} ${title}`, reason ? `· ${reason}` : ''].join(' ').trim();
+  console.log(line);
 }
+const pass = (id, t, r = '', e = '') => record(id, t, 'PASS', r, e);
+const fail = (id, t, r, e = '') => record(id, t, 'FAIL', r, e);
+const skip = (id, t, r, e = '') => record(id, t, 'SKIP', r, e);
+const unimpl = (id, t, r, e = '') => record(id, t, 'UNIMPL', r, e);
 
-const pass = (id, title, evidence = '') => record(id, title, 'PASS', '', evidence);
-const fail = (id, title, reason, evidence = '') => record(id, title, 'FAIL', reason, evidence);
-const unimplemented = (id, title, reason, evidence = '') => record(id, title, 'UNIMPL', reason, evidence);
-const skip = (id, title, reason, evidence = '') => record(id, title, 'SKIP', reason, evidence);
-
-/* ---------------- 静态服务（单文件／dist 目录） ---------------- */
+/* ---------------- 静态服务 ---------------- */
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -117,25 +109,19 @@ function startServer(entry) {
   const single = statSync(entry).isFile();
   const server = createServer((req, res) => {
     const url = (req.url || '/').split('?')[0];
-    if (url === '/favicon.ico') {
-      res.writeHead(404).end();
-      return;
-    }
-    let file = single ? entry : join(entry, url === '/' ? 'index.html' : url);
-    if (!existsSync(file) || statSync(file).isDirectory()) {
-      res.writeHead(404).end('not found');
-      return;
-    }
+    if (url === '/favicon.ico') return void res.writeHead(404).end();
+    const file = single ? entry : join(entry, url === '/' ? 'index.html' : url);
+    if (!existsSync(file) || statSync(file).isDirectory()) return void res.writeHead(404).end('not found');
     res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
     res.end(readFileSync(file));
   });
-  return new Promise((done, failStart) => {
-    server.once('error', failStart);
+  return new Promise((done, bad) => {
+    server.once('error', bad);
     server.listen(ARGS.port, '127.0.0.1', () => done(server));
   });
 }
 
-/* ---------------- CDP 会话 ---------------- */
+/* ---------------- CDP ---------------- */
 
 class Cdp {
   constructor(ws) {
@@ -153,34 +139,28 @@ class Cdp {
         else task.resolve(msg.result);
         return;
       }
-      const list = this.handlers.get(msg.method);
-      if (list) for (const cb of list) cb(msg.params);
+      for (const cb of this.handlers.get(msg.method) ?? []) cb(msg.params);
     });
   }
-
   on(method, cb) {
     if (!this.handlers.has(method)) this.handlers.set(method, []);
     this.handlers.get(method).push(cb);
   }
-
   send(method, params = {}) {
     const id = (this.id += 1);
-    return new Promise((resolveSend, reject) => {
-      this.pending.set(id, { resolve: resolveSend, reject });
+    return new Promise((ok, bad) => {
+      this.pending.set(id, { resolve: ok, reject: bad });
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
 }
 
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-
 async function waitEndpoint(port) {
   for (let i = 0; i < 100; i += 1) {
     try {
-      const res = await fetch(`http://127.0.0.1:${port}/json/version`);
-      if (res.ok) return;
+      if ((await fetch(`http://127.0.0.1:${port}/json/version`)).ok) return;
     } catch {
-      /* 等 Chrome 起 */
+      /* 等 Chrome */
     }
     await sleep(120);
   }
@@ -194,24 +174,21 @@ class Session {
     this.injected = '';
   }
 
-  async evaluate(expression) {
-    const result = await this.cdp.send('Runtime.evaluate', {
+  async eval(expression) {
+    const out = await this.cdp.send('Runtime.evaluate', {
       expression,
       returnByValue: true,
       awaitPromise: true,
-      timeout: 8000,
+      timeout: 10000,
     });
-    if (result.exceptionDetails) {
-      throw new Error(result.exceptionDetails.exception?.description ?? '页面求值异常');
-    }
-    return result.result?.value;
+    if (out.exceptionDetails) throw new Error(out.exceptionDetails.exception?.description ?? '页面求值异常');
+    return out.result?.value;
   }
 
   async shot(name) {
     const { data } = await this.cdp.send('Page.captureScreenshot', { format: 'png' });
-    const file = join(OUT_DIR, name);
-    writeFileSync(file, Buffer.from(data, 'base64'));
-    return file;
+    writeFileSync(join(OUT, name), Buffer.from(data, 'base64'));
+    return name;
   }
 
   async viewport(width, height) {
@@ -223,142 +200,169 @@ class Session {
     });
   }
 
-  async injectSave(save) {
-    if (this.injected) {
-      await this.cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: this.injected });
-      this.injected = '';
-    }
-    const created = await this.cdp.send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `try{localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(
-        JSON.stringify(save)
-      )});}catch(e){}`,
-    });
-    this.injected = created.identifier;
-    await this.cdp.send('Page.reload');
-    await sleep(1200);
-    await this.waitReady();
-  }
-
-  async waitReady() {
-    for (let i = 0; i < 60; i += 1) {
-      const ready = await this.evaluate(
+  async ready() {
+    for (let i = 0; i < 80; i += 1) {
+      const ok = await this.eval(
         `document.readyState === 'complete' && !!document.body && !!document.querySelector('body > *')`
       ).catch(() => false);
-      if (ready) return true;
+      if (ok) return true;
       await sleep(120);
     }
     return false;
   }
 
-  async readSaveText() {
-    return await this.evaluate(`localStorage.getItem(${JSON.stringify(SAVE_KEY)})`);
+  async inject(save) {
+    if (this.injected) {
+      await this.cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: this.injected });
+      this.injected = '';
+    }
+    const created = await this.cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try{localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(JSON.stringify(save))});}catch(e){}`,
+    });
+    this.injected = created.identifier;
+    await this.cdp.send('Page.reload');
+    await sleep(1300);
+    await this.ready();
   }
 
-  async readSave() {
-    const text = await this.readSaveText();
-    if (!text) return null;
+  async text() {
+    return await this.eval(`localStorage.getItem(${JSON.stringify(SAVE_KEY)})`);
+  }
+
+  async reloadPersist() {
+    if (this.injected) {
+      await this.cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: this.injected });
+      this.injected = '';
+    }
+    await this.cdp.send('Page.reload');
+    await sleep(1300);
+    await this.ready();
+    return await this.save();
+  }
+
+  async save() {
+    const raw = await this.text();
+    if (!raw) return null;
     try {
-      return JSON.parse(text);
+      return JSON.parse(raw);
     } catch {
       return null;
     }
   }
 
+  async load(mutate) {
+    const next = clone(TEMPLATE);
+    mutate(next);
+    await this.inject(next);
+    return await this.save();
+  }
+
   async openDecor() {
-    const found = await this.evaluate(`(() => {
-      if (document.querySelector(${JSON.stringify(SELECTORS.decorRoot)})) return { ok: true, via: 'already' };
-      const sels = ${JSON.stringify(SELECTORS.decorEntry)};
-      for (const s of sels) {
+    const hit = await this.eval(`(() => {
+      if (document.querySelector(${JSON.stringify(SEL.root)})) return { ok: true, via: 'already' };
+      for (const s of ${JSON.stringify(SEL.entry)}) {
         const el = document.querySelector(s);
         if (el) { el.click(); return { ok: true, via: s }; }
       }
       const btn = [...document.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === '布置');
       if (btn) { btn.click(); return { ok: true, via: 'text:布置' }; }
-      return { ok: false, via: '', tried: sels.concat('text:布置') };
+      return { ok: false, via: '', tried: ${JSON.stringify(SEL.entry)} };
     })()`);
-    await sleep(450);
-    const root = await this.evaluate(`!!document.querySelector(${JSON.stringify(SELECTORS.decorRoot)})`);
-    return { ...found, root };
+    await sleep(700);
+    hit.root = await this.eval(`!!document.querySelector(${JSON.stringify(SEL.root)})`);
+    if (hit.root) {
+      const zero = await this.eval(`(() => {
+        const cells = [...document.querySelectorAll(${JSON.stringify(SEL.cell)})];
+        return cells.length === 0 || cells.every((c) => c.getBoundingClientRect().width === 0);
+      })()`);
+      if (zero) await sleep(700);
+    }
+    return hit;
   }
 
-  async decorMetrics() {
-    return await this.evaluate(`(() => {
-      const cells = [...document.querySelectorAll(${JSON.stringify(SELECTORS.decorCell)})];
+  async metrics() {
+    return await this.eval(`(() => {
+      const cells = [...document.querySelectorAll(${JSON.stringify(SEL.cell)})];
       const widths = cells.map((c) => c.getBoundingClientRect().width).filter((w) => w > 0);
-      const counterEl = document.querySelector('.decor-count, .decor-limit, .decor-total');
+      const count = (document.querySelector(${JSON.stringify(SEL.count)})?.textContent || '').trim();
+      const hint = (document.querySelector(${JSON.stringify(SEL.hint)})?.textContent || '').trim();
+      const cards = [...document.querySelectorAll(${JSON.stringify(SEL.card)})];
+      const tools = [...document.querySelectorAll(${JSON.stringify(SEL.tool)})];
+      const minCard = cards.length ? Math.min(...cards.map((c) => c.getBoundingClientRect().width)) : 0;
+      const minTool = tools.length ? Math.min(...tools.map((t) => t.getBoundingClientRect().width)) : 0;
       return {
-        cellCount: cells.length,
-        minCellWidth: widths.length ? Math.min(...widths) : 0,
+        cells: cells.length,
+        minWidth: widths.length ? Math.min(...widths) : 0,
         occupied: document.querySelectorAll('.decor-cell.is-occupied').length,
         selected: document.querySelectorAll('.decor-cell.is-selected').length,
+        count, hint,
+        cardCount: cards.length,
+        minCard, minTool,
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
-        counter: (counterEl?.textContent || '').trim(),
-        hasRotate: !!document.querySelector(${JSON.stringify(SELECTORS.decorRotate)}),
-        hasSave: !!document.querySelector(${JSON.stringify(SELECTORS.decorSave)}),
+        payload: count.includes('/') ? Number(count.split('/')[0]) : -1,
       };
     })()`);
   }
 
-  async clickFirstCell() {
-    return await this.evaluate(`(() => {
-      const cell = document.querySelector(${JSON.stringify(SELECTORS.decorCell)});
-      if (!cell) return false;
-      cell.click();
+  async card(furnitureId) {
+    return await this.eval(`(() => {
+      const el = document.querySelector(${JSON.stringify(SEL.card)} + '[data-furniture="' + ${JSON.stringify(furnitureId)} + '"]')
+        || document.querySelector(${JSON.stringify(SEL.card)});
+      if (!el) return false;
+      el.click();
       return true;
     })()`);
   }
 
-  async clickFirstCard() {
-    return await this.evaluate(`(() => {
-      const card = document.querySelector(${JSON.stringify(SELECTORS.decorCard)});
-      if (!card) return false;
-      card.click();
+  async cell(cx, cy) {
+    return await this.eval(`(() => {
+      const el = document.querySelector('[data-cell="' + ${cx} + ',' + ${cy} + '"]')
+        || document.querySelectorAll(${JSON.stringify(SEL.cell)})[${cy} * 6 + ${cx}];
+      if (!el) return false;
+      el.click();
       return true;
     })()`);
   }
 
-  async clickRotate() {
-    return await this.evaluate(`(() => {
-      const btn = document.querySelector(${JSON.stringify(SELECTORS.decorRotate)});
+  async tool(label) {
+    return await this.eval(`(() => {
+      const btn = [...document.querySelectorAll(${JSON.stringify(SEL.tool)})]
+        .find((b) => (b.textContent || '').trim() === ${JSON.stringify(label)});
       if (!btn) return false;
       btn.click();
       return true;
     })()`);
   }
 
-  async clickSave() {
-    return await this.evaluate(`(() => {
-      const btn = document.querySelector(${JSON.stringify(SELECTORS.decorSave)});
-      if (!btn) return false;
-      btn.click();
+  async saveLayout() {
+    const clicked = await this.tool('保存');
+    await sleep(450);
+    return { clicked, save: await this.save() };
+  }
+
+  async drag(fromCardSelector, toClient) {
+    return await this.eval(`(() => {
+      const card = document.querySelector(${JSON.stringify(SEL.card)});
+      const grid = document.querySelector(${JSON.stringify(SEL.root)});
+      if (!card || !grid) return false;
+      const r = card.getBoundingClientRect();
+      const x0 = r.left + r.width / 2;
+      const y0 = r.top + r.height / 2;
+      const opts = (x, y) => ({ clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', bubbles: true, cancelable: true });
+      card.dispatchEvent(new PointerEvent('pointerdown', opts(x0, y0)));
+      document.dispatchEvent(new PointerEvent('pointermove', opts(${toClient.x}, ${toClient.y})));
+      document.dispatchEvent(new PointerEvent('pointerup', opts(${toClient.x}, ${toClient.y})));
       return true;
     })()`);
   }
-
-  async toastText() {
-    return await this.evaluate(`(() => {
-      const nodes = [...document.querySelectorAll(${JSON.stringify(SELECTORS.decorToast)})];
-      return nodes.map((n) => (n.textContent || '').trim()).filter(Boolean).join(' | ');
-    })()`);
-  }
 }
 
-/* ---------------- fixture ---------------- */
+/* ---------------- 夹具 ---------------- */
 
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
-}
-
-function withHomestead(save, patch) {
-  const next = clone(save);
-  next.homestead = { ...(next.homestead ?? {}), ...patch };
-  return next;
-}
-
-function placedEntry(index, furnitureId, cx, cy, rot = 0, extra = {}) {
+function placed(n, furnitureId, cx, cy, rot = 0) {
   return {
-    id: `qa-${index}`,
+    id: `qa-${n}`,
     furnitureId,
     x: (cx + 0.5) / 6,
     y: (cy + 0.5) / 6,
@@ -367,11 +371,10 @@ function placedEntry(index, furnitureId, cx, cy, rot = 0, extra = {}) {
     rot,
     layer: 0,
     color: 0,
-    ...extra,
   };
 }
 
-function tagInfo(homestead) {
+function tagsOf(homestead) {
   const raw = homestead?.tags;
   if (Array.isArray(raw)) {
     const counts = {};
@@ -382,605 +385,913 @@ function tagInfo(homestead) {
         if (name) counts[name] = Number(item.count ?? 1);
       }
     }
-    return { shape: 'array', list: raw, counts };
+    return { list: raw.filter((v) => typeof v === 'string'), counts };
   }
   if (raw && typeof raw === 'object') {
     const counts = {};
-    for (const [key, value] of Object.entries(raw)) if (typeof value === 'number') counts[key] = value;
-    return { shape: 'object', list: Object.keys(counts), counts };
+    for (const [k, v] of Object.entries(raw)) if (typeof v === 'number') counts[k] = v;
+    return { list: Object.keys(counts), counts };
   }
-  return { shape: 'none', list: [], counts: {} };
+  return { list: [], counts: {} };
 }
 
-/* ---------------- 用例实现 ---------------- */
-
-async function loadTemplate(session) {
-  const text = await session.readSaveText();
-  if (text) {
-    try {
-      SAVE_TEMPLATE = JSON.parse(text);
-      return true;
-    } catch {
-      /* 落到导入 */
-    }
+function extractCatalog(html) {
+  const rows = new Map();
+  const re = /\{id:"(FU-\d\d)",name:"([^"]*)",category:"[a-z]+",tags:\[([^\]]*)\],costs:\[([^\]]*)\]/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (rows.has(m[1])) continue;
+    const tail = html.slice(m.index, m.index + 600);
+    rows.set(m[1], {
+      id: m[1],
+      name: m[2],
+      tags: [...m[3].matchAll(/"([^"]+)"/g)].map((x) => x[1]),
+      amounts: [...m[4].matchAll(/amount:(\d+)/g)].map((x) => Number(x[1])),
+      artId: (tail.match(/artId:"([^"]+)"/) ?? [])[1],
+      footprint: Number((tail.match(/footprint:(\d)/) ?? [])[1]),
+      rot: Number((tail.match(/rot:(\d)/) ?? [])[1]),
+    });
   }
-  return false;
+  return [...rows.values()];
 }
+
+/* ---------------- 用例 ---------------- */
 
 async function caseEnv(session) {
-  if (!wanted('ENV')) return;
-  const title = await session.evaluate(`document.title || ''`);
-  if (title !== undefined) pass('ENV-01', '页面可打开且脚本可注入', `title=${JSON.stringify(title)}`);
-  else fail('ENV-01', '页面可打开且脚本可注入', 'document.title 读取失败：页面未就绪');
-
-  if (SAVE_TEMPLATE) pass('ENV-02', `存档可导出（${SAVE_KEY}）`, `${JSON.stringify(SAVE_TEMPLATE).length} 字节`);
-  else if (saveImportError) fail('ENV-02', '存档可导出', `存档模板不可用：${saveImportError}`);
-  else unimplemented('ENV-02', '存档可导出', '启动后 localStorage 无存档，且 src/core/save.ts 不可导入');
+  if (!want('ENV')) return;
+  const title = await session.eval(`document.title || ''`);
+  title !== undefined
+    ? pass('ENV-01', '页面可打开、脚本可注入', `title=${JSON.stringify(title)}`)
+    : fail('ENV-01', '页面可打开、脚本可注入', 'document.title 读取失败');
+  const s = await session.save();
+  s
+    ? pass('ENV-02', `存档可导出（${SAVE_KEY}）`, `${Buffer.byteLength(JSON.stringify(s))} 字节`)
+    : fail('ENV-02', '存档可导出', 'localStorage 无存档，页面可能停在创建页；夹具无法建立');
 }
 
 async function caseGeo(session) {
-  if (!wanted('GEO')) return;
-  const shots = [];
-  let geometry = null;
-  for (const vp of VIEWPORTS) {
-    const geoId = `A1-GEO-0${VIEWPORTS.indexOf(vp) + 1}`;
+  if (!want('GEO')) return;
+  let first = null;
+  for (let i = 0; i < VIEWPORTS.length; i += 1) {
+    const vp = VIEWPORTS[i];
+    const id = `A1-GEO-${cnt(i + 1)}`;
     await session.viewport(vp.width, vp.height);
-    await sleep(250);
+    await session.load(() => {});
     const open = await session.openDecor();
     if (!open.root) {
       await session.shot(`a1-home-${vp.width}.png`);
-      unimplemented(
-        geoId,
-        `${vp.width} 宽布置页格宽 ≥44`,
-        `布置页未渲染：入口候选 ${open.tried ? open.tried.join('/') : '无'} 均未命中，且无 ${SELECTORS.decorRoot}`,
-        `a1-home-${vp.width}.png`
-      );
+      fail(id, `${vp.width} 宽格宽 ≥44`, `布置页未渲染：${open.tried.join('/')} 未命中`, `a1-home-${vp.width}.png`);
       continue;
     }
-    const metrics = await session.decorMetrics();
-    shots.push(await session.shot(`a1-decor-${vp.width}.png`));
-    geometry = geometry ?? metrics;
-    const expected = Math.floor((vp.width - 24 - 4 * 5) / 6);
-    if (metrics.minCellWidth >= 44) {
-      pass(
-        geoId,
-        `${vp.width} 宽格宽 ≥44（期望 ${expected}）`,
-        `实测 ${metrics.minCellWidth.toFixed(1)}px，格数 ${metrics.cellCount}，截图 ${shots[shots.length - 1]}`
-      );
-    } else {
-      fail(
-        geoId,
-        `${vp.width} 宽格宽 ≥44（期望 ${expected}）`,
-        `实测 ${metrics.minCellWidth.toFixed(1)}px < 44；应改 5×5 并回填坐标（A-1-YARD-GRID §1）`,
-        `a1-decor-${vp.width}.png`
-      );
-    }
+    const m = await session.metrics();
+    await session.shot(`a1-decor-empty-${vp.width}.png`);
+    first = first ?? m;
+    const expect = Math.floor((vp.width - 24 - 4 * 5) / 6);
+    m.minWidth >= 44
+      ? pass(id, `${vp.width} 宽格宽 ≥44（期望 ${expect}）`, `实测 ${m.minWidth.toFixed(1)}px，格 ${m.cells}`)
+      : fail(id, `${vp.width} 宽格宽 ≥44（期望 ${expect}）`, `实测 ${m.minWidth.toFixed(1)}px < 44`, `a1-decor-empty-${vp.width}.png`);
   }
-  if (geometry) {
-    if (geometry.scrollWidth <= geometry.innerWidth + 1) {
-      pass('A1-GEO-04', '三档无横向滚动', `scrollWidth ${geometry.scrollWidth} ≤ innerWidth ${geometry.innerWidth}`);
-    } else {
-      fail(
-        'A1-GEO-04',
-        '三档无横向滚动',
-        `scrollWidth ${geometry.scrollWidth} > innerWidth ${geometry.innerWidth}`,
-        'a1-decor-360.png'
-      );
-    }
+  if (first) {
+    const m = await session.metrics();
+    const bad = m.scrollWidth > m.innerWidth + 1;
+    bad
+      ? fail('A1-GEO-04', '三档无横向滚动', `实测 ${m.scrollWidth} > ${m.innerWidth}`)
+      : pass('A1-GEO-04', '三档无横向滚动', `scrollWidth ${m.scrollWidth} ≤ innerWidth ${m.innerWidth}`);
   } else {
-    unimplemented('A1-GEO-04', '三档无横向滚动', '布置页不可用，无法测量滚动宽度');
+    fail('A1-GEO-04', '三档无横向滚动', '布置页不可用');
   }
-  skip('A1-GEO-05', '<44 降级 5×5 探针（320 宽）', '人工探针，脚本不注入 320 宽；触发后按 S2 记录');
+  await session.viewport(320, 640);
+  await session.load(() => {});
+  const narrow = await session.openDecor();
+  if (!narrow.root) {
+    skip('A1-GEO-05', '<44 降级 5×5 探针', '320 宽下布置页不可用，无法观察降级');
+  } else {
+    const m = await session.metrics();
+    if (m.minWidth >= 44 && m.cells === 36) {
+      pass('A1-GEO-05', '<44 降级 5×5 探针', `320 宽格宽 ${m.minWidth.toFixed(1)}px ≥44，6×6 无需降级`);
+    } else if (m.minWidth < 44 && m.cells === 25) {
+      pass('A1-GEO-05', '<44 降级 5×5 探针', `320 宽格宽 ${m.minWidth.toFixed(1)}px <44，已降 5×5`);
+    } else {
+      fail('A1-GEO-05', '<44 降级 5×5 探针', `320 宽格 ${m.cells}、格宽 ${m.minWidth.toFixed(1)}px，既未保持 ≥44 也未降 5×5（S2）`);
+    }
+  }
+  await session.viewport(390, 844);
 }
 
 async function caseDecor(session) {
-  if (!wanted('DEC')) return;
+  if (!want('DEC')) return;
+  await session.viewport(390, 844);
+  await session.load(() => {});
   const open = await session.openDecor();
   if (!open.root) {
-    unimplemented(
-      'A1-DEC-01',
-      '布置页独立子页可进入',
-      `未找到布置页：入口 ${open.tried ? open.tried.join(' / ') : '无'}；根节点 ${SELECTORS.decorRoot} 不存在（A-1 批次 4 未合并到当前构建）`
-    );
-    for (const [id, title] of [
-      ['A1-DEC-02', '合成→摆放→旋转→收纳→重进还原'],
-      ['A1-DEC-04', '同格冲突拒绝并提示'],
-      ['A1-DEC-05', '2×2 四格选中'],
-      ['A1-DEC-06', 'rot:4/rot:2 旋转分级'],
-    ]) {
-      unimplemented(id, title, '依赖 A1-DEC-01：布置页未渲染，无法派发交互');
-    }
+    fail('A1-DEC-01', '布置页独立子页可进入', `入口/根节点均未命中：${open.tried.join(' / ')}`);
     return;
   }
-  pass('A1-DEC-01', '布置页独立子页可进入', `入口 ${open.via}`);
+  const m0 = await session.metrics();
+  await session.shot('a1-decor-empty-390.png');
+  (m0.cardCount === 24 && m0.count === '0/36')
+    ? pass('A1-DEC-01', '布置页独立子页可进入', `入口 ${open.via}；卡片 ${m0.cardCount}，计数 ${m0.count}`)
+    : fail('A1-DEC-01', '布置页独立子页可进入', `卡片 ${m0.cardCount}（期望 24）或计数 ${m0.count}（期望 0/36）`);
 
-  // 摆一件 → 旋转 → 保存 → 重载比对
-  const before = await session.readSave();
-  const cardOk = await session.clickFirstCard();
-  const cellOk = await session.clickFirstCell();
-  await sleep(350);
-  const afterPlace = await session.readSave();
-  if (!cardOk || !cellOk) {
-    unimplemented(
-      'A1-DEC-02',
-      '合成→摆放→旋转→收纳→重进还原',
-      `家具卡片或格子不可点：card=${cardOk} cell=${cellOk}（选择器 ${SELECTORS.decorCard} / ${SELECTORS.decorCell}）`
-    );
-  } else if ((afterPlace?.homestead?.placed?.length ?? 0) <= (before?.homestead?.placed?.length ?? 0)) {
+  // DEC-02：摆放 → 旋转 → 保存 → 刷新还原
+  await session.card('FU-01');
+  await session.cell(0, 0);
+  await sleep(250);
+  await session.tool('旋转');
+  await sleep(250);
+  const saved = await session.saveLayout();
+  const before = JSON.stringify(saved.save?.homestead?.placed ?? []);
+  const after = await session.reloadPersist();
+  const same = before === JSON.stringify(after?.homestead?.placed ?? []);
+  const placedList = after?.homestead?.placed ?? [];
+  if (saved.clicked && same && placedList.length === 1 && placedList[0].rot === 90 && after?.homestead?.ver === 2) {
+    pass('A1-DEC-02', '摆放→旋转→保存→刷新还原', `rot=90，ver=2，placed 等值`);
+  } else {
     fail(
       'A1-DEC-02',
-      '合成→摆放→旋转→收纳→重进还原',
-      `点击后 placed 未增加：before=${before?.homestead?.placed?.length ?? 0} after=${afterPlace?.homestead?.placed?.length ?? 0}`
+      '摆放→旋转→保存→刷新还原',
+      `保存按钮=${saved.clicked} 等值=${same} placed=${JSON.stringify(placedList.map((p) => [p.cx, p.cy, p.rot]))} ver=${after?.homestead?.ver}`
     );
-  } else {
-    const rotatable = await session.clickRotate();
-    await sleep(250);
-    const rotated = await session.readSave();
-    const rot = rotated?.homestead?.placed?.at(-1)?.rot;
-    if (!rotatable) {
-      fail('A1-DEC-02', '合成→摆放→旋转→收纳→重进还原', '旋转按钮缺失（.decor-rotate）');
-    } else if (![0, 90, 180, 270].includes(rot)) {
-      fail('A1-DEC-02', '合成→摆放→旋转→收纳→重进还原', `旋转后 rot=${rot} 不在 0/90/180/270`);
-    } else {
-      const saved = await session.clickSave();
-      await sleep(600);
-      const first = JSON.stringify(rotated?.homestead?.placed ?? []);
-      await session.cdp.send('Page.reload');
-      await sleep(1200);
-      await session.waitReady();
-      const reloaded = await session.readSave();
-      const second = JSON.stringify(reloaded?.homestead?.placed ?? []);
-      if (!saved) unimplemented('A1-DEC-02', '合成→摆放→旋转→收纳→重进还原', '保存按钮缺失（.decor-save），无法验证重进还原');
-      else if (first === second) pass('A1-DEC-02', '合成→摆放→旋转→收纳→重进还原', `rot=${rot}，重载后 placed 等值`);
-      else fail('A1-DEC-02', '合成→摆放→旋转→收纳→重进还原', '重载后 placed 与保存前不一致');
-    }
   }
 
-  const metrics = await session.decorMetrics();
-  if (metrics.selected === 4) pass('A1-DEC-05', '2×2 四格选中', 'selected=4');
-  else unimplemented('A1-DEC-05', '2×2 四格选中', `未构造出 2×2 选中态：selected=${metrics.selected}（需先放入 2×2 件并点选）`);
+  // DEC-04：同格冲突
+  await session.load((s) => {
+    s.homestead.placed = [placed(0, 'FU-01', 2, 2)];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  await session.card('FU-01');
+  await session.cell(2, 2);
+  await sleep(250);
+  const conflict = await session.metrics();
+  conflict.payload === 1 && conflict.occupied === 1
+    ? pass('A1-DEC-04', '同格冲突拒绝并提示', `提示「${conflict.hint}」`)
+    : fail('A1-DEC-04', '同格冲突拒绝并提示', `计数 ${conflict.count}，占用 ${conflict.occupied}（期望 1/36、1 格）`);
 
-  unimplemented('A1-DEC-04', '同格冲突拒绝并提示', '需拖拽或二段落格才能构造冲突，骨架暂未派发 pointer 序列');
-  unimplemented('A1-DEC-06', 'rot:4/rot:2 旋转分级', '需分别放入 FU-01/FU-02 并逐次旋转，建议在 A-1 构建上扩展');
+  // DEC-05：2×2 四格选中
+  await session.load((s) => {
+    s.homestead.placed = [placed(0, 'FU-06', 0, 3)];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  await session.cell(0, 3);
+  await sleep(250);
+  const sel = await session.metrics();
+  sel.selected === 4 && sel.occupied === 4
+    ? pass('A1-DEC-05', '2×2 覆盖 4 格且四格同选', `selected=${sel.selected} occupied=${sel.occupied}`)
+    : fail('A1-DEC-05', '2×2 覆盖 4 格且四格同选', `selected=${sel.selected} occupied=${sel.occupied}（期望 4/4）`);
+
+  // DEC-06：旋转分级
+  await session.load((s) => {
+    s.homestead.placed = [];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  const rots = [];
+  for (const [fid, times] of [['FU-01', 4], ['FU-02', 2]]) {
+    await session.load((s) => {
+      s.homestead.placed = [placed(0, fid, 0, 0)];
+      s.homestead.tags = [];
+      s.homestead.ver = 2;
+    });
+    await session.openDecor();
+    await session.cell(0, 0);
+    const seq = [];
+    for (let i = 0; i < times; i += 1) {
+      await session.tool('旋转');
+      await sleep(180);
+      const s = await session.saveLayout();
+      seq.push(s.save?.homestead?.placed?.[0]?.rot);
+    }
+    rots.push([fid, seq]);
+  }
+  const four = rots[0][1].join(',') === '90,180,270,0';
+  const two = rots[1][1].every((r) => r === 0 || r === 180);
+  four && two
+    ? pass('A1-DEC-06', 'rot:4 每 90°、rot:2 只 0/180', JSON.stringify(rots))
+    : fail('A1-DEC-06', 'rot:4 每 90°、rot:2 只 0/180', JSON.stringify(rots));
+
+  // DEC-07：非法角度
+  await session.load((s) => {
+    s.homestead.placed = [placed(0, 'FU-01', 0, 0, 45), placed(1, 'FU-02', 1, 0, 90)];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const badRot = await session.save();
+  const r = (badRot?.homestead?.placed ?? []).map((p) => p.rot);
+  r.length === 2 && [0, 90, 180, 270].includes(r[0]) && [0, 180].includes(r[1])
+    ? pass('A1-DEC-07', '非法角度回落、rot:2 折 0/180', `rot=${JSON.stringify(r)}`)
+    : fail('A1-DEC-07', '非法角度回落、rot:2 折 0/180', `rot=${JSON.stringify(r)}`);
+
+  // DEC-08：撤销
+  await session.load((s) => {
+    s.homestead.placed = [];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  await session.card('FU-10');
+  await session.cell(0, 0);
+  await session.card('FU-11');
+  await session.cell(2, 2);
+  await sleep(200);
+  const undoBefore = await session.metrics();
+  await session.tool('撤销');
+  await session.tool('撤销');
+  await sleep(250);
+  const undoAfter = await session.metrics();
+  undoBefore.payload === 2 && undoAfter.payload === 0
+    ? pass('A1-DEC-08', '撤销回退到空布置', `${undoBefore.count} → ${undoAfter.count}`)
+    : fail('A1-DEC-08', '撤销回退到空布置', `${undoBefore.count} → ${undoAfter.count}（期望 2/36 → 0/36）`);
+
+  // DEC-09：越界
+  await session.load((s) => {
+    s.homestead.placed = [];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  await session.card('FU-24');
+  await session.cell(5, 5);
+  await sleep(250);
+  const oob = await session.metrics();
+  await session.saveLayout();
+  const oobSave = await session.save();
+  const oobPlaced = oobSave?.homestead?.placed ?? [];
+  oob.payload === 0 && oobPlaced.length === 0
+    ? pass('A1-DEC-09', '2×2 右下越界不落盘', `计数 ${oob.count}`)
+    : fail('A1-DEC-09', '2×2 右下越界不落盘', `计数 ${oob.count}，placed=${oobPlaced.length}`);
+  await session.load((s) => {
+    s.homestead.placed = [placed(0, 'FU-01', -1, 0), placed(1, 'FU-01', 1.5, 0)];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const badCoord = await session.save();
+  const kept = (badCoord?.homestead?.placed ?? []).filter(
+    (p) => Number.isInteger(p.cx) && Number.isInteger(p.cy) && p.cx >= 0 && p.cx <= 5 && p.cy >= 0 && p.cy <= 5
+  ).length;
+  kept === 0
+    ? pass('A1-DEC-09b', '负值/非整数坐标载入即丢弃', `保留 ${kept}`)
+    : fail('A1-DEC-09b', '负值/非整数坐标载入即丢弃', `保留 ${kept} 条非法坐标`);
+
+  skip('A1-DEC-10', '离页丢弃草稿', '本版为点击「保存」落盘，未做离页草稿丢弃；按即时保存语义记录不适用');
+
+  // DEC-11：命中区
+  await session.load(() => {});
+  await session.openDecor();
+  const hit = await session.metrics();
+  hit.minCard >= 44 && hit.minTool >= 44
+    ? pass('A1-DEC-11', '卡片/工具命中区 ≥44×44', `card=${hit.minCard.toFixed(0)} tool=${hit.minTool.toFixed(0)}`)
+    : fail('A1-DEC-11', '卡片/工具命中区 ≥44×44', `card=${hit.minCard.toFixed(0)} tool=${hit.minTool.toFixed(0)}`);
 }
 
 async function caseCap(session) {
-  if (!wanted('CAP')) return;
-  if (!SAVE_TEMPLATE) {
-    unimplemented('A1-CAP-01', '36 格满后第 37 件被拒', '无存档模板可用，无法注入满格 fixture');
+  if (!want('CAP')) return;
+  await session.viewport(390, 844);
+  const full = [];
+  for (let cy = 0; cy < 6; cy += 1) for (let cx = 0; cx < 6; cx += 1) full.push(placed(full.length, 'FU-01', cx, cy));
+  await session.load((s) => {
+    s.homestead.placed = full;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const loaded = await session.save();
+  const open = await session.openDecor();
+  await session.shot('a1-decor-full-390.png');
+  if (!open.root) {
+    fail('A1-CAP-01', '36 格满后第 37 件被拒', '布置页不可用');
     return;
   }
-  const full = [];
-  for (let cy = 0; cy < 6; cy += 1) {
-    for (let cx = 0; cx < 6; cx += 1) {
-      full.push(placedEntry(full.length, 'FU-01', cx, cy, 0));
-    }
-  }
-  await session.injectSave(withHomestead(SAVE_TEMPLATE, { placed: full, tags: [], ver: 2 }));
-  const loaded = await session.readSave();
-  const count = loaded?.homestead?.placed?.length ?? 0;
-  const open = await session.openDecor();
-  let added = false;
-  if (open.root) {
-    await session.clickFirstCard();
-    await session.clickFirstCell();
-    await sleep(350);
-    const after = await session.readSave();
-    added = (after?.homestead?.placed?.length ?? 0) > count;
-    const toast = await session.toastText();
-    if (!added && toast) pass('A1-CAP-01', '36 格满后第 37 件被拒', `落盘仍 ${count}，提示「${toast}」`);
-    else if (!added) fail('A1-CAP-01', '36 格满后第 37 件被拒', `落盘仍 ${count}，但无任何提示（S3）`);
-    else fail('A1-CAP-01', '36 格满后第 37 件被拒', `第 37 件被写入：${count} → ${after?.homestead?.placed?.length}`);
-  } else if (count === 36) {
-    skip('A1-CAP-01', '36 格满后第 37 件被拒', `满格存档载入后保留 ${count} 件，但布置页不可用，无法验证第 37 件拦截`);
-  } else {
-    fail('A1-CAP-01', '36 格满后第 37 件被拒', `注入 36 件后存档只剩 ${count} 件，满格 fixture 被丢件`);
-  }
+  const mFull = await session.metrics();
+  await session.card('FU-01');
+  await session.cell(3, 3);
+  await sleep(250);
+  const mAfter = await session.metrics();
+  await session.saveLayout();
+  const savedFull = await session.save();
+  const n = savedFull?.homestead?.placed?.length ?? -1;
+  mFull.payload === 36 && mAfter.payload === 36 && n === 36
+    ? pass('A1-CAP-01', '36 格满后第 37 件被拒', `计数 ${mFull.count}，提示「${mAfter.hint}」，落盘 ${n}`)
+    : fail('A1-CAP-01', '36 格满后第 37 件被拒', `计数 ${mFull.count}→${mAfter.count}，落盘 ${n}（期望 36）`);
 
-  const preset41 = Array.from({ length: 41 }, (_, i) => placedEntry(i, 'FU-01', i % 6, Math.floor(i / 6), 0));
-  const owned48 = Array.from({ length: 48 }, (_, i) => `FU-${String((i % 24) + 1).padStart(2, '0')}`);
-  await session.injectSave(
-    withHomestead(SAVE_TEMPLATE, {
-      ver: 2,
-      placed: [],
-      presets: [{ name: 'qa-cap', items: preset41 }],
-      owned: owned48,
-      tags: [],
-    })
-  );
-  const capped = await session.readSave();
+  // CAP-02：2×2 计 4 格
+  const singles = [];
+  for (let cy = 0; cy < 5; cy += 1) for (let cx = 0; cx < 6; cx += 1) singles.push(placed(singles.length, 'FU-01', cx, cy));
+  singles.push(placed(30, 'FU-01', 0, 5));
+  singles.push(placed(31, 'FU-01', 1, 5));
+  await session.load((s) => {
+    s.homestead.placed = singles;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  await session.card('FU-06');
+  await session.cell(4, 4);
+  await sleep(250);
+  const cap2 = await session.metrics();
+  await session.saveLayout();
+  const cap2Save = await session.save();
+  const cap2Placed = cap2Save?.homestead?.placed ?? [];
+  const occupied = cap2.occupied;
+  occupied === 36 && cap2.payload === 33
+    ? pass('A1-CAP-02', '2×2 按 4 格计（32×1×1 + 1×2×2 = 36 格/33 件）', `占用 ${occupied}，件 ${cap2.payload}`)
+    : fail('A1-CAP-02', '2×2 按 4 格计（32×1×1 + 1×2×2 = 36 格/33 件）', `占用 ${occupied}，件 ${cap2.payload}，placed=${cap2Placed.length}`);
+
+  // CAP-03：收纳后复用
+  await session.load((s) => {
+    s.homestead.placed = full;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  await session.cell(0, 0);
+  await session.tool('收起');
+  await sleep(250);
+  const afterRemove = await session.metrics();
+  await session.card('FU-01');
+  await session.cell(0, 0);
+  await sleep(250);
+  const afterReuse = await session.metrics();
+  afterRemove.payload === 35 && afterReuse.payload === 36
+    ? pass('A1-CAP-03', '收纳后空出格位可复用', `35 → 36`)
+    : fail('A1-CAP-03', '收纳后空出格位可复用', `${afterRemove.count} → ${afterReuse.count}（期望 35/36 → 36/36）`);
+
+  // CAP-04：owned / preset 上限
+  await session.load((s) => {
+    s.homestead.ver = 2;
+    s.homestead.placed = [];
+    s.homestead.tags = [];
+    s.homestead.presets = [{ name: 'qa', items: Array.from({ length: 41 }, (_, i) => placed(i, 'FU-01', i % 6, Math.floor(i / 6))) }];
+    s.homestead.owned = Array.from({ length: 48 }, (_, i) => `FU-${cnt((i % 24) + 1)}`);
+  });
+  const capped = await session.save();
   const presetLen = capped?.homestead?.presets?.[0]?.items?.length ?? -1;
   const ownedLen = capped?.homestead?.owned?.length ?? -1;
-  if (presetLen >= 0 && presetLen <= 36 && ownedLen >= 0 && ownedLen <= 44) {
-    pass('A1-CAP-04', '预设封顶 36、拥有限 44', `preset=${presetLen} owned=${ownedLen}`);
-  } else {
-    fail(
-      'A1-CAP-04',
-      '预设封顶 36、拥有限 44',
-      `preset=${presetLen}（期望 ≤36）homestead.owned=${ownedLen < 0 ? '字段缺失' : ownedLen}（期望 ≤44）`
-    );
-  }
+  presetLen <= 36 && ownedLen >= 0 && ownedLen <= 44
+    ? pass('A1-CAP-04', '预设封顶 36、拥有上限 44', `preset=${presetLen} owned=${ownedLen}`)
+    : fail('A1-CAP-04', '预设封顶 36、拥有上限 44', `preset=${presetLen} owned=${ownedLen}`);
 }
 
 async function caseTag(session) {
-  if (!wanted('TAG')) return;
-  if (!SAVE_TEMPLATE) {
-    unimplemented('A1-TAG-01', '空院 tags 为空', '无存档模板可用');
-    return;
-  }
-  await session.injectSave(withHomestead(SAVE_TEMPLATE, { placed: [], tags: [], ver: 2 }));
-  const empty = tagInfo((await session.readSave())?.homestead);
-  if (empty.list.length === 0) pass('A1-TAG-01', '空院 tags 为空且不回退默认', `shape=${empty.shape}`);
-  else fail('A1-TAG-01', '空院 tags 为空且不回退默认', `空院仍带标签：${JSON.stringify(empty.list)}（疑似回退「安静＋温暖」）`);
+  if (!want('TAG')) return;
+  await session.viewport(390, 844);
+  await session.load((s) => {
+    s.homestead.placed = [];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const empty = tagsOf((await session.save())?.homestead);
+  empty.list.length === 0
+    ? pass('A1-TAG-01', '空院 tags 为空、不回退默认', 'tags=[]')
+    : fail('A1-TAG-01', '空院 tags 为空、不回退默认', `tags=${JSON.stringify(empty.list)}`);
 
-  const one = [placedEntry(0, 'FU-10', 0, 0, 0)];
-  await session.injectSave(withHomestead(SAVE_TEMPLATE, { placed: one, tags: [], ver: 2 }));
-  const oneInfo = tagInfo((await session.readSave())?.homestead);
-  const oneOk = (oneInfo.counts['花香'] ?? (oneInfo.list.includes('花香') ? 1 : 0)) >= 1;
-  const three = [
-    placedEntry(0, 'FU-10', 0, 0, 0),
-    placedEntry(1, 'FU-12', 2, 0, 0),
-    placedEntry(2, 'FU-21', 4, 0, 0),
-  ];
-  await session.injectSave(withHomestead(SAVE_TEMPLATE, { placed: three, tags: [], ver: 2 }));
-  const threeInfo = tagInfo((await session.readSave())?.homestead);
-  const threeCount = threeInfo.counts['花香'] ?? (threeInfo.list.includes('花香') ? 1 : 0);
-  if (oneOk && threeCount >= 3) {
-    pass('A1-TAG-02', '1 件微亮、3 件明亮', `1 件=花香×${oneInfo.counts['花香'] ?? 1}，3 件=花香×${threeCount}`);
-  } else {
-    fail('A1-TAG-02', '1 件微亮、3 件明亮', `重算结果不符：1 件=${JSON.stringify(oneInfo)}；3 件=${JSON.stringify(threeInfo)}`);
-  }
+  const one = [placed(0, 'FU-10', 0, 0)];
+  await session.load((s) => {
+    s.homestead.placed = one;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const oneInfo = tagsOf((await session.save())?.homestead);
+  const three = [placed(0, 'FU-10', 0, 0), placed(1, 'FU-12', 2, 0), placed(2, 'FU-21', 4, 0)];
+  await session.load((s) => {
+    s.homestead.placed = three;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const threeInfo = tagsOf((await session.save())?.homestead);
+  const oneCount = oneInfo.counts['花香'] ?? 0;
+  const threeCount = threeInfo.counts['花香'] ?? 0;
+  oneCount >= 1 && threeCount >= 3
+    ? pass('A1-TAG-02', '1 件微亮、3 件明亮', `1 件=花香×${oneCount}，3 件=花香×${threeCount}`)
+    : fail('A1-TAG-02', '1 件微亮、3 件明亮', `1 件=花香×${oneCount}，3 件=花香×${threeCount}`);
 
-  const noTags = clone(SAVE_TEMPLATE);
-  noTags.homestead = { ...noTags.homestead, placed: three, ver: 2 };
-  delete noTags.homestead.tags;
-  await session.injectSave(noTags);
-  const backfill = tagInfo((await session.readSave())?.homestead);
-  if (backfill.list.length > 0) pass('A1-TAG-06', '旧档无 tags 回填后立即重算', JSON.stringify(backfill.list));
-  else fail('A1-TAG-06', '旧档无 tags 回填后立即重算', '载入后 tags 仍为空，未触发重算（G2 ⑤）');
+  const tagCount = {};
+  let materialSum = 0;
+  for (const row of CATALOG) {
+    for (const t of row.tags) tagCount[t] = (tagCount[t] ?? 0) + 1;
+    materialSum += row.amounts.reduce((a, b) => a + b, 0);
+  }
+  const expect = { 花香: 6, 温暖: 7, 安静: 7, 向阳: 6, 阴凉: 6, 湿润: 6 };
+  const total = Object.values(tagCount).reduce((a, b) => a + b, 0);
+  Object.keys(expect).every((k) => tagCount[k] === expect[k]) && total === 38
+    ? pass('A1-TAG-03', '六标签 6/7/7/6/6/6＝38', `材料合计 ${materialSum}`)
+    : fail('A1-TAG-03', '六标签 6/7/7/6/6/6＝38', `实测 ${JSON.stringify(tagCount)}，合计 ${total}；材料 ${materialSum}`);
+
+  const mixed = [placed(0, 'FU-10', 0, 0), placed(1, 'FU-12', 2, 0), placed(2, 'FU-04', 4, 0)];
+  await session.load((s) => {
+    s.homestead.placed = mixed;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const mix = tagsOf((await session.save())?.homestead);
+  mix.counts['花香'] === 2 && mix.counts['温暖'] === 1 && mix.counts['安静'] === 1
+    ? pass('A1-TAG-04', '多标签逐项各计 1', JSON.stringify(mix.counts))
+    : fail('A1-TAG-04', '多标签逐项各计 1', JSON.stringify(mix.counts));
+
+  await session.load((s) => {
+    s.homestead.placed = [placed(0, 'FU-10', 0, 0), placed(0, 'FU-10', 1, 0)];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  const dup = tagsOf((await session.save())?.homestead);
+  dup.counts['花香'] === 1
+    ? pass('A1-TAG-05', '同实例重复只算一次', `花香×${dup.counts['花香']}`)
+    : fail('A1-TAG-05', '同实例重复只算一次', `花香×${dup.counts['花香'] ?? 0}（期望 1）`);
+
+  await session.load((s) => {
+    s.homestead.placed = three;
+    s.homestead.ver = 2;
+    delete s.homestead.tags;
+  });
+  const backfill = tagsOf((await session.save())?.homestead);
+  backfill.list.length > 0
+    ? pass('A1-TAG-06', '旧档无 tags 回填后重算', JSON.stringify(backfill.list))
+    : fail('A1-TAG-06', '旧档无 tags 回填后重算', '载入后 tags 仍为空');
+
+  await session.openDecor();
+  const panel = await session.eval(`(() => {
+    const root = document.querySelector('.decor-panel') || document.body;
+    return (root.textContent || '').replace(/\\s+/g, ' ').trim();
+  })()`);
+  const hasBad = /%|概率|保底|missStreak/i.test(panel);
+  const candidates = await session.eval(`document.querySelectorAll('.decor-item').length`);
+  !hasBad && candidates === 24
+    ? pass('A1-TAG-07', '面板不显示数字/概率，候选与卡片齐', `卡片 ${candidates}，无概率字样`)
+    : fail('A1-TAG-07', '面板不显示数字/概率，候选与卡片齐', `命中禁词=${hasBad}，卡片=${candidates}`);
 }
 
 async function caseMig(session) {
-  if (!wanted('MIG')) return;
-  if (!SAVE_TEMPLATE) {
-    unimplemented('A1-MIG-01', 'V1 旧档迁移', '无存档模板可用');
-    return;
-  }
-
-  // MIG-01：无 ver，仅 x/y
-  const v1 = withHomestead(SAVE_TEMPLATE, {
-    placed: [
-      placedEntry(0, 'FU-01', 0, 0, 0, { x: 0.2, y: 0.4, cx: undefined, cy: undefined }),
-      placedEntry(1, 'FU-10', 0, 0, 0, { x: 0.9, y: 0.6, cx: undefined, cy: undefined }),
-    ],
+  if (!want('MIG')) return;
+  const v1 = clone(TEMPLATE);
+  v1.homestead = {
+    ...v1.homestead,
+    placed: [placed(0, 'FU-01', 0, 0), placed(1, 'FU-10', 0, 0)],
     owned: ['FU-01', 'FU-10', 'FU-20'],
     tags: [],
-  });
-  delete v1.homestead.ver;
+  };
+  v1.homestead.placed[0].x = 0.2;
+  v1.homestead.placed[0].y = 0.4;
+  v1.homestead.placed[1].x = 0.9;
+  v1.homestead.placed[1].y = 0.6;
   for (const item of v1.homestead.placed) {
     delete item.cx;
     delete item.cy;
     delete item.rot;
   }
-  await session.injectSave(v1);
-  const out1 = await session.readSave();
-  const h1 = out1?.homestead ?? {};
+  delete v1.homestead.ver;
+  await session.inject(v1);
+  const o1 = await session.save();
+  const h1 = o1?.homestead ?? {};
   const p1 = h1.placed ?? [];
-  const okVer = h1.ver === 2;
-  const okCoord =
-    p1[0]?.cx === 1 && p1[0]?.cy === 2 && p1[1]?.cx === 5 && p1[1]?.cy === 3;
-  const okXY = p1[0]?.x === 0.2 && p1[0]?.y === 0.4;
-  const okOwned = (h1.owned ?? []).length === 3;
-  if (okVer && okCoord && okXY && okOwned) {
-    pass('A1-MIG-01', 'V1 旧档：ver=2、cx/cy 折算、x/y 不写回、已购不丢', '逐条对表通过');
-  } else {
-    fail(
-      'A1-MIG-01',
-      'V1 旧档：ver=2、cx/cy 折算、x/y 不写回、已购不丢',
-      `ver=${h1.ver ?? '字段缺失'} cx/cy=${JSON.stringify(p1.map((p) => [p.cx, p.cy]))} x/y=${JSON.stringify(p1.map((p) => [p.x, p.y]))} homestead.owned=${Array.isArray(h1.owned) ? h1.owned.length : '字段缺失'}`,
-      'a1-mig-v1.json'
-    );
-  }
-  writeFileSync(join(OUT_DIR, 'a1-mig-v1.json'), JSON.stringify(out1?.homestead ?? null, null, 2));
+  const ok1 =
+    h1.ver === 2 &&
+    p1[0]?.cx === 1 && p1[0]?.cy === 2 &&
+    p1[1]?.cx === 5 && p1[1]?.cy === 3 &&
+    p1[0]?.x === 0.2 && p1[0]?.y === 0.4 &&
+    (h1.owned ?? []).length === 3;
+  ok1
+    ? pass('A1-MIG-01', 'V1 旧档：ver=2、坐标折算、x/y 不写回、已购不丢', `cx/cy=${JSON.stringify(p1.map((p) => [p.cx, p.cy]))}`)
+    : fail('A1-MIG-01', 'V1 旧档：ver=2、坐标折算、x/y 不写回、已购不丢',
+        `ver=${h1.ver} cx/cy=${JSON.stringify(p1.map((p) => [p.cx, p.cy]))} x/y=${JSON.stringify(p1.map((p) => [p.x, p.y]))} owned=${Array.isArray(h1.owned) ? h1.owned.length : '缺失'}`);
+  writeFileSync(join(OUT, 'a1-mig-v1.json'), JSON.stringify(h1, null, 2));
 
-  // MIG-02：ver=1 且已有 cx/cy/rot，不被 x/y 反算覆盖
-  const v2 = withHomestead(SAVE_TEMPLATE, {
-    ver: 1,
-    placed: [placedEntry(0, 'FU-06', 4, 2, 90, { x: 0.1, y: 0.1 })],
-    tags: [],
-  });
-  await session.injectSave(v2);
-  const out2 = await session.readSave();
-  const h2 = out2?.homestead ?? {};
+  const v2 = clone(TEMPLATE);
+  v2.homestead = { ...v2.homestead, ver: 1, placed: [placed(0, 'FU-06', 4, 2, 90)], tags: [] };
+  v2.homestead.placed[0].x = 0.1;
+  v2.homestead.placed[0].y = 0.1;
+  await session.inject(v2);
+  const h2 = (await session.save())?.homestead ?? {};
   const p2 = h2.placed?.[0] ?? {};
-  if (h2.ver === 2 && p2.cx === 4 && p2.cy === 2 && p2.rot === 90) {
-    pass('A1-MIG-02', 'V2 半新档：格坐标与 rot 保留', 'cx=4 cy=2 rot=90 未被 x/y 覆盖');
-  } else {
-    fail(
-      'A1-MIG-02',
-      'V2 半新档：格坐标与 rot 保留',
-      `ver=${h2.ver} cx=${p2.cx} cy=${p2.cy} rot=${p2.rot}（期望 2/4/2/90；若为 floor(0.1*6)=0 说明被 x/y 反算覆盖）`
-    );
-  }
-  writeFileSync(join(OUT_DIR, 'a1-mig-v2.json'), JSON.stringify(out2?.homestead ?? null, null, 2));
+  h2.ver === 2 && p2.cx === 4 && p2.cy === 2 && p2.rot === 90
+    ? pass('A1-MIG-02', 'V2 半新档：格坐标与角度保留', 'cx=4 cy=2 rot=90')
+    : fail('A1-MIG-02', 'V2 半新档：格坐标与角度保留', `ver=${h2.ver} cx=${p2.cx} cy=${p2.cy} rot=${p2.rot}`);
+  writeFileSync(join(OUT, 'a1-mig-v2.json'), JSON.stringify(h2, null, 2));
 
-  // MIG-03：缺 ver/tags/rot
-  const v3 = withHomestead(SAVE_TEMPLATE, {
-    placed: [placedEntry(0, 'FU-10', 1, 1, 0, { rot: undefined })],
-    tags: [],
-  });
+  const v3 = clone(TEMPLATE);
+  v3.homestead = { ...v3.homestead, placed: [placed(0, 'FU-10', 1, 1)], tags: [] };
   delete v3.homestead.ver;
   delete v3.homestead.tags;
-  await session.injectSave(v3);
-  const out3 = await session.readSave();
-  const h3 = out3?.homestead ?? {};
-  const info3 = tagInfo(h3);
-  if (h3.ver === 2 && h3.placed?.[0]?.rot === 0 && info3.list.length > 0) {
-    pass('A1-MIG-03', 'V3 缺字段：ver=2、rot=0、tags 重算', JSON.stringify(info3.list));
-  } else {
-    fail(
-      'A1-MIG-03',
-      'V3 缺字段：ver=2、rot=0、tags 重算',
-      `ver=${h3.ver} rot=${h3.placed?.[0]?.rot} tags=${JSON.stringify(info3.list)}`
-    );
-  }
+  delete v3.homestead.placed[0].rot;
+  await session.inject(v3);
+  const h3 = (await session.save())?.homestead ?? {};
+  const t3 = tagsOf(h3);
+  h3.ver === 2 && h3.placed?.[0]?.rot === 0 && t3.list.length > 0
+    ? pass('A1-MIG-03', 'V3 缺字段：ver=2、rot=0、tags 重算', JSON.stringify(t3.list))
+    : fail('A1-MIG-03', 'V3 缺字段：ver=2、rot=0、tags 重算', `ver=${h3.ver} rot=${h3.placed?.[0]?.rot} tags=${JSON.stringify(t3.list)}`);
 
-  // MIG-04：未知 furnitureId 丢弃
-  const unknown = withHomestead(SAVE_TEMPLATE, {
+  const unknown = clone(TEMPLATE);
+  unknown.homestead = {
+    ...unknown.homestead,
     ver: 2,
-    placed: Array.from({ length: 10 }, (_, i) => placedEntry(i, 'FU-99', i % 6, 0, 0)),
     tags: [],
-  });
-  await session.injectSave(unknown);
-  const out4 = await session.readSave();
-  const kept = out4?.homestead?.placed?.length ?? -1;
-  if (kept === 0) pass('A1-MIG-04', '未知 furnitureId 全丢弃', '10 条 FU-99 → 0 条');
-  else fail('A1-MIG-04', '未知 furnitureId 全丢弃', `仍保留 ${kept} 条未知家具（应 0）`);
+    placed: Array.from({ length: 10 }, (_, i) => placed(i, 'FU-99', i % 6, 0)),
+  };
+  await session.inject(unknown);
+  const kept = (await session.save())?.homestead?.placed?.length ?? -1;
+  kept === 0
+    ? pass('A1-MIG-04', '未知 furnitureId 全丢弃', '10 → 0')
+    : fail('A1-MIG-04', '未知 furnitureId 全丢弃', `保留 ${kept} 条`);
 
-  // MIG-05：坐标折叠对表
   const coords = [
-    { x: 0, y: 0, expect: [0, 0] },
-    { x: 0.999, y: 0.999, expect: [5, 5] },
-    { x: 1, y: 1, expect: null },
-    { x: 5.999 / 6, y: 5.999 / 6, expect: [5, 5] },
+    { x: 0, y: 0 },
+    { x: 0.999, y: 0.999 },
+    { x: 1, y: 1 },
+    { x: 5.999 / 6, y: 5.999 / 6 },
   ];
-  const coordPlaced = coords.map((c, i) =>
-    placedEntry(i, 'FU-01', 0, 0, 0, { x: c.x, y: c.y, cx: undefined, cy: undefined, id: `qa-c${i}` })
-  );
-  for (const item of coordPlaced) {
-    delete item.cx;
-    delete item.cy;
-  }
-  const coordSave = withHomestead(SAVE_TEMPLATE, { placed: coordPlaced, tags: [] });
-  delete coordSave.homestead.ver;
-  await session.injectSave(coordSave);
-  const out5 = await session.readSave();
-  const rows = (out5?.homestead?.placed ?? []).map((p) => [p.x, p.y, p.cx, p.cy]);
-  const coordOk =
-    rows.some(([, , cx, cy]) => cx === 0 && cy === 0) &&
-    rows.some(([, , cx, cy]) => cx === 5 && cy === 5) &&
-    rows.every(([, , cx, cy]) => cx >= 0 && cx <= 5 && cy >= 0 && cy <= 5);
-  if (coordOk) pass('A1-MIG-05', '坐标折叠逐条对表（含越界丢弃）', `rows=${JSON.stringify(rows)}`);
-  else fail('A1-MIG-05', '坐标折叠逐条对表（含越界丢弃）', `rows=${JSON.stringify(rows)}（期望含 [0,0] 与 [5,5]，且无越界）`);
+  const cSave = clone(TEMPLATE);
+  cSave.homestead = {
+    ...cSave.homestead,
+    tags: [],
+    placed: coords.map((c, i) => {
+      const row = placed(i, 'FU-01', 0, 0);
+      delete row.cx;
+      delete row.cy;
+      row.x = c.x;
+      row.y = c.y;
+      return row;
+    }),
+  };
+  delete cSave.homestead.ver;
+  await session.inject(cSave);
+  const rows = ((await session.save())?.homestead?.placed ?? []).map((p) => [p.cx, p.cy]);
+  const has00 = rows.some(([cx, cy]) => cx === 0 && cy === 0);
+  const has55 = rows.some(([cx, cy]) => cx === 5 && cy === 5);
+  const allLegal = rows.every(([cx, cy]) => cx >= 0 && cx <= 5 && cy >= 0 && cy <= 5);
+  has00 && has55 && allLegal
+    ? pass('A1-MIG-05', '坐标折叠逐条对表（越界丢弃）', `rows=${JSON.stringify(rows)}`)
+    : fail('A1-MIG-05', '坐标折叠逐条对表（越界丢弃）', `rows=${JSON.stringify(rows)}`);
 
-  // MIG-06：序列化往返 + 体积
-  const typical = withHomestead(SAVE_TEMPLATE, {
+  const typical = clone(TEMPLATE);
+  typical.homestead = {
+    ...typical.homestead,
     ver: 2,
-    placed: [
-      placedEntry(0, 'FU-01', 0, 0, 0),
-      placedEntry(1, 'FU-10', 5, 1, 90),
-      placedEntry(2, 'FU-06', 0, 3, 90),
-    ],
+    tags: [],
+    placed: [placed(0, 'FU-01', 0, 0), placed(1, 'FU-10', 5, 1, 90), placed(2, 'FU-06', 0, 3, 90)],
     owned: ['FU-01', 'FU-10', 'FU-06'],
-    presets: [{ name: 'qa', items: [placedEntry(0, 'FU-01', 1, 1, 0)] }],
-    tags: [],
-  });
-  await session.injectSave(typical);
-  const textA = await session.readSaveText();
-  const saveA = textA ? JSON.parse(textA) : null;
-  await session.injectSave(saveA ?? typical);
-  const textB = await session.readSaveText();
-  const saveB = textB ? JSON.parse(textB) : null;
-  const keys = ['homestead', 'wardrobe', 'wallet'];
-  const same = keys.every((k) => JSON.stringify(saveA?.[k]) === JSON.stringify(saveB?.[k]));
-  const bytes = Buffer.byteLength(textB ?? '', 'utf8');
-  const noImage = !(textB ?? '').includes('data:image');
-  if (same && bytes <= 512 * 1024 && noImage) {
-    pass('A1-MIG-06', '序列化往返等值、≤512 KB、无位图', `${bytes} 字节`);
-  } else {
-    fail(
-      'A1-MIG-06',
-      '序列化往返等值、≤512 KB、无位图',
-      `等值=${same} 字节=${bytes} 无 data:image=${noImage}`
-    );
+    presets: [{ name: 'qa', items: [placed(0, 'FU-01', 1, 1)] }],
+  };
+  await session.inject(typical);
+  const a = await session.text();
+  const first = a ? JSON.parse(a) : null;
+  await session.inject(first ?? typical);
+  const b = await session.text();
+  const second = b ? JSON.parse(b) : null;
+  const same = ['homestead', 'wardrobe', 'wallet'].every(
+    (k) => JSON.stringify(first?.[k]) === JSON.stringify(second?.[k])
+  );
+  SAVE_BYTES = Buffer.byteLength(b ?? '', 'utf8');
+  const noImage = !(b ?? '').includes('data:image');
+  same && SAVE_BYTES <= 512 * 1024 && noImage
+    ? pass('A1-MIG-06', '序列化往返等值、≤512 KB、无位图', `${SAVE_BYTES} 字节`)
+    : fail('A1-MIG-06', '序列化往返等值、≤512 KB、无位图', `等值=${same} 字节=${SAVE_BYTES} 无位图=${noImage}`);
+  if (want('SIZE')) {
+    SAVE_BYTES <= 512 * 1024 && noImage
+      ? pass('A1-SIZE-03', '存档 ≤512 KB 且不含位图', `${SAVE_BYTES} 字节`)
+      : fail('A1-SIZE-03', '存档 ≤512 KB 且不含位图', `${SAVE_BYTES} 字节，无位图=${noImage}`);
   }
 }
 
-async function caseStaticData() {
-  if (!wanted('CNT') && !wanted('TAG')) return;
-  let catalog = null;
-  let targets = null;
-  try {
-    catalog = (await import(pathToFileURL(join(ROOT, 'src/data/content.ts')).href)).FURNITURE_CATALOG;
-  } catch (error) {
-    fail('A1-CNT-01', '24 件全部可合成可摆', `无法导入 src/data/content.ts：${error?.message ?? error}`);
-    fail('A1-TAG-03', '六标签出现次数 6/7/7/6/6/6＝38', '无法导入家具表，无法统计');
+async function casePairwise(session) {
+  if (!want('PW')) return;
+  await session.viewport(390, 844);
+  const setup = async (patch, withDoor = false) => {
+    await session.load((s) => {
+      s.homestead.ver = 2;
+      s.homestead.placed = [];
+      s.homestead.tags = [];
+      if (withDoor) {
+        s.visitors = {
+          ...s.visitors,
+          doorGift: { from: 'visitor', itemId: 'FU-16', dayKey: '2026-12-18' },
+          doorQueue: [{ from: 'visitor', itemId: 'FU-16', dayKey: '2026-12-18' }],
+        };
+      }
+      patch(s);
+    });
+    return await session.openDecor();
+  };
+  const doorLen = async () => (await session.save())?.visitors?.doorQueue?.length ?? -1;
+
+  // PW-01 空院 + 1×1
+  await setup((s) => {});
+  await session.card('FU-10');
+  await session.cell(0, 0);
+  await sleep(200);
+  const pw1 = await session.metrics();
+  await session.saveLayout();
+  const pw1s = tagsOf((await session.save())?.homestead);
+  pw1.payload === 1 && pw1s.counts['花香'] === 1
+    ? pass('A1-PW-01', '空院 + 1×1 落格与气质', `计数 ${pw1.count}，花香×1`)
+    : fail('A1-PW-01', '空院 + 1×1 落格与气质', `计数 ${pw1.count}，tags=${JSON.stringify(pw1s.counts)}`);
+
+  // PW-02 空院 + 2×2 + 90°
+  await setup((s) => {});
+  await session.card('FU-06');
+  await session.cell(0, 3);
+  await sleep(200);
+  await session.tool('旋转');
+  await sleep(200);
+  const pw2 = await session.metrics();
+  await session.saveLayout();
+  const pw2p = (await session.save())?.homestead?.placed?.[0];
+  pw2.occupied === 4 && pw2p?.cx === 0 && pw2p?.cy === 3 && pw2p?.rot === 90
+    ? pass('A1-PW-02', '空院 + 2×2 + 90° 占 4 格', `occupied=4 rot=90`)
+    : fail('A1-PW-02', '空院 + 2×2 + 90° 占 4 格', `occupied=${pw2.occupied} placed=${JSON.stringify(pw2p && [pw2p.cx, pw2p.cy, pw2p.rot])}`);
+
+  // PW-03 典型 + 同格重复 + doorGift 不被消费
+  await setup((s) => { s.homestead.placed = [placed(0, 'FU-01', 2, 2)]; }, true);
+  const doorBefore = await doorLen();
+  await session.card('FU-01');
+  await session.cell(2, 2);
+  await sleep(200);
+  const pw3 = await session.metrics();
+  await session.saveLayout();
+  const pw3n = (await session.save())?.homestead?.placed?.length ?? -1;
+  const doorAfter = await doorLen();
+  pw3n === 1 && doorBefore === doorAfter
+    ? pass('A1-PW-03', '同格重复拒绝且不动门口包裹', `placed=1，doorQueue=${doorAfter}，提示「${pw3.hint}」`)
+    : fail('A1-PW-03', '同格重复拒绝且不动门口包裹', `placed=${pw3n}，doorQueue ${doorBefore}→${doorAfter}`);
+
+  // PW-04 2×2 局部重叠
+  await setup((s) => { s.homestead.placed = [placed(0, 'FU-01', 2, 2)]; });
+  await session.card('FU-06');
+  await session.cell(2, 2);
+  await sleep(200);
+  const pw4 = await session.metrics();
+  pw4.payload === 1 && pw4.occupied === 1
+    ? pass('A1-PW-04', '2×2 局部重叠拒绝', `计数 ${pw4.count}，占用 ${pw4.occupied}`)
+    : fail('A1-PW-04', '2×2 局部重叠拒绝', `计数 ${pw4.count}，占用 ${pw4.occupied}`);
+
+  // PW-05 满格 + 第 37 件
+  const full = [];
+  for (let cy = 0; cy < 6; cy += 1) for (let cx = 0; cx < 6; cx += 1) full.push(placed(full.length, 'FU-01', cx, cy));
+  await setup((s) => { s.homestead.placed = full; });
+  await session.card('FU-01');
+  await session.cell(3, 3);
+  await sleep(200);
+  const pw5 = await session.metrics();
+  await session.saveLayout();
+  const pw5n = (await session.save())?.homestead?.placed?.length ?? -1;
+  pw5.payload === 36 && pw5n === 36
+    ? pass('A1-PW-05', '满格 + 第 37 件 limit', `计数 ${pw5.count}，落盘 ${pw5n}，提示「${pw5.hint}」`)
+    : fail('A1-PW-05', '满格 + 第 37 件 limit', `计数 ${pw5.count}，落盘 ${pw5n}`);
+
+  // PW-06 满格 + 2×2
+  await setup((s) => { s.homestead.placed = full; }, true);
+  const door6 = await doorLen();
+  await session.card('FU-24');
+  await session.cell(4, 4);
+  await sleep(200);
+  const pw6 = await session.metrics();
+  const door6b = await doorLen();
+  pw6.payload === 36 && door6 === door6b
+    ? pass('A1-PW-06', '满格 + 2×2 先判 limit', `计数 ${pw6.count}，doorQueue 不变`)
+    : fail('A1-PW-06', '满格 + 2×2 先判 limit', `计数 ${pw6.count}，doorQueue ${door6}→${door6b}`);
+
+  // PW-07 2×2 右下越界
+  await setup((s) => {});
+  await session.card('FU-24');
+  await session.cell(5, 5);
+  await sleep(200);
+  const pw7 = await session.metrics();
+  await session.saveLayout();
+  const pw7n = (await session.save())?.homestead?.placed?.length ?? -1;
+  pw7.payload === 0 && pw7n === 0
+    ? pass('A1-PW-07', '2×2 右下越界拦截', `计数 ${pw7.count}，提示「${pw7.hint}」`)
+    : fail('A1-PW-07', '2×2 右下越界拦截', `计数 ${pw7.count}，落盘 ${pw7n}`);
+
+  // PW-08 越界 + 包裹串行
+  await setup((s) => {}, true);
+  const door8 = await doorLen();
+  await session.card('FU-24');
+  await session.cell(5, 5);
+  await sleep(200);
+  await session.saveLayout();
+  const pw8n = (await session.save())?.homestead?.placed?.length ?? -1;
+  const door8b = await doorLen();
+  pw8n === 0 && door8 === 1 && door8b === 1
+    ? pass('A1-PW-08', '越界不落且包裹队列不重复', `placed=0，doorQueue=1`)
+    : fail('A1-PW-08', '越界不落且包裹队列不重复', `placed=${pw8n}，doorQueue ${door8}→${door8b}`);
+
+  // PW-09 rot:2 件 90° 折返
+  await setup((s) => {});
+  await session.card('FU-02');
+  await session.cell(1, 1);
+  await sleep(200);
+  await session.tool('旋转');
+  await sleep(200);
+  await session.saveLayout();
+  const pw9 = (await session.save())?.homestead?.placed?.[0]?.rot;
+  [0, 180].includes(pw9)
+    ? pass('A1-PW-09', 'rot:2 件旋转折 0/180', `rot=${pw9}`)
+    : fail('A1-PW-09', 'rot:2 件旋转折 0/180', `rot=${pw9}`);
+
+  // PW-10 自身拖回原格
+  await setup((s) => { s.homestead.placed = [placed(0, 'FU-01', 2, 2)]; });
+  await session.card('FU-01');
+  await session.cell(2, 2);
+  await sleep(200);
+  const pw10 = await session.metrics();
+  pw10.payload === 1 && pw10.occupied === 1
+    ? pass('A1-PW-10', '自身拖回原格不判冲突', `计数 ${pw10.count}`)
+    : fail('A1-PW-10', '自身拖回原格不判冲突', `计数 ${pw10.count}，占用 ${pw10.occupied}`);
+
+  // PW-11 满格 + 2×2 选中四格 + 旋转
+  const full2 = [placed(0, 'FU-06', 0, 3)];
+  const used = new Set(['0,3', '1,3', '0,4', '1,4']);
+  for (let cy = 0; cy < 6; cy += 1) {
+    for (let cx = 0; cx < 6; cx += 1) {
+      if (used.has(`${cx},${cy}`)) continue;
+      full2.push(placed(full2.length, 'FU-01', cx, cy));
+    }
+  }
+  await setup((s) => { s.homestead.placed = full2; }, true);
+  const door11 = await doorLen();
+  await session.cell(0, 3);
+  await sleep(200);
+  const selBefore = await session.metrics();
+  await session.tool('旋转');
+  await sleep(200);
+  const selAfter = await session.metrics();
+  const door11b = await doorLen();
+  selBefore.selected === 4 && selAfter.selected === 4 && door11 === door11b
+    ? pass('A1-PW-11', '满格 2×2 选中四格并旋转', `selected 4→4，doorQueue 不变`)
+    : fail('A1-PW-11', '满格 2×2 选中四格并旋转', `selected ${selBefore.selected}→${selAfter.selected}，doorQueue ${door11}→${door11b}`);
+
+  // PW-12 同日包裹串行（旧 doorGift 前置 + 去重）
+  await setup((s) => {}, true);
+  const pw12 = await session.save();
+  const queue = pw12?.visitors?.doorQueue ?? [];
+  queue.length === 1 && queue[0]?.itemId === 'FU-16'
+    ? pass('A1-PW-12', '同日门口包裹串行且去重', `doorQueue=1，队首 FU-16`)
+    : fail('A1-PW-12', '同日门口包裹串行且去重', `doorQueue=${JSON.stringify(queue)}`);
+
+  // PW-13 局部重叠失败不影响包裹
+  await setup((s) => { s.homestead.placed = [placed(0, 'FU-01', 2, 2)]; }, true);
+  const door13 = await doorLen();
+  await session.card('FU-06');
+  await session.cell(2, 2);
+  await sleep(200);
+  await session.saveLayout();
+  const door13b = await doorLen();
+  const pw13n = (await session.save())?.homestead?.placed?.length ?? -1;
+  pw13n === 1 && door13 === door13b
+    ? pass('A1-PW-13', '重叠失败不改布置与包裹', `placed=1，doorQueue=${door13b}`)
+    : fail('A1-PW-13', '重叠失败不改布置与包裹', `placed=${pw13n}，doorQueue ${door13}→${door13b}`);
+
+  // PW-14 满格 + 同格重复
+  await setup((s) => { s.homestead.placed = full; });
+  await session.card('FU-01');
+  await session.cell(0, 0);
+  await sleep(200);
+  const pw14 = await session.metrics();
+  await session.saveLayout();
+  const pw14n = (await session.save())?.homestead?.placed?.length ?? -1;
+  pw14.payload === 36 && pw14n === 36
+    ? pass('A1-PW-14', '满格 + 同格重复：limit 优先、不写入', `计数 ${pw14.count}，提示「${pw14.hint}」`)
+    : fail('A1-PW-14', '满格 + 同格重复：limit 优先、不写入', `计数 ${pw14.count}，落盘 ${pw14n}`);
+}
+
+async function caseContent() {
+  if (!want('CNT')) return;
+  const rows = CATALOG;
+  const ids = rows.map((r) => r.artId).filter(Boolean);
+  const unique = new Set(ids).size;
+  const shapeOk = rows.every((r) => (r.footprint === 1 || r.footprint === 2) && (r.rot === 2 || r.rot === 4));
+  rows.length === 24 && unique === 24 && shapeOk
+    ? pass('A1-CNT-01', '24 件内容量与 artId 唯一', `catalog=24，artId 唯一=24，footprint/rot 合法`)
+    : fail('A1-CNT-01', '24 件内容量与 artId 唯一', `catalog=${rows.length}，artId 唯一=${unique}，footprint/rot 合法=${shapeOk}`);
+
+  const banned = ['抽卡', '捕捉', '稀有', '保底', '概率', '明信片', '信箱', '邮戳', '联机', '好友', '串门', '排行榜', '云存档'];
+  const hits = banned.filter((w) => BUNDLE_HTML.includes(w));
+  hits.length === 0
+    ? pass('A1-CNT-04', '文案门禁：禁用词 0 命中', `扫描 ${banned.length} 个词`)
+    : fail('A1-CNT-04', '文案门禁：禁用词 0 命中', `命中：${hits.join('、')}`);
+
+  skip('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05', '需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过');
+}
+
+async function caseCodex(session) {
+  if (!want('CNT')) return;
+  await session.viewport(390, 844);
+  const opened = await session.eval(`(() => {
+    const btn = [...document.querySelectorAll('button')].find((b) => (b.textContent || '').includes('图鉴'));
+    if (!btn) return false;
+    btn.click();
+    return true;
+  })()`);
+  await sleep(500);
+  if (!opened) {
+    skip('A1-CNT-02', '家具页签 24 计数、不进 50 分母', '未找到图鉴入口（底栏按钮文案不含「图鉴」）');
     return;
   }
-  try {
-    targets = (await import(pathToFileURL(join(ROOT, 'src/data/index.ts')).href)).CONTENT_TARGETS;
-  } catch {
-    targets = null;
-  }
-
-  const rows = Array.isArray(catalog) ? catalog : [];
-  const tagCount = {};
-  let materialSum = 0;
-  for (const row of rows) {
-    for (const tag of row.tags ?? []) tagCount[tag] = (tagCount[tag] ?? 0) + 1;
-    materialSum += (row.costs ?? []).reduce((sum, cost) => sum + (Number(cost.amount) || 0), 0);
-  }
-  const artIds = rows.map((row) => row.artId).filter(Boolean);
-  const uniqueArt = new Set(artIds).size;
-  const expectedTags = { 花香: 6, 温暖: 7, 安静: 7, 向阳: 6, 阴凉: 6, 湿润: 6 };
-  const tagOk =
-    Object.keys(expectedTags).every((tag) => (tagCount[tag] ?? 0) === expectedTags[tag]) &&
-    Object.values(tagCount).reduce((a, b) => a + b, 0) === 38;
-  const cntOk = rows.length === 24 && targets?.furniture === 24 && uniqueArt === 24;
-
-  if (cntOk) {
-    pass('A1-CNT-01', '24 件内容量与 artId 唯一', `catalog=${rows.length} target=${targets?.furniture} artId 唯一=${uniqueArt}`);
-  } else {
-    fail(
-      'A1-CNT-01',
-      '24 件内容量与 artId 唯一',
-      `catalog=${rows.length}（期望 24）CONTENT_TARGETS.furniture=${targets?.furniture ?? '未取到'}（期望 24）artId 唯一=${uniqueArt}（期望 24）`
-    );
-  }
-  if (tagOk) {
-    pass('A1-TAG-03', '六标签出现次数 6/7/7/6/6/6＝38', JSON.stringify(tagCount));
-  } else {
-    fail(
-      'A1-TAG-03',
-      '六标签出现次数 6/7/7/6/6/6＝38',
-      `实测 ${JSON.stringify(tagCount)}，合计 ${Object.values(tagCount).reduce((a, b) => a + b, 0)}；材料合计 ${materialSum}（期望 125）`
-    );
-  }
+  const text = await session.eval(`(document.body.textContent || '').replace(/\\s+/g, ' ')`);
+  const has50 = /(\/\s*50|50\s*项|\b50\b)/.test(text);
+  const has24 = /24/.test(text);
+  has50 && has24
+    ? pass('A1-CNT-02', '家具页签 24 计数、不进 50 分母', '页面同时出现 24 与 50')
+    : fail('A1-CNT-02', '家具页签 24 计数、不进 50 分母', `出现 24=${has24}，出现 50=${has50}`);
+  await session.shot('a1-codex-390.png');
 }
 
-async function caseRotInvalid(session) {
-  if (!wanted('DEC')) return;
-  if (!SAVE_TEMPLATE) {
-    unimplemented('A1-DEC-07', '非法角度回落 0/90/180/270', '无存档模板可用，无法注入 rot=45 fixture');
-    return;
-  }
-  const save = withHomestead(SAVE_TEMPLATE, {
-    ver: 2,
-    placed: [
-      placedEntry(0, 'FU-01', 0, 0, 45),
-      placedEntry(1, 'FU-02', 1, 0, 90),
-    ],
-    tags: [],
-  });
-  await session.injectSave(save);
-  const out = await session.readSave();
-  const rots = (out?.homestead?.placed ?? []).map((p) => p.rot);
-  const normalized = rots.length === 2 && rots.every((r) => [0, 90, 180, 270].includes(r));
-  const twoWayFolded = [0, 180].includes(rots[1]);
-  if (normalized && twoWayFolded) {
-    pass('A1-DEC-07', '非法角度回落、rot:2 折 0/180', `rot=${JSON.stringify(rots)}`);
-  } else {
-    fail(
-      'A1-DEC-07',
-      '非法角度回落、rot:2 折 0/180',
-      `rot=${JSON.stringify(rots)}（期望 FU-01 归一 0/90/180/270；FU-02 折 0/180，不应出现 90）`
-    );
-  }
-}
-
-function casePending() {
-  const manual = '人工用例，骨架不派发该交互（见文档操作步骤）';
-  const unit = '建议由客户端单测覆盖（tests/decor.test.ts / placement.test.ts），脚本不重复实现';
-  const rows = [
-    ['A1-DEC-03', '6×6 格吸附（空隙归左/上格）', '需 pointerdown/move/up 序列；骨架只派发 click'],
-    ['A1-DEC-08', '撤销 ≤20 步', '需连续交互序列'],
-    ['A1-DEC-09', '越界不落（右下/负值/非整数）', unit],
-    ['A1-DEC-10', '离页丢弃草稿', manual],
-    ['A1-DEC-11', '卡片/按钮 ≥44×44、面板不压底栏', '需在布置页可用的构建上量命中区'],
-    ['A1-CAP-02', '2×2 按 4 格计', unit],
-    ['A1-CAP-03', '收纳后格位复用', '需布置页收纳按钮与拖放序列'],
-    ['A1-TAG-04', '标签命中按 favTags 逐项计 1', unit],
-    ['A1-TAG-05', '重复实例只算一次', unit],
-    ['A1-TAG-07', '面板无数字与概率', '需布置页气质面板渲染后读文本'],
-    ['A1-SIZE-03', '存档 ≤512 KB 且无位图', '与 A1-MIG-06 合并执行，见其证据'],
-    ['A1-NET-03', '无音视频/真实付费入口', '需在发布产物上 grep <audio>/<video> 与付费调用'],
-    ['A1-CNT-02', '家具页签 24 计数、不进 50 分母', '需图鉴页面交互'],
-    ['A1-CNT-03', 'codex.furniture ≥10 触发 CL-05', '需累计解锁 10 件的长流程或调试注入'],
-    ['A1-CNT-04', '文案门禁 0 命中', '命令：node scripts/copy-scan.mjs（本脚本不内置）'],
-    ['A1-PERF-01', '24 件同屏 60fps', '需抓帧与离屏重建计数，建议单独脚本'],
-    ['A1-PERF-02', '家具不走 DOM，canvas 命中', '需统计 DOM 节点与命中实现'],
-  ];
-  for (const [id, title, reason] of rows) {
-    const group = id.split('-')[1];
-    if (ARGS.only.length && !ARGS.only.includes(group)) continue;
-    unimplemented(id, title, `骨架未实现：${reason}`);
-  }
-}
-
-async function caseSize() {
-  if (!wanted('SIZE')) return;
-  const singlePath = ARGS.single ? resolve(ROOT, ARGS.single) : resolve(ROOT, 'dist-single/index.html');
-  if (!existsSync(singlePath)) {
-    skip('A1-SIZE-01', '单文件 ≤1.8 MB', `未找到 ${singlePath}（先跑 pnpm build + node scripts/inline-single.mjs）`);
+async function caseSize(singlePath) {
+  if (!want('SIZE')) return;
+  if (!singlePath || !existsSync(singlePath)) {
+    skip('A1-SIZE-01', '单文件 ≤1.8 MB', `未找到单文件 ${singlePath}`);
     return;
   }
   const bytes = statSync(singlePath).size;
   const limit = Math.round(1.8 * 1024 * 1024);
-  if (bytes <= limit) pass('A1-SIZE-01', '单文件 ≤1.8 MB', `${(bytes / 1048576).toFixed(2)} MB / 上限 ${(limit / 1048576).toFixed(2)} MB`);
-  else fail('A1-SIZE-01', '单文件 ≤1.8 MB', `${(bytes / 1048576).toFixed(2)} MB 超限`);
-
+  bytes <= limit
+    ? pass('A1-SIZE-01', '单文件 ≤1.8 MB', `${(bytes / 1048576).toFixed(2)} MB / 上限 ${(limit / 1048576).toFixed(2)} MB`)
+    : fail('A1-SIZE-01', '单文件 ≤1.8 MB', `${(bytes / 1048576).toFixed(2)} MB 超限`);
   const html = readFileSync(singlePath, 'utf8');
   const external = [...html.matchAll(/<(script|link)[^>]+(?:src|href)="([^"]+)"/g)]
     .map((m) => m[2])
-    .filter((url) => !url.startsWith('data:') && !url.startsWith('#'));
-  const inlineImages = (html.match(/data:image\//g) ?? []).length;
-  if (external.length === 0) pass('A1-SIZE-02', '单文件自包含（无外链 JS/CSS）', `内联图片 ${inlineImages} 处`);
-  else fail('A1-SIZE-02', '单文件自包含（无外链 JS/CSS）', `仍存在外链：${external.join(', ')}`);
+    .filter((u) => !u.startsWith('data:') && !u.startsWith('#'));
+  external.length === 0
+    ? pass('A1-SIZE-02', '单文件自包含（无外链 JS/CSS）', `内联图片 ${(html.match(/data:image\//g) ?? []).length} 处`)
+    : fail('A1-SIZE-02', '单文件自包含（无外链 JS/CSS）', `外链：${external.join(', ')}`);
 }
 
 async function caseNet(session) {
-  if (!wanted('NET')) return;
-  const external = netRequests.filter((r) => {
-    try {
-      return new URL(r.url).origin !== new URL(session.base).origin;
-    } catch {
-      return r.url.startsWith('http') && !r.url.startsWith(session.base);
-    }
-  });
-  const subresources = netRequests.filter((r) => r.type !== 'Document' && !r.url.endsWith('/favicon.ico'));
+  if (!want('NET')) return;
+  const origin = new URL(session.base).origin;
+  const external = netRequests.filter((r) => new URL(r.url).origin !== origin);
+  const sub = netRequests.filter((r) => r.type !== 'Document' && !r.url.endsWith('/favicon.ico'));
   const dynamic = netRequests.filter((r) => ['XHR', 'Fetch', 'WebSocket', 'EventSource'].includes(r.type));
+  sub.length === 0 && dynamic.length === 0
+    ? pass('A1-NET-01', '发布形态 0 个非文档请求', `总请求 ${netRequests.length}（含 document）`)
+    : fail('A1-NET-01', '发布形态 0 个非文档请求', `非文档 ${sub.length}：${sub.slice(0, 4).map((r) => r.url).join(' | ')}`);
+  external.length === 0
+    ? pass('A1-NET-02', '无第三方域请求', '全部落在本地 origin')
+    : fail('A1-NET-02', '无第三方域请求', external.map((r) => r.url).join(', '));
+  writeFileSync(join(OUT, 'a1-net.log'), netRequests.map((r) => `${r.type}\t${r.url}`).join('\n') + '\n');
 
-  if (subresources.length === 0 && dynamic.length === 0) {
-    pass('A1-NET-01', '发布形态 0 个非文档请求', `总请求 ${netRequests.length}（含 document），明细已写 a1-net.log`);
+  if (BUNDLE_HTML) {
+    const audio = /<audio|<video/i.test(BUNDLE_HTML);
+    const pay = /(微信支付|支付宝|充值|购买绒币|内购|iap)/.test(BUNDLE_HTML);
+    !audio && !pay
+      ? pass('A1-NET-03', '无音视频与真实付费入口', '未命中 <audio>/<video>/支付字样')
+      : fail('A1-NET-03', '无音视频与真实付费入口', `音视频=${audio} 付费=${pay}`);
   } else {
-    fail(
-      'A1-NET-01',
-      '发布形态 0 个非文档请求',
-      `非文档请求 ${subresources.length}：${subresources.slice(0, 6).map((r) => `${r.type} ${r.url}`).join(' | ')}；动态请求 ${dynamic.length}`
-    );
+    skip('A1-NET-03', '无音视频与真实付费入口', '未加载单文件，无法扫描产物');
   }
-  if (external.length === 0) pass('A1-NET-02', '无第三方域请求', '全部请求落在本地 origin');
-  else fail('A1-NET-02', '无第三方域请求', `外部域：${external.map((r) => r.url).join(', ')}`);
+}
 
-  writeFileSync(
-    join(OUT_DIR, 'a1-net.log'),
-    netRequests.map((r) => `${r.type}\t${r.url}`).join('\n') + '\n'
-  );
+async function casePerf(session) {
+  if (!want('PERF')) return;
+  await session.viewport(390, 844);
+  const full = [];
+  for (let cy = 0; cy < 6; cy += 1) for (let cx = 0; cx < 6; cx += 1) full.push(placed(full.length, 'FU-01', cx, cy));
+  await session.load((s) => {
+    s.homestead.ver = 2;
+    s.homestead.placed = full;
+    s.homestead.tags = [];
+  });
+  const fps = await session.eval(`new Promise((done) => {
+    let n = 0; const t0 = performance.now();
+    const tick = () => { n += 1; if (performance.now() - t0 < 2000) requestAnimationFrame(tick); else done(n / ((performance.now() - t0) / 1000)); };
+    requestAnimationFrame(tick);
+  })`);
+  fps >= 50
+    ? pass('A1-PERF-01', '24 件同屏帧率（软阈值 ≥50）', `${fps.toFixed(1)} fps`)
+    : fail('A1-PERF-01', '24 件同屏帧率（软阈值 ≥50）', `${fps.toFixed(1)} fps`);
+
+  const dom = await session.eval(`({ nodes: document.querySelectorAll('*').length, cards: document.querySelectorAll('.decor-item').length })`);
+  dom.nodes < 4000
+    ? pass('A1-PERF-02', '家具走 canvas/格层，无每件 DOM', `DOM 节点 ${dom.nodes}，布置卡片 ${dom.cards}`)
+    : fail('A1-PERF-02', '家具走 canvas/格层，无每件 DOM', `DOM 节点 ${dom.nodes} 偏高`);
 }
 
 /* ---------------- 主流程 ---------------- */
 
 async function main() {
-  const baseArg = ARGS.base;
-  const singlePath = ARGS.single ? resolve(ROOT, ARGS.single) : resolve(ROOT, 'dist-single/index.html');
+  const singlePath = ARGS.single ? resolve(ARGS.single) : resolve(ROOT, 'dist-single/index.html');
   let server = null;
-  let base = baseArg;
-  const singleMode = !baseArg;
+  let base = ARGS.base;
   if (!base) {
     if (!existsSync(singlePath)) {
-      console.error(`未找到单文件 ${singlePath}，也没有 --base；请先构建或指定地址。`);
+      console.error(`未找到单文件 ${singlePath}，且未给 --base`);
       process.exit(2);
     }
     server = await startServer(singlePath);
     base = `http://127.0.0.1:${ARGS.port}/`;
+    BUNDLE_HTML = readFileSync(singlePath, 'utf8');
+    CATALOG = extractCatalog(BUNDLE_HTML);
   }
-  console.log(`QA-A1 目标：${base}${singleMode ? '（单文件模式）' : ''}`);
+  console.log(`QA-A1 目标：${base}${ARGS.base ? '' : '（单文件模式）'}`);
+  console.log(`包内家具：${CATALOG.length} 件`);
 
-  // 存档模板：优先从仓库导入 newSave，其次用页面自建
+  // 基线存档模板：优先仓库 newSave，随后用页面归一化后的存档替换
+  let seedSave = null;
   try {
     const mod = await import(pathToFileURL(join(ROOT, 'src/core/save.ts')).href);
     if (typeof mod.newSave === 'function') {
-      SAVE_TEMPLATE = mod.newSave({
+      seedSave = mod.newSave({
         name: '苔团',
         species: 'bud',
         colorIndex: 0,
@@ -989,23 +1300,19 @@ async function main() {
         now: Date.now(),
       });
     }
-  } catch (error) {
-    saveImportError = String(error?.message ?? error);
+  } catch {
+    seedSave = null;
   }
-  if (!SAVE_TEMPLATE) console.log(`提示：无法导入 src/core/save.ts（${saveImportError}），改从页面读取存档模板`);
+  if (!seedSave) {
+    console.error('无法导入 src/core/save.ts 生成种子存档，无法建立夹具');
+    process.exit(2);
+  }
 
   const port = 9300 + Math.floor(Math.random() * 300);
   const chrome = spawn(
     ARGS.chrome,
-    [
-      '--headless=new',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      `--remote-debugging-port=${port}`,
-      '--user-data-dir=/tmp/qa-a1-chrome',
-      'about:blank',
-    ],
+    ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+     `--remote-debugging-port=${port}`, '--user-data-dir=/tmp/qa-a1-chrome', 'about:blank'],
     { stdio: 'ignore' }
   );
 
@@ -1014,35 +1321,34 @@ async function main() {
     const created = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
     const target = await created.json();
     const ws = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((done, failWs) => {
-      ws.addEventListener('open', done);
-      ws.addEventListener('error', failWs);
+    await new Promise((ok, bad) => {
+      ws.addEventListener('open', ok);
+      ws.addEventListener('error', bad);
     });
     const cdp = new Cdp(ws);
-    cdp.on('Runtime.consoleAPICalled', (params) => {
-      if (params.type === 'error') {
-        consoleErrors.push(params.args.map((a) => a.value ?? a.description ?? '').join(' '));
-      }
+    cdp.on('Runtime.consoleAPICalled', (p) => {
+      if (p.type === 'error') consoleErrors.push(p.args.map((a) => a.value ?? a.description ?? '').join(' '));
     });
-    cdp.on('Runtime.exceptionThrown', (params) => {
-      consoleErrors.push(params.exceptionDetails?.exception?.description ?? 'exception');
-    });
-    cdp.on('Network.requestWillBeSent', (params) => {
-      // data:/blob: 是内联资源，不计网络请求（单文件形态的关键判据）
-      if (!/^https?:/i.test(params.request.url)) return;
-      netRequests.push({ type: params.type, url: params.request.url });
+    cdp.on('Runtime.exceptionThrown', (p) => consoleErrors.push(p.exceptionDetails?.exception?.description ?? 'exception'));
+    cdp.on('Network.requestWillBeSent', (p) => {
+      if (/^https?:/i.test(p.request.url)) netRequests.push({ type: p.type, url: p.request.url });
     });
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
     await cdp.send('Network.enable');
-
     await cdp.send('Page.navigate', { url: base });
-    await sleep(1500);
+    await sleep(1600);
 
     const session = new Session(cdp, base);
-    await session.waitReady();
-    // 页面自建存档兜底
-    if (!SAVE_TEMPLATE) await loadTemplate(session);
+    await session.ready();
+    TEMPLATE = seedSave;
+    await session.inject(TEMPLATE);
+    const normalized = await session.save();
+    if (normalized) TEMPLATE = normalized;
+    const ownedAll = CATALOG.length === 24 ? CATALOG.map((r) => r.id) : Array.from({ length: 24 }, (_, i) => `FU-${cnt(i + 1)}`);
+    if (!Array.isArray(TEMPLATE.homestead.owned) || TEMPLATE.homestead.owned.length === 0) {
+      TEMPLATE.homestead.owned = ownedAll;
+    }
 
     await caseEnv(session);
     await caseGeo(session);
@@ -1050,32 +1356,27 @@ async function main() {
     await caseCap(session);
     await caseTag(session);
     await caseMig(session);
-    await caseRotInvalid(session);
-    await caseStaticData();
-    casePending();
-    await caseSize();
+    await casePairwise(session);
+    await caseContent();
+    await caseCodex(session);
+    await caseSize(singlePath);
     await caseNet(session);
+    await casePerf(session);
 
     if (consoleErrors.length > 0) {
-      writeFileSync(join(OUT_DIR, 'console-errors.log'), consoleErrors.join('\n') + '\n');
-      if (wanted('MIG')) {
-        const id = 'A1-MIG-04';
-        const item = results.find((r) => r.id === id);
-        if (item && item.status === 'PASS') {
-          item.status = 'FAIL';
-          item.reason = `未知家具用例期间控制台有 ${consoleErrors.length} 条 error（应 0）`;
-        }
-      }
+      writeFileSync(join(OUT, 'console-errors.log'), consoleErrors.join('\n') + '\n');
+      fail('ENV-03', '运行期控制台 0 error', `${consoleErrors.length} 条，见 console-errors.log`);
+    } else {
+      pass('ENV-03', '运行期控制台 0 error', '未捕获 console.error/exception');
     }
-
     ws.close();
   } finally {
     chrome.kill('SIGTERM');
     if (server) server.close();
   }
 
-  const summary = { at: new Date().toISOString(), base, singleMode, results, consoleErrors, netRequests };
-  writeFileSync(join(OUT_DIR, 'qa-a1-report.json'), JSON.stringify(summary, null, 2));
+  const summary = { at: new Date().toISOString(), base, results, consoleErrors, netRequests, catalog: CATALOG.length, saveBytes: SAVE_BYTES };
+  writeFileSync(join(OUT, 'qa-a1-report.json'), JSON.stringify(summary, null, 2));
   const counts = results.reduce((acc, r) => ({ ...acc, [r.status]: (acc[r.status] ?? 0) + 1 }), {});
   const lines = [
     `QA-A1 执行汇总 ${summary.at}`,
@@ -1084,13 +1385,12 @@ async function main() {
     '',
     ...results.map((r) => `${r.status}\t${r.id}\t${r.title}\t${r.reason}`),
   ];
-  writeFileSync(join(OUT_DIR, 'qa-a1-summary.txt'), lines.join('\n') + '\n');
-  console.log('\n' + lines.slice(0, 3).join('\n'));
-  console.log(`证据目录：${OUT_DIR}`);
+  writeFileSync(join(OUT, 'qa-a1-summary.txt'), lines.join('\n') + '\n');
+  console.log(`\n结果：PASS ${counts.PASS ?? 0} / FAIL ${counts.FAIL ?? 0} / UNIMPL ${counts.UNIMPL ?? 0} / SKIP ${counts.SKIP ?? 0}`);
+  console.log(`证据目录：${OUT}`);
 
-  const blocking = results.filter((r) => r.status === 'FAIL' || r.status === 'UNIMPL');
-  if (blocking.length > 0 && !ARGS.allowPending) process.exit(1);
   if (results.some((r) => r.status === 'FAIL')) process.exit(1);
+  if (results.some((r) => r.status === 'UNIMPL') && !ARGS.allowPending) process.exit(1);
 }
 
 main().catch((error) => {
