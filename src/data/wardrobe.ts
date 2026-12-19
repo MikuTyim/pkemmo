@@ -20,7 +20,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，60 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -33,7 +33,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，80 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -48,7 +48,7 @@ export const PART_CATALOG: PartDef[] = [
       "kind": "codex",
       "category": "creatures",
       "target": 3,
-      "note": "图鉴·契兽集齐 3/3 后免费拥有"
+      "note": "多认识几只契兽后免费拥有"
     },
     "artKey": "A-08"
   },
@@ -61,7 +61,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，110 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -75,7 +75,7 @@ export const PART_CATALOG: PartDef[] = [
     "unlock": {
       "kind": "visitorFriend",
       "value": 2,
-      "note": "有 2 位访客成为朋友后免费拥有"
+      "note": "和客人多来几次后免费拥有"
     },
     "artKey": "A-08"
   },
@@ -88,7 +88,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，90 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -102,7 +102,7 @@ export const PART_CATALOG: PartDef[] = [
     "unlock": {
       "kind": "level",
       "value": 5,
-      "note": "等级达到 5 后免费拥有"
+      "note": "再长大一点后免费拥有"
     },
     "artKey": "A-08"
   },
@@ -115,7 +115,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，110 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -128,7 +128,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，80 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -141,7 +141,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，50 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -154,7 +154,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，60 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -168,7 +168,7 @@ export const PART_CATALOG: PartDef[] = [
     "unlock": {
       "kind": "bond",
       "value": 40,
-      "note": "羁绊达到 40 后免费拥有"
+      "note": "和它多相处一阵后免费拥有"
     },
     "artKey": "A-08"
   },
@@ -181,7 +181,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，40 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -194,7 +194,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，60 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -207,7 +207,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，50 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -220,7 +220,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，70 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -233,7 +233,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，100 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -246,7 +246,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，70 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -255,12 +255,12 @@ export const PART_CATALOG: PartDef[] = [
     "name": "纸伞",
     "slot": "back",
     "price": 90,
-    "description": "下雨天也不怕（P1 天气）。",
+    "description": "下雨天也不怕。",
     "freeWhenUnlocked": true,
     "unlock": {
       "kind": "visitorFriend",
       "value": 4,
-      "note": "有 4 位访客成为朋友后免费拥有"
+      "note": "和客人多来几次后免费拥有"
     },
     "artKey": "A-08"
   },
@@ -273,7 +273,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，80 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -286,7 +286,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，60 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -299,7 +299,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，90 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -312,7 +312,7 @@ export const PART_CATALOG: PartDef[] = [
     "freeWhenUnlocked": false,
     "unlock": {
       "kind": "shop",
-      "note": "商城常驻，50 绒币"
+      "note": "商城常驻"
     },
     "artKey": "A-08"
   },
@@ -327,7 +327,7 @@ export const PART_CATALOG: PartDef[] = [
       "kind": "codex",
       "category": "visitors",
       "target": 8,
-      "note": "图鉴·访客集齐 8/8 后免费拥有"
+      "note": "认识更多访客后免费拥有"
     },
     "artKey": "A-08"
   }
@@ -342,7 +342,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
     "unlock": {
       "kind": "level",
       "value": 6,
-      "note": "等级达到 6 后解锁"
+      "note": "再长大一点"
     },
     "artKey": "A-08"
   },
@@ -354,7 +354,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
     "unlock": {
       "kind": "bond",
       "value": 20,
-      "note": "羁绊达到 20 后解锁"
+      "note": "和它多相处一阵"
     },
     "artKey": "A-08"
   },
@@ -366,7 +366,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
     "unlock": {
       "kind": "bond",
       "value": 60,
-      "note": "羁绊达到 60 后解锁"
+      "note": "和它多相处一阵"
     },
     "artKey": "A-08"
   },
@@ -379,7 +379,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
       "kind": "codex",
       "category": "recipes",
       "target": 6,
-      "note": "图鉴·食谱达到 6/12 后解锁"
+      "note": "等食谱开放后"
     },
     "artKey": "A-08"
   },
@@ -391,7 +391,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
     "unlock": {
       "kind": "visitorFriend",
       "value": 1,
-      "note": "有 1 位访客成为朋友后解锁"
+      "note": "和客人多来几次"
     },
     "artKey": "A-08"
   },
@@ -404,7 +404,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
       "kind": "codex",
       "category": "achievements",
       "target": 8,
-      "note": "成就达到 8/12 后解锁"
+      "note": "多完成几件小事"
     },
     "artKey": "A-08"
   }

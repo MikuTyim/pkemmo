@@ -13,7 +13,7 @@ import {
 } from './constants.ts';
 import { mulberry32, type Appearance } from './rng.ts';
 import { dayKey } from './time.ts';
-import { STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
+import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
 
 export type ActionId = 'study' | 'play' | 'feed';
 export type WeatherId = 'sunny' | 'rainy' | 'foggy';
@@ -135,6 +135,13 @@ export interface OfflineState {
   events: OfflineEvent[];
 }
 
+/** 红点已读时间：只加字段，不改存档 key */
+export interface UiState {
+  codexAt: number;
+  codexSeen: number;
+  journalAt: number;
+}
+
 export interface VisitorState {
   today: string[];
   friends: string[];
@@ -238,6 +245,7 @@ export interface SaveData {
   codex: CodexState;
   journal: JournalEntry[];
   visitors: VisitorState;
+  ui: UiState;
   offline: OfflineState;
   touch: TouchSave;
   adventure: AdventureSave;
@@ -352,9 +360,9 @@ function defaultWallet(coins: number): WalletState {
   };
 }
 
-function defaultCodex(species: SpeciesId, mementos: string[]): CodexState {
+function defaultCodex(_species: SpeciesId, mementos: string[]): CodexState {
   return {
-    creatures: [STARTER_ROSTER[species]],
+    creatures: INITIAL_ROSTER.slice(),
     visitors: [],
     recipes: [],
     furniture: [],
@@ -429,6 +437,7 @@ export function newSave(input: {
     codex: defaultCodex(input.species, []),
     journal: [],
     visitors: defaultVisitors(),
+    ui: { codexAt: 0, codexSeen: 0, journalAt: 0 },
     offline: { lastLeftAt: input.now, events: [] },
     touch: defaultTouch(input.now),
     adventure: defaultAdventure(input.now),
@@ -635,6 +644,10 @@ function normalizeInventory(p: Record<string, unknown>): Record<string, number> 
 function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collection: string[]): CodexState {
   const raw = isRecord(p.codex) ? p.codex : {};
   const creatures = stringList(raw.creatures).map((id) => rosterIdForSpecies(id) ?? id);
+  // 新档与旧档都补齐三只初始伙伴，保证图鉴从 3/50 起步
+  for (const id of INITIAL_ROSTER) {
+    if (!creatures.includes(id)) creatures.push(id);
+  }
   const starter = STARTER_ROSTER[species];
   if (!creatures.includes(starter)) creatures.unshift(starter);
   return {
@@ -646,6 +659,15 @@ function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collecti
       stringList(raw.mementos).length > 0
         ? stringList(raw.mementos).map((id) => LEGACY_MEMENTO_MAP[id] ?? id)
         : collection.slice(),
+  };
+}
+
+function normalizeUi(p: Record<string, unknown>): UiState {
+  const raw = isRecord(p.ui) ? p.ui : {};
+  return {
+    codexAt: Math.max(0, Math.round(num(raw.codexAt, 0))),
+    codexSeen: Math.max(0, Math.round(num(raw.codexSeen, 0))),
+    journalAt: Math.max(0, Math.round(num(raw.journalAt, 0))),
   };
 }
 
@@ -842,6 +864,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     codex: normalizeCodex(p, core.species, collection),
     journal: normalizeJournal(p),
     visitors: normalizeVisitors(p),
+    ui: normalizeUi(p),
     offline: normalizeOffline(p, lastSeenAt),
     touch: normalizeTouch(p, now),
     adventure: normalizeAdventure(p, now),

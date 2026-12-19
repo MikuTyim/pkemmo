@@ -104,6 +104,24 @@ export function codexTarget(data: GameData, category: CodexCategory): number {
   }
 }
 
+/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12 = 50 */
+export const CODEX_OPEN_CATEGORIES: CodexCategory[] = ['creatures', 'visitors', 'mementos'];
+
+/** 本版未开放：保留页签但标“后续开放”，不计入总分母 */
+export const CODEX_CLOSED_CATEGORIES: CodexCategory[] = ['recipes', 'furniture'];
+
+export function isCodexOpen(category: CodexCategory): boolean {
+  return CODEX_OPEN_CATEGORIES.includes(category);
+}
+
+export function codexTotalTarget(data: GameData): number {
+  return CODEX_OPEN_CATEGORIES.reduce((sum, category) => sum + codexTarget(data, category), 0);
+}
+
+export function codexTotalOwned(data: GameData, codex: Record<CodexCategory, string[]>): number {
+  return CODEX_OPEN_CATEGORIES.reduce((sum, category) => sum + codex[category].length, 0);
+}
+
 export { DataValidationError, formatIssues, validateGameData };
 export { buildShopCatalog, SHOP_PRICE_RANGE };
 export { ROSTER, STARTER_ROSTER, rosterById, rosterIdForSpecies } from './roster.ts';

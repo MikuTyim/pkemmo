@@ -130,7 +130,7 @@ export const HOME = {
 export const TOAST = {
   feedLimit: '今天的进食次数用完了',
   full: '吃不下了，等明天再喂吧',
-  noFood: '食盆空了，先去料理吧',
+  noFood: '今天的食物用完了，明天再来',
   away: '它去远行了，先等它回来',
   dailyCap: '今天的共鸣值已满，明天继续',
   clockLocked: '设备时间异常，请校准系统时间',
@@ -192,7 +192,7 @@ export const ADVENTURE = {
   locked: '等级 3 后，院门口的木牌会亮起来',
   dailyLeft: '今日可派遣',
   away: '远行中',
-  awayHint: '它不在时，日常五卡与点触暂不可用',
+  awayHint: '它不在时，日常活动与点触暂不可用',
   remaining: '还剩',
   pending: '它回来了',
   pendingHint: '先看看它带回了什么',
@@ -344,7 +344,7 @@ export const SETTINGS = {
   saveHint: '单档位，自动保存',
   export: '导出存档',
   import: '导入存档',
-  exportHint: '复制或下载这段文本，换机与测试时使用。',
+  exportHint: '复制或下载这段文本，换设备时使用。',
   importHint: '粘贴导出的存档文本，校验通过后才会写入。',
   importPlaceholder: '在这里粘贴存档 JSON',
   importOk: '存档已导入',
@@ -433,6 +433,9 @@ export const TOPBAR = {
   coins: '绒币',
   settings: '设置',
   back: '返回',
+  dayPrefix: '第',
+  dayUnit: '天',
+  separator: ' · ',
 };
 
 export const YARD = {
@@ -440,6 +443,28 @@ export const YARD = {
   idleHint: '它正在院子里做自己的事',
   tapHint: '轻触契兽查看状态',
   goalBubble: '今日目标可以领取了',
+  needs: {
+    mood: '心情',
+    fullness: '饱食',
+    neat: '整洁',
+  },
+  needLow: {
+    mood: '它有点闷',
+    fullness: '它有点饿了',
+    neat: '它有点乱',
+  },
+  actionTitle: '行动',
+  travel: '远行',
+  eventGoal: '今日目标可以领取了',
+  eventPackage: '门口有东西等你收下',
+  eventVisitor: '有客人在门口',
+  eventAdventure: '远行归来，带回了东西',
+  hintPool: {
+    morning: ['它刚醒，正在院子里伸懒腰。', '晨光落在它背上，毛边亮了一圈。', '它在门口闻了闻，又走回来。'],
+    day: ['它正在院子里做自己的事。', '它追着一片叶子跑了两圈。', '它趴在阴影边上，看着你。'],
+    dusk: ['它望着院门口，等天色暗下来。', '它在窗边坐下，尾巴慢慢晃。', '它把今天捡的东西堆在角落。'],
+    night: ['它有点困了，还撑着不肯睡。', '它缩成一团，耳朵还竖着。', '院灯亮着，它安静地待在光里。'],
+  },
 };
 
 export const DAILY = {
@@ -449,15 +474,30 @@ export const DAILY = {
   goalReady: '挑选纪念',
   goalClaimed: '今日纪念已领取',
   goalHint: '累计 100 共鸣值，可从三件纪念里挑一件',
+  goalReward: '纪念 3 选 1',
+  goalAhead: '还差',
+  goalAheadUnit: '共鸣',
   expCap: '今日共鸣',
   activities: '活动',
   feedLeft: '今日剩余',
   again: '再做一次',
   activityMeta: {
-    study: '聪慧',
-    play: '活力',
-    feed: '饱食',
+    study: '+4~25 共鸣 · 聪慧',
+    play: '+2~40 共鸣 · 活力',
+    feed: '+12 共鸣 · 饱食',
   },
+  activityLeft: '今日剩余',
+  activityTimes: '次',
+  activityDone: '今天的次数用完了',
+  activityAway: '它还在远行',
+  activityOff: '现在做不了',
+  statusExp: '今日共鸣',
+  statusFood: '食物剩余',
+  statusAway: '远行',
+  statusFoodUnit: '份',
+  foodEmpty: '今天的食物用完了，明天再来',
+  capReached: '今天的共鸣满了，材料照常',
+  travelIdle: '去远行',
 };
 
 export const NEAT_LABEL = '整洁';
@@ -480,6 +520,14 @@ export const CODEX = {
   detailClose: '关闭',
   owned: '已收集',
   progress: '收集进度',
+  totalPrefix: '已记录',
+  openLater: '后续开放',
+  available: '可获得',
+  source: '来源',
+  remaining: '还差',
+  remainingUnit: '只',
+  detailLocked: '还没有遇见',
+  detailMarkLater: '驻院切换版本开放',
 };
 
 export const DRESS = {
@@ -525,7 +573,7 @@ export const SHOP = {
   bought: '已入手',
   claimed: '条件达成，免费入手',
   equippedToast: '已换上新装扮',
-  outfitCount: '24 件独立装扮',
+  outfitCount: '已拥有',
   patternSection: '花纹',
   dyeSection: '染色',
   dyeSlot: '辅色',
@@ -533,7 +581,9 @@ export const SHOP = {
   useDye: '设为辅色',
   inUse: '使用中',
   conditionFree: '条件免费',
-  cardHint: '卡面来自美术交付的 thumbs（256×256）',
+  all: '全部',
+  needCoins: '绒币不够',
+  tryOn: '试穿',
 };
 
 export const JOURNAL = {
@@ -542,9 +592,35 @@ export const JOURNAL = {
   today: '今天',
   emptyToday: '今天的手帐还没有写下',
   emptyHint: '完成一件日常后，它会替你记下一句话。',
+  emptyAction: '去做一件小事',
   emptyList: '还没有过去的手帐',
   entryCount: '已记录',
   days: '天',
+  entriesPrefix: '共',
+  entriesUnit: '条',
+  todayCount: '已记',
+  todayUnit: '条',
+  timeLabels: { morning: '清晨', day: '白天', dusk: '黄昏', night: '夜晚' },
+  expand: '展开',
+  collapse: '收起',
+};
+
+export const EMPTY = {
+  journalTitle: '还没有写下什么',
+  journalHint: '做完一件小事，这里就会多一行。',
+  dressTitle: '衣柜还是空的',
+  dressHint: '去商城挑一件，回来就能穿上。',
+  shopTitle: '货架暂时空了',
+  shopHint: '过一会儿再来看看。',
+  visitorTitle: '还没有客人',
+  visitorHint: '把院子收拾好，它们会自己找来。',
+  achievementTitle: '还没有达成',
+  achievementHint: '从日常的小事开始积累。',
+  action: '去看看',
+};
+
+export const COVER = {
+  text: '正在把院子铺开',
 };
 
 export const SAVE_STATE = {
@@ -562,7 +638,7 @@ export const ERROR = {
   title: '出了点问题',
   generic: '页面遇到了一点意外，存档不会被自动覆盖。',
   saveBroken: '存档读不出来了，原档还在，你可以先导出留底。',
-  dataBroken: '内容数据表没有通过校验，游戏暂时无法启动。',
+  dataBroken: '院子没搭好，游戏暂时开不起来。',
   exportRaw: '导出原档',
   exportBackup: '恢复最近备份',
   noBackup: '没有可用备份',

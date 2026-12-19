@@ -7,7 +7,17 @@ export interface ShellCallbacks {
   onTab(page: PageId): void;
   onSettings(): void;
   onBack(): void;
+  onCoins(): void;
 }
+
+export interface TopInfo {
+  day: number;
+  date: string;
+  weekday: string;
+}
+
+/** 红点优先级：同时最多 3 个 */
+const DOT_ORDER: PageId[] = ['yard', 'daily', 'dress', 'codex', 'journal'];
 
 export class Shell {
   readonly el: HTMLDivElement;
@@ -16,6 +26,7 @@ export class Shell {
   private backBtn: HTMLButtonElement;
   private pageHost: HTMLDivElement;
   private dockButtons = new Map<PageId, HTMLButtonElement>();
+  private dotNodes = new Map<PageId, HTMLSpanElement>();
   private pages = new Map<PageId, PageView>();
   private active: PageId = 'yard';
   private cb: ShellCallbacks;
@@ -38,15 +49,19 @@ export class Shell {
     const spacer = h('span', 'top-spacer');
     top.appendChild(spacer);
 
-    const coin = h('div', 'coin-chip');
+    const coin = h('button', 'coin-chip');
+    coin.type = 'button';
     coin.setAttribute('aria-label', TOPBAR.coins);
     coin.appendChild(h('span', 'coin-dot'));
+    coin.appendChild(h('span', 'coin-label', TOPBAR.coins));
     this.coinValue = h('span', 'coin-value', '0');
     coin.appendChild(this.coinValue);
+    coin.addEventListener('click', () => this.cb.onCoins());
     top.appendChild(coin);
 
     const settings = h('button', 'top-settings', TOPBAR.settings);
     settings.type = 'button';
+    settings.setAttribute('aria-label', TOPBAR.settings);
     settings.addEventListener('click', () => this.cb.onSettings());
     top.appendChild(settings);
     this.el.appendChild(top);
@@ -60,11 +75,16 @@ export class Shell {
       const btn = h('button', `dock-btn dock-${id}`);
       btn.type = 'button';
       btn.setAttribute('aria-label', NAV[id]);
+      btn.appendChild(h('span', 'dock-mark'));
       btn.appendChild(h('span', `dock-icon dock-icon-${id}`));
       btn.appendChild(h('span', 'dock-label', NAV[id]));
+      const dot = h('span', 'dock-dot');
+      dot.classList.add('is-hidden');
+      btn.appendChild(dot);
       btn.addEventListener('click', () => this.cb.onTab(id));
       dock.appendChild(btn);
       this.dockButtons.set(id, btn);
+      this.dotNodes.set(id, dot);
     }
     this.el.appendChild(dock);
   }
@@ -80,7 +100,14 @@ export class Shell {
   setActive(id: PageId): void {
     this.active = id;
     for (const [pageId, view] of this.pages) {
-      view.el.classList.toggle('is-active', pageId === id);
+      const current = pageId === id;
+      view.el.classList.toggle('is-active', current);
+      if (current) {
+        view.el.classList.remove('is-enter');
+        // 强制重排以重播 140ms 淡入，不影响点击
+        void view.el.offsetWidth;
+        view.el.classList.add('is-enter');
+      }
     }
     for (const [pageId, button] of this.dockButtons) {
       const current = pageId === id;
@@ -91,9 +118,19 @@ export class Shell {
     this.pages.get(id)?.update();
   }
 
-  updateTop(dateLabel: string, coins: number): void {
-    this.topDate.textContent = dateLabel;
+  updateTop(info: TopInfo, coins: number): void {
+    const day = `${TOPBAR.dayPrefix}${info.day}${TOPBAR.dayUnit}`;
+    const tail = info.weekday ? `${info.date} ${info.weekday}` : info.date;
+    this.topDate.textContent = `${day}${TOPBAR.separator}${tail}`;
     this.coinValue.textContent = String(coins);
+  }
+
+  /** 红点：最多 3 个，按小院/日常/装扮/图鉴/手帐优先级截断 */
+  setDots(dots: Partial<Record<PageId, boolean>>): void {
+    const active = DOT_ORDER.filter((id) => dots[id]).slice(0, 3);
+    for (const [id, node] of this.dotNodes) {
+      node.classList.toggle('is-hidden', !active.includes(id));
+    }
   }
 
   setCanBack(canBack: boolean): void {

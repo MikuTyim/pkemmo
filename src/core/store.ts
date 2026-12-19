@@ -67,6 +67,7 @@ import type {
 } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
 import { dayKey } from './time.ts';
+import { ROSTER, type RosterEntry } from '../data/roster.ts';
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
 export interface ActionCheck {
@@ -724,6 +725,74 @@ export class Store {
   private codexCount(category: string): number {
     const list = (this.data.codex as unknown as Record<string, string[]>)[category];
     return Array.isArray(list) ? list.length : 0;
+  }
+
+  /* ---------------- 图鉴解锁与红点 ---------------- */
+
+  /** 本版图鉴总收集数：契兽 + 访客 + 纪念，食谱/家具不计 */
+  codexTotalOwned(): number {
+    return (
+      this.data.codex.creatures.length +
+      this.data.codex.visitors.length +
+      this.data.codex.mementos.length
+    );
+  }
+
+  /** 名册条目是否已入册 */
+  isRosterOwned(entry: RosterEntry): boolean {
+    return this.data.codex.creatures.includes(entry.id);
+  }
+
+  /** 四类来源判定：等级 / 远行带回 / 访客相遇 / 图鉴总数；商城来源本版不发放 */
+  isRosterUnlockable(entry: RosterEntry): boolean {
+    const unlock = entry.unlock;
+    switch (unlock.kind) {
+      case 'starter':
+        return true;
+      case 'level':
+        return this.data.level >= (unlock.value ?? 0);
+      case 'adventure':
+        return this.data.adventure.totalCompleted >= (unlock.value ?? 0);
+      case 'visitor':
+        return this.data.codex.visitors.length >= (unlock.value ?? 0);
+      case 'codex':
+        return this.codexTotalOwned() >= (unlock.value ?? 0);
+      default:
+        return false;
+    }
+  }
+
+  /** 满足条件即入册，去重；返回本次新增的 id */
+  syncCodex(now = Date.now()): string[] {
+    const added: string[] = [];
+    for (const entry of ROSTER) {
+      if (this.data.codex.creatures.includes(entry.id)) continue;
+      if (!this.isRosterUnlockable(entry)) continue;
+      this.data.codex.creatures.push(entry.id);
+      added.push(entry.id);
+    }
+    if (added.length > 0) this.persist(now);
+    return added;
+  }
+
+  markCodexSeen(now = Date.now()): void {
+    this.data.ui.codexAt = now;
+    this.data.ui.codexSeen = this.codexTotalOwned();
+    this.persist(now);
+  }
+
+  markJournalSeen(now = Date.now()): void {
+    this.data.ui.journalAt = now;
+    this.persist(now);
+  }
+
+  hasNewCodex(): boolean {
+    return this.codexTotalOwned() > this.data.ui.codexSeen;
+  }
+
+  hasNewJournal(): boolean {
+    const latest = this.data.journal[this.data.journal.length - 1];
+    return !!latest && latest.createdAt > this.data.ui.journalAt;
   }
 
   /** 购买装扮：条件免费直接入手，否则扣绒币并记入购买流水；重复购买不扣钱 */
