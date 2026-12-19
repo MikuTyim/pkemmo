@@ -99,21 +99,48 @@ export const CODEX_CATEGORY_IDS: CodexCategory[] = [
 export function codexTarget(data: GameData, category: CodexCategory): number {
   switch (category) {
     case 'creatures':
-      return data.roster.length;
+      return codexTargets.creatures;
     case 'visitors':
-      return data.targets.visitors;
+      return codexTargets.visitors;
+    case 'mementos':
+      return codexTargets.mementos;
     case 'recipes':
       return data.targets.recipes;
     case 'furniture':
       return data.targets.furniture;
-    case 'mementos':
-      return data.targets.mementos;
     case 'achievements':
       return data.achievements.length;
   }
 }
 
-/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12 = 50 */
+/**
+ * 图鉴总分母的单一来源（G1 闸门）。
+ * 只计本版可集齐的三类：契兽 30 + 访客 8 + 纪念 12；
+ * 食谱/家具即便开放，也只是分类页签，不进入分母。
+ */
+export const codexTargets = {
+  creatures: 30,
+  visitors: 8,
+  mementos: 12,
+} as const;
+
+export type CodexCountedCategory = keyof typeof codexTargets;
+
+/** 计入分母的分类固定为这三类，传入其它键一律忽略 */
+export const CODEX_COUNTED_CATEGORIES: CodexCountedCategory[] = [
+  'creatures',
+  'visitors',
+  'mementos',
+];
+
+/** 分母 = 三类之和；默认取 codexTargets，测试可注入改值验证「改数即红」 */
+export function sumCodexTargets(
+  targets: Partial<Record<CodexCountedCategory, number>> = codexTargets
+): number {
+  return CODEX_COUNTED_CATEGORIES.reduce((sum, key) => sum + (targets[key] ?? 0), 0);
+}
+
+/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12（数值来自 codexTargets） */
 export const CODEX_OPEN_CATEGORIES: CodexCategory[] = ['creatures', 'visitors', 'mementos'];
 
 /** 本版未开放：保留页签但标“后续开放”，不计入总分母 */
@@ -123,8 +150,9 @@ export function isCodexOpen(category: CodexCategory): boolean {
   return CODEX_OPEN_CATEGORIES.includes(category);
 }
 
-export function codexTotalTarget(data: GameData): number {
-  return CODEX_OPEN_CATEGORIES.reduce((sum, category) => sum + codexTarget(data, category), 0);
+/** 总进度分母恒为三类之和，家具开放也不变 */
+export function codexTotalTarget(): number {
+  return sumCodexTargets();
 }
 
 export function codexTotalOwned(codex: {

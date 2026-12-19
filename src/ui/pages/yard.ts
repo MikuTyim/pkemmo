@@ -373,7 +373,7 @@ export class YardPage implements PageView {
     } else if (visitor) {
       kind = 'visitor';
       text = `${visitor.name}${VISITOR.event}`;
-    } else if (data.visitors.doorGift) {
+    } else if (data.visitors.doorQueue.length > 0) {
       kind = 'gift';
       text = VISITOR.eventGift;
     } else if (data.adventure.pendingResult) {

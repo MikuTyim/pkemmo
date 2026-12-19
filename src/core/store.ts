@@ -950,19 +950,26 @@ export class Store {
     this.persistImmediate(now);
   }
 
-  /** 离开：门口留 1 个包裹，未领取会一直保留 */
+  /** 离开：门口留 1 个包裹，进串行队列（人客与兽客同日各一份，不互相覆盖） */
   private departVisitor(now: number): void {
     const visitors = this.data.visitors;
     const current = visitors.current;
     if (!current) return;
     visitors.current = null;
-    if (!visitors.doorGift) {
-      const key = dayKey(current.arrivedAt);
-      visitors.doorGift = {
-        from: current.id,
-        itemId: visitorPackageItem(current.id, key, this.data.appearance.seed),
-        dayKey: key,
-      };
+    const key = dayKey(current.arrivedAt);
+    const gift = {
+      from: current.id,
+      itemId: visitorPackageItem(current.id, key, this.data.appearance.seed),
+      dayKey: key,
+    };
+    const exists = visitors.doorQueue.some(
+      (item) => item.from === gift.from && item.dayKey === gift.dayKey
+    );
+    if (!exists) {
+      visitors.doorQueue.push(gift);
+      if (visitors.doorQueue.length > 8) {
+        visitors.doorQueue.splice(0, visitors.doorQueue.length - 8);
+      }
     }
     this.persistImmediate(now);
   }
@@ -988,15 +995,20 @@ export class Store {
     return { ok: true, exhausted: false, bond, count: current.headCount };
   }
 
-  /** 领取门口包裹：材料 +1，领取后清空并落档 */
+  /** 领取门口包裹：按队列先到先领，材料 +1 */
   claimDoorGift(now = Date.now()): DoorGiftClaim | null {
-    const gift = this.data.visitors.doorGift;
+    const gift = this.data.visitors.doorQueue[0];
     if (!gift) return null;
     this.data.inventory[gift.itemId] = (this.data.inventory[gift.itemId] ?? 0) + 1;
-    this.data.visitors.doorGift = null;
+    this.data.visitors.doorQueue.shift();
     this.persistImmediate(now);
     this.emit();
     return { itemId: gift.itemId, from: gift.from };
+  }
+
+  /** 门口包裹数量：人客与兽客合计 */
+  doorGiftCount(): number {
+    return this.data.visitors.doorQueue.length;
   }
 
   /* ---------------- QA 调试开关（仅 ?debug=1 时由 App 暴露） ---------------- */

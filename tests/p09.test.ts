@@ -21,7 +21,7 @@ function fresh(): SaveData {
 test('P09-CX-01 新档入册 3 只，总分母 50，食谱/家具不计入', () => {
   const data = fresh();
   assert.deepEqual(data.codex.creatures, ['CH-01', 'CH-06', 'CH-11']);
-  assert.equal(codexTotalTarget(GAME_DATA), 50);
+  assert.equal(codexTotalTarget(), 50);
   assert.equal(codexTarget(GAME_DATA, 'creatures'), 30);
   assert.equal(codexTarget(GAME_DATA, 'visitors'), 8);
   assert.equal(codexTarget(GAME_DATA, 'mementos'), 12);

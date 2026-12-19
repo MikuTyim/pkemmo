@@ -50,11 +50,27 @@ export interface CreatureState {
   idle: { id: string; since: number };
 }
 
+/** 小院网格：6×6＝36 格，布置与预设共用 */
+export const YARD_GRID_COLS = 6;
+export const YARD_GRID_ROWS = 6;
+export const YARD_GRID_CELLS = YARD_GRID_COLS * YARD_GRID_ROWS;
+/** 同屏摆放上限 36 格；预设封顶 36 条 */
+export const YARD_PLACED_LIMIT = 36;
+export const YARD_PRESET_ITEM_LIMIT = 36;
+/** 相册固定 8 槽，没拍的槽位保留 null，不压缩数组 */
+export const ALBUM_SLOTS = 8;
+
 export interface PlacedFurniture {
   id: string;
   furnitureId: string;
+  /** 旧坐标（0~1 归一化）：只读兼容旧档，不再写回 */
   x: number;
   y: number;
+  /** 格坐标 0..5，与 x/y 并存；旧档由 floor(x*6) 折算 */
+  cx: number;
+  cy: number;
+  /** 朝向角度 0/90/180/270，可用档位由家具表的 rot（2/4）决定 */
+  rot: number;
   layer: number;
   color: number;
 }
@@ -65,11 +81,27 @@ export interface LayoutPreset {
 }
 
 export interface HomesteadState {
+  /** 子版本：1=旧坐标，2=格坐标；不换存档 key */
+  ver: number;
   unlockedAreas: string[];
+  /** 已合成/已拥有的家具 id */
+  owned: string[];
   placed: PlacedFurniture[];
   presets: LayoutPreset[];
   comfort: number;
   tags: string[];
+}
+
+/** 相册：固定 8 槽，存完整 8 项（空槽为 null） */
+export interface AlbumPhoto {
+  id: string;
+  subjectId: string;
+  dayKey: string;
+  at: number;
+}
+
+export interface AlbumState {
+  slots: Array<AlbumPhoto | null>;
 }
 
 export type WardrobeSlots = Record<SlotId, string | null>;
@@ -204,7 +236,8 @@ export interface VisitorState {
   /** 连续无客天数，用于第 4 天保底 */
   missStreak: number;
   current: VisitorSession | null;
-  doorGift: DoorGift | null;
+  /** 门口包裹：串行队列，人客与兽客同日各留一份，先到先领 */
+  doorQueue: DoorGift[];
 }
 
 /* ---------------- P-07 点触互动 ---------------- */
@@ -299,6 +332,7 @@ export interface SaveData {
   createdAt: number;
   creature: CreatureState;
   homestead: HomesteadState;
+  album: AlbumState;
   wardrobe: WardrobeState;
   wallet: WalletState;
   inventory: Record<string, number>;
@@ -395,12 +429,18 @@ function defaultCreature(
 
 function defaultHomestead(): HomesteadState {
   return {
+    ver: 2,
     unlockedAreas: ['front'],
+    owned: [],
     placed: [],
     presets: [],
     comfort: 0,
     tags: [],
   };
+}
+
+function defaultAlbum(): AlbumState {
+  return { slots: Array.from({ length: ALBUM_SLOTS }, () => null) };
 }
 
 function defaultWardrobe(colorIndex: number): WardrobeState {
@@ -442,7 +482,7 @@ function defaultVisitors(): VisitorState {
     judgeDay: '',
     missStreak: 0,
     current: null,
-    doorGift: null,
+    doorQueue: [],
   };
 }
 
@@ -504,6 +544,7 @@ export function newSave(input: {
     createdAt: input.now,
     creature: defaultCreature(input.appearance.seed, needs, input.stats.bond, input.now),
     homestead: defaultHomestead(),
+    album: defaultAlbum(),
     wardrobe: defaultWardrobe(input.colorIndex),
     wallet: defaultWallet(COINS_INITIAL),
     inventory: defaultInventory(),
@@ -606,45 +647,86 @@ function normalizeCreature(
   };
 }
 
+function normalizePlaced(item: Record<string, unknown>): PlacedFurniture | null {
+  if (typeof item.id !== 'string' || typeof item.furnitureId !== 'string') return null;
+  const x = clamp(num(item.x, 0.5), 0, 1);
+  const y = clamp(num(item.y, 0.5), 0, 1);
+  // 旧档没有 cx/cy：按 floor(x*6) 折算，落格线取 floor，且不回写 x/y
+  const cx = clamp(
+    item.cx === undefined ? Math.floor(x * YARD_GRID_COLS) : Math.round(num(item.cx, 0)),
+    0,
+    YARD_GRID_COLS - 1
+  );
+  const cy = clamp(
+    item.cy === undefined ? Math.floor(y * YARD_GRID_ROWS) : Math.round(num(item.cy, 0)),
+    0,
+    YARD_GRID_ROWS - 1
+  );
+  const rotRaw = ((Math.round(num(item.rot, 0) / 90) * 90) % 360 + 360) % 360;
+  return {
+    id: item.id,
+    furnitureId: item.furnitureId,
+    x,
+    y,
+    cx,
+    cy,
+    rot: rotRaw,
+    layer: Math.max(0, Math.round(num(item.layer, 0))),
+    color: Math.max(0, Math.round(num(item.color, 0))),
+  };
+}
+
 function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
   const raw = isRecord(p.homestead) ? p.homestead : {};
-  const placedRaw = Array.isArray(raw.placed) ? raw.placed : [];
   const placed: PlacedFurniture[] = [];
-  for (const item of placedRaw) {
+  const placedRaw = Array.isArray(raw.placed) ? raw.placed : [];
+  for (const item of placedRaw.slice(0, YARD_PLACED_LIMIT)) {
     if (!isRecord(item)) continue;
-    if (typeof item.id !== 'string' || typeof item.furnitureId !== 'string') continue;
-    placed.push({
-      id: item.id,
-      furnitureId: item.furnitureId,
-      x: num(item.x, 0.5),
-      y: num(item.y, 0.5),
-      layer: Math.max(0, Math.round(num(item.layer, 0))),
-      color: Math.max(0, Math.round(num(item.color, 0))),
-    });
+    const placedItem = normalizePlaced(item);
+    if (placedItem) placed.push(placedItem);
   }
   const presets: LayoutPreset[] = [];
   const presetRaw = Array.isArray(raw.presets) ? raw.presets : [];
   for (const item of presetRaw.slice(0, 2)) {
     if (!isRecord(item) || typeof item.name !== 'string' || !Array.isArray(item.items)) continue;
-    presets.push({
-      name: item.name,
-      items: item.items.filter(isRecord).map((entry) => ({
-        id: str(entry.id, ''),
-        furnitureId: str(entry.furnitureId, ''),
-        x: num(entry.x, 0.5),
-        y: num(entry.y, 0.5),
-        layer: Math.max(0, Math.round(num(entry.layer, 0))),
-        color: Math.max(0, Math.round(num(entry.color, 0))),
-      })),
-    });
+    const items: PlacedFurniture[] = [];
+    for (const entry of item.items.slice(0, YARD_PRESET_ITEM_LIMIT)) {
+      if (!isRecord(entry)) continue;
+      const placedItem = normalizePlaced(entry);
+      if (placedItem) items.push(placedItem);
+    }
+    presets.push({ name: item.name, items });
   }
   return {
+    ver: clamp(Math.round(num(raw.ver, 1)), 1, 2),
     unlockedAreas: stringList(raw.unlockedAreas).length > 0 ? stringList(raw.unlockedAreas) : ['front'],
+    owned: stringList(raw.owned),
     placed,
     presets,
     comfort: clamp(num(raw.comfort, 0), 0, 100),
     tags: stringList(raw.tags),
   };
+}
+
+/** 相册固定 8 槽：缺的补 null，多的截断，不压缩数组 */
+function normalizeAlbum(p: Record<string, unknown>): AlbumState {
+  const raw = isRecord(p.album) ? p.album : {};
+  const list = Array.isArray(raw.slots) ? raw.slots : [];
+  const slots: Array<AlbumPhoto | null> = [];
+  for (let i = 0; i < ALBUM_SLOTS; i += 1) {
+    const item = list[i];
+    if (!isRecord(item) || typeof item.id !== 'string') {
+      slots.push(null);
+      continue;
+    }
+    slots.push({
+      id: item.id,
+      subjectId: str(item.subjectId, ''),
+      dayKey: str(item.dayKey, ''),
+      at: Math.max(0, Math.round(num(item.at, 0))),
+    });
+  }
+  return { slots };
 }
 
 function normalizeSlots(v: unknown): WardrobeSlots {
@@ -819,7 +901,7 @@ function normalizeVisitors(p: Record<string, unknown>): VisitorState {
     judgeDay: typeof raw.judgeDay === 'string' ? raw.judgeDay : '',
     missStreak: roundInt(num(raw.missStreak, 0), 0, 999),
     current: normalizeVisitorSession(raw.current),
-    doorGift: normalizeDoorGift(raw.doorGift),
+    doorQueue: normalizeDoorQueue(raw),
   };
 }
 
@@ -843,6 +925,21 @@ function normalizeDoorGift(v: unknown): DoorGift | null {
     itemId: v.itemId,
     dayKey: typeof v.dayKey === 'string' ? v.dayKey : '',
   };
+}
+
+/** 串行队列：旧档的单份 doorGift 迁进队列头部，不做覆盖 */
+function normalizeDoorQueue(raw: Record<string, unknown>): DoorGift[] {
+  const queue: DoorGift[] = [];
+  const list = Array.isArray(raw.doorQueue) ? raw.doorQueue : [];
+  for (const item of list.slice(0, 8)) {
+    const gift = normalizeDoorGift(item);
+    if (gift) queue.push(gift);
+  }
+  if (queue.length === 0) {
+    const legacy = normalizeDoorGift(raw.doorGift);
+    if (legacy) queue.push(legacy);
+  }
+  return queue;
 }
 
 function normalizePendingGifts(v: unknown): PendingGift[] {
@@ -1012,6 +1109,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     createdAt,
     creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, now),
     homestead: normalizeHomestead(p),
+    album: normalizeAlbum(p),
     wardrobe: normalizeWardrobe(p, core.colorIndex),
     wallet: normalizeWallet(p, migratedFrom === null ? 0 : COINS_INITIAL),
     inventory: normalizeInventory(p),

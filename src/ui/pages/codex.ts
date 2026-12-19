@@ -140,7 +140,7 @@ export class CodexPage implements PageView {
       this.progressFill.style.width = `${Math.min(100, (got / Math.max(1, total)) * 100).toFixed(1)}%`;
       return;
     }
-    const total = codexTotalTarget(this.data);
+    const total = codexTotalTarget();
     const got = codexTotalOwned(this.store.data.codex);
     this.progress.textContent = `${CODEX.totalPrefix} ${got}/${total}`;
     this.progressFill.style.width = `${Math.min(100, (got / Math.max(1, total)) * 100).toFixed(1)}%`;

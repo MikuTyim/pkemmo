@@ -19,7 +19,7 @@ function fresh(): SaveData {
 
 test('P09-AC-01 成就第 6 分类 12 条，不计入 50 分母', () => {
   assert.equal(codexTarget(GAME_DATA, 'achievements'), 12);
-  assert.equal(codexTotalTarget(GAME_DATA), 50);
+  assert.equal(codexTotalTarget(), 50);
 });
 
 test('P09-AC-02 三条重映射指标：第一件衣裳 / 三样照看 / 三样花纹', () => {

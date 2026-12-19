@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+/**
+ * 五道开工闸门：一次跑完，逐道输出 PASS/FAIL 与明细。
+ * 允许失败：当前批次（A-1 批次 1）只要求「能跑、有证据」；
+ * 未实现的部分会明确报 FAIL，等对应批次完成后自动转 PASS。
+ * 退出码：0=全关，1=有未关闭项。
+ */
+import { spawnSync } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const GATES = [
+  ['G1', 'g1-codex-targets.mjs', '图鉴分母 50 + codexTargets 单一来源'],
+  ['G2', 'g2-yard-tags.mjs', 'homestead.tags 写入链路 + 派生单一来源'],
+  ['G3', 'g3-validate.mjs', 'validate 白名单 + artId/palette 唯一'],
+  ['G4', 'g4-pick-beast.mjs', 'pickBeast 签名冻结 + debug 注入'],
+  ['G5', 'g5-furniture-table.mjs', '24 件家具表 / artId / 标签 / 材料'],
+];
+
+const results = [];
+for (const [id, file, title] of GATES) {
+  console.log(`\n=== ${id} · ${title} ===`);
+  const run = spawnSync(process.execPath, [resolve(HERE, file)], { stdio: 'inherit' });
+  results.push({ id, title, ok: run.status === 0 });
+}
+
+const failed = results.filter((item) => !item.ok);
+console.log('\n=== 汇总 ===');
+for (const item of results) console.log(`${item.ok ? 'PASS' : 'FAIL'}  ${item.id}  ${item.title}`);
+console.log(`\n${results.length - failed.length}/${results.length} 道关闭`);
+process.exit(failed.length > 0 ? 1 : 0);
