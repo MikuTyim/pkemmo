@@ -1,0 +1,308 @@
+[
+  {
+    "page": "yard",
+    "width": 360,
+    "dpr": 1,
+    "name": "yard",
+    "innerWidth": 360,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 360,
+      "cw": 360
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 9
+  },
+  {
+    "page": "daily",
+    "width": 360,
+    "dpr": 1,
+    "name": "daily",
+    "innerWidth": 360,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 360,
+      "cw": 360
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 4
+  },
+  {
+    "page": "codex",
+    "width": 360,
+    "dpr": 1,
+    "name": "codex",
+    "innerWidth": 360,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 360,
+      "cw": 360
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 36
+  },
+  {
+    "page": "yard",
+    "width": 390,
+    "dpr": 1,
+    "name": "yard",
+    "innerWidth": 390,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 390,
+      "cw": 390
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 9
+  },
+  {
+    "page": "daily",
+    "width": 390,
+    "dpr": 1,
+    "name": "daily",
+    "innerWidth": 390,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 390,
+      "cw": 390
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 4
+  },
+  {
+    "page": "codex",
+    "width": 390,
+    "dpr": 1,
+    "name": "codex",
+    "innerWidth": 390,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 390,
+      "cw": 390
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 36
+  },
+  {
+    "page": "yard",
+    "width": 430,
+    "dpr": 1,
+    "name": "yard",
+    "innerWidth": 430,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 430,
+      "cw": 430
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 9
+  },
+  {
+    "page": "daily",
+    "width": 430,
+    "dpr": 1,
+    "name": "daily",
+    "innerWidth": 430,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 430,
+      "cw": 430
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 4
+  },
+  {
+    "page": "codex",
+    "width": 430,
+    "dpr": 1,
+    "name": "codex",
+    "innerWidth": 430,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 430,
+      "cw": 430
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 36
+  },
+  {
+    "page": "yard",
+    "width": 360,
+    "dpr": 2,
+    "name": "yard",
+    "innerWidth": 360,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 360,
+      "cw": 360
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 9
+  },
+  {
+    "page": "daily",
+    "width": 360,
+    "dpr": 2,
+    "name": "daily",
+    "innerWidth": 360,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 360,
+      "cw": 360
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 4
+  },
+  {
+    "page": "codex",
+    "width": 360,
+    "dpr": 2,
+    "name": "codex",
+    "innerWidth": 360,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 360,
+      "cw": 360
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 36
+  },
+  {
+    "page": "yard",
+    "width": 390,
+    "dpr": 2,
+    "name": "yard",
+    "innerWidth": 390,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 390,
+      "cw": 390
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 9
+  },
+  {
+    "page": "daily",
+    "width": 390,
+    "dpr": 2,
+    "name": "daily",
+    "innerWidth": 390,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 390,
+      "cw": 390
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 4
+  },
+  {
+    "page": "codex",
+    "width": 390,
+    "dpr": 2,
+    "name": "codex",
+    "innerWidth": 390,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 390,
+      "cw": 390
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 36
+  },
+  {
+    "page": "yard",
+    "width": 430,
+    "dpr": 2,
+    "name": "yard",
+    "innerWidth": 430,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 430,
+      "cw": 430
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 9
+  },
+  {
+    "page": "daily",
+    "width": 430,
+    "dpr": 2,
+    "name": "daily",
+    "innerWidth": 430,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 430,
+      "cw": 430
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 4
+  },
+  {
+    "page": "codex",
+    "width": 430,
+    "dpr": 2,
+    "name": "codex",
+    "innerWidth": 430,
+    "docOverflow": false,
+    "pageOverflow": false,
+    "pageScroll": {
+      "sw": 430,
+      "cw": 430
+    },
+    "dockInView": true,
+    "small": [],
+    "covered": [],
+    "interactives": 36
+  }
+]

@@ -100,6 +100,18 @@ export const ADVENTURE_DAILY_LIMIT = 2;
 /** 离线结算封顶 */
 export const OFFLINE_CAP_MS = 12 * 3600 * 1000;
 
+/* ---------------- V3.1 G1 工坊与材料配额 ---------------- */
+
+/** 已拥有家具上限：与 24 件家具表同源 */
+export const FURNITURE_OWNED_LIMIT = 24;
+/** 材料配额桶：跨日 +12，桶上限 24；时钟前拨也只 +12 */
+export const INVENTORY_QUOTA_DAILY = 12;
+export const INVENTORY_QUOTA_MAX = 24;
+/** 单种库存上限，防手改档写出天文数字 */
+export const INVENTORY_ITEM_MAX = 999;
+/** 离线材料：至少离开 2 小时才结算，一次性至多 1 批 */
+export const OFFLINE_MATERIAL_MIN_MS = 2 * 3600 * 1000;
+
 /** 绒币口径（P-06 §2）：只从游戏内行为产出，不接真实付费 */
 export const COINS_INITIAL = 60;
 export const COINS_GOAL_REWARD = 30;
