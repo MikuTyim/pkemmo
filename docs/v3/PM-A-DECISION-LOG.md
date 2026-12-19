@@ -552,7 +552,8 @@
 | `pnpm build` ＋ `inline-single` | **PASS**，可复现：`dist-single/index.html` **1,934,350 B**／`b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a`，与 r3 prod **逐字节一致** |
 | `pnpm accept:b6` | **13 PASS／0 FAIL**：A1 体积/外链、A2 24 件/72 资源、A3 36 格、A4 TAG、A5 旧档迁移、A6 12 件 2×2、A7 退回不丢件、B1 三档视口、B2/B3 保存刷新、B4 0 外链/0 4xx、B5 单文件 0 请求、B6 六标签三档 |
 | `feat/a2-b10-r3` ref | 尝试补推 `9b4912a:refs/heads/feat/a2-b10-r3`，因无 GitHub 凭据失败；远端暂无该 ref，本次合并以 `origin/feat/a2-b10-r2`（同一提交）为准 |
-| 待批动作 | 推送 `release/a2-b10-r3`、开 PR 合 main、打 tag `a2-b10-r3`；本次未执行（无 GitHub 凭据＋等结论） |
+| 推送／PR | 2026-12-20 两次尝试推送 `release/a2-b10-r3`，均报 `could not read Username for 'https://github.com': terminal prompts disabled`（exit 128）；远端未创建分支、PR 未开、main 未变。`gh auth status`：未登录任何 GitHub host |
+| 待批动作 | 凭据恢复后推送 `release/a2-b10-r3`、开 PR 合 main；tag 待 main 合并 commit 回报后再封 |
 
 ### 3.11 准出签署（2026-12-23）材料清单与签署人
 
