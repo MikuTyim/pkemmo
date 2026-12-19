@@ -30,7 +30,13 @@ import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/rost
 import { beastTraits } from '../data/arrival.ts';
 import type { BeastReason } from './beast.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
-import { CONSUMABLE_CATALOG, FURNITURE_CATALOG, RECIPE_CATALOG, VISITOR_CATALOG } from '../data/content.ts';
+import {
+  CONSUMABLE_CATALOG,
+  DAILY_GOAL_CATALOG,
+  FURNITURE_CATALOG,
+  RECIPE_CATALOG,
+  VISITOR_CATALOG,
+} from '../data/content.ts';
 
 /** 合法族冠 id：旧档/手改档里的未知值在归一化时丢弃 */
 const CROWN_IDS = new Set(CROWN_ART.map((crown) => crown.artId));
@@ -40,6 +46,8 @@ const FURNITURE_IDS = new Set(FURNITURE_CATALOG.map((item) => item.id));
 const FURNITURE_GIFT_IDS = new Set(
   VISITOR_CATALOG.map((item) => item.friendGiftId).filter((id) => FURNITURE_IDS.has(id))
 );
+/** 合法委托 id：导入档只接受 DAILY_GOAL_CATALOG 内的 DG 编号 */
+const ORDER_IDS = new Set(DAILY_GOAL_CATALOG.map((row) => row.id));
 /** 合法库存 id：食物、四种材料、食谱食材、商城耗材 */
 const INVENTORY_IDS = new Set<string>([
   ...FOOD_IDS,
@@ -415,6 +423,14 @@ export interface SaveData {
   goalPicked: string | null;
   /** 累计完成每日目标次数，用于成就 */
   goalClaims: number;
+  /** 委托：最近一次抽单／结算的逻辑日（与 legacy goal* 分离） */
+  orderDay: string;
+  /** 委托：当日三选一选中的 DG id，选中即锁 */
+  orderPicked: string | null;
+  /** 委托：当日委托已结算（每日最多 1 单，15 绒币） */
+  orderDone: boolean;
+  /** 委托：连续完成天数，仅手帐句与印章，不发币 */
+  orderStreak: number;
   collection: string[];
   dayKey: string;
   lastSeenAt: number;
@@ -648,6 +664,12 @@ export function defaultInventoryQuota(now: number): InventoryQuota {
   return { left: INVENTORY_QUOTA_DAILY, day: dayKey(now) };
 }
 
+/** 委托 4 字段默认值：旧档缺失时按“今日未抽、未完成、连击 0”兜底 */
+export const defaultOrderDay = (): string => '';
+export const defaultOrderPicked = (): string | null => null;
+export const defaultOrderDone = (): boolean => false;
+export const defaultOrderStreak = (): number => 0;
+
 export function newSave(input: {
   name: string;
   species: SpeciesId;
@@ -672,6 +694,10 @@ export function newSave(input: {
     goalClaimed: false,
     goalPicked: null,
     goalClaims: 0,
+    orderDay: defaultOrderDay(),
+    orderPicked: defaultOrderPicked(),
+    orderDone: defaultOrderDone(),
+    orderStreak: defaultOrderStreak(),
     collection: [],
     dayKey: dayKey(input.now),
     lastSeenAt: input.now,
@@ -1341,6 +1367,16 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     goalPicked:
       typeof p.goalPicked === 'string' ? (LEGACY_MEMENTO_MAP[p.goalPicked] ?? p.goalPicked) : null,
     goalClaims: Math.max(0, Math.round(num(p.goalClaims, 0))),
+    orderDay:
+      typeof p.orderDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.orderDay)
+        ? p.orderDay
+        : defaultOrderDay(),
+    orderPicked:
+      typeof p.orderPicked === 'string' && ORDER_IDS.has(p.orderPicked)
+        ? p.orderPicked
+        : defaultOrderPicked(),
+    orderDone: typeof p.orderDone === 'boolean' ? p.orderDone : defaultOrderDone(),
+    orderStreak: roundInt(num(p.orderStreak, 0), 0, 9999),
     collection,
     dayKey: typeof p.dayKey === 'string' && p.dayKey ? p.dayKey : dayKey(now),
     lastSeenAt,

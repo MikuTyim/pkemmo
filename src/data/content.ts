@@ -2187,9 +2187,9 @@ export const DIALOGUE_CATALOG: DialogueLine[] = [
 export const DAILY_GOAL_CATALOG: DailyGoalDef[] = [
   {
     "id": "DG-1",
-    "text": "散步 1 次",
+    "text": "远行 1 次",
     "kind": "always",
-    "metric": "walk",
+    "metric": "adventure",
     "target": 1
   },
   {
@@ -2215,16 +2215,16 @@ export const DAILY_GOAL_CATALOG: DailyGoalDef[] = [
   },
   {
     "id": "DG-5",
-    "text": "做 1 道菜",
+    "text": "摆下 1 件家具",
     "kind": "always",
-    "metric": "cook",
+    "metric": "placed",
     "target": 1
   },
   {
     "id": "DG-6",
     "text": "打理 1 次",
     "kind": "always",
-    "metric": "groom",
+    "metric": "brush",
     "target": 1
   },
   {

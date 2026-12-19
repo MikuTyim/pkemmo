@@ -56,7 +56,7 @@ r.check(
 /* G3-⑥：metric 白名单（R4 §4.1 T-V31-S0）
  * 成就指标的唯一来源是 store.achievementMetrics() 的返回键；每日目标指标按 P-01 DG-1～DG-8 登记。
  * 新增/改名 metric 必须同一批改本白名单，避免拼写错误静默变成 0 进度。 */
-const DAILY_GOAL_METRICS = ['walk', 'play', 'study', 'touch', 'cook', 'groom', 'visitor_interact', 'decorate_or_dress'];
+const DAILY_GOAL_METRICS = ['adventure', 'play', 'study', 'touch', 'placed', 'brush', 'visitor_interact', 'decorate_or_dress'];
 const { ACHIEVEMENT_CATALOG, DAILY_GOAL_CATALOG } = await import(
   pathToFileURL(resolve(ROOT, 'src/data/content.ts')).href
 );
