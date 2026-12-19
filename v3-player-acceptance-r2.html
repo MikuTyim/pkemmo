@@ -79,8 +79,8 @@
 
 <h2>二、P0 复验证据</h2>
 <div class="shot">
-  <figure><img src="qa-shots2/r2-06-zones.png" alt="热区标注"><figcaption>绿框=互动热区，红框=head/body/tail/mouth/back，均落在宠物本体；蓝框=.yard-tap 已不可点击</figcaption></figure>
-  <figure><img src="qa-shots2/r2-07-headpat.png" alt="摸头"><figcaption>真实点击「摸头」chip：0/3→1/3，心情 60→62，播放摸头动画</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-06-zones.png" alt="热区标注"><figcaption>绿框=互动热区，红框=head/body/tail/mouth/back，均落在宠物本体；蓝框=.yard-tap 已不可点击</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-07-headpat.png" alt="摸头"><figcaption>真实点击「摸头」chip：0/3→1/3，心情 60→62，播放摸头动画</figcaption></figure>
 </div>
 <table>
   <tr><th>操作</th><th>命中元素</th><th>结果</th></tr>
@@ -106,14 +106,14 @@
 </ol>
 <p><b>预期</b>：五个分类 chip 高 44px 完整可见、可点击。</p>
 <p><b>实际</b>：<code>.codex-tabs</code> 计算高度 2px（<code>clientHeight=2 / scrollHeight=46</code>），五个子项各 44px 被 overflow 裁掉；命中测试 (74,158) 返回 <code>.codex-progress</code>。推断为 30 张卡使内容超高后，该 flex 行被压缩（缺 <code>flex:none</code>），仅契兽分类触发。</p>
-<p><b>证据</b>：<a href="qa-shots2/r2-18-dex-closed.png">r2-18-dex-closed.png</a>、<a href="qa-shots2/r2-15-dex.png">r2-15-dex.png</a>（对比 <a href="qa-shots2/r2-20-dex-visitor.png">访客分类</a> 正常 44px）。</p>
+<p><b>证据</b>：<a href="qa-shots2/r2-18-dex-closed.png">r2-18-dex-closed.png</a>、<a href="docs/v3/acceptance-shots/r2-15-dex.png">r2-15-dex.png</a>（对比 <a href="qa-shots2/r2-20-dex-visitor.png">访客分类</a> 正常 44px）。</p>
 <p><b>影响</b>：图鉴筛选在主分类下不可用；不影响收集、详情与主线闭环。</p>
 </div>
 
 <div class="shot">
-  <figure><img src="qa-shots2/r2-15-dex.png" alt="图鉴30只"><figcaption>契兽 1/30，6 族剪影全在，筛选条只剩一条细边</figcaption></figure>
-  <figure><img src="qa-shots2/r2-16-dex-detail.png" alt="图鉴详情"><figcaption>点开苔团：幼体 / 成长体 / 成熟体三阶段可切换</figcaption></figure>
-  <figure><img src="qa-shots2/r2-19-dex-locked.png" alt="未解锁详情"><figcaption>未解锁卡为剪影，写「尚未相遇 · 解锁后可查看这一阶段的记录」</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-15-dex.png" alt="图鉴30只"><figcaption>契兽 1/30，6 族剪影全在，筛选条只剩一条细边</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-16-dex-detail.png" alt="图鉴详情"><figcaption>点开苔团：幼体 / 成长体 / 成熟体三阶段可切换</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-19-dex-locked.png" alt="未解锁详情"><figcaption>未解锁卡为剪影，写「尚未相遇 · 解锁后可查看这一阶段的记录」</figcaption></figure>
 </div>
 
 <div class="finding p2">
@@ -129,7 +129,7 @@
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-03 雾谷夜行的羁绊门槛仍未在界面提示</h3>
-<p>四档列表写「等级 7 解锁」，数据仍要求羁绊 40；玩家到 Lv7 仍可能进不去且不知原因。<b>证据</b>：<a href="qa-shots2/r2-49-adventure.png">远行面板</a>。</p>
+<p>四档列表写「等级 7 解锁」，数据仍要求羁绊 40；玩家到 Lv7 仍可能进不去且不知原因。<b>证据</b>：<a href="docs/v3/acceptance-shots/r2-49-adventure.png">远行面板</a>。</p>
 </div>
 
 <div class="finding p2">
@@ -167,14 +167,14 @@
 </table>
 
 <div class="shot">
-  <figure><img src="qa-shots2/r2-26-shop.png" alt="商城分类"><figcaption>商城：部位装扮 / 花纹 / 染色 三分类</figcaption></figure>
-  <figure><img src="qa-shots2/r2-29-shop-bought.png" alt="购买"><figcaption>60 绒币购买后：余额 0、已拥有 1/24、可直接穿上</figcaption></figure>
-  <figure><img src="qa-shots2/r2-49-adventure.png" alt="冒险"><figcaption>四档与路粮总份数（剩4份）</figcaption></figure>
-  <figure><img src="qa-shots2/r2-53-daily-away.png" alt="远行中禁用日常"><figcaption>远行中：三张日常卡禁用并显示倒计时</figcaption></figure>
-  <figure><img src="qa-shots2/r2-62-arrived.png" alt="归来结算"><figcaption>跨过归来时间：单次结算，稀有掉落 + 途中事件</figcaption></figure>
-  <figure><img src="qa-shots2/r2-38-study-quit.png" alt="学习0对"><figcaption>学习 0 对提前结束：+0 共鸣</figcaption></figure>
-  <figure><img src="qa-shots2/r2-39-journal.png" alt="手帐"><figcaption>手帐已记录当日一句话</figcaption></figure>
-  <figure><img src="qa-shots2/r2-65-stage-adult.png" alt="成熟体"><figcaption>装扮三档：成熟体 s3 立绘切换正常</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-26-shop.png" alt="商城分类"><figcaption>商城：部位装扮 / 花纹 / 染色 三分类</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-29-shop-bought.png" alt="购买"><figcaption>60 绒币购买后：余额 0、已拥有 1/24、可直接穿上</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-49-adventure.png" alt="冒险"><figcaption>四档与路粮总份数（剩4份）</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-53-daily-away.png" alt="远行中禁用日常"><figcaption>远行中：三张日常卡禁用并显示倒计时</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-62-arrived.png" alt="归来结算"><figcaption>跨过归来时间：单次结算，稀有掉落 + 途中事件</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-38-study-quit.png" alt="学习0对"><figcaption>学习 0 对提前结束：+0 共鸣</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-39-journal.png" alt="手帐"><figcaption>手帐已记录当日一句话</figcaption></figure>
+  <figure><img src="docs/v3/acceptance-shots/r2-65-stage-adult.png" alt="成熟体"><figcaption>装扮三档：成熟体 s3 立绘切换正常</figcaption></figure>
 </div>
 
 <h2>五、方法与未覆盖</h2>
