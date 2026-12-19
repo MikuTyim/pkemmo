@@ -1,9 +1,12 @@
-import { audio } from '../audio';
-import { APP_VERSION, COLORS, MOOD_MAX } from '../core/constants';
-import { statCap, type ActionReward } from '../core/logic';
-import type { Store } from '../core/store';
+import { emit } from '../core/events.ts';
+import { APP_VERSION, COLORS, MOOD_MAX, TOUCH_DAILY_LIMIT } from '../core/constants.ts';
+import { statCap, type ActionReward } from '../core/logic.ts';
+import type { Store } from '../core/store.ts';
+import type { TouchKind } from '../core/save.ts';
+import type { ImportResult } from '../core/saveStore.ts';
 import {
   APPEARANCE_TEXT,
+  BOND_LABEL,
   COLOR_NAMES,
   CREATE,
   FEED,
@@ -12,21 +15,29 @@ import {
   LEVELUP,
   RESULT,
   REWARDS,
+  SAVE_STATE,
   SETTINGS,
-  SPECIES_TEXT,
   STATUS,
   TOAST,
+  TOUCH,
   UNLOCKS,
-} from '../core/strings';
-import { drawCreature } from '../render/creature';
-import { h } from './dom';
-import { buildLook, displayName, formName } from './look';
+} from '../core/strings.ts';
+import { copyText, downloadText } from './download.ts';
+import { h } from './dom.ts';
+import { formName } from './look.ts';
 
 export interface OverlayCallbacks {
   getStore: () => Store;
-  getVolume: () => number;
-  setVolume: (v: number) => void;
   clearSave: () => void;
+  exportText: () => string;
+  importText: (text: string) => ImportResult;
+  openCodex: () => void;
+  touch: (kind: TouchKind) => void;
+  /** 动效开关与引导重播；不传时设置页隐藏这两行 */
+  motionEnabled?: () => boolean;
+  toggleMotion?: () => void;
+  replayGuide?: () => void;
+  contentRevision?: string;
 }
 
 interface ModalOptions {
@@ -38,37 +49,90 @@ interface ModalOptions {
 export class OverlayHost {
   readonly el: HTMLDivElement;
   private toastLayer: HTMLDivElement;
+  private lastToast = { text: '', at: 0 };
 
   constructor(private root: HTMLElement, private cb: OverlayCallbacks) {
     this.el = h('div', 'overlay-host');
     this.toastLayer = h('div', 'toast-layer');
+    this.toastLayer.setAttribute('aria-live', 'polite');
     this.el.appendChild(this.toastLayer);
     this.root.appendChild(this.el);
   }
 
+  /** 最多堆叠 2 条，2.4 秒退场；同文案 1 秒内去重 */
   toast(text: string): void {
+    const now = Date.now();
+    if (text === this.lastToast.text && now - this.lastToast.at < 1000) return;
+    this.lastToast = { text, at: now };
+    while (this.toastLayer.childElementCount >= 2) {
+      this.toastLayer.firstElementChild?.remove();
+    }
     const t = h('div', 'toast', text);
+    t.setAttribute('role', 'status');
     this.toastLayer.appendChild(t);
     requestAnimationFrame(() => t.classList.add('is-in'));
     window.setTimeout(() => {
       t.classList.remove('is-in');
       window.setTimeout(() => t.remove(), 260);
-    }, 2200);
+    }, 2400);
   }
 
   closeAll(): void {
     this.el.querySelectorAll('.modal-layer').forEach((node) => node.remove());
   }
 
+  /** 是否有弹窗在场：引导条据此让位，避免压住弹窗 */
+  hasModal(): boolean {
+    return this.el.querySelector('.modal-layer') !== null;
+  }
+
+  /** 通用二次确认，供清档与重新开始复用 */
+  confirm(options: {
+    title: string;
+    message: string;
+    confirmLabel: string;
+    cancelLabel: string;
+    danger?: boolean;
+    onConfirm: () => void;
+  }): void {
+    this.openModal((close) => {
+      const panel = h('div', 'panel confirm-panel');
+      panel.appendChild(h('div', 'panel-kicker', options.title));
+      panel.appendChild(h('p', 'panel-sub', options.message));
+      const row = h('div', 'confirm-actions');
+      const cancel = h('button', 'btn btn-ghost', options.cancelLabel);
+      cancel.type = 'button';
+      cancel.addEventListener('click', () => {
+        emit('ui.close');
+        close();
+      });
+      const confirm = h('button', `btn ${options.danger ? 'btn-danger' : 'btn-primary'}`, options.confirmLabel);
+      confirm.type = 'button';
+      confirm.addEventListener('click', () => {
+        emit('ui.tap');
+        close();
+        options.onConfirm();
+      });
+      row.appendChild(cancel);
+      row.appendChild(confirm);
+      panel.appendChild(row);
+      return panel;
+    });
+  }
+
   private openModal(build: (close: () => void) => HTMLElement, opts: ModalOptions = {}): () => void {
     const layer = h('div', 'modal-layer');
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'true');
     if (opts.className) layer.classList.add(opts.className);
     const backdrop = h('div', 'modal-backdrop');
     const card = h('div', 'modal-card');
+    const previous = document.activeElement as HTMLElement | null;
     const close = () => {
       if (!layer.isConnected) return;
       layer.classList.remove('is-in');
       window.setTimeout(() => layer.remove(), 180);
+      previous?.focus?.({ preventScroll: true });
       opts.onClose?.();
     };
     card.appendChild(build(close));
@@ -76,7 +140,41 @@ export class OverlayHost {
     layer.appendChild(card);
     this.el.appendChild(layer);
     if (opts.closable !== false) backdrop.addEventListener('click', close);
-    requestAnimationFrame(() => layer.classList.add('is-in'));
+
+    layer.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (opts.closable === false) return;
+        event.preventDefault();
+        emit('ui.close');
+        close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      // 焦点圈定在弹窗内
+      const items = Array.from(
+        card.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+        )
+      ).filter((node) => node.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      }
+    });
+
+    requestAnimationFrame(() => {
+      layer.classList.add('is-in');
+      const target = card.querySelector<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), textarea:not([disabled])'
+      );
+      target?.focus({ preventScroll: true });
+    });
     return close;
   }
 
@@ -90,7 +188,7 @@ export class OverlayHost {
     x.type = 'button';
     x.setAttribute('aria-label', SETTINGS.close);
     x.addEventListener('click', () => {
-      audio.close();
+      emit('ui.close');
       close();
     });
     head.appendChild(x);
@@ -106,6 +204,12 @@ export class OverlayHost {
     });
     if (reward.moodDelta > 0) {
       deltas.appendChild(h('span', 'delta-chip', `${HOME.stats.mood} +${reward.moodDelta}`));
+    }
+    if (reward.fullnessDelta > 0) {
+      deltas.appendChild(h('span', 'delta-chip', `${HOME.fullness} +${reward.fullnessDelta}`));
+    }
+    if ((reward.bondDelta ?? 0) > 0) {
+      deltas.appendChild(h('span', 'delta-chip', `${BOND_LABEL} +${reward.bondDelta}`));
     }
     return deltas;
   }
@@ -127,7 +231,7 @@ export class OverlayHost {
           onContinue();
         });
         panel.appendChild(ok);
-        if (reward.gained > 0) audio.tap();
+        if (reward.gained > 0) emit('ui.tap');
         return panel;
       },
       { closable: false }
@@ -143,7 +247,7 @@ export class OverlayHost {
     const flash = h('div', 'level-flash');
     this.el.appendChild(flash);
     window.setTimeout(() => flash.remove(), 900);
-    audio.levelUp();
+    emit('level.up');
     window.setTimeout(() => {
       this.openModal(
         (close) => {
@@ -210,7 +314,7 @@ export class OverlayHost {
           card.addEventListener('click', () => {
             const ok = store.claimGoal(id);
             if (!ok) return;
-            audio.goal();
+            emit('goal.claim');
             close();
             this.toast(TOAST.rewardClaimed);
             onDone();
@@ -226,11 +330,13 @@ export class OverlayHost {
   }
 
   showFeed(onPick: (id: string) => void): void {
+    const store = this.cb.getStore();
     this.openModal((close) => {
       const panel = h('div', 'panel feed-panel');
       panel.appendChild(this.panelHeader(FEED.title, close, FEED.sub));
       const grid = h('div', 'feed-grid');
       FEED.foods.forEach((food, i) => {
+        const stock = store.foodCount(food.id);
         const card = h('button', 'feed-card');
         card.type = 'button';
         const cvs = h('canvas', 'feed-icon');
@@ -239,11 +345,23 @@ export class OverlayHost {
         card.appendChild(cvs);
         card.appendChild(h('span', 'feed-name', food.name));
         card.appendChild(h('span', 'feed-note', food.note));
-        card.addEventListener('click', () => {
-          audio.feed();
-          close();
-          onPick(food.id);
-        });
+        card.appendChild(
+          h(
+            'span',
+            'feed-stock',
+            stock > 0 ? `${FEED.stock} ${stock} ${FEED.unit}` : FEED.empty
+          )
+        );
+        if (stock <= 0) {
+          card.classList.add('is-off');
+          card.setAttribute('aria-disabled', 'true');
+        } else {
+          card.addEventListener('click', () => {
+            emit('action.feed.start');
+            close();
+            onPick(food.id);
+          });
+        }
         grid.appendChild(card);
         requestAnimationFrame(() => paintFood(cvs, i));
       });
@@ -257,43 +375,177 @@ export class OverlayHost {
       const panel = h('div', 'panel settings-panel');
       panel.appendChild(this.panelHeader(SETTINGS.title, close));
 
-      const volumeRow = h('div', 'setting-row');
-      const volumeHead = h('div', 'setting-head');
-      volumeHead.appendChild(h('span', 'setting-label', SETTINGS.volume));
-      const volumeValue = h('span', 'setting-value', '60');
-      volumeHead.appendChild(volumeValue);
-      volumeRow.appendChild(volumeHead);
-      const slider = h('input', 'volume-slider');
-      slider.type = 'range';
-      slider.min = '0';
-      slider.max = '100';
-      slider.value = String(this.cb.getVolume());
-      volumeValue.textContent = slider.value;
-      slider.addEventListener('input', () => {
-        volumeValue.textContent = slider.value;
-        this.cb.setVolume(Number(slider.value));
-      });
-      volumeRow.appendChild(slider);
-      panel.appendChild(volumeRow);
+      // 游玩
+      panel.appendChild(h('div', 'setting-group', SETTINGS.groupPlay));
+      if (this.cb.toggleMotion) {
+        const motionRow = h('div', 'setting-row');
+        const motionHead = h('div', 'setting-head');
+        motionHead.appendChild(h('span', 'setting-label', SETTINGS.motion));
+        motionHead.appendChild(h('span', 'setting-value', SETTINGS.motionHint));
+        motionRow.appendChild(motionHead);
+        const motionBtn = h(
+          'button',
+          'btn btn-small',
+          this.cb.motionEnabled?.() === false ? SETTINGS.motionOff : SETTINGS.motionOn
+        );
+        motionBtn.type = 'button';
+        motionBtn.setAttribute('aria-pressed', String(this.cb.motionEnabled?.() !== false));
+        motionBtn.addEventListener('click', () => {
+          emit('ui.tap');
+          this.cb.toggleMotion?.();
+          const on = this.cb.motionEnabled?.() !== false;
+          motionBtn.textContent = on ? SETTINGS.motionOn : SETTINGS.motionOff;
+          motionBtn.setAttribute('aria-pressed', String(on));
+        });
+        motionRow.appendChild(motionBtn);
+        panel.appendChild(motionRow);
+      }
+      if (this.cb.replayGuide) {
+        const guideRow = h('div', 'setting-row');
+        const guideHead = h('div', 'setting-head');
+        guideHead.appendChild(h('span', 'setting-label', SETTINGS.guideReplay));
+        guideHead.appendChild(h('span', 'setting-value', SETTINGS.guideReplayHint));
+        guideRow.appendChild(guideHead);
+        const replay = h('button', 'btn btn-small', SETTINGS.guideReplay);
+        replay.type = 'button';
+        replay.addEventListener('click', () => {
+          emit('ui.tap');
+          close();
+          this.cb.replayGuide?.();
+        });
+        guideRow.appendChild(replay);
+        panel.appendChild(guideRow);
+      }
 
+      // 存档
+      panel.appendChild(h('div', 'setting-group', SETTINGS.groupSave));
       const saveRow = h('div', 'setting-row');
       const saveHead = h('div', 'setting-head');
       saveHead.appendChild(h('span', 'setting-label', SETTINGS.save));
       saveHead.appendChild(h('span', 'setting-value', SETTINGS.saveHint));
       saveRow.appendChild(saveHead);
-      const clearBtn = h('button', 'btn btn-danger', SETTINGS.clear);
-      clearBtn.type = 'button';
-      clearBtn.addEventListener('click', () => {
-        audio.tap();
-        this.renderClearSteps(panel, close, 1);
+      const saveActions = h('div', 'setting-actions');
+      const exportBtn = h('button', 'btn btn-small', SETTINGS.export);
+      exportBtn.type = 'button';
+      exportBtn.addEventListener('click', () => {
+        emit('ui.tap');
+        this.showExport();
       });
-      saveRow.appendChild(clearBtn);
+      const importBtn = h('button', 'btn btn-small', SETTINGS.import);
+      importBtn.type = 'button';
+      importBtn.addEventListener('click', () => {
+        emit('ui.tap');
+        this.showImport();
+      });
+      saveActions.appendChild(exportBtn);
+      saveActions.appendChild(importBtn);
+      saveRow.appendChild(saveActions);
       panel.appendChild(saveRow);
 
+      // 关于
+      panel.appendChild(h('div', 'setting-group', SETTINGS.groupAbout));
       const versionRow = h('div', 'setting-row version-row');
       versionRow.appendChild(h('span', 'setting-label', SETTINGS.version));
       versionRow.appendChild(h('span', 'setting-version', APP_VERSION));
       panel.appendChild(versionRow);
+      const contentRow = h('div', 'setting-row version-row');
+      contentRow.appendChild(h('span', 'setting-label', SETTINGS.aboutContent));
+      contentRow.appendChild(h('span', 'setting-version', this.cb.contentRevision ?? ''));
+      panel.appendChild(contentRow);
+      const audioRow = h('div', 'setting-row version-row');
+      audioRow.appendChild(h('span', 'setting-label', SETTINGS.aboutAudio));
+      audioRow.appendChild(h('span', 'setting-version', SETTINGS.aboutAudioValue));
+      panel.appendChild(audioRow);
+      panel.appendChild(h('p', 'setting-note', SETTINGS.aboutHint));
+
+      // 危险区
+      panel.appendChild(h('div', 'setting-group setting-group-danger', SETTINGS.groupDanger));
+      const clearRow = h('div', 'setting-row');
+      const clearHead = h('div', 'setting-head');
+      clearHead.appendChild(h('span', 'setting-label', SETTINGS.clear));
+      clearHead.appendChild(h('span', 'setting-value', SETTINGS.clearHint));
+      clearRow.appendChild(clearHead);
+      const clearBtn = h('button', 'btn btn-danger', SETTINGS.clear);
+      clearBtn.type = 'button';
+      clearBtn.addEventListener('click', () => {
+        emit('ui.tap');
+        this.renderClearSteps(panel, close, 1);
+      });
+      clearRow.appendChild(clearBtn);
+      panel.appendChild(clearRow);
+      return panel;
+    });
+  }
+
+  showExport(): void {
+    const text = this.cb.exportText();
+    emit('save.export');
+    this.openModal((close) => {
+      const panel = h('div', 'panel save-panel');
+      panel.appendChild(this.panelHeader(SAVE_STATE.exportTitle, close, SETTINGS.exportHint));
+      const area = h('textarea', 'save-textarea');
+      area.readOnly = true;
+      area.value = text;
+      area.setAttribute('aria-label', SAVE_STATE.exportTitle);
+      panel.appendChild(area);
+      const row = h('div', 'confirm-actions');
+      const copy = h('button', 'btn btn-small', SETTINGS.copy);
+      copy.type = 'button';
+      copy.addEventListener('click', () => {
+        emit('ui.tap');
+        void copyText(text).then((ok) => {
+          copy.textContent = ok ? SETTINGS.copied : SETTINGS.copy;
+        });
+      });
+      const download = h('button', 'btn btn-small btn-primary', SETTINGS.download);
+      download.type = 'button';
+      download.addEventListener('click', () => {
+        emit('ui.tap');
+        downloadText(SAVE_STATE.downloadName, text);
+      });
+      row.appendChild(copy);
+      row.appendChild(download);
+      panel.appendChild(row);
+      return panel;
+    });
+  }
+
+  showImport(): void {
+    this.openModal((close) => {
+      const panel = h('div', 'panel save-panel');
+      panel.appendChild(this.panelHeader(SAVE_STATE.importTitle, close, SETTINGS.importHint));
+      const area = h('textarea', 'save-textarea');
+      area.placeholder = SETTINGS.importPlaceholder;
+      area.setAttribute('aria-label', SAVE_STATE.importTitle);
+      panel.appendChild(area);
+      const error = h('p', 'name-error');
+      panel.appendChild(error);
+      const row = h('div', 'confirm-actions');
+      const cancel = h('button', 'btn btn-ghost', SETTINGS.cancel);
+      cancel.type = 'button';
+      cancel.addEventListener('click', () => {
+        emit('ui.close');
+        close();
+      });
+      const confirm = h('button', 'btn btn-primary', SETTINGS.import);
+      confirm.type = 'button';
+      confirm.addEventListener('click', () => {
+        const result = this.cb.importText(area.value);
+        if (!result.ok) {
+          error.textContent = `${SETTINGS.importFail}${result.detail}`;
+          error.classList.add('is-visible');
+          emit('ui.error');
+          return;
+        }
+        emit('save.import');
+        error.classList.remove('is-visible');
+        close();
+        this.toast(SAVE_STATE.importDone);
+        window.setTimeout(() => window.location.reload(), 600);
+      });
+      row.appendChild(cancel);
+      row.appendChild(confirm);
+      panel.appendChild(row);
       return panel;
     });
   }
@@ -313,7 +565,7 @@ export class OverlayHost {
       const next = h('button', 'btn btn-danger', SETTINGS.clearContinue);
       next.type = 'button';
       next.addEventListener('click', () => {
-        audio.tap();
+        emit('ui.tap');
         this.renderClearSteps(panel, close, 2);
       });
       row.appendChild(cancel);
@@ -343,9 +595,10 @@ export class OverlayHost {
       if (input.value !== SETTINGS.clearPlaceholder) {
         error.textContent = SETTINGS.clearMismatch;
         error.classList.add('is-visible');
-        audio.error();
+        emit('ui.error');
         return;
       }
+      emit('save.clear');
       close();
       window.setTimeout(() => this.cb.clearSave(), 120);
     });
@@ -362,6 +615,27 @@ export class OverlayHost {
       panel.appendChild(this.panelHeader(STATUS.title, close));
 
       const s = store.data;
+      panel.appendChild(h('div', 'section-title', TOUCH.today));
+      const touchRow = h('div', 'status-touch-row');
+      const touchDefs: Array<[TouchKind, string, number, number]> = [
+        ['head', TOUCH.head, s.touch.counts.head, TOUCH_DAILY_LIMIT.head],
+        ['tease', TOUCH.tease, s.touch.counts.tease, TOUCH_DAILY_LIMIT.tease],
+        ['feed', TOUCH.feed, s.feedCount, 3],
+        ['brush', TOUCH.brush, s.touch.counts.brush, TOUCH_DAILY_LIMIT.brush],
+      ];
+      for (const [kind, label, count, limit] of touchDefs) {
+        const btn = h('button', 'btn btn-small status-touch', `${label} ${count}/${limit}`);
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          emit('ui.tap');
+          close();
+          this.cb.touch(kind);
+        });
+        touchRow.appendChild(btn);
+      }
+      panel.appendChild(touchRow);
+      panel.appendChild(h('p', 'locked-hint', TOUCH.dragHint));
+
       const cap = statCap(s.level);
       panel.appendChild(h('div', 'section-title', STATUS.attributes));
       const statList = h('div', 'status-stats');
@@ -379,11 +653,12 @@ export class OverlayHost {
       const moodRow = h('div', 'status-stat-row');
       moodRow.appendChild(h('span', 'status-stat-key', HOME.stats.mood));
       const moodTrack = h('div', 'status-stat-track');
+      const mood = s.creature.needs.mood;
       const moodFill = h('div', 'status-stat-fill mood-fill');
-      moodFill.style.width = `${(s.mood / MOOD_MAX) * 100}%`;
+      moodFill.style.width = `${(mood / MOOD_MAX) * 100}%`;
       moodTrack.appendChild(moodFill);
       moodRow.appendChild(moodTrack);
-      moodRow.appendChild(h('span', 'status-stat-val', `${s.mood}/${MOOD_MAX}`));
+      moodRow.appendChild(h('span', 'status-stat-val', `${mood}/${MOOD_MAX}`));
       statList.appendChild(moodRow);
       panel.appendChild(statList);
 
@@ -412,7 +687,7 @@ export class OverlayHost {
             crownWrap.querySelectorAll('.choice-chip').forEach((n, idx) => {
               n.classList.toggle('is-selected', idx === i);
             });
-            audio.tap();
+            emit('ui.tap');
           });
         }
         crownWrap.appendChild(chip);
@@ -437,7 +712,7 @@ export class OverlayHost {
             backWrap.querySelectorAll('.choice-chip').forEach((n, idx) => {
               n.classList.toggle('is-selected', idx === i);
             });
-            audio.tap();
+            emit('ui.tap');
           });
         }
         backWrap.appendChild(chip);
@@ -463,59 +738,11 @@ export class OverlayHost {
       const codexBtn = h('button', 'btn btn-ghost codex-btn', STATUS.codex);
       codexBtn.type = 'button';
       codexBtn.addEventListener('click', () => {
-        audio.tap();
-        this.showCodex();
+        emit('ui.tap');
+        close();
+        this.cb.openCodex();
       });
       panel.appendChild(codexBtn);
-      return panel;
-    });
-  }
-
-  showCodex(): void {
-    const store = this.cb.getStore();
-    this.openModal((close) => {
-      const panel = h('div', 'panel codex-panel');
-      panel.appendChild(this.panelHeader(STATUS.codex, close, STATUS.codexSub));
-      const s = store.data;
-      const entry = h('div', 'codex-entry');
-      const cvs = h('canvas', 'codex-canvas');
-      cvs.width = 320;
-      cvs.height = 320;
-      entry.appendChild(cvs);
-      const meta = h('div', 'codex-meta');
-      meta.appendChild(h('div', 'codex-name', displayName(s.name, s.level)));
-      meta.appendChild(h('div', 'codex-sub', SPECIES_TEXT[s.species].name));
-      meta.appendChild(h('div', 'codex-sub', `${STATUS.formTitle} · ${formName(s.level)}`));
-      meta.appendChild(h('div', 'codex-tag', STATUS.codexSelf));
-      entry.appendChild(meta);
-      panel.appendChild(entry);
-      requestAnimationFrame(() => {
-        const ctx = cvs.getContext('2d');
-        if (!ctx) return;
-        ctx.scale(2, 2);
-        const look = buildLook({
-          species: s.species,
-          colorIndex: s.colorIndex,
-          appearance: s.appearance,
-          level: s.level,
-        });
-        drawCreature(
-          ctx,
-          look,
-          80,
-          90,
-          { t: 1200, happy: 0, entrance: 1, mood: s.mood },
-          50
-        );
-      });
-      const locked = h('div', 'codex-locked-grid');
-      for (let i = 0; i < 3; i++) {
-        const cell = h('div', 'codex-locked');
-        cell.appendChild(h('span', 'codex-q', '?'));
-        cell.appendChild(h('span', 'codex-lock-text', STATUS.codexLocked));
-        locked.appendChild(cell);
-      }
-      panel.appendChild(locked);
       return panel;
     });
   }

@@ -9,9 +9,9 @@ import {
   RHYTHM_HIT_CAP_LV2,
   STAT_BASE_CAP,
   STAT_CAP_PER_LEVEL,
-} from './constants';
-import { hashString, pickN } from './rng';
-import type { SaveData, Stats } from './save';
+} from './constants.ts';
+import { hashString, pickN } from './rng.ts';
+import type { SaveData, Stats } from './save.ts';
 
 export interface ExpGrant {
   requested: number;
@@ -31,6 +31,8 @@ export interface ActionReward {
   statDeltas: Partial<Stats>;
   moodDelta: number;
   fullnessDelta: number;
+  /** P-07：喂食加的羁绊（与 stats.bond 亲和不同） */
+  bondDelta?: number;
   goalJustReached: boolean;
 }
 
@@ -53,7 +55,9 @@ export function rhythmHitCap(level: number): number {
 }
 
 export function studyExp(pairs: number, remainMs: number): number {
-  return 20 + 5 * pairs + (remainMs > 10000 ? 5 : 0);
+  // 0 对不发奖；时间奖励只在凑齐四对且提前完成时给
+  if (pairs <= 0) return 0;
+  return 20 + 5 * pairs + (pairs >= 4 && remainMs > 10000 ? 5 : 0);
 }
 
 export function playExp(hits: number, level: number): number {
@@ -115,9 +119,10 @@ export function addStat(data: SaveData, key: keyof Stats, delta: number): number
 
 export function addMood(data: SaveData, delta: number): number {
   if (delta <= 0) return 0;
-  const before = data.mood;
-  data.mood = Math.min(MOOD_MAX, before + delta);
-  return data.mood - before;
+  const needs = data.creature.needs;
+  const before = needs.mood;
+  needs.mood = Math.min(MOOD_MAX, before + delta);
+  return needs.mood - before;
 }
 
 export function goalCandidates(day: string, seed: number): string[] {

@@ -1,0 +1,387 @@
+import { FULLNESS_MAX, NEEDS_FLOOR, TOUCH_DAILY_LIMIT } from '../../core/constants.ts';
+import { expNeeded, isGoalReady } from '../../core/logic.ts';
+import type { Store } from '../../core/store.ts';
+import type { TouchKind } from '../../core/save.ts';
+import { ADVENTURE, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
+import { formatTimer, periodOf } from '../../core/time.ts';
+import { hashString } from '../../core/rng.ts';
+import { drawVisitorSilhouette } from '../../render/visitor.ts';
+import { h } from '../dom.ts';
+import { displayName } from '../look.ts';
+import type { PageView } from './page.ts';
+
+export interface YardCallbacks {
+  onStatus(): void;
+  onDaily(): void;
+  onTouch(kind: TouchKind): void;
+  onAdventure(): void;
+  /** 摸一下在场访客 */
+  onVisitor(): void;
+  /** 收下门口包裹 */
+  onGift(): void;
+  /** 契兽真实渲染包围盒（CSS 像素，相对画布），用于热区对齐 */
+  getCreatureBounds(): { x: number; y: number; width: number; height: number };
+}
+
+type ZoneKind = 'head' | 'body' | 'tail' | 'mouth' | 'back';
+type ChipKind = 'head' | 'tease' | 'brush' | 'feed';
+
+export class YardPage implements PageView {
+  readonly el: HTMLDivElement;
+  private store: Store;
+  private cb: YardCallbacks;
+  private level: HTMLSpanElement;
+  private name: HTMLSpanElement;
+  private expFill: HTMLDivElement;
+  private expText: HTMLSpanElement;
+  private hint: HTMLSpanElement;
+  private hintIndex = 0;
+  private hintTimer = 0;
+  private needs: Record<'mood' | 'fullness' | 'neat', HTMLElement> = {
+    mood: h('b', 'need-value', '0'),
+    fullness: h('b', 'need-value', '0'),
+    neat: h('b', 'need-value', '0'),
+  };
+  private reasons: Record<'mood' | 'fullness' | 'neat', HTMLElement> = {
+    mood: h('span', 'need-reason', YARD.needLow.mood),
+    fullness: h('span', 'need-reason', YARD.needLow.fullness),
+    neat: h('span', 'need-reason', YARD.needLow.neat),
+  };
+  private pills: Record<'mood' | 'fullness' | 'neat', HTMLButtonElement> = {
+    mood: h('button', 'need-pill'),
+    fullness: h('button', 'need-pill'),
+    neat: h('button', 'need-pill'),
+  };
+  private chips: Record<ChipKind, HTMLButtonElement> = {
+    head: h('button', 'touch-chip'),
+    tease: h('button', 'touch-chip'),
+    brush: h('button', 'touch-chip'),
+    feed: h('button', 'touch-chip'),
+  };
+  private chipCounts: Record<ChipKind, HTMLElement> = {
+    head: h('span', 'chip-count'),
+    tease: h('span', 'chip-count'),
+    brush: h('span', 'chip-count'),
+    feed: h('span', 'chip-count'),
+  };
+  private travelBtn: HTMLButtonElement;
+  private eventBar: HTMLButtonElement;
+  private visitorNode: HTMLButtonElement;
+  private visitorCanvas: HTMLCanvasElement;
+  private visitorName: HTMLSpanElement;
+  private visitorPainted = '';
+  private clockBanner: HTMLDivElement;
+  private hitLayer: HTMLDivElement;
+  private pointerId: number | null = null;
+  private startAt = 0;
+  private startX = 0;
+  private startY = 0;
+  private dragDistance = 0;
+  private startZone: ZoneKind | null = null;
+
+  constructor(store: Store, cb: YardCallbacks) {
+    this.store = store;
+    this.cb = cb;
+    this.el = h('div', 'page-yard');
+
+    // 身份条：等级章 + 名字 + 经验
+    const top = h('div', 'yard-top');
+    const crest = h('div', 'level-crest yard-crest');
+    crest.appendChild(h('span', 'crest-lv', YARD.levelLabel));
+    this.level = h('span', 'crest-num', '1');
+    crest.appendChild(this.level);
+    top.appendChild(crest);
+
+    const id = h('div', 'yard-id');
+    this.name = h('span', 'yard-name');
+    id.appendChild(this.name);
+    const exp = h('div', 'yard-exp');
+    this.expFill = h('div', 'yard-exp-fill');
+    exp.appendChild(this.expFill);
+    this.expText = h('span', 'yard-exp-text');
+    exp.appendChild(this.expText);
+    id.appendChild(exp);
+    this.hint = h('span', 'yard-hint', YARD.idleHint);
+    id.appendChild(this.hint);
+    top.appendChild(id);
+    this.el.appendChild(top);
+
+    // 状态条：三项需求统一单位，低值显示原因
+    const needs = h('div', 'need-row');
+    const needDefs: Array<['mood' | 'fullness' | 'neat', string]> = [
+      ['fullness', YARD.needs.fullness],
+      ['mood', YARD.needs.mood],
+      ['neat', YARD.needs.neat],
+    ];
+    for (const [key, label] of needDefs) {
+      const pill = this.pills[key];
+      pill.type = 'button';
+      pill.dataset.need = key;
+      pill.appendChild(h('span', 'need-icon'));
+      pill.appendChild(h('span', 'need-label', label));
+      pill.appendChild(this.needs[key]);
+      pill.appendChild(this.reasons[key]);
+      this.reasons[key].classList.add('is-hidden');
+      pill.addEventListener('click', () => this.cb.onStatus());
+      needs.appendChild(pill);
+    }
+    this.el.appendChild(needs);
+
+    // 角色舞台：透明占位，画布在下层
+    const spacer = h('div', 'yard-tap');
+    spacer.appendChild(h('span', 'yard-tap-hint', TOUCH.dragHint));
+    // 访客：程序化剪影 + 名字牌，贴舞台左下，不压契兽与点触热区
+    this.visitorNode = h('button', 'yard-visitor');
+    this.visitorNode.type = 'button';
+    this.visitorNode.setAttribute('aria-label', VISITOR.nameplate);
+    this.visitorCanvas = document.createElement('canvas');
+    this.visitorCanvas.className = 'yard-visitor-art';
+    this.visitorCanvas.width = 96;
+    this.visitorCanvas.height = 112;
+    this.visitorNode.appendChild(this.visitorCanvas);
+    this.visitorName = h('span', 'yard-visitor-name', '');
+    this.visitorNode.appendChild(this.visitorName);
+    this.visitorNode.appendChild(h('span', 'yard-visitor-tip', VISITOR.tip));
+    this.visitorNode.addEventListener('click', () => this.cb.onVisitor());
+    spacer.appendChild(this.visitorNode);
+    this.el.appendChild(spacer);
+
+    // 事件条：同一时间只显示最高优先级一条
+    this.eventBar = h('button', 'yard-event');
+    this.eventBar.type = 'button';
+    this.eventBar.classList.add('is-hidden');
+    this.eventBar.addEventListener('click', () => {
+      const kind = this.eventBar.dataset.kind;
+      if (kind === 'goal') this.cb.onDaily();
+      else if (kind === 'visitor') this.cb.onVisitor();
+      else if (kind === 'gift') this.cb.onGift();
+      else this.cb.onAdventure();
+    });
+    this.el.appendChild(this.eventBar);
+
+    // 行动区：4 个点触 chip + 远行入口
+    const action = h('div', 'yard-actions');
+    const chipDefs: Array<[ChipKind, TouchKind]> = [
+      ['head', 'head'],
+      ['tease', 'tease'],
+      ['brush', 'brush'],
+      ['feed', 'feed'],
+    ];
+    for (const [key, kind] of chipDefs) {
+      const chip = this.chips[key];
+      chip.type = 'button';
+      chip.dataset.touch = kind;
+      chip.appendChild(h('span', 'chip-icon'));
+      chip.appendChild(h('span', 'chip-label', TOUCH[key]));
+      chip.appendChild(this.chipCounts[key]);
+      chip.addEventListener('click', () => this.cb.onTouch(kind));
+      action.appendChild(chip);
+    }
+
+    this.travelBtn = h('button', 'yard-travel');
+    this.travelBtn.type = 'button';
+    this.travelBtn.appendChild(h('span', 'chip-icon chip-icon-travel'));
+    this.travelBtn.appendChild(h('span', 'chip-label', YARD.travel));
+    this.travelBtn.appendChild(h('span', 'chip-count', ''));
+    this.travelBtn.addEventListener('click', () => this.cb.onAdventure());
+    action.appendChild(this.travelBtn);
+    this.el.appendChild(action);
+
+    // 直接点触层：头部/身体/尾巴/嘴部/背部，多指只认第一根
+    const layer = h('div', 'yard-touch');
+    this.hitLayer = layer;
+    layer.setAttribute('aria-label', TOUCH.title);
+    for (const zone of ['head', 'body', 'tail', 'mouth', 'back'] as ZoneKind[]) {
+      const node = h('span', `touch-zone zone-${zone}`);
+      node.dataset.zone = zone;
+      layer.appendChild(node);
+    }
+    layer.addEventListener('pointerdown', (event) => {
+      if (this.pointerId !== null) return;
+      const target = (event.target as HTMLElement).closest<HTMLElement>('.touch-zone');
+      if (!target) return;
+      this.pointerId = event.pointerId;
+      this.startZone = (target.dataset.zone as ZoneKind) ?? null;
+      this.startAt = Date.now();
+      this.startX = event.clientX;
+      this.startY = event.clientY;
+      this.dragDistance = 0;
+      layer.setPointerCapture(event.pointerId);
+    });
+    layer.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== this.pointerId) return;
+      const dx = event.clientX - this.startX;
+      const dy = event.clientY - this.startY;
+      this.dragDistance = Math.max(this.dragDistance, Math.hypot(dx, dy));
+    });
+    const finish = (event: PointerEvent) => {
+      if (event.pointerId !== this.pointerId) return;
+      const zone = this.startZone;
+      const duration = Date.now() - this.startAt;
+      this.pointerId = null;
+      this.startZone = null;
+      if (!zone) return;
+      if (zone === 'back') {
+        this.cb.onTouch(duration >= 600 && this.dragDistance >= 120 ? 'brush' : 'head');
+        return;
+      }
+      if (zone === 'tail') this.cb.onTouch('tease');
+      else if (zone === 'mouth') this.cb.onTouch('feed');
+      else this.cb.onTouch('head');
+    };
+    layer.addEventListener('pointerup', finish);
+    layer.addEventListener('pointercancel', () => {
+      this.pointerId = null;
+      this.startZone = null;
+    });
+    this.el.appendChild(layer);
+
+    this.clockBanner = h('div', 'clock-banner', TOAST.clockLocked);
+    this.el.appendChild(this.clockBanner);
+
+    this.scheduleHint();
+    this.update();
+  }
+
+  /** 提示语按时段轮换，8 秒一次，不显示概率与数值 */
+  private scheduleHint(): void {
+    window.clearInterval(this.hintTimer);
+    this.hintTimer = window.setInterval(() => {
+      this.hintIndex += 1;
+      this.syncHint();
+    }, 8000);
+  }
+
+  private syncHint(): void {
+    const period = periodOf(Date.now());
+    const pool = YARD.hintPool[period];
+    this.hint.textContent = pool[this.hintIndex % pool.length];
+  }
+
+  /** 把点触层贴到契兽真实渲染位置，避免写死百分比导致热区上移 */
+  private syncHitArea(): void {
+    const bounds = this.cb.getCreatureBounds();
+    const rect = this.el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const pad = 10;
+    this.hitLayer.style.left = `${bounds.x - rect.left - pad}px`;
+    this.hitLayer.style.top = `${bounds.y - rect.top - pad}px`;
+    this.hitLayer.style.width = `${bounds.width + pad * 2}px`;
+    this.hitLayer.style.height = `${bounds.height + pad * 2}px`;
+  }
+
+  update(): void {
+    const data = this.store.data;
+    this.syncHitArea();
+    this.syncHint();
+    const need = expNeeded(data.level);
+    this.level.textContent = String(data.level);
+    this.name.textContent = displayName(data.name, data.level);
+
+    if (need === null) {
+      this.expFill.style.width = '100%';
+      this.expText.textContent = '成长已满';
+    } else {
+      const pct = Math.max(0, Math.min(1, data.exp / need));
+      this.expFill.style.width = `${(pct * 100).toFixed(1)}%`;
+      this.expText.textContent = `${data.exp} / ${need}`;
+    }
+
+    const needs = data.creature.needs;
+    this.needs.fullness.textContent = `${needs.fullness}/${FULLNESS_MAX}`;
+    this.needs.mood.textContent = `${needs.mood}%`;
+    this.needs.neat.textContent = `${needs.neat}%`;
+    (['mood', 'fullness', 'neat'] as const).forEach((key) => {
+      const low = needs[key] < NEEDS_FLOOR[key];
+      this.pills[key].classList.toggle('is-low', low);
+      this.reasons[key].classList.toggle('is-hidden', !low);
+    });
+
+    const counts = data.touch.counts;
+    this.chipCounts.head.textContent = `${counts.head}/${TOUCH_DAILY_LIMIT.head}`;
+    this.chipCounts.tease.textContent = `${counts.tease}/${TOUCH_DAILY_LIMIT.tease}`;
+    this.chipCounts.brush.textContent = `${counts.brush}/${TOUCH_DAILY_LIMIT.brush}`;
+    this.chipCounts.feed.textContent = `${data.feedCount}/3`;
+
+    const away = !!data.adventure.active && !data.adventure.active.completed;
+    for (const key of ['head', 'tease', 'brush', 'feed'] as ChipKind[]) {
+      this.chips[key].classList.toggle('is-off', away);
+      this.chips[key].setAttribute('aria-disabled', String(away));
+      const label = this.chips[key].querySelector('.chip-label');
+      if (label) label.textContent = away ? ADVENTURE.away : TOUCH[key];
+      this.chipCounts[key].classList.toggle('is-hidden', away);
+    }
+
+    this.travelBtn.classList.toggle('is-locked', data.level < 3);
+    this.travelBtn.classList.remove('is-ready');
+    if (data.adventure.pendingResult) {
+      this.travelBtn.replaceChildren();
+      this.travelBtn.appendChild(h('span', 'chip-icon chip-icon-travel'));
+      this.travelBtn.appendChild(h('span', 'chip-label', ADVENTURE.pending));
+      this.travelBtn.appendChild(h('span', 'chip-count is-ready', '!'));
+      this.travelBtn.classList.add('is-ready');
+    } else if (away) {
+      this.setTravel(`${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`);
+    } else if (data.level < 3) {
+      this.setTravel('未解锁');
+    } else if (data.adventure.dailyCount >= 2) {
+      this.setTravel(ADVENTURE.maxDaily);
+    } else {
+      this.setTravel(`${data.adventure.dailyCount}/2`);
+    }
+
+    this.syncVisitor();
+    this.syncEvent();
+    this.clockBanner.classList.toggle('is-visible', this.store.locked);
+  }
+
+  /** 在场访客：只画一次剪影，离场隐藏；名字牌跟随内容表 */
+  private syncVisitor(): void {
+    const def = this.store.currentVisitor();
+    this.visitorNode.classList.toggle('is-visible', !!def);
+    if (!def) return;
+    this.visitorName.textContent = def.name;
+    if (this.visitorPainted === def.id) return;
+    this.visitorPainted = def.id;
+    const ctx = this.visitorCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, this.visitorCanvas.width, this.visitorCanvas.height);
+    drawVisitorSilhouette(
+      ctx,
+      this.visitorCanvas.width,
+      this.visitorCanvas.height,
+      hashString(def.id) >>> 0
+    );
+  }
+
+  private setTravel(text: string): void {
+    this.travelBtn.replaceChildren();
+    this.travelBtn.appendChild(h('span', 'chip-icon chip-icon-travel'));
+    this.travelBtn.appendChild(h('span', 'chip-label', YARD.travel));
+    this.travelBtn.appendChild(h('span', 'chip-count', text));
+  }
+
+  /** 事件条优先级：可领取目标 > 在场访客 > 门口包裹 > 远行归来 */
+  private syncEvent(): void {
+    const data = this.store.data;
+    const visitor = this.store.currentVisitor();
+    let kind = '';
+    let text = '';
+    if (isGoalReady(data) && !this.store.locked) {
+      kind = 'goal';
+      text = YARD.eventGoal;
+    } else if (visitor) {
+      kind = 'visitor';
+      text = `${visitor.name}${VISITOR.event}`;
+    } else if (data.visitors.doorGift) {
+      kind = 'gift';
+      text = VISITOR.eventGift;
+    } else if (data.adventure.pendingResult) {
+      kind = 'package';
+      text = YARD.eventAdventure;
+    }
+    this.eventBar.dataset.kind = kind;
+    this.eventBar.textContent = text;
+    this.eventBar.classList.toggle('is-hidden', kind === '');
+  }
+}

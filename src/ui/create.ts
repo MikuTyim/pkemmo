@@ -1,11 +1,11 @@
-import { audio } from '../audio';
+import { emit } from '../core/events.ts';
 import {
   BRAND_NAME,
   COLORS,
   SPECIES_IDS,
   SPECIES_INIT,
   type SpeciesId,
-} from '../core/constants';
+} from '../core/constants.ts';
 import {
   appearanceFromSeed,
   comboIndex,
@@ -13,7 +13,7 @@ import {
   parseSeed,
   seedToHex,
   type Appearance,
-} from '../core/rng';
+} from '../core/rng.ts';
 import {
   APPEARANCE_TEXT,
   COLOR_NAMES,
@@ -21,10 +21,11 @@ import {
   HOME,
   RANDOM_NAMES,
   SPECIES_TEXT,
-} from '../core/strings';
-import { drawSilhouette, type CreatureLook } from '../render/creature';
-import { h } from './dom';
-import { buildLook } from './look';
+} from '../core/strings.ts';
+import type { CreatureLook } from '../render/creature.ts';
+import { drawPuppet } from '../render/sprite.ts';
+import { h } from './dom.ts';
+import { buildLook } from './look.ts';
 
 export interface CreateDraft {
   name: string;
@@ -97,7 +98,7 @@ export class CreateFlow {
     this.prevBtn.addEventListener('click', () => {
       if (this.step > 1) {
         this.step -= 1;
-        audio.tap();
+        emit('ui.tap');
         this.render();
       }
     });
@@ -120,7 +121,7 @@ export class CreateFlow {
     }
     if (this.step === 5) {
       if (!this.species) return;
-      audio.levelUp();
+      emit('create.confirm');
       this.onDone({
         name: this.name,
         species: this.species,
@@ -130,7 +131,7 @@ export class CreateFlow {
       return;
     }
     this.step += 1;
-    audio.tap();
+    emit('ui.tap');
     this.render();
   }
 
@@ -219,20 +220,42 @@ export class CreateFlow {
       card.appendChild(mini);
       card.addEventListener('click', () => {
         this.species = id;
-        audio.tap();
+        emit('ui.tap');
         this.stage.querySelectorAll('.species-card').forEach((node) => {
           node.classList.toggle('is-selected', node === card);
         });
         this.nextBtn.classList.toggle('is-disabled', !this.canNext());
-        this.onPreview(this.currentLook());
       });
       grid.appendChild(card);
-      requestAnimationFrame(() => {
+      // 每张卡画自己的彩色立绘，不依赖画布中心那张固定的预览
+      const paint = (): boolean => {
         const ctx = cvs.getContext('2d');
-        if (!ctx) return;
-        ctx.scale(2, 2);
-        drawSilhouette(ctx, id, 100, 112, 66, 0);
-      });
+        if (!ctx) return false;
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        ctx.clearRect(0, 0, 200, 210);
+        return drawPuppet(
+          ctx,
+          {
+            family: id,
+            stage: 's1',
+            slots: {},
+            palettePrimary: this.colorIndex,
+            pattern: 0,
+            back: 0,
+            eyes: 0,
+            mood: 60,
+          },
+          { t: 0, happy: 0, entrance: 1, mood: 60 },
+          100,
+          198,
+          { height: 180 }
+        );
+      };
+      const retry = (attempt: number): void => {
+        if (paint() || attempt >= 20) return;
+        window.setTimeout(() => retry(attempt + 1), 100);
+      };
+      requestAnimationFrame(() => retry(0));
     });
     this.stage.appendChild(grid);
   }
@@ -263,7 +286,7 @@ export class CreateFlow {
       const candidates = pool.filter((n) => n !== current);
       this.name = candidates[Math.floor(Math.random() * candidates.length)] ?? pool[0];
       input.value = this.name;
-      audio.tap();
+      emit('ui.tap');
       this.refreshNameState(input);
     });
     tools.appendChild(randomBtn);
@@ -306,7 +329,7 @@ export class CreateFlow {
       item.appendChild(h('span', 'swatch-name', COLOR_NAMES[i]));
       item.addEventListener('click', () => {
         this.colorIndex = i;
-        audio.tap();
+        emit('ui.tap');
         grid.querySelectorAll('.swatch').forEach((node, idx) => {
           node.classList.toggle('is-selected', idx === i);
         });
@@ -345,7 +368,7 @@ export class CreateFlow {
     dice.appendChild(diceFace);
     dice.addEventListener('click', () => {
       this.appearance = appearanceFromSeed(createSeed());
-      audio.tap();
+      emit('ui.tap');
       this.render();
     });
     info.appendChild(dice);
@@ -367,11 +390,11 @@ export class CreateFlow {
       if (parsed === null) {
         error.textContent = CREATE.seedInvalid;
         error.classList.add('is-visible');
-        audio.error();
+        emit('ui.error');
         return;
       }
       this.appearance = appearanceFromSeed(parsed);
-      audio.tap();
+      emit('ui.tap');
       this.render();
     };
     apply.addEventListener('click', applySeed);

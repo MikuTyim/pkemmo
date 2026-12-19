@@ -1,5 +1,5 @@
-import { INK, type SpeciesId } from '../core/constants';
-import type { Appearance } from '../core/rng';
+import { INK, type SpeciesId } from '../core/constants.ts';
+import type { Appearance } from '../core/rng.ts';
 
 export interface CreatureLook {
   species: SpeciesId;
@@ -8,6 +8,8 @@ export interface CreatureLook {
   showAccent: boolean;
   appearance: Appearance;
   level: number;
+  /** 主色索引，纸偶图层染色用 */
+  colorIndex: number;
 }
 
 export interface CreaturePose {

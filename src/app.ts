@@ -1,44 +1,80 @@
-import { audio } from './audio';
-import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants';
-import { isGoalReady } from './core/logic';
+import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
+import { emit } from './core/events.ts';
+import { isGoalReady } from './core/logic.ts';
+import { newSave, type ActionId, type SaveData, type TouchKind } from './core/save.ts';
+import { SaveRepository, type StorageLike } from './core/saveStore.ts';
+import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
 import {
-  clearStoredSave,
-  loadSave,
-  loadSettings,
-  newSave,
-  persistSave,
-  persistSettings,
-} from './core/save';
-import type { ActionId, SaveData, Settings } from './core/save';
-import { Store, type BlockReason } from './core/store';
-import { CREATE, FEED, MEMORY, RHYTHM, TOAST } from './core/strings';
-import { MemoryGame } from './minigames/memory';
-import { RhythmGame } from './minigames/rhythm';
-import { Scene } from './render/scene';
-import { CreateFlow, type CreateDraft } from './ui/create';
-import { h } from './ui/dom';
-import { HomeView } from './ui/home';
-import { lookFromSave } from './ui/look';
-import { OverlayHost, paintFood } from './ui/overlays';
+  ADVENTURE,
+  CREATE,
+  ERROR,
+  FEED,
+  GUIDE,
+  MEMORY,
+  RHYTHM,
+  SAVE_STATE,
+  TIPS,
+  TOAST,
+  TOUCH,
+  VISITOR,
+} from './core/strings.ts';
+import { dayIndex, dayKey, formatDayLabel, formatTimer, weekdayLabel } from './core/time.ts';
+import { MATERIAL_NAMES, type AdventureMaterial } from './core/adventure.ts';
+import type { GameData } from './data/index.ts';
+import { MemoryGame } from './minigames/memory.ts';
+import { RhythmGame } from './minigames/rhythm.ts';
+import { Scene } from './render/scene.ts';
+import {
+  DPR_MAX,
+  Viewport,
+  measureElement,
+  readSafeInsets,
+} from './render/viewport.ts';
+import { AdventureOverlay } from './ui/adventure.ts';
+import { CreateFlow, type CreateDraft } from './ui/create.ts';
+import { mountCover } from './ui/components.ts';
+import { h } from './ui/dom.ts';
+import { downloadText } from './ui/download.ts';
+import { mountErrorScreen, type ErrorAction } from './ui/errorScreen.ts';
+import { GuideBar } from './ui/guide.ts';
+import { lookFromSave, puppetFromLook, puppetFromSave } from './ui/look.ts';
+import { OverlayHost, paintFood } from './ui/overlays.ts';
+import { CodexPage } from './ui/pages/codex.ts';
+import { DailyPage } from './ui/pages/daily.ts';
+import { DressPage } from './ui/pages/dress.ts';
+import { JournalPage } from './ui/pages/journal.ts';
+import { ShopPage } from './ui/pages/shop.ts';
+import { YardPage } from './ui/pages/yard.ts';
+import { ALL_PAGE_IDS, Router, type PageId } from './ui/router.ts';
+import { Shell } from './ui/shell.ts';
 
 const REASON_TEXT: Record<BlockReason, string> = {
   locked: TOAST.clockLocked,
-  ap: TOAST.noAp,
-  cooldown: TOAST.cooldown,
   feedLimit: TOAST.feedLimit,
-  full: TOAST.full,
+  away: TOAST.away,
+  noFood: TOAST.noFood,
 };
 
 export class App {
-  private scene = new Scene();
+  private frame: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private uiRoot: HTMLElement;
+  private appRoot: HTMLElement;
+  private data: GameData;
+  private scene: Scene;
+  private viewport = new Viewport();
+  private repo: SaveRepository;
   private store: Store | null = null;
-  private home: HomeView | null = null;
-  private createFlow: CreateFlow | null = null;
+  private shell: Shell | null = null;
+  private router = new Router();
   private overlays: OverlayHost;
+  private guide: GuideBar;
+  private guideBuyBaseline = 0;
+  private returnTipTimer = 0;
+  private adventure: AdventureOverlay;
   private screenLayer: HTMLDivElement;
-  private settings: Settings;
+  private createFlow: CreateFlow | null = null;
   private ctx: CanvasRenderingContext2D;
-  private dpr: number;
   private lastTs = 0;
   private busy = false;
   private lastLocked = false;
@@ -47,76 +83,573 @@ export class App {
   private ghStat: HTMLElement | null = null;
   private ghTime: HTMLElement | null = null;
   private feedStage: HTMLDivElement | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private suppressPersist = false;
+  private cover: { finish: () => void } | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
-    private uiRoot: HTMLElement,
-    private frame: HTMLElement
+    uiRoot: HTMLElement,
+    frame: HTMLElement,
+    data: GameData,
+    storage?: StorageLike | null
   ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas 2d unavailable');
     this.ctx = ctx;
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = 720 * this.dpr;
-    canvas.height = 1280 * this.dpr;
-    canvas.style.width = '720px';
-    canvas.style.height = '1280px';
-
-    this.settings = loadSettings();
-    audio.setVolume(this.settings.volume);
+    this.canvas = canvas;
+    this.uiRoot = uiRoot;
+    this.frame = frame;
+    this.appRoot = frame.parentElement ?? document.body;
+    this.data = data;
+    this.repo = new SaveRepository(storage ?? this.defaultStorage());
+    this.cover = mountCover(uiRoot);
 
     this.screenLayer = h('div', 'screen-layer');
     uiRoot.appendChild(this.screenLayer);
+    this.scene = new Scene(this.viewport);
+    this.applyViewport();
+
     this.overlays = new OverlayHost(uiRoot, {
       getStore: () => {
         if (!this.store) throw new Error('store unavailable');
         return this.store;
       },
-      getVolume: () => this.settings.volume,
-      setVolume: (v) => {
-        this.settings = { ...this.settings, volume: v };
-        audio.setVolume(v);
-        persistSettings(this.settings);
-      },
       clearSave: () => this.clearAll(),
+      exportText: () => (this.store ? this.repo.exportText(this.store.data) : ''),
+      importText: (text) => {
+        const result = this.repo.importText(text, Date.now());
+        if (result.ok) {
+          // 导入后马上重载，阻止卸载时把内存里的旧档写回去
+          this.suppressPersist = true;
+          this.store = null;
+        }
+        return result;
+      },
+      openCodex: () => this.router.select('codex'),
+      touch: (kind) => this.handleTouch(kind),
+      motionEnabled: () => this.store?.data.ui.motion !== false,
+      toggleMotion: () => this.toggleMotion(),
+      replayGuide: () => this.replayGuide(),
+      contentRevision: this.data.revision,
     });
 
-    canvas.addEventListener('pointerdown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 720;
-      const y = ((e.clientY - rect.top) / rect.height) * 1280;
+    this.guide = new GuideBar({
+      onAction: () => this.guideAction(),
+      onSkip: () => this.skipGuide(),
+    });
+    this.uiRoot.appendChild(this.guide.el);
+
+    this.adventure = new AdventureOverlay(uiRoot, {
+      getStore: () => {
+        if (!this.store) throw new Error('store unavailable');
+        return this.store;
+      },
+      toast: (text) => this.overlays.toast(text),
+      onChanged: () => {
+        this.updateChrome();
+        this.refreshLook();
+      },
+      onTouchHead: () => this.handleTouch('head'),
+      onGoalCheck: () => this.afterAdventure(),
+    });
+
+    this.bindViewport();
+    this.canvas.addEventListener('pointerdown', (event) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * this.viewport.width;
+      const y = ((event.clientY - rect.top) / Math.max(1, rect.height)) * this.viewport.height;
       this.scene.pointerDown(x, y);
     });
 
-    this.fit();
-    window.addEventListener('resize', () => this.fit());
-    window.addEventListener('orientationchange', () => this.fit());
-    window.visualViewport?.addEventListener('resize', () => this.fit());
-    this.setAccent(null);
-
-    const save = loadSave();
-    if (save) this.bootSave(save);
-    else this.showCreate();
+    this.boot();
 
     window.setInterval(() => {
-      this.store?.tick();
-      this.home?.update();
+      const store = this.store;
+      if (!store) return;
+      store.tick();
+      // 访客心跳：离开/包裹随时处理，判定只在玩家停在小院时触发
+      const beforeVisitor = store.data.visitors.current?.id ?? '';
+      store.visitorTick(Date.now(), this.router.currentPage === 'yard');
+      const arrived = store.currentVisitor();
+      if (arrived && arrived.id !== beforeVisitor) {
+        this.overlays.toast(`${arrived.name}${VISITOR.event}`);
+      }
+      const returned = store.checkAdventureReturn();
+      if (returned) {
+        this.overlays.toast(ADVENTURE.pending);
+        if (!this.busy && this.router.currentPage === 'yard') {
+          this.adventure.showReturn();
+        }
+      }
+      this.updateChrome();
       this.updateGameHud();
     }, 200);
 
-    window.addEventListener('beforeunload', () => {
-      this.store?.persist();
-    });
+    window.addEventListener('beforeunload', () => this.persistNow());
+    window.addEventListener('pagehide', () => this.persistNow());
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') this.store?.persist();
+      if (document.visibilityState === 'hidden') this.persistNow();
     });
 
     requestAnimationFrame(this.loop);
+    this.installDebugBridge();
   }
 
-  private fit(): void {
-    const s = Math.min(window.innerWidth / 720, window.innerHeight / 1280);
-    this.frame.style.transform = `translate(-50%, -50%) scale(${s})`;
+  /** QA 调试开关：只有 ?debug=1 时暴露，正式游玩不出现任何入口 */
+  private installDebugBridge(): void {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('debug') !== '1') return;
+    const bridge = {
+      state: () => this.store?.data ?? null,
+      forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
+      leaveVisitor: () => this.store?.debugLeaveVisitor() ?? false,
+      resetVisitor: () => this.store?.debugResetVisitorMiss(),
+      claimGift: () => this.store?.claimDoorGift() ?? null,
+      toast: (text: string) => this.overlays.toast(text),
+    };
+    (window as unknown as Record<string, unknown>).__pkemmo = bridge;
+  }
+
+  private defaultStorage(): StorageLike | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  private boot(): void {
+    const now = Date.now();
+    const loaded = this.repo.load(now);
+    if (loaded.status === 'ok') {
+      if (loaded.migratedFrom !== null) {
+        this.repo.write(loaded.data, now);
+      }
+      this.repo.backupIfNewDay(loaded.data, now);
+      this.bootSave(loaded.data);
+      return;
+    }
+    if (loaded.status === 'empty') {
+      this.showCreate();
+      return;
+    }
+    if (loaded.status === 'corrupt') {
+      this.showSaveError(loaded.raw, loaded.detail);
+      return;
+    }
+    this.showCreate();
+    window.setTimeout(() => this.overlays.toast(SAVE_STATE.unavailable), 300);
+  }
+
+  private bindViewport(): void {
+    const onResize = () => this.applyViewport();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(onResize);
+      this.resizeObserver.observe(this.frame);
+    }
+  }
+
+  private applyViewport(): void {
+    const size = measureElement(this.frame);
+    const dpr = Math.min(DPR_MAX, window.devicePixelRatio || 1);
+    this.viewport.update(size.width, size.height, dpr, readSafeInsets(this.frame));
+    this.canvas.width = this.viewport.backingWidth;
+    this.canvas.height = this.viewport.backingHeight;
+    this.canvas.style.width = '100%';
+    this.canvas.style.height = '100%';
+    this.scene.resize(this.viewport);
+  }
+
+  private persistNow(): void {
+    if (this.suppressPersist) return;
+    this.store?.persist();
+    this.repo.flush(Date.now());
+  }
+
+  private bootSave(save: SaveData): void {
+    const now = Date.now();
+    const lastSeen = save.lastSeenAt;
+    const store = new Store(
+      save,
+      now,
+      (data, at) => this.repo.scheduleWrite(data, at),
+      (data, at) => this.repo.write(data, at)
+    );
+    this.store = store;
+    store.subscribe(() => this.onStoreChange());
+    store.syncCodex(now);
+    store.awardAchievements(now);
+    this.lastLocked = store.locked;
+    this.buildShell();
+    const settled: BootSettlement = store.settleBoot(lastSeen, now);
+    const offlineEvents = store.data.offline.events.filter((event) => !event.claimed);
+    this.enterHome(!settled.adventure && offlineEvents.length === 0);
+    if (settled.adventure) {
+      window.setTimeout(() => this.adventure.showReturn(), 460);
+    } else if (offlineEvents.length > 0) {
+      window.setTimeout(() => this.showOffline(offlineEvents), 460);
+    }
+    if (store.locked) {
+      window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
+    }
+  }
+
+  private showOffline(events: ReturnType<Store['settleBoot']>['offline']): void {
+    if (!this.store || events.length === 0) {
+      this.openGoal();
+      return;
+    }
+    this.adventure.showOffline(events, () => this.openGoal());
+  }
+
+  private afterAdventure(): void {
+    const events = this.store?.data.offline.events.filter((event) => !event.claimed) ?? [];
+    if (events.length > 0) {
+      this.showOffline(events);
+      return;
+    }
+    this.openGoal();
+  }
+
+  private onStoreChange(): void {
+    this.store?.syncCodex();
+    this.store?.awardAchievements();
+    this.refreshLook();
+    this.updateChrome();
+    if (!this.store) return;
+    if (this.store.locked && !this.lastLocked) {
+      this.overlays.toast(TOAST.clockLocked);
+    }
+    this.lastLocked = this.store.locked;
+  }
+
+  private updateChrome(): void {
+    if (!this.store || !this.shell) return;
+    const now = Date.now();
+    this.shell.updateTop(
+      {
+        day: dayIndex(this.store.data.createdAt, now),
+        date: formatDayLabel(dayKey(now)),
+        weekday: weekdayLabel(dayKey(now)),
+      },
+      this.store.data.wallet.coins
+    );
+    this.shell.setCanBack(this.router.canBack);
+    this.shell.setDots(this.computeDots());
+    this.shell.updatePages();
+    this.advanceGuide();
+    this.syncGuide();
+  }
+
+  /** 红点：小院=远行归来，日常=目标可领，装扮=可免费领取，图鉴/手帐=有新内容 */
+  private computeDots(): Partial<Record<PageId, boolean>> {
+    const store = this.store;
+    if (!store) return {};
+    const data = store.data;
+    const wearSlots = ['head', 'body', 'hand', 'foot', 'back', 'accessory'] as const;
+    const freePart = this.data.parts.some(
+      (part) => wearSlots.includes(part.slot as (typeof wearSlots)[number]) &&
+        !store.ownsPart(part.id) && store.isPartFree(part.id)
+    );
+    const freePattern = this.data.patterns.some(
+      (pattern) => !store.hasPattern(pattern.id) && store.isPatternUnlocked(pattern.id)
+    );
+    return {
+      yard: !!data.adventure.pendingResult,
+      daily: isGoalReady(data),
+      dress: freePart || freePattern,
+      codex: store.hasNewCodex(),
+      journal: store.hasNewJournal(),
+    };
+  }
+
+  /* ---------------- 首次引导 G1-G3 ---------------- */
+
+  /** G3 预算可行：余额 ≥60 且商城还有 ≤60 的可买件；否则降级为看一件商品 */
+  private canBuyForGuide(): boolean {
+    const store = this.store;
+    if (!store) return false;
+    if (store.data.wallet.coins < 60) return false;
+    return this.data.parts.some((part) => part.price <= 60 && !store.ownsPart(part.id));
+  }
+
+  private applyMotion(): void {
+    const on = this.store?.data.ui.motion !== false;
+    this.frame.classList.toggle('no-motion', !on);
+  }
+
+  private toggleMotion(): void {
+    const store = this.store;
+    if (!store) return;
+    store.data.ui.motion = store.data.ui.motion === false;
+    store.persist();
+    this.applyMotion();
+  }
+
+  /** 设置页「重看引导」：从摸头重新走一遍 */
+  private replayGuide(): void {
+    const store = this.store;
+    if (!store) return;
+    store.data.ui.guide = { step: 1, done: false, bought: false, viewed: false };
+    this.guideBuyBaseline = store.data.wallet.purchases.length;
+    store.persist();
+    this.router.select('yard');
+    this.syncGuide(true);
+  }
+
+  private skipGuide(): void {
+    const store = this.store;
+    if (!store) return;
+    store.data.ui.guide.done = true;
+    store.persist();
+    this.guide.hide();
+  }
+
+  private guideAction(): void {
+    const store = this.store;
+    if (!store) return;
+    const step = store.data.ui.guide.step;
+    if (step === 1) {
+      if (this.router.currentPage === 'yard') this.handleTouch('head');
+      else this.router.select('yard');
+    } else if (step === 2) this.router.select('daily');
+    else if (step === 3) this.openShop();
+    else this.router.select('dress');
+  }
+
+  /** 引导推进：G1 摸头 → G2 看日常 → G3 买一件 → G4 穿上；降级直接完成 */
+  private advanceGuide(): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done) return;
+    if (guide.step === 2 && this.router.currentPage === 'daily') {
+      guide.step = 3;
+      guide.bought = false;
+      guide.viewed = false;
+      this.guideBuyBaseline = store.data.wallet.purchases.length;
+      store.persist();
+      return;
+    }
+    if (guide.step === 3) {
+      // 先看是否已经买过：买完余额可能低于 60，不能因此落进降级分支
+      if (store.data.wallet.purchases.length > this.guideBuyBaseline) {
+        guide.bought = true;
+        guide.step = 4;
+        store.persist();
+        return;
+      }
+      if (!this.canBuyForGuide() && guide.viewed) {
+        guide.done = true;
+        store.persist();
+      }
+      return;
+    }
+    if (guide.step === 4) {
+      const slots = store.data.wardrobe.slots;
+      const wearing =
+        slots.head !== null ||
+        slots.body !== null ||
+        slots.hand !== null ||
+        slots.foot !== null ||
+        slots.back !== null ||
+        slots.accessory !== null;
+      if (wearing) {
+        guide.done = true;
+        store.persist();
+      }
+    }
+  }
+
+  private syncGuide(force = false): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done || this.overlays.hasModal()) {
+      this.guide.hide();
+      return;
+    }
+    let title = '';
+    let hint = '';
+    let action = '';
+    let stepKey = '';
+    if (guide.step === 1) {
+      // 不在小院时不提示「摸头」，改成先回小院
+      const onYard = this.router.currentPage === 'yard';
+      title = onYard ? GUIDE.step1 : GUIDE.step1Elsewhere;
+      hint = onYard ? GUIDE.step1Hint : GUIDE.step1ElsewhereHint;
+      action = onYard ? GUIDE.step1Action : GUIDE.step1Back;
+      stepKey = onYard ? 'g1' : 'g1-elsewhere';
+    } else if (guide.step === 2) {
+      title = GUIDE.step2;
+      hint = GUIDE.step2Hint;
+      action = GUIDE.step2Action;
+      stepKey = 'g2';
+    } else if (guide.step === 3) {
+      if (this.canBuyForGuide()) {
+        title = GUIDE.step3;
+        hint = GUIDE.step3Hint;
+        action = GUIDE.step3Action;
+        stepKey = 'g3';
+      } else {
+        title = GUIDE.browse;
+        hint = GUIDE.browseHint;
+        action = GUIDE.browseAction;
+        stepKey = 'g3-browse';
+      }
+    } else {
+      title = GUIDE.step4;
+      hint = GUIDE.step4Hint;
+      action = GUIDE.step4Action;
+      stepKey = 'g4';
+    }
+    this.guide.show(title, hint, action, `${stepKey}:${force ? 'forced' : 'auto'}`);
+  }
+
+  /** G1 完成：任意一次有效的摸头 */
+  private completeGuideTouch(): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done || guide.step !== 1) return;
+    guide.step = 2;
+    store.persist();
+    this.syncGuide(true);
+  }
+
+  /** G3 降级：玩家在商城操作了任意一个商品即算「查看一件商品」 */
+  private inspectSku(_id: string): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done || guide.step !== 3) return;
+    guide.viewed = true;
+    store.persist();
+  }
+
+  /** 回归提示：第 2 天起，每次载入最多 1 条，总共最多 3 条，不打断小游戏 */
+  private maybeShowReturnTip(): void {
+    const store = this.store;
+    if (!store || this.busy || this.scene.game) return;
+    if (this.overlays.hasModal()) return;
+    // 引导未走完时先不弹回归提示，避免两条提示叠在一起
+    if (!store.data.ui.guide.done) return;
+    if (dayIndex(store.data.createdAt, Date.now()) < 2) return;
+    const tips = store.data.ui.tips;
+    if (tips.length >= 3) return;
+    const index = TIPS.findIndex((_text, i) => !tips.includes(`TIP-${i + 1}`));
+    if (index < 0) return;
+    tips.push(`TIP-${index + 1}`);
+    store.persist();
+    this.overlays.toast(TIPS[index]);
+  }
+
+  private openShop(): void {
+    this.router.openSub('shop');
+  }
+
+  private buildShell(): void {
+    const store = this.store;
+    if (!store) return;
+    this.router = new Router();
+    this.shell = new Shell({
+      onTab: (page) => {
+        this.router.select(page);
+      },
+      onSettings: () => this.overlays.showSettings(),
+      onBack: () => {
+        this.router.back();
+      },
+      onCoins: () => this.openShop(),
+    });
+    this.router.subscribe((state) => {
+      this.shell?.setActive(state.page);
+      this.shell?.setCanBack(this.router.canBack);
+      // 刷新后停在当前页：商城仍回装扮
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', `#${state.page}`);
+      }
+      if (state.page === 'codex') {
+        window.setTimeout(() => {
+          this.store?.markCodexSeen();
+          this.updateChrome();
+        }, 300);
+      } else if (state.page === 'journal') {
+        window.setTimeout(() => {
+          this.store?.markJournalSeen();
+          this.updateChrome();
+        }, 300);
+      }
+      emit('nav.change');
+    });
+
+    this.shell.registerPage(
+      'yard',
+      new YardPage(store, {
+        onStatus: () => this.overlays.showStatus(),
+        onDaily: () => this.router.select('daily'),
+        onTouch: (kind) => this.handleTouch(kind),
+        onAdventure: () => this.openAdventure(),
+        onVisitor: () => this.handleVisitor(),
+        onGift: () => this.handleGift(),
+        getCreatureBounds: () => this.scene.creatureBounds(),
+      })
+    );
+    this.shell.registerPage(
+      'daily',
+      new DailyPage(store, {
+        onAction: (id) => this.handleAction(id),
+        onGoal: () => this.openGoal(),
+        onAdventure: () => this.openAdventure(),
+      })
+    );
+    this.shell.registerPage('codex', new CodexPage(store, this.data));
+    this.shell.registerPage(
+      'dress',
+      new DressPage(store, this.data, () => this.openShop())
+    );
+    this.shell.registerPage(
+      'shop',
+      new ShopPage(
+        store,
+        this.data,
+        (text) => this.overlays.toast(text),
+        () => this.router.select('dress'),
+        (id) => this.inspectSku(id)
+      )
+    );
+    this.shell.registerPage(
+      'journal',
+      new JournalPage(store, { onGoDaily: () => this.router.select('daily') })
+    );
+
+    this.screenLayer.replaceChildren(this.shell.el);
+    this.shell.attachBelowTopbar(this.guide.el);
+    const raw = window.location.hash.replace('#', '');
+    const restored = (ALL_PAGE_IDS as string[]).includes(raw) ? (raw as PageId) : 'yard';
+    if (restored === 'shop') {
+      this.router.select('dress');
+      this.router.openSub('shop');
+    } else if (restored !== 'yard') {
+      this.router.select(restored);
+    } else {
+      this.router.select('yard');
+    }
+    this.updateChrome();
+  }
+
+  private refreshLook(): void {
+    if (!this.store) return;
+    const look = lookFromSave(this.store.data);
+    this.scene.setLook(look);
+    this.scene.setPuppet(puppetFromSave(this.store.data));
+    this.scene.mood = this.store.data.creature.needs.mood;
+    this.setAccent(look.color);
   }
 
   private setAccent(hex: string | null): void {
@@ -130,89 +663,52 @@ export class App {
     this.frame.style.setProperty('--accent-ink', lum > 150 ? '#2B2A28' : '#FBF7EE');
   }
 
-  private loop = (ts: number): void => {
-    const dt = this.lastTs > 0 ? Math.min(48, ts - this.lastTs) : 16;
-    this.lastTs = ts;
-    this.scene.update(dt);
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.ctx.clearRect(0, 0, 720, 1280);
-    this.scene.draw(this.ctx);
-    requestAnimationFrame(this.loop);
-  };
-
-  private bootSave(save: SaveData): void {
-    const store = new Store(save);
-    this.store = store;
-    store.subscribe(() => this.onStoreChange());
-    this.lastLocked = store.locked;
-    this.enterHome(true);
-    if (store.locked) {
-      window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
-    }
-  }
-
-  private onStoreChange(): void {
-    this.refreshLook();
-    this.home?.update();
-    if (!this.store) return;
-    if (this.store.locked && !this.lastLocked) {
-      this.overlays.toast(TOAST.clockLocked);
-    }
-    this.lastLocked = this.store.locked;
-  }
-
-  private refreshLook(): void {
-    if (!this.store) return;
-    const look = lookFromSave(this.store.data);
-    this.scene.setLook(look);
-    this.scene.mood = this.store.data.mood;
-    this.setAccent(look.color);
-  }
-
   private enterHome(withGoal: boolean): void {
-    if (!this.store) return;
+    if (!this.store || !this.shell) return;
     this.scene.setMode('home');
     this.scene.entrance = 1;
     this.refreshLook();
     this.screenLayer.classList.remove('is-hidden');
-    this.home = new HomeView(this.store, {
-      onAction: (id) => this.handleAction(id),
-      onSettings: () => this.overlays.showSettings(),
-      onStatus: () => this.overlays.showStatus(),
-      onGoal: () => {
-        if (this.store && isGoalReady(this.store.data)) {
-          this.overlays.showGoal(() => {
-            this.home?.update();
-          });
-        }
-      },
-    });
-    this.screenLayer.replaceChildren(this.home.el);
+    this.shell.setVisible(true);
+    this.shell.setActive(this.router.currentPage);
+    this.store.visitorTick(Date.now(), true);
+    this.applyMotion();
+    window.clearTimeout(this.returnTipTimer);
+    this.returnTipTimer = window.setTimeout(() => this.maybeShowReturnTip(), 1600);
     if (withGoal && isGoalReady(this.store.data)) {
-      window.setTimeout(() => {
-        this.overlays.showGoal(() => {
-          this.home?.update();
-        });
-      }, 420);
+      window.setTimeout(() => this.openGoal(), 420);
     }
+  }
+
+  private openGoal(): void {
+    if (!this.store) return;
+    if (!isGoalReady(this.store.data)) return;
+    this.overlays.showGoal(() => {
+      this.updateChrome();
+    });
   }
 
   private showCreate(): void {
     this.scene.setMode('create');
     this.scene.setLook(null);
+    this.scene.setPuppet(null);
     this.scene.entrance = 1;
+    this.scene.game = null;
+    this.setAccent(null);
     this.screenLayer.classList.remove('is-hidden');
     this.createFlow = new CreateFlow(
       (look) => {
         this.scene.setMode('create');
         this.scene.setLook(look);
+        this.scene.setPuppet(look ? puppetFromLook(look, look.colorIndex) : null);
         this.scene.entrance = 1;
         this.setAccent(look ? look.color : null);
       },
       (draft) => this.confirmCreate(draft)
     );
     this.screenLayer.replaceChildren(this.createFlow.el);
-    this.home = null;
+    this.shell = null;
+    emit('create.enter');
   }
 
   private confirmCreate(draft: CreateDraft): void {
@@ -225,26 +721,33 @@ export class App {
       stats: { ...SPECIES_INIT[draft.species] },
       now,
     });
-    persistSave(data);
-    const store = new Store(data, now);
+    this.repo.write(data, now);
+    const store = new Store(
+      data,
+      now,
+      (next, at) => this.repo.scheduleWrite(next, at),
+      (next, at) => this.repo.write(next, at)
+    );
     this.store = store;
     store.subscribe(() => this.onStoreChange());
+    store.awardAchievements(now);
     this.lastLocked = false;
     this.busy = true;
 
     this.scene.setLook(lookFromSave(data));
-    this.scene.mood = data.mood;
+    this.scene.setPuppet(puppetFromSave(data));
+    this.scene.mood = data.creature.needs.mood;
     this.setAccent(lookFromSave(data).color);
     this.scene.setMode('home');
     this.scene.startEntrance();
     this.screenLayer.replaceChildren();
     this.createFlow = null;
+    this.buildShell();
 
     const entrance = h('div', 'entrance-overlay');
     entrance.appendChild(h('div', 'entrance-mark'));
     entrance.appendChild(h('div', 'entrance-text', CREATE.entrance));
     this.uiRoot.appendChild(entrance);
-    audio.match();
 
     window.setTimeout(() => {
       entrance.classList.add('is-out');
@@ -258,7 +761,6 @@ export class App {
     if (!this.store || this.busy) return;
     const check = this.store.canAct(id);
     if (!check.ok) {
-      audio.error();
       this.toastReason(check.reason);
       return;
     }
@@ -270,21 +772,110 @@ export class App {
     const started = this.store.beginAction(id);
     if (!started.ok) {
       this.busy = false;
-      audio.error();
       this.toastReason(started.reason);
       return;
     }
     this.startGame(id);
   }
 
+  private openAdventure(): void {
+    if (!this.store) return;
+    if (this.store.data.adventure.pendingResult) {
+      this.adventure.showReturn();
+      return;
+    }
+    this.adventure.showPanel();
+  }
+
+  private handleTouch(kind: TouchKind): void {
+    const store = this.store;
+    if (!store || this.busy) return;
+    if (kind === 'feed') {
+      const check = store.canAct('feed');
+      if (!check.ok) {
+        this.toastReason(check.reason);
+        return;
+      }
+      const hit = store.noteHit();
+      if (hit === 'antispam') {
+        this.overlays.toast(TOUCH.lines['D-31']);
+        return;
+      }
+      if (hit === 'away') {
+        this.overlays.toast(`${ADVENTURE.away} ${formatTimer(store.adventureRemainingMs())}`);
+        return;
+      }
+      if (hit === 'locked') {
+        this.overlays.toast(TOAST.clockLocked);
+        return;
+      }
+      this.openFeed();
+      return;
+    }
+    const result = store.touch(kind);
+    if (result.applied) this.completeGuideTouch();
+    this.showTouchResult(result);
+  }
+
+  /** 摸一下在场访客：当日首次 +3 羁绊，第三次只出感谢台词 */
+  private handleVisitor(): void {
+    const store = this.store;
+    if (!store || this.busy) return;
+    const def = store.currentVisitor();
+    if (!def) return;
+    const result = store.interactVisitor();
+    if (!result) return;
+    if (result.exhausted) {
+      this.overlays.toast(VISITOR.thanks);
+      return;
+    }
+    const index = result.bond > 0 ? 0 : 1;
+    const line = def.arrivalLines[index] ?? def.arrivalLines[0] ?? def.intro;
+    const suffix = result.bond > 0 ? `（${VISITOR.bondLabel} +${result.bond}）` : '';
+    this.overlays.toast(`${line}${suffix}`);
+  }
+
+  /** 收下门口包裹：材料 +1，领取后清空 */
+  private handleGift(): void {
+    const claim = this.store?.claimDoorGift();
+    if (!claim) return;
+    const name = MATERIAL_NAMES[claim.itemId as AdventureMaterial] ?? claim.itemId;
+    this.overlays.toast(`${VISITOR.giftClaimed}：${name} ×1`);
+  }
+
+  private showTouchResult(result: TouchResult): void {    if (result.reason === 'locked') {
+      this.overlays.toast(TOAST.clockLocked);
+      return;
+    }
+    if (result.reason === 'away') {
+      this.overlays.toast(
+        `${ADVENTURE.away} ${formatTimer(this.store?.adventureRemainingMs() ?? 0)}`
+      );
+      return;
+    }
+    const line = TOUCH.lines[result.lineId] ?? '';
+    const parts: string[] = [];
+    if (result.mood > 0) parts.push(`心情 +${result.mood}`);
+    if (result.fullness > 0) parts.push(`饱食 +${result.fullness}`);
+    if (result.neat > 0) parts.push(`整洁 +${result.neat}`);
+    if (result.bond > 0) parts.push(`羁绊 +${result.bond}`);
+    if (result.resonance > 0) parts.push(`共鸣 +${result.resonance}`);
+    if (result.reason === 'exhausted' && parts.length === 0) parts.push('数值不再增加');
+    if (result.reason === 'cooldown') parts.push('还在冷却');
+    if (result.reason === 'antispam') parts.push('让它歇一会儿');
+    this.overlays.toast(parts.length > 0 ? `${line}（${parts.join(' · ')}）` : line);
+  }
+
   private startGame(id: ActionId): void {
     this.screenLayer.classList.add('is-hidden');
     this.scene.setMode('game');
     if (id === 'study') {
-      this.scene.game = new MemoryGame((pairs, remain) => this.finishStudy(pairs, remain));
+      emit('action.study.start');
+      this.scene.game = new MemoryGame((pairs, remain) => this.finishStudy(pairs, remain), this.viewport);
       this.buildGameHud('study');
     } else {
-      this.scene.game = new RhythmGame((hits) => this.finishPlay(hits));
+      emit('action.play.start');
+      this.scene.game = new RhythmGame((hits) => this.finishPlay(hits), this.viewport);
       this.buildGameHud('play');
     }
   }
@@ -293,12 +884,8 @@ export class App {
     this.clearGameHud();
     const hud = h('div', 'game-hud');
     const text = h('div', 'gh-text');
-    text.appendChild(
-      h('div', 'gh-title', kind === 'study' ? MEMORY.title : RHYTHM.title)
-    );
-    text.appendChild(
-      h('div', 'gh-sub', kind === 'study' ? MEMORY.sub : RHYTHM.sub)
-    );
+    text.appendChild(h('div', 'gh-title', kind === 'study' ? MEMORY.title : RHYTHM.title));
+    text.appendChild(h('div', 'gh-sub', kind === 'study' ? MEMORY.sub : RHYTHM.sub));
     hud.appendChild(text);
     const right = h('div', 'gh-right');
     this.ghStat = h('span', 'gh-stat');
@@ -344,6 +931,7 @@ export class App {
     this.scene.game = null;
     this.scene.setMode('home');
     this.screenLayer.classList.remove('is-hidden');
+    this.shell?.setVisible(true);
     this.clearGameHud();
     this.scene.triggerHappy(1600);
     this.refreshLook();
@@ -365,6 +953,7 @@ export class App {
 
   private showReward(reward: ReturnType<Store['finishStudy']>): void {
     this.busy = true;
+    emit('result.show');
     if (reward.capped) this.overlays.toast(TOAST.dailyCap);
     this.overlays.showResult(reward, () => this.afterResult(reward));
   }
@@ -392,28 +981,30 @@ export class App {
 
   private finishRewardSequence(): void {
     this.busy = false;
-    this.home?.update();
+    this.updateChrome();
     this.refreshLook();
   }
 
   private openFeed(): void {
+    if (!this.store) return;
     this.overlays.showFeed((foodId) => {
-      if (!this.store) return;
-      const started = this.store.beginAction('feed');
-      if (!started.ok) {
-        audio.error();
-        this.toastReason(started.reason);
+      const store = this.store;
+      if (!store) return;
+      // 扣食物与加数值一次原子写入，动画期间刷新不返还、不重复
+      const reward = store.finishFeed(foodId);
+      if (!reward) {
+        this.toastReason(store.canAct('feed').reason);
         return;
       }
       this.busy = true;
-      this.playFeed(foodId);
+      this.playFeed(foodId, reward);
     });
   }
 
-  private playFeed(foodId: string): void {
+  private playFeed(foodId: string, reward: ReturnType<Store['finishStudy']>): void {
     const index = Math.max(
       0,
-      FEED.foods.findIndex((f) => f.id === foodId)
+      FEED.foods.findIndex((food) => food.id === foodId)
     );
     const food = FEED.foods[index];
     const stage = h('div', 'feed-stage');
@@ -431,17 +1022,12 @@ export class App {
     stage.appendChild(card);
     this.uiRoot.appendChild(stage);
     this.feedStage = stage;
-    audio.feed();
+    emit('action.feed.start');
     this.scene.triggerHappy(2400);
 
     window.setTimeout(() => {
       stage.remove();
       this.feedStage = null;
-      if (!this.store) {
-        this.busy = false;
-        return;
-      }
-      const reward = this.store.finishFeed();
       this.showReward(reward);
     }, FEED_ANIM_MS);
   }
@@ -451,22 +1037,101 @@ export class App {
     this.overlays.toast(REASON_TEXT[reason]);
   }
 
+  private showSaveError(raw: string, detail: string): void {
+    this.cover?.finish();
+    const backups = this.repo.listBackups();
+    const actions: ErrorAction[] = [];
+    if (backups.length > 0) {
+      const index = backups.length - 1;
+      actions.push({
+        label: `${ERROR.exportBackup}（${formatDayLabel(backups[index].dayKey)}）`,
+        kind: 'primary',
+        onClick: () => {
+          const restored = this.repo.restoreBackup(index, Date.now());
+          if (!restored) {
+            mountErrorScreen(this.appRoot, {
+              message: ERROR.noBackup,
+              actions: [{ label: ERROR.retry, onClick: () => window.location.reload() }],
+            });
+            return;
+          }
+          window.location.reload();
+        },
+      });
+    }
+    actions.push({
+      label: ERROR.exportRaw,
+      kind: 'ghost',
+      onClick: () => downloadText('qishou-save-recovery.json', raw),
+    });
+    actions.push({
+      label: ERROR.restart,
+      kind: 'danger',
+      onClick: () => this.confirmRestartFromError(raw, detail),
+    });
+    mountErrorScreen(this.appRoot, {
+      message: ERROR.saveBroken,
+      detail,
+      actions,
+    });
+  }
+
+  private confirmRestartFromError(raw: string, detail: string): void {
+    mountErrorScreen(this.appRoot, {
+      message: ERROR.restartWarn,
+      actions: [
+        {
+          label: ERROR.cancel,
+          kind: 'ghost',
+          onClick: () => this.showSaveError(raw, detail),
+        },
+        {
+          label: ERROR.restartConfirm,
+          kind: 'danger',
+          onClick: () => {
+            this.repo.clear();
+            window.location.reload();
+          },
+        },
+      ],
+    });
+  }
+
   private clearAll(): void {
-    clearStoredSave();
+    this.repo.clear();
     this.store = null;
-    this.home = null;
+    this.shell = null;
     this.busy = false;
     this.lastLocked = false;
     this.scene.game = null;
     this.scene.setLook(null);
+    this.scene.setPuppet(null);
     this.scene.setMode('create');
     this.setAccent(null);
     this.overlays.closeAll();
+    this.uiRoot.querySelectorAll('.modal-layer').forEach((node) => node.remove());
     this.clearGameHud();
     if (this.feedStage) {
       this.feedStage.remove();
       this.feedStage = null;
     }
+    this.router = new Router();
     this.showCreate();
   }
+
+  private loop = (ts: number): void => {
+    const dt = this.lastTs > 0 ? Math.min(48, ts - this.lastTs) : 16;
+    this.lastTs = ts;
+    this.scene.update(dt);
+    const vp = this.viewport;
+    this.ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
+    this.ctx.clearRect(0, 0, vp.width, vp.height);
+    this.scene.draw(this.ctx);
+    if (this.cover) {
+      // 首帧已经画完，封面按最短 350ms / 最长 900ms 淡出
+      this.cover.finish();
+      this.cover = null;
+    }
+    requestAnimationFrame(this.loop);
+  };
 }
