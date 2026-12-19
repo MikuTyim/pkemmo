@@ -9,6 +9,7 @@ import {
   visitorChance,
   visitorById,
 } from '../src/core/visitors.ts';
+import { dayKey } from '../src/core/time.ts';
 
 const NOW = new Date('2026-12-19T10:00:00+08:00').getTime();
 const DAY = 86_400_000;
@@ -31,7 +32,7 @@ test('P09-VS-01 新档首日不判定，只写判定标记', () => {
   const store = new Store(data, NOW);
   store.visitorTick(NOW, true);
   assert.equal(data.visitors.current, null);
-  assert.equal(data.visitors.judgeDay, '2026-12-19');
+  assert.equal(data.visitors.judgeDay, dayKey(NOW));
 });
 
 test('P09-VS-02 连续 3 天无客后第 4 天保底到访', () => {
@@ -42,7 +43,7 @@ test('P09-VS-02 连续 3 天无客后第 4 天保底到访', () => {
   assert.ok(data.visitors.current);
   assert.equal(data.visitors.missStreak, 0);
   assert.equal(data.visitors.today.length, 1);
-  assert.equal(data.visitors.lastVisitDay, '2026-12-19');
+  assert.equal(data.visitors.lastVisitDay, dayKey(NOW));
 });
 
 test('P09-VS-02 概率：基础 35%，偏爱匹配 45%', () => {
