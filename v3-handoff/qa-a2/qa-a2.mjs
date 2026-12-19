@@ -311,7 +311,10 @@ await s.inject(fresh());
   const out = await s.pool({ period: 'day', dayKey: '2026-12-20', seed: 20261219, tags: {}, missStreak: 0 });
   const freshOk = (out?.rows ?? []).every((r) => r.visits === 0 && r.score === 2);
   const ySave = fresh();
-  ySave.visitors.current = { id: 'CH-01', arrivedAt: Date.UTC(2026, 11, 20, 0), leaveAt: Date.UTC(2026, 11, 21, 0), headCount: 0 };
+  // P-11 §8／A2-B8 回执 §121：昨日同只取 beast.lastBeastId，不取人客 visitors.current
+  ySave.beast.lastBeastId = 'CH-01';
+  ySave.beast.visits['CH-01'] = 1;
+  ySave.beast.lastVisitDay['CH-01'] = '2026-12-19';
   await s.inject(ySave);
   const y = await s.pool({ period: 'day', dayKey: '2026-12-20', seed: 20261219, tags: {}, missStreak: 0 });
   const row = (y?.rows ?? []).find((x) => x.id === 'CH-01');
@@ -343,7 +346,12 @@ await s.inject(fresh());
   const seq = [];
   for (let d = 0; d < 5; d += 1) {
     const sv = fresh();
-    if (prev) sv.visitors.current = { id: prev, arrivedAt: Date.now(), leaveAt: Date.now() + 86400000, headCount: 0 };
+    if (prev) {
+      // 同上：昨日兽客以 beast.lastBeastId 表达，避免与人客 visitors.current 混用
+      sv.beast.lastBeastId = prev;
+      sv.beast.visits[prev] = 1;
+      sv.beast.lastVisitDay[prev] = DAY_OF(d + 9);
+    }
     await s.inject(sv);
     let got = null;
     for (let seed = 1; seed <= 40 && !got; seed += 1) {

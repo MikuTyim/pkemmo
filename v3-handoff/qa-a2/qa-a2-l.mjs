@@ -63,16 +63,27 @@ const oneByOne = (tag) => CAT.filter((r) => r.footprint === 1 && r.tags.includes
 const FLOWER1 = oneByOne('flower');
 const DAMP1 = oneByOne('damp');
 
-// 重复来访台词 la[]（按 visits 轮换）与归因句 wo{}
+// 重复来访台词 xs[]（按 visits 轮换）与归因句对象；不依赖压缩后的变量名
 const LINES = (() => {
-  const m = HTML.match(/la=\[((?:"[^"]*",?)+)\]/);
-  return m ? [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]) : [];
+  const at = HTML.indexOf('"它在你脚边转了一圈');
+  if (at < 0) return [];
+  const start = HTML.lastIndexOf('[', at);
+  const end = HTML.indexOf(']', at);
+  if (start < 0 || end < 0) return [];
+  try {
+    return JSON.parse(HTML.slice(start, end + 1));
+  } catch {
+    return [];
+  }
 })();
 const REASON = (() => {
-  const m = HTML.match(/wo=\{([^}]*)\}/);
-  if (!m) return {};
+  const at = HTML.indexOf('flower:"它闻到了');
+  if (at < 0) return {};
+  const start = HTML.lastIndexOf('{', at);
+  const end = HTML.indexOf('}', at);
+  if (start < 0 || end < 0) return {};
   const out = {};
-  for (const x of m[1].matchAll(/(\w+):"([^"]*)"/g)) out[x[1]] = x[2];
+  for (const x of HTML.slice(start + 1, end).matchAll(/(\w+):"([^"]*)"/g)) out[x[1]] = x[2];
   return out;
 })();
 

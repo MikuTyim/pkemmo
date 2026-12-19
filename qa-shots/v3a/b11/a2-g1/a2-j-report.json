@@ -1,0 +1,188 @@
+{
+  "at": "2026-12-19T09:18:09.433Z",
+  "dev": "/tmp/b11/frozen/index.html",
+  "catalog": 24,
+  "status": {
+    "PASS": 14,
+    "FAIL": 2
+  },
+  "results": [
+    {
+      "id": "A2-J-01",
+      "title": "新档池 6、四时段 3/3/3/3 分布正确",
+      "status": "PASS",
+      "reason": "dawn/day/dusk/night = 3/3/3/3，并集 CH-01/CH-11/CH-04/CH-06/CH-14/CH-18",
+      "detail": {
+        "dawn": {
+          "pool": [
+            "CH-01",
+            "CH-06",
+            "CH-11",
+            "CH-04",
+            "CH-14",
+            "CH-18"
+          ],
+          "inPeriod": [
+            "CH-01",
+            "CH-11",
+            "CH-04"
+          ],
+          "fallback": false
+        },
+        "day": {
+          "pool": [
+            "CH-01",
+            "CH-06",
+            "CH-11",
+            "CH-04",
+            "CH-14",
+            "CH-18"
+          ],
+          "inPeriod": [
+            "CH-01",
+            "CH-06",
+            "CH-11"
+          ],
+          "fallback": false
+        },
+        "dusk": {
+          "pool": [
+            "CH-01",
+            "CH-06",
+            "CH-11",
+            "CH-04",
+            "CH-14",
+            "CH-18"
+          ],
+          "inPeriod": [
+            "CH-04",
+            "CH-14",
+            "CH-18"
+          ],
+          "fallback": false
+        },
+        "night": {
+          "pool": [
+            "CH-01",
+            "CH-06",
+            "CH-11",
+            "CH-04",
+            "CH-14",
+            "CH-18"
+          ],
+          "inPeriod": [
+            "CH-06",
+            "CH-14",
+            "CH-18"
+          ],
+          "fallback": false
+        }
+      }
+    },
+    {
+      "id": "A2-J-02",
+      "title": "全解锁池 30、无重复、无丢弃",
+      "status": "PASS",
+      "reason": "pool=30，inPeriod=16",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-03",
+      "title": "空池：不崩，pick 返回 none",
+      "status": "PASS",
+      "reason": "pool=0，pick={\"id\":null,\"reason\":\"none\"}，debugPool=no-throw",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-04",
+      "title": "未知 ID 入池被过滤、重复去重",
+      "status": "PASS",
+      "reason": "pool=[\"CH-01\"]，dropped=[\"CH-99\"]",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-05",
+      "title": "同 dayKey 重开 10 次同 id 同 reason",
+      "status": "PASS",
+      "reason": "10/10 = CH-01|pool",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-06",
+      "title": "tag2 双标签优先（CH-04=damp+flower）",
+      "status": "PASS",
+      "reason": "pool.tag2=[\"CH-04\"]，40 次抽样 tag2 20 次",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-07",
+      "title": "tag1 单标签命中",
+      "status": "PASS",
+      "reason": "pool.tag1=[\"CH-04\"]，40 次抽样 tag1 20 次",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-08",
+      "title": "空院：tag2/tag1 为空，只落 pool 或 none",
+      "status": "PASS",
+      "reason": "p=0.3，分布 {\"none\":415,\"pool\":185}",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-10",
+      "title": "none 分支：id 为 null",
+      "status": "PASS",
+      "reason": "{\"id\":null,\"reason\":\"none\"}",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-11",
+      "title": "概率：空院 0.30、有标签 0.55",
+      "status": "PASS",
+      "reason": "pool.p=0.3；实测空院 30.8%、有标签 55.7%",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-09",
+      "title": "missStreak≥3：pityActive 且必出",
+      "status": "PASS",
+      "reason": "pity tier=beast，pick={\"id\":\"CH-14\",\"reason\":\"pity\"}",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-12",
+      "title": "新鲜度 ×2、昨日同只权重 0",
+      "status": "FAIL",
+      "reason": "新客 score 齐=true，昨日 CH-01 score=2",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-13",
+      "title": "排序键 hit→score→visits→lastVisitDay→id",
+      "status": "PASS",
+      "reason": "CH-04(h2/s4) > CH-14(h1/s2) > CH-18(h1/s2)",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-14",
+      "title": "连续 5 天不重复同一只（有替代时）",
+      "status": "FAIL",
+      "reason": "CH-14 → CH-14 → CH-04 → CH-18 → CH-04，重复 1 次",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-15",
+      "title": "05:59 仍前一日、06:00 后判当日 1 次",
+      "status": "PASS",
+      "reason": "05:59=2026-12-19，06:01=2026-12-20，重进=2026-12-20",
+      "detail": {}
+    },
+    {
+      "id": "A2-J-16",
+      "title": "三时区同参同结果（dayKey 固定 Asia/Shanghai）",
+      "status": "PASS",
+      "reason": "[\"null|none\",\"CH-04|tag1\",\"null|none\"]",
+      "detail": {}
+    }
+  ]
+}

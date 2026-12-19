@@ -1,0 +1,571 @@
+{
+  "at": "2026-12-19T09:24:19.769Z",
+  "dev": "/tmp/b11/frozen/index.html",
+  "devBytes": 1937631,
+  "prod": "/tmp/b11/no-prod.html",
+  "prodBytes": null,
+  "size": {
+    "dev": {
+      "bytes": 1937631,
+      "verdict": "PASS",
+      "toWarn": 28449,
+      "toHard": 54663
+    },
+    "prod": null
+  },
+  "status": {
+    "PASS": 18,
+    "BLOCKED": 1
+  },
+  "obsCount": 30,
+  "crownCount": 18,
+  "results": [
+    {
+      "id": "A2-B-06",
+      "title": "30 段观察：键各一次、每段 60–90 字、全表去重",
+      "status": "PASS",
+      "reason": "30 键 unique 30；汉字 61–72；含标点最长 80；段/锚点各 unique 30；禁用词 0",
+      "detail": {
+        "lens": [
+          72,
+          65,
+          62,
+          61,
+          63,
+          65,
+          62,
+          62,
+          62,
+          65,
+          70,
+          62,
+          61,
+          65,
+          66,
+          68,
+          65,
+          64,
+          64,
+          66,
+          68,
+          67,
+          66,
+          67,
+          61,
+          66,
+          65,
+          64,
+          61,
+          67
+        ],
+        "commas": [
+          5,
+          5,
+          6,
+          6,
+          5,
+          6,
+          5,
+          6,
+          5,
+          6,
+          5,
+          6,
+          5,
+          6,
+          6,
+          6,
+          5,
+          5,
+          6,
+          6,
+          6,
+          5,
+          6,
+          6,
+          4,
+          6,
+          5,
+          6,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "P12-11",
+      "title": "单段逗号 ≤6",
+      "status": "PASS",
+      "reason": "30/30 通过；逗号 4–6",
+      "detail": {
+        "commas": [
+          5,
+          5,
+          6,
+          6,
+          5,
+          6,
+          5,
+          6,
+          5,
+          6,
+          5,
+          6,
+          5,
+          6,
+          6,
+          6,
+          5,
+          5,
+          6,
+          6,
+          6,
+          5,
+          6,
+          6,
+          4,
+          6,
+          5,
+          6,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "A2-B-10",
+      "title": "30 组 (artFamily,palette) 两两唯一",
+      "status": "PASS",
+      "reason": "unique 30/30；6 族；样例 bud:2、bud:3、bud:4",
+      "detail": {
+        "pairs": [
+          "bud:2",
+          "bud:3",
+          "bud:4",
+          "bud:5",
+          "bud:6",
+          "crystal:1",
+          "crystal:7",
+          "crystal:8",
+          "crystal:9",
+          "crystal:10",
+          "tide:0",
+          "tide:11",
+          "tide:4",
+          "tide:3",
+          "tide:2",
+          "crystal:6",
+          "crystal:2",
+          "crystal:5",
+          "crystal:3",
+          "crystal:4",
+          "tide:10",
+          "tide:5",
+          "tide:6",
+          "tide:1",
+          "tide:7",
+          "bud:7",
+          "bud:8",
+          "bud:9",
+          "bud:10",
+          "bud:0"
+        ]
+      }
+    },
+    {
+      "id": "A2-B-01",
+      "title": "相册 ≤30 条，第 31 条淘汰最旧（同 at 按 id 小者）",
+      "status": "PASS",
+      "reason": "预置 30；新增后 30 条、淘汰 1；最早 e30 已出表；同 at 场景淘汰 e01（id 小者）",
+      "detail": {
+        "r1": {
+          "id": "beast:CH-01:2026-12-19",
+          "subjectId": "CH-01",
+          "subjectKind": "beast",
+          "added": true,
+          "evicted": 1,
+          "count": 30
+        },
+        "r2": {
+          "id": "beast:CH-01:2026-12-19",
+          "subjectId": "CH-01",
+          "subjectKind": "beast",
+          "added": true,
+          "evicted": 1,
+          "count": 30
+        },
+        "ids": [
+          "beast:CH-01:2026-12-19",
+          "e01",
+          "e02"
+        ]
+      }
+    },
+    {
+      "id": "A2-B-02",
+      "title": "相册序列化无 data:image，单条含 8 槽元数据＋主色",
+      "status": "PASS",
+      "reason": "相册 JSON 7301 B；data:image=0；条目 557 B；8 槽字段齐全；不另存 visits",
+      "detail": {
+        "entryBytes": 557
+      }
+    },
+    {
+      "id": "A2-B-03",
+      "title": "8 槽家具元数据完整、顺序稳定",
+      "status": "PASS",
+      "reason": "布置 8 → 相册 8 槽；字段齐全；顺序与 layer→cy→cx→id 一致；样例 FU-01@0,1/0/0；FU-04@1,1/90/1；FU-09@3,1/90/3",
+      "detail": {
+        "slots": [
+          {
+            "furnitureId": "FU-01",
+            "cx": 0,
+            "cy": 1,
+            "rot": 0,
+            "color": 0
+          },
+          {
+            "furnitureId": "FU-04",
+            "cx": 1,
+            "cy": 1,
+            "rot": 90,
+            "color": 1
+          },
+          {
+            "furnitureId": "FU-09",
+            "cx": 3,
+            "cy": 1,
+            "rot": 90,
+            "color": 3
+          },
+          {
+            "furnitureId": "FU-10",
+            "cx": 4,
+            "cy": 1,
+            "rot": 0,
+            "color": 4
+          },
+          {
+            "furnitureId": "FU-14",
+            "cx": 5,
+            "cy": 1,
+            "rot": 90,
+            "color": 5
+          },
+          {
+            "furnitureId": "FU-15",
+            "cx": 0,
+            "cy": 2,
+            "rot": 0,
+            "color": 6
+          },
+          {
+            "furnitureId": "FU-17",
+            "cx": 1,
+            "cy": 2,
+            "rot": 0,
+            "color": 7
+          },
+          {
+            "furnitureId": "FU-05",
+            "cx": 2,
+            "cy": 1,
+            "rot": 0,
+            "color": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "A2-B-04",
+      "title": "相册开页 ≤250ms（首屏 8 张）",
+      "status": "PASS",
+      "reason": "渲染 2.8ms（墙钟 30.1ms）；30 条全部就位、30 缩略图；390×844 首屏可见 8 张（列表单列，首 8 张均已渲染）",
+      "detail": {
+        "wall": 30.1,
+        "renderMs": 2.8,
+        "cards": 30,
+        "thumbs": 30,
+        "inView": 8,
+        "innerH": 844,
+        "imgs": 0
+      }
+    },
+    {
+      "id": "A2-B-05",
+      "title": "缩略图单独合成尺寸，不复用大图",
+      "status": "PASS",
+      "reason": "画布 192×128（2x），逻辑 96px×64px；相册页 img=0、无内联大图；按元数据重绘",
+      "detail": {
+        "w": 192,
+        "h": 128,
+        "sw": "96px",
+        "sh": "64px",
+        "logical": true,
+        "imgs": 0,
+        "dataImg": false
+      }
+    },
+    {
+      "id": "A2-B-07",
+      "title": "beastVisits==0 只出剪影，不出观察文",
+      "status": "PASS",
+      "reason": "未入册 CH-04 卡名「？？？」、详情无名牌/无观察段；已入册 CH-01 visits=0 → 占位句锁定（未泄露正文），元信息「来院 0 次」",
+      "detail": {
+        "locked": {
+          "open": true,
+          "title": "？？？",
+          "sub": "绒芽族",
+          "hasPlate": false,
+          "plateSrc": "",
+          "plateOk": false,
+          "hasObs": false,
+          "obsText": "",
+          "obsLocked": null,
+          "obsMeta": "",
+          "stages": [
+            {
+              "w": 184,
+              "h": 240,
+              "bytes": 17778
+            },
+            {
+              "w": 184,
+              "h": 240,
+              "bytes": 2506
+            },
+            {
+              "w": 184,
+              "h": 240,
+              "bytes": 2506
+            }
+          ],
+          "stageNotes": [
+            "解锁后可查看这一阶段的记录。",
+            "解锁后可查看这一阶段的记录。",
+            "解锁后可查看这一阶段的记录。"
+          ]
+        },
+        "own": {
+          "open": true,
+          "title": "苔团",
+          "sub": "绒芽族",
+          "hasPlate": true,
+          "plateSrc": "data:image/webp;base64,UklGRmAKAABXRUJQV",
+          "plateOk": true,
+          "hasObs": true,
+          "obsText": "等它来过院子，这里会记下它当时在做什么。",
+          "obsLocked": true,
+          "obsMeta": "来院 0 次",
+          "stages": [
+            {
+              "w": 184,
+              "h": 240,
+              "bytes": 43326
+            },
+            {
+              "w": 184,
+              "h": 240,
+              "bytes": 56510
+            },
+            {
+              "w": 184,
+              "h": 240,
+              "bytes": 73578
+            }
+          ],
+          "stageNotes": [
+            "刚遇见时只有掌心大，走两步就要歇一会儿。",
+            "开始能跟上你的脚步，也会自己找乐子。",
+            "已经能独当一面，仍会在傍晚蹭回你脚边。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "A2-B-08",
+      "title": "观察文按来访次数解锁，重复来访不重复计数",
+      "status": "PASS",
+      "reason": "visits=1 解锁正文；visits=2 仍同一段、文本节点 1 个；元信息「来院 2 次」；只升不降",
+      "detail": {
+        "v1Meta": "来院 1 次",
+        "v2Meta": "来院 2 次",
+        "nodes": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "P12-12",
+      "title": "0 次不显示、≥1 显示、重复不叠加",
+      "status": "PASS",
+      "reason": "0 次锁定占位（见 B-07）；1 次显示；2 次不叠加（文本节点 1）",
+      "detail": {}
+    },
+    {
+      "id": "A2-B-09",
+      "title": "图鉴二级（观察/合影/来访次数）不计入 50 分母",
+      "status": "PASS",
+      "reason": "进度「已记录 3/50」→ 合影后「已记录 3/50」；已记录 3→3，分母恒 50",
+      "detail": {
+        "t1": "已记录 3/50",
+        "t2": "已记录 3/50"
+      }
+    },
+    {
+      "id": "A2-B-11",
+      "title": "合影入手帐幂等（重放 5 次仍 1 条）",
+      "status": "PASS",
+      "reason": "「合影」连点 5 次 → 相册 1 条；touch.counts.photo=1",
+      "detail": {
+        "clicks": "ok"
+      }
+    },
+    {
+      "id": "A2-B-12",
+      "title": "合影不改布置、不结束停留",
+      "status": "PASS",
+      "reason": "placed 字节一致（3 件）；访客仍在（CH-01）且未结算",
+      "detail": {
+        "samePlaced": true,
+        "stillThere": true
+      }
+    },
+    {
+      "id": "A2-B-15",
+      "title": "合影/相册条目与图鉴来访次数同源",
+      "status": "PASS",
+      "reason": "albumVisits=beast.visits=2；条目仅存 subjectId，不另记计数（字段 id/subjectId/subjectKind/dayKey/at/slots）",
+      "detail": {
+        "keys": [
+          "id",
+          "subjectId",
+          "subjectKind",
+          "dayKey",
+          "at",
+          "slots"
+        ]
+      }
+    },
+    {
+      "id": "A2-B-13",
+      "title": "族冠按 3 体型正确挂载",
+      "status": "PASS",
+      "reason": "18/18 族冠解码成功（6 族×3 体型）；详情页 3 阶画布均非空（43326/56510/73578 B dataURL）",
+      "detail": {
+        "decoded": 18
+      }
+    },
+    {
+      "id": "A2-B-14",
+      "title": "名牌边饰与族徽一致、不遮五官",
+      "status": "PASS",
+      "reason": "三档均有名牌、解码成功、与 3 阶画布/族徽无重叠；六族边饰逐一匹配（bud✓ crystal✓ tide✓ ember✓ chime✓ gloomcap✓）",
+      "detail": {
+        "measured": [
+          {
+            "w": 360,
+            "hasPlate": true,
+            "plateOk": true,
+            "familyMatch": true,
+            "overlap": false,
+            "pr": {
+              "x": 37,
+              "y": 168.5625,
+              "w": 160,
+              "h": 44,
+              "right": 197,
+              "bottom": 212.5625
+            }
+          },
+          {
+            "w": 390,
+            "hasPlate": true,
+            "plateOk": true,
+            "familyMatch": true,
+            "overlap": false,
+            "pr": {
+              "x": 37,
+              "y": 190.5625,
+              "w": 160,
+              "h": 44,
+              "right": 197,
+              "bottom": 234.5625
+            }
+          },
+          {
+            "w": 430,
+            "hasPlate": true,
+            "plateOk": true,
+            "familyMatch": true,
+            "overlap": false,
+            "pr": {
+              "x": 52,
+              "y": 234.5625,
+              "w": 160,
+              "h": 44,
+              "right": 212,
+              "bottom": 278.5625
+            }
+          }
+        ],
+        "familySweep": [
+          {
+            "id": "CH-01",
+            "fam": "bud",
+            "title": "苔团",
+            "ok": true
+          },
+          {
+            "id": "CH-06",
+            "fam": "crystal",
+            "title": "棱晶",
+            "ok": true
+          },
+          {
+            "id": "CH-11",
+            "fam": "tide",
+            "title": "潮泡",
+            "ok": true
+          },
+          {
+            "id": "CH-16",
+            "fam": "ember",
+            "title": "焰穗",
+            "ok": true
+          },
+          {
+            "id": "CH-21",
+            "fam": "chime",
+            "title": "铃羽",
+            "ok": true
+          },
+          {
+            "id": "CH-26",
+            "fam": "gloomcap",
+            "title": "夜蕈",
+            "ok": true
+          }
+        ],
+        "manualSign": "PENDING"
+      }
+    },
+    {
+      "id": "A2-B-16",
+      "title": "相册满 30 后新合影可写、旧条目不损坏",
+      "status": "PASS",
+      "reason": "满 30 新增 1 条：仍 30、淘汰 1；其余 29 条 id 全在；重载后 30 条、无位图",
+      "detail": {
+        "added": true
+      }
+    },
+    {
+      "id": "A2-B-02P",
+      "title": "prod 单文件相册序列化复核",
+      "status": "BLOCKED",
+      "reason": "共享盘未提供 prod 构建，无法复核",
+      "detail": {}
+    }
+  ]
+}
