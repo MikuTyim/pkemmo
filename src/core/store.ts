@@ -86,9 +86,17 @@ import {
   visitorRoll,
 } from './visitors.ts';
 import type { VisitorDef } from '../data/types.ts';
-import { INITIAL_ROSTER, ROSTER, type RosterEntry } from '../data/roster.ts';
-import { arrivalPeriodOf, beastTraits, type ArrivalPeriod, type TagId } from '../data/arrival.ts';
-import { beastPoolReport, newSaveBeastPool, pickBeast, type BeastPick, type BeastPoolReport, type BeastReason } from './beast.ts';
+import { ROSTER, rosterById, type RosterEntry } from '../data/roster.ts';
+import {
+  ARRIVAL,
+  arrivalPool,
+  arrivalPeriodOf,
+  beastTraits,
+  type ArrivalPeriod,
+  type TagId,
+} from '../data/arrival.ts';
+import { beastPoolReport, pickBeast, type BeastPick, type BeastPoolReport, type BeastReason } from './beast.ts';
+import { beastLine, beastMaterial, beastReasonLine, beastFeatureLine } from './beastArrival.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
 import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
 
@@ -160,6 +168,29 @@ export interface VisitorInteract {
 export interface DoorGiftClaim {
   itemId: string;
   from: string;
+}
+
+/** 兽客首次互动：结算材料与羁绊，随后离开；第二次返回 exhausted 且不产出 */
+export interface BeastInteract {
+  ok: boolean;
+  exhausted: boolean;
+  bond: number;
+  material: { itemId: string; count: number } | null;
+  line: string;
+  reasonLine: string;
+  visits: number;
+}
+
+/** 来院卡三段＋归因句：族名／本名／一句特征＋一句归因 */
+export interface BeastCard {
+  id: string;
+  family: string;
+  familyLabel: string;
+  name: string;
+  feature: string;
+  reasonLine: string;
+  line: string;
+  visits: number;
 }
 
 /** P-11 §13 观测入参覆盖（只影响 debug 调用，不写存档） */
@@ -242,6 +273,13 @@ export class Store {
       if (this.data.visitors.today.length > 0 || this.data.visitors.judgeDay !== '') {
         this.data.visitors.today = [];
         this.data.visitors.judgeDay = '';
+      }
+      // 兽客停留到次日 06:00：跨日直接离开，不做补发
+      if (
+        this.data.beast.current &&
+        dayKey(this.data.beast.current.arrivedAt) !== key
+      ) {
+        this.data.beast.current = null;
       }
       changed = true;
     }
@@ -974,7 +1012,7 @@ export class Store {
       input.tags,
       input.pool,
       input.missStreak,
-      { lastBeastId: this.data.visitors.current?.id ?? null, unlocked: INITIAL_ROSTER }
+      this.beastContext()
     );
   }
 
@@ -984,13 +1022,10 @@ export class Store {
    */
   debugPool(now = Date.now(), options: DebugBeastOptions = {}): BeastPoolReport {
     const input = this.debugBeastInput(now, options);
-    return beastPoolReport(input.period, input.tags, input.pool, input.missStreak, {
-      lastBeastId: this.data.visitors.current?.id ?? null,
-      unlocked: INITIAL_ROSTER,
-    });
+    return beastPoolReport(input.period, input.tags, input.pool, input.missStreak, this.beastContext());
   }
 
-  /** 默认：当前时刻时段、调试 dayKey、存档种子、院中气质、新档池、visitors.missStreak */
+  /** 默认：当前时刻时段、调试 dayKey、存档种子、院中气质、真实候选池、beast.missStreak */
   private debugBeastInput(
     now: number,
     options: DebugBeastOptions
@@ -1007,9 +1042,33 @@ export class Store {
       seed: options.seed ?? this.data.appearance.seed,
       period: options.period ?? arrivalPeriodOf(now),
       tags: options.tags ?? this.data.homestead.tags,
-      pool: options.pool ?? newSaveBeastPool(),
-      missStreak: options.missStreak ?? this.data.visitors.missStreak,
+      pool: options.pool ?? arrivalPool(this.data.codex.creatures, ROSTER),
+      missStreak: options.missStreak ?? this.data.beast.missStreak,
     };
+  }
+
+  /**
+   * 直接让一只兽客到院（QA 观测用，只改内存）。
+   * 与真实判定同样写 `visits`／`lastVisitDay`／结契；不落盘、不发包裹、不加绒币。
+   */
+  debugArriveBeast(id: string | null, now = Date.now()): string | null {
+    const target = id ?? this.debugPickBeast(now).id;
+    if (!target || beastTraits(target) === null) return null;
+    const key = dayKey(now);
+    const beast = this.data.beast;
+    beast.lastJudgeDayKey = key;
+    beast.lastPick = { id: target, reason: 'pity' };
+    beast.missStreak = 0;
+    beast.lastBeastId = target;
+    beast.visits[target] = (beast.visits[target] ?? 0) + 1;
+    beast.lastVisitDay[target] = key;
+    beast.current = { id: target, arrivedAt: now, interacted: false };
+    const entry = rosterById(target);
+    if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(target)) {
+      this.data.codex.creatures.push(target);
+    }
+    this.emit();
+    return target;
   }
 
   currentVisitor(): VisitorDef | null {
@@ -1180,6 +1239,174 @@ export class Store {
   doorGiftCount(): number {
     return this.data.visitors.doorQueue.length;
   }
+
+  /* ---------------- P-11 兽客来院链路（批次 8） ---------------- */
+
+  /** 当前在场兽客 ID；无客为 null */
+  currentBeast(): string | null {
+    return this.data.beast.current?.id ?? null;
+  }
+
+  /** 某只兽客的累计到访次数（含本次）；不传则读在场那只 */
+  beastVisits(id?: string): number {
+    const target = id ?? this.data.beast.current?.id;
+    if (!target) return 0;
+    return this.data.beast.visits[target] ?? 0;
+  }
+
+  /** 来院卡：族名＋本名＋一句特征＋归因句＋重复来访台词 */
+  currentBeastCard(): BeastCard | null {
+    const current = this.data.beast.current;
+    if (!current) return null;
+    const entry = rosterById(current.id);
+    if (!entry) return null;
+    const visits = this.data.beast.visits[current.id] ?? 1;
+    return {
+      id: current.id,
+      family: entry.family,
+      familyLabel: entry.familyLabel,
+      name: entry.name,
+      feature: beastFeatureLine(current.id),
+      reasonLine: beastReasonLine(current.id, this.data.homestead.tags),
+      line: beastLine(current.id, visits),
+      visits,
+    };
+  }
+
+  /**
+   * 兽客心跳：先处理次日 06:00 离开，再做当日判定。
+   * allowJudge 只在玩家进小院时为 true；时钟回拨锁定期间完全不判定。
+   */
+  beastTick(now = Date.now(), allowJudge = true): boolean {
+    if (this.locked) return false;
+    const beast = this.data.beast;
+    let changed = false;
+    if (beast.current && dayKey(now) !== dayKey(beast.current.arrivedAt)) {
+      beast.current = null;
+      changed = true;
+    }
+    const key = dayKey(now);
+    if (allowJudge && !beast.current && beast.lastJudgeDayKey !== key) {
+      this.judgeBeast(now, key);
+      changed = true;
+    }
+    if (changed) this.emit();
+    return changed;
+  }
+
+  /**
+   * 每逻辑日 1 次判定（P-11 §6）：
+   *  - 缓存键始终写本地 `dayKey`，`debugSetDay` 只改判定入参；
+   *  - `missStreak` 仅在 `none` 时 +1，成功清零；
+   *  - 成功即写 `visits++`／`lastVisitDay`；来院专属未入册时结契（source=beast）。
+   */
+  private judgeBeast(now: number, key: string): void {
+    const beast = this.data.beast;
+    beast.lastJudgeDayKey = key;
+    const judgeKey = this.debugOverride.dayKey ?? key;
+    const forced = this.debugOverride.forcedId;
+    let pick: BeastPick;
+    if (forced) {
+      // §13：强制 ID 优先于保底；只生效一次
+      pick = { id: forced, reason: 'pity' };
+      this.debugOverride.forcedId = null;
+    } else {
+      pick = pickBeast(
+        judgeKey,
+        this.data.appearance.seed,
+        arrivalPeriodOf(now),
+        this.data.homestead.tags,
+        arrivalPool(this.data.codex.creatures, ROSTER),
+        beast.missStreak,
+        this.beastContext()
+      );
+    }
+    beast.lastPick = { id: pick.id, reason: pick.reason };
+    if (!pick.id) {
+      beast.missStreak = Math.min(999, beast.missStreak + 1);
+      this.persist(now);
+      return;
+    }
+    beast.missStreak = 0;
+    beast.lastBeastId = pick.id;
+    beast.visits[pick.id] = (beast.visits[pick.id] ?? 0) + 1;
+    beast.lastVisitDay[pick.id] = key;
+    beast.current = { id: pick.id, arrivedAt: now, interacted: false };
+    const entry = rosterById(pick.id);
+    if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(pick.id)) {
+      this.data.codex.creatures.push(pick.id);
+    }
+    // 兽客不留门口包裹、不加绒币、到院羁绊为 0
+    this.persistImmediate(now);
+  }
+
+  /**
+   * 首次互动：结算材料（1–2，直接进 inventory）与羁绊 +1，随后离开。
+   * 第二次返回 exhausted，不重复产出；跨 06:00 视为已离开。
+   */
+  interactBeast(now = Date.now()): BeastInteract | null {
+    if (this.locked) return null;
+    const beast = this.data.beast;
+    const current = beast.current;
+    if (!current) return null;
+    if (dayKey(now) !== dayKey(current.arrivedAt)) {
+      beast.current = null;
+      this.persistImmediate(now);
+      this.emit();
+      return null;
+    }
+    const visits = beast.visits[current.id] ?? 1;
+    if (current.interacted) {
+      return {
+        ok: false,
+        exhausted: true,
+        bond: 0,
+        material: null,
+        line: beastLine(current.id, visits),
+        reasonLine: beastReasonLine(current.id, this.data.homestead.tags),
+        visits,
+      };
+    }
+    const material = beastMaterial(
+      this.data.homestead.tags,
+      current.id,
+      dayKey(current.arrivedAt),
+      this.data.appearance.seed
+    );
+    this.data.inventory[material.itemId] = (this.data.inventory[material.itemId] ?? 0) + material.count;
+    const bond = this.addBond(ARRIVAL.bondMax);
+    const reasonLine = beastReasonLine(current.id, this.data.homestead.tags);
+    const line = beastLine(current.id, visits);
+    current.interacted = true;
+    beast.current = null;
+    this.persistImmediate(now);
+    this.emit();
+    return {
+      ok: true,
+      exhausted: false,
+      bond,
+      material: { itemId: material.itemId, count: material.count },
+      line,
+      reasonLine,
+      visits,
+    };
+  }
+
+  /** §8／§10 上下文：到访次数、上次到访日、昨日同只、已解锁集 */
+  private beastContext(): {
+    visits: Record<string, number>;
+    lastVisitDay: Record<string, string>;
+    lastBeastId: string | null;
+    unlocked: readonly string[];
+  } {
+    return {
+      visits: this.data.beast.visits,
+      lastVisitDay: this.data.beast.lastVisitDay,
+      lastBeastId: this.data.beast.lastBeastId,
+      unlocked: this.data.codex.creatures,
+    };
+  }
+
 
   /* ---------------- QA 调试开关（仅 ?debug=1 时由 App 暴露） ---------------- */
 

@@ -546,6 +546,17 @@ export const VISITOR = {
   stayHint: '坐一会儿就走',
 };
 
+/** P-11 兽客：门口只给人客，兽客在院内固定位 */
+export const BEAST = {
+  nameplate: '兽客',
+  tip: '点一下，打个招呼',
+  event: '在院里歇脚',
+  greeted: '它收下了你的问候，慢慢往院外走去。',
+  gift: '它把带来的东西放在你脚边',
+  repeat: '它又来看你了',
+  cardLabel: '来院卡',
+};
+
 export const DAILY = {
   title: '日常',
   sub: '今天想和它做点什么',

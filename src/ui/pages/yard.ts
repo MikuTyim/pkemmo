@@ -2,10 +2,9 @@ import { FULLNESS_MAX, NEEDS_FLOOR, TOUCH_DAILY_LIMIT } from '../../core/constan
 import { expNeeded, isGoalReady } from '../../core/logic.ts';
 import type { Store } from '../../core/store.ts';
 import type { TouchKind } from '../../core/save.ts';
-import { ADVENTURE, DECOR, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
+import { ADVENTURE, BEAST, DECOR, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
 import { formatTimer, periodOf } from '../../core/time.ts';
-import { hashString } from '../../core/rng.ts';
-import { drawVisitorSilhouette } from '../../render/visitor.ts';
+import { onAtlasReady, paintGuestSign, humanEmblemFamily } from '../../render/guestSign.ts';
 import { h } from '../dom.ts';
 import { displayName } from '../look.ts';
 import type { PageView } from './page.ts';
@@ -19,6 +18,8 @@ export interface YardCallbacks {
   onDecorate(): void;
   /** 摸一下在场访客 */
   onVisitor(): void;
+  /** 和院内兽客打招呼（首次互动结算） */
+  onBeast(): void;
   /** 收下门口包裹 */
   onGift(): void;
   /** 契兽真实渲染包围盒（CSS 像素，相对画布），用于热区对齐 */
@@ -68,10 +69,18 @@ export class YardPage implements PageView {
   };
   private travelBtn: HTMLButtonElement;
   private eventBar: HTMLButtonElement;
+  private tapHint: HTMLSpanElement;
   private visitorNode: HTMLButtonElement;
   private visitorCanvas: HTMLCanvasElement;
   private visitorName: HTMLSpanElement;
   private visitorPainted = '';
+  private beastNode: HTMLButtonElement;
+  private beastCanvas: HTMLCanvasElement;
+  private beastFamily: HTMLSpanElement;
+  private beastName: HTMLSpanElement;
+  private beastFeature: HTMLSpanElement;
+  private beastReason: HTMLSpanElement;
+  private beastPainted = '';
   private clockBanner: HTMLDivElement;
   private hitLayer: HTMLDivElement;
   private pointerId: number | null = null;
@@ -138,22 +147,54 @@ export class YardPage implements PageView {
 
     // 角色舞台：透明占位，画布在下层
     const spacer = h('div', 'yard-tap');
-    spacer.appendChild(h('span', 'yard-tap-hint', TOUCH.dragHint));
-    // 访客：程序化剪影 + 名字牌，贴舞台左下，不压契兽与点触热区
-    this.visitorNode = h('button', 'yard-visitor');
+    this.tapHint = h('span', 'yard-tap-hint', TOUCH.dragHint);
+    spacer.appendChild(this.tapHint);
+    // 门口 gate：人客门牌（底牌 + 族徽），贴舞台左下，不压契兽与点触热区
+    this.visitorNode = h('button', 'yard-visitor yard-slot-gate');
     this.visitorNode.type = 'button';
     this.visitorNode.setAttribute('aria-label', VISITOR.nameplate);
     this.visitorCanvas = document.createElement('canvas');
     this.visitorCanvas.className = 'yard-visitor-art';
-    this.visitorCanvas.width = 96;
-    this.visitorCanvas.height = 112;
+    this.visitorCanvas.width = 256;
+    this.visitorCanvas.height = 256;
     this.visitorNode.appendChild(this.visitorCanvas);
     this.visitorName = h('span', 'yard-visitor-name', '');
     this.visitorNode.appendChild(this.visitorName);
     this.visitorNode.appendChild(h('span', 'yard-visitor-tip', VISITOR.tip));
     this.visitorNode.addEventListener('click', () => this.cb.onVisitor());
     spacer.appendChild(this.visitorNode);
+
+    // 院内 yardBeast：兽客门牌 + 来院卡三段，贴舞台右下；两槽分开挂，同日同屏不遮挡
+    this.beastNode = h('button', 'yard-beast yard-slot-beast');
+    this.beastNode.type = 'button';
+    this.beastNode.setAttribute('aria-label', BEAST.nameplate);
+    this.beastCanvas = document.createElement('canvas');
+    this.beastCanvas.className = 'yard-beast-art';
+    this.beastCanvas.width = 256;
+    this.beastCanvas.height = 256;
+    this.beastNode.appendChild(this.beastCanvas);
+    const card = h('span', 'yard-beast-card');
+    this.beastFamily = h('span', 'yard-beast-family', '');
+    this.beastName = h('span', 'yard-beast-name', '');
+    this.beastFeature = h('span', 'yard-beast-feature', '');
+    card.appendChild(this.beastFamily);
+    card.appendChild(this.beastName);
+    card.appendChild(this.beastFeature);
+    this.beastNode.appendChild(card);
+    this.beastReason = h('span', 'yard-beast-reason', '');
+    this.beastNode.appendChild(this.beastReason);
+    this.beastNode.appendChild(h('span', 'yard-beast-tip', BEAST.tip));
+    this.beastNode.addEventListener('click', () => this.cb.onBeast());
+    spacer.appendChild(this.beastNode);
     this.el.appendChild(spacer);
+
+    // 图集异步就绪后补画两张牌；只重画一次
+    onAtlasReady(() => {
+      this.visitorPainted = '';
+      this.beastPainted = '';
+      this.syncVisitor();
+      this.syncBeast();
+    });
 
     // 事件条：同一时间只显示最高优先级一条
     this.eventBar = h('button', 'yard-event');
@@ -163,6 +204,7 @@ export class YardPage implements PageView {
       const kind = this.eventBar.dataset.kind;
       if (kind === 'goal') this.cb.onDaily();
       else if (kind === 'visitor') this.cb.onVisitor();
+      else if (kind === 'beast') this.cb.onBeast();
       else if (kind === 'gift') this.cb.onGift();
       else this.cb.onAdventure();
     });
@@ -340,11 +382,17 @@ export class YardPage implements PageView {
     }
 
     this.syncVisitor();
+    this.syncBeast();
     this.syncEvent();
+    // 两张牌同时在场时收起拖拽提示，避免文案互相压住
+    this.tapHint.classList.toggle(
+      'is-hidden',
+      !!this.store.currentVisitor() || !!this.store.currentBeast()
+    );
     this.clockBanner.classList.toggle('is-visible', this.store.locked);
   }
 
-  /** 在场访客：只画一次剪影，离场隐藏；名字牌跟随内容表 */
+  /** 门口人客：门牌按族徽装饰，只画一次；离场隐藏 */
   private syncVisitor(): void {
     const def = this.store.currentVisitor();
     this.visitorNode.classList.toggle('is-visible', !!def);
@@ -352,15 +400,22 @@ export class YardPage implements PageView {
     this.visitorName.textContent = def.name;
     if (this.visitorPainted === def.id) return;
     this.visitorPainted = def.id;
-    const ctx = this.visitorCanvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, this.visitorCanvas.width, this.visitorCanvas.height);
-    drawVisitorSilhouette(
-      ctx,
-      this.visitorCanvas.width,
-      this.visitorCanvas.height,
-      hashString(def.id) >>> 0
-    );
+    paintGuestSign(this.visitorCanvas, 'human', humanEmblemFamily(def.id));
+  }
+
+  /** 院内兽客：门牌 + 来院卡三段 + 归因句；牌与徽都从图集裁切 */
+  private syncBeast(): void {
+    const card = this.store.currentBeastCard();
+    this.beastNode.classList.toggle('is-visible', !!card);
+    if (!card) return;
+    this.beastFamily.textContent = card.familyLabel;
+    this.beastName.textContent = card.name;
+    this.beastFeature.textContent = card.feature;
+    this.beastReason.textContent = card.reasonLine;
+    const key = `${card.id}|${card.family}`;
+    if (this.beastPainted === key) return;
+    this.beastPainted = key;
+    paintGuestSign(this.beastCanvas, 'beast', card.family);
   }
 
   private setTravel(text: string): void {
@@ -370,10 +425,11 @@ export class YardPage implements PageView {
     this.travelBtn.appendChild(h('span', 'chip-count', text));
   }
 
-  /** 事件条优先级：可领取目标 > 在场访客 > 门口包裹 > 远行归来 */
+  /** 事件条优先级：可领取目标 > 在场人客 > 院内兽客 > 门口包裹 > 远行归来 */
   private syncEvent(): void {
     const data = this.store.data;
     const visitor = this.store.currentVisitor();
+    const beast = this.store.currentBeastCard();
     let kind = '';
     let text = '';
     if (isGoalReady(data) && !this.store.locked) {
@@ -382,6 +438,9 @@ export class YardPage implements PageView {
     } else if (visitor) {
       kind = 'visitor';
       text = `${visitor.name}${VISITOR.event}`;
+    } else if (beast) {
+      kind = 'beast';
+      text = `${beast.name}${BEAST.event}`;
     } else if (data.visitors.doorQueue.length > 0) {
       kind = 'gift';
       text = VISITOR.eventGift;

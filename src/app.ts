@@ -6,6 +6,7 @@ import { SaveRepository, type StorageLike } from './core/saveStore.ts';
 import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
 import {
   ADVENTURE,
+  BEAST,
   CREATE,
   ERROR,
   FEED,
@@ -178,6 +179,13 @@ export class App {
       if (arrived && arrived.id !== beforeVisitor) {
         this.overlays.toast(`${arrived.name}${VISITOR.event}`);
       }
+      // 兽客心跳：独立判定与停留，门口只给人客
+      const beforeBeast = store.currentBeast();
+      store.beastTick(Date.now(), this.router.currentPage === 'yard');
+      const beast = store.currentBeastCard();
+      if (beast && beast.id !== beforeBeast) {
+        this.overlays.toast(`${beast.name}${BEAST.event}`);
+      }
       const returned = store.checkAdventureReturn();
       if (returned) {
         this.overlays.toast(ADVENTURE.pending);
@@ -221,6 +229,14 @@ export class App {
       pool: (options?: Parameters<Store['debugPool']>[1]) =>
         this.store?.debugPool(Date.now(), options) ?? null,
       claimGift: () => this.store?.claimDoorGift() ?? null,
+      // 批次 8：兽客观测（只读状态 + 内存注入，均不落盘）
+      arriveBeast: (id?: string | null) =>
+        this.store?.debugArriveBeast(id ?? null) ?? null,
+      beastTick: (allowJudge?: boolean) =>
+        this.store?.beastTick(Date.now(), allowJudge ?? true) ?? false,
+      interactBeast: () => this.store?.interactBeast() ?? null,
+      beastCard: () => this.store?.currentBeastCard() ?? null,
+      beastState: () => this.store?.data.beast ?? null,
       toast: (text: string) => this.overlays.toast(text),
     };
     (window as unknown as Record<string, unknown>).__pkemmo = bridge;
@@ -235,6 +251,11 @@ export class App {
       this.store?.debugPickBeast(Date.now(), options) ?? null;
     globals.debugPool = (options?: Parameters<Store['debugPool']>[1]) =>
       this.store?.debugPool(Date.now(), options) ?? null;
+    globals.debugArriveBeast = (id: string | null = null) =>
+      this.store?.debugArriveBeast(id) ?? null;
+    globals.debugBeastTick = (allowJudge = true) =>
+      this.store?.beastTick(Date.now(), allowJudge) ?? false;
+    globals.debugInteractBeast = () => this.store?.interactBeast() ?? null;
   }
 
   private defaultStorage(): StorageLike | null {
@@ -627,6 +648,7 @@ export class App {
         onAdventure: () => this.openAdventure(),
         onDecorate: () => this.router.openSub('decor'),
         onVisitor: () => this.handleVisitor(),
+        onBeast: () => this.handleBeast(),
         onGift: () => this.handleGift(),
         getCreatureBounds: () => this.scene.creatureBounds(),
       })
@@ -723,6 +745,7 @@ export class App {
     this.shell.setVisible(true);
     this.shell.setActive(this.router.currentPage);
     this.store.visitorTick(Date.now(), true);
+    this.store.beastTick(Date.now(), true);
     this.applyMotion();
     window.clearTimeout(this.returnTipTimer);
     this.returnTipTimer = window.setTimeout(() => this.maybeShowReturnTip(), 1600);
@@ -885,6 +908,27 @@ export class App {
     const line = def.arrivalLines[index] ?? def.arrivalLines[0] ?? def.intro;
     const suffix = result.bond > 0 ? `（${VISITOR.bondLabel} +${result.bond}）` : '';
     this.overlays.toast(`${line}${suffix}`);
+  }
+
+  /** 和院内兽客打招呼：首次互动结算材料与羁绊，结算后它自己离开 */
+  private handleBeast(): void {
+    const store = this.store;
+    if (!store || this.busy) return;
+    if (!store.currentBeast()) return;
+    const result = store.interactBeast();
+    if (!result) return;
+    if (result.exhausted || !result.ok) {
+      this.overlays.toast(result.line);
+      return;
+    }
+    const parts: string[] = [];
+    if (result.material) {
+      const name = MATERIAL_NAMES[result.material.itemId as AdventureMaterial] ?? result.material.itemId;
+      parts.push(`${name} ×${result.material.count}`);
+    }
+    if (result.bond > 0) parts.push(`羁绊 +${result.bond}`);
+    this.overlays.toast(parts.length > 0 ? `${result.line}（${parts.join(' · ')}）` : result.line);
+    this.updateChrome();
   }
 
   /** 收下门口包裹：材料 +1，领取后清空 */

@@ -15,6 +15,13 @@ export function dayKey(ts: number): string {
   return `${y}-${m}-${day}`;
 }
 
+/** 下一个逻辑日 06:00（北京时间）的时间戳：兽客停留到此刻为止 */
+export function nextDayStart(ts: number): number {
+  const shifted = ts + (SHANGHAI_OFFSET_MINUTES - DAY_BOUNDARY_HOUR * 60) * 60 * 1000;
+  const day = Math.floor(shifted / 86_400_000);
+  return (day + 1) * 86_400_000 - (SHANGHAI_OFFSET_MINUTES - DAY_BOUNDARY_HOUR * 60) * 60 * 1000;
+}
+
 /** 秒级剩余，向上取整，用于冷却展示 */
 export function cooldownSeconds(remainMs: number): number {
   return Math.max(0, Math.ceil(remainMs / 1000));

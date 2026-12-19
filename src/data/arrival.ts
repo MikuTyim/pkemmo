@@ -217,7 +217,8 @@ export function periodPool(pool: readonly string[], period: ArrivalPeriod): stri
 
 /** P-11 §1 时段边界：05:00 / 09:00 / 17:00 / 21:00 整点归入新时段 */
 export function arrivalPeriodOf(ts: number): ArrivalPeriod {
-  const hour = new Date(ts).getHours();
+  // §11-22：固定北京时间，不读设备时区
+  const hour = new Date(ts + 8 * 60 * 60 * 1000).getUTCHours();
   if (hour >= 5 && hour < 9) return 'dawn';
   if (hour >= 9 && hour < 17) return 'day';
   if (hour >= 17 && hour < 21) return 'dusk';

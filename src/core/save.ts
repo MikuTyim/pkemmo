@@ -16,6 +16,8 @@ import { dayKey } from './time.ts';
 import { acceptAlbumSlots, acceptPlacements, type PlacementInput } from './placement.ts';
 import { recomputeYardTags, type YardTagCounts } from './homestead.ts';
 import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
+import { beastTraits } from '../data/arrival.ts';
+import type { BeastReason } from './beast.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
 import { FURNITURE_CATALOG } from '../data/content.ts';
 
@@ -258,6 +260,36 @@ export interface VisitorState {
   doorQueue: DoorGift[];
 }
 
+/* ---------------- P-11 兽客（来院链路） ---------------- */
+
+/** 在场兽客：停留到次日 06:00 或首次互动，无 30 分钟倒计时 */
+export interface BeastSession {
+  id: string;
+  arrivedAt: number;
+  /** 首次互动已结算；结算即离开 */
+  interacted: boolean;
+}
+
+/**
+ * 兽客状态：与人客 `visitors` 完全独立的一套判定与停留。
+ * 字段名对齐 P-11 §3／§10／§12：`lastJudgeDayKey`、`missStreak`、`beastVisits`。
+ */
+export interface BeastState {
+  /** S1 缓存键：相等时直接返回 `lastPick`，不重掷 */
+  lastJudgeDayKey: string;
+  /** 当日判定缓存；`id == null` 表示当日无客，只影响内部状态 */
+  lastPick: { id: string | null; reason: BeastReason } | null;
+  /** 连续无客天数：仅 `none` +1，成功清零，每日最多 +1 */
+  missStreak: number;
+  /** 上一次到院兽客；§8 昨日同只降权用 */
+  lastBeastId: string | null;
+  /** §12 beastVisits：每只到访次数（含本次），台词按 `(visits-1) % 3` */
+  visits: Record<string, number>;
+  /** §12 lastVisitDay：每只上次到访日键 */
+  lastVisitDay: Record<string, string>;
+  current: BeastSession | null;
+}
+
 /* ---------------- P-07 点触互动 ---------------- */
 
 export type TouchKind = 'head' | 'tease' | 'feed' | 'brush';
@@ -357,6 +389,8 @@ export interface SaveData {
   codex: CodexState;
   journal: JournalEntry[];
   visitors: VisitorState;
+  /** P-11 兽客：与人客独立判定、独立停留 */
+  beast: BeastState;
   achievements: AchievementState;
   ui: UiState;
   offline: OfflineState;
@@ -506,6 +540,18 @@ function defaultVisitors(): VisitorState {
   };
 }
 
+function defaultBeast(): BeastState {
+  return {
+    lastJudgeDayKey: '',
+    lastPick: null,
+    missStreak: 0,
+    lastBeastId: null,
+    visits: {},
+    lastVisitDay: {},
+    current: null,
+  };
+}
+
 function defaultTouch(now: number): TouchSave {
   return {
     dayKey: dayKey(now),
@@ -571,6 +617,7 @@ export function newSave(input: {
     codex: defaultCodex(input.species, []),
     journal: [],
     visitors: defaultVisitors(),
+    beast: defaultBeast(),
     achievements: { claimed: [] },
     ui: {
       lastSeen: { codexAt: 0, journalAt: 0 },
@@ -919,6 +966,61 @@ function normalizeVisitors(p: Record<string, unknown>): VisitorState {
   };
 }
 
+/** 判定缓存：reason 只接受联合值；未知 ID 视为缓存失效 */
+function normalizeBeastPick(v: unknown): { id: string | null; reason: BeastReason } | null {
+  if (!isRecord(v)) return null;
+  const reason = v.reason;
+  if (
+    reason !== 'tag2' &&
+    reason !== 'tag1' &&
+    reason !== 'pool' &&
+    reason !== 'pity' &&
+    reason !== 'none'
+  ) {
+    return null;
+  }
+  if (v.id === null) return reason === 'none' ? { id: null, reason } : null;
+  if (typeof v.id !== 'string' || beastTraits(v.id) === null) return null;
+  return { id: v.id, reason };
+}
+
+function normalizeBeast(p: Record<string, unknown>): BeastState {
+  const raw = isRecord(p.beast) ? p.beast : {};
+  const visits: Record<string, number> = {};
+  if (isRecord(raw.visits)) {
+    for (const key of Object.keys(raw.visits)) {
+      if (beastTraits(key) === null) continue;
+      visits[key] = roundInt(num(raw.visits[key], 0), 0, 9999);
+    }
+  }
+  const lastVisitDay: Record<string, string> = {};
+  if (isRecord(raw.lastVisitDay)) {
+    for (const key of Object.keys(raw.lastVisitDay)) {
+      if (beastTraits(key) === null) continue;
+      const value = raw.lastVisitDay[key];
+      if (typeof value === 'string' && value) lastVisitDay[key] = value;
+    }
+  }
+  let current: BeastSession | null = null;
+  if (isRecord(raw.current) && typeof raw.current.id === 'string' && beastTraits(raw.current.id)) {
+    const arrivedAt = Math.max(0, Math.round(num(raw.current.arrivedAt, 0)));
+    if (arrivedAt > 0) {
+      current = { id: raw.current.id, arrivedAt, interacted: bool(raw.current.interacted) };
+    }
+  }
+  const lastBeastId =
+    typeof raw.lastBeastId === 'string' && beastTraits(raw.lastBeastId) ? raw.lastBeastId : null;
+  return {
+    lastJudgeDayKey: typeof raw.lastJudgeDayKey === 'string' ? raw.lastJudgeDayKey : '',
+    lastPick: normalizeBeastPick(raw.lastPick),
+    missStreak: roundInt(num(raw.missStreak, 0), 0, 999),
+    lastBeastId,
+    visits,
+    lastVisitDay,
+    current,
+  };
+}
+
 function normalizeVisitorSession(v: unknown): VisitorSession | null {
   if (!isRecord(v) || typeof v.id !== 'string' || v.id.length === 0) return null;
   const arrivedAt = Math.max(0, Math.round(num(v.arrivedAt, 0)));
@@ -1139,6 +1241,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     codex: normalizeCodex(p, core.species, collection),
     journal: normalizeJournal(p),
     visitors: normalizeVisitors(p),
+    beast: normalizeBeast(p),
     achievements: normalizeAchievements(p),
     ui: normalizeUi(p),
     offline: normalizeOffline(p, lastSeenAt),
