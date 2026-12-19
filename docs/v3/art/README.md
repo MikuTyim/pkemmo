@@ -21,6 +21,7 @@ v3-art/
 ├─ IDENTITY-CLIENT.md        # A-13 族识标契约：族冠 18 挂点 + 名牌 6 九宫
 ├─ A-12-CO-001-ART-SIGNOFF.md # A-12 v1.1 变更单美术会签回执（同意·附备注）
 ├─ A2-IDENTITY-CLIENT.md     # A-2 识标第一批：门口双客 2 + 六族徽 6 + 图集
+├─ A2-SIZE-OPTIONS.md        # A-2 图集体积三方案评估（准出线 1,992,294 B；降 q 触发线 1,966,080 B）
 ├─ furniture/                # 院子家具 24 件（528×528 @2x 帧，1×1 / 2×2 占格）
 │  ├─ <category>/<artId>@2x.png    # 件层（seat/table/plant/lamp/decor）
 │  ├─ shadow/<artId>-shadow@2x.png # 软阴影独立层
