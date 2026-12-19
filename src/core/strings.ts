@@ -638,6 +638,31 @@ export const CODEX = {
   achievementCount: '已达成',
   detailLocked: '还没有遇见',
   detailMarkLater: '驻院切换版本开放',
+  observation: '观察',
+  observationHint: '等它来过院子，这里会记下它当时在做什么。',
+  visits: '来院',
+  visitsUnit: '次',
+  albumEntry: '相册',
+};
+
+/** 相册：一次合影一条，最多 30 条，只存家具元数据 */
+export const ALBUM = {
+  title: '相册',
+  sub: '院里有客人时合影一张，最多留 30 张',
+  countPrefix: '已记',
+  countUnit: '张',
+  emptyTitle: '还没有合影',
+  emptyHint: '院里有客人时，点一下合影就能留下一张。',
+  photo: '合影',
+  taken: '合影收进相册了',
+  again: '这张已经收过了',
+  noGuest: '院里现在没有客人',
+  visitsPrefix: '来过',
+  visitsUnit: '次',
+  slotsPrefix: '当时院里',
+  slotsUnit: '件家具',
+  full: '相册满了，新的一张会换掉最早那张',
+  lockedNote: '旧照片没有留下家具记录',
 };
 
 export const DRESS = {

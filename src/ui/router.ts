@@ -4,13 +4,13 @@
  */
 
 export type TabPageId = 'yard' | 'daily' | 'codex' | 'dress' | 'journal';
-export type PageId = TabPageId | 'shop' | 'decor';
+export type PageId = TabPageId | 'shop' | 'decor' | 'album';
 
 /** 底栏只放 5 个页签 */
 export const PAGE_IDS: TabPageId[] = ['yard', 'daily', 'codex', 'dress', 'journal'];
 
-/** 常驻注册页面（含不占底栏的商城与布置） */
-export const ALL_PAGE_IDS: PageId[] = [...PAGE_IDS, 'shop', 'decor'];
+/** 常驻注册页面（含不占底栏的商城、布置与相册） */
+export const ALL_PAGE_IDS: PageId[] = [...PAGE_IDS, 'shop', 'decor', 'album'];
 
 export interface RouteState {
   page: PageId;

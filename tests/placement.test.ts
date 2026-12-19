@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  acceptAlbumSlots,
+  ALBUM_LIMIT,
+  addAlbumEntry,
+  acceptAlbumEntries,
+  migrateAlbumSlots,
   acceptPlacements,
   normalizeRot,
   occupiedCells,
@@ -79,7 +82,7 @@ test('存档校验：2×2 占格展开为 4 个格子键', () => {
   assert.deepEqual(occupiedCells(1, 1, 2), ['1,1', '1,2', '2,1', '2,2']);
 });
 
-test('存档校验：相册固定 8 槽，重复 id 与非法项置空', () => {
+test('存档校验：相册条目过滤脏数据、同 id 只留一条', () => {
   const raw = [
     { id: 'P-1', subjectId: 'CH-01', dayKey: '2026-12-19', at: NOW },
     { id: 'P-1', subjectId: 'CH-02', dayKey: '2026-12-19', at: NOW },
@@ -91,13 +94,102 @@ test('存档校验：相册固定 8 槽，重复 id 与非法项置空', () => {
     { id: 'P-8', subjectId: 'VS-02', dayKey: '2026-12-19', at: NOW },
     { id: 'P-9', subjectId: 'VS-03', dayKey: '2026-12-19', at: NOW },
   ];
-  const result = acceptAlbumSlots(raw);
-  assert.equal(result.slots.length, 8);
+  const result = acceptAlbumEntries(raw);
+  assert.equal(result.entries.length, 6);
   assert.deepEqual(
-    result.slots.map((item) => item?.id ?? null),
-    ['P-1', null, null, 'P-4', null, 'P-6', 'P-7', 'P-8']
+    result.entries.map((item) => item.id).sort(),
+    ['P-1', 'P-4', 'P-6', 'P-7', 'P-8', 'P-9']
   );
   assert.equal(result.rejected, 3);
+});
+
+test('A2-B-01：相册 ≤30 条，第 31 条淘汰最旧（同 at 按 id 小者先淘汰）', () => {
+  let entries: ReturnType<typeof addAlbumEntry>['entries'] = [];
+  for (let i = 0; i < ALBUM_LIMIT; i += 1) {
+    const result = addAlbumEntry(entries, {
+      id: '',
+      subjectId: `CH-${i}`,
+      subjectKind: 'beast',
+      dayKey: '2026-12-19',
+      at: NOW + i,
+      slots: [],
+    });
+    entries = result.entries;
+  }
+  assert.equal(entries.length, ALBUM_LIMIT);
+  const oldest = entries[entries.length - 1];
+  const added = addAlbumEntry(entries, {
+    id: '',
+    subjectId: 'CH-NEW',
+    subjectKind: 'beast',
+    dayKey: '2026-12-20',
+    at: NOW + 100,
+    slots: [],
+  });
+  assert.equal(added.added, true);
+  assert.equal(added.evicted, 1);
+  assert.equal(added.entries.length, ALBUM_LIMIT);
+  assert.ok(!added.entries.some((item) => item.id === oldest.id), '最旧一条应被淘汰');
+
+  // 同 at：id 小者视为更旧，先被淘汰
+  const sameAt = Array.from({ length: ALBUM_LIMIT }, (_, index) => ({
+    id: `A-${String(index).padStart(2, '0')}`,
+    subjectId: `CH-${index}`,
+    subjectKind: 'beast' as const,
+    dayKey: 'D',
+    at: NOW,
+    slots: [],
+  }));
+  const tie = addAlbumEntry(sameAt, {
+    id: '',
+    subjectId: 'CH-NEW',
+    subjectKind: 'beast',
+    dayKey: 'D',
+    at: NOW,
+    slots: [],
+  });
+  assert.equal(tie.evicted, 1);
+  assert.ok(!tie.entries.some((item) => item.id === 'A-00'), '同 at 时最小 id 先淘汰');
+  assert.ok(tie.entries.some((item) => item.id === 'A-29'));
+});
+
+test('A2-B-11：同一对同一日重复合影幂等，只留一条', () => {
+  const first = addAlbumEntry([], {
+    id: '',
+    subjectId: 'CH-04',
+    subjectKind: 'beast',
+    dayKey: '2026-12-19',
+    at: NOW,
+    slots: [{ furnitureId: 'FU-01', cx: 1, cy: 1, rot: 0, color: 2 }],
+  });
+  assert.equal(first.added, true);
+  let entries = first.entries;
+  for (let i = 0; i < 4; i += 1) {
+    const again = addAlbumEntry(entries, {
+      id: '',
+      subjectId: 'CH-04',
+      subjectKind: 'beast',
+      dayKey: '2026-12-19',
+      at: NOW + i,
+      slots: [],
+    });
+    assert.equal(again.added, false);
+    entries = again.entries;
+  }
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].slots.length, 1);
+});
+
+test('相册旧档 8 槽迁移为条目，不丢 dayKey/at', () => {
+  const entries = migrateAlbumSlots([
+    { id: 'P-1', subjectId: 'CH-01', dayKey: '2026-12-18', at: NOW },
+    null,
+    { id: '', subjectId: 'CH-02', dayKey: '2026-12-18', at: NOW },
+  ]);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].id, 'P-1');
+  assert.equal(entries[0].dayKey, '2026-12-18');
+  assert.equal(entries[0].slots.length, 0);
 });
 
 test('存档校验：旧档越界/重复摆放读档时被丢弃，tags 由 store 重算', () => {
@@ -116,7 +208,7 @@ test('存档校验：旧档越界/重复摆放读档时被丢弃，tags 由 stor
     { id: 'C', furnitureId: 'FU-10', x: 0.3, y: 0.3, cx: 2, cy: 2, rot: 90, layer: 0, color: 0 },
   ];
   save.homestead.tags = {};
-  save.album.slots = Array.from({ length: 8 }, () => null);
+  save.album.entries = [];
   const parsed = parseSave(save, NOW);
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -126,6 +218,6 @@ test('存档校验：旧档越界/重复摆放读档时被丢弃，tags 由 stor
   );
   const store = new Store(parsed.data, NOW);
   assert.deepEqual(store.yardTags(), ['花香', '温暖', '湿润']);
-  assert.equal(parsed.data.album.slots.length, 8);
+  assert.equal(parsed.data.album.entries.length, 0);
   assert.equal(GAME_DATA.furniture.length, 24);
 });

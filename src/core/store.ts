@@ -70,7 +70,13 @@ import type {
 } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
 import { recomputeYardTags, yardTagLabels, type YardTagCounts } from './homestead.ts';
-import { acceptPlacements, type PlacementInput, type PlacementReject } from './placement.ts';
+import {
+  ALBUM_SLOT_LIMIT,
+  addAlbumEntry,
+  acceptPlacements,
+  type PlacementInput,
+  type PlacementReject,
+} from './placement.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
 import {
   VISITOR_BOND_GAIN,
@@ -98,6 +104,7 @@ import {
 import { beastPoolReport, pickBeast, type BeastPick, type BeastPoolReport, type BeastReason } from './beast.ts';
 import { beastLine, beastMaterial, beastReasonLine, beastFeatureLine } from './beastArrival.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
+import { observationUnlocked } from '../data/observations.ts';
 import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
@@ -168,6 +175,16 @@ export interface VisitorInteract {
 export interface DoorGiftClaim {
   itemId: string;
   from: string;
+}
+
+/** 相册合影结果：`added=false` 表示同一天同一只已入册（幂等） */
+export interface AlbumTakeResult {
+  id: string;
+  subjectId: string;
+  subjectKind: 'visitor' | 'beast';
+  added: boolean;
+  evicted: number;
+  count: number;
 }
 
 /** 兽客首次互动：结算材料与羁绊，随后离开；第二次返回 exhausted 且不产出 */
@@ -1238,6 +1255,81 @@ export class Store {
   /** 门口包裹数量：人客与兽客合计 */
   doorGiftCount(): number {
     return this.data.visitors.doorQueue.length;
+  }
+
+  /* ---------------- 相册与合影（批次 9） ---------------- */
+
+  /**
+   * 合影：把当前在场客人（人客或兽客）连同院内 8 件家具的元数据记进相册。
+   *  - 同一只、同一逻辑日只入册一次（幂等，连点不叠加）；
+   *  - 只存家具 id／格坐标／朝向／主色，不存位图；
+   *  - 不碰布置、不结束停留、不加羁绊与绒币。
+   */
+  takePhoto(now = Date.now()): AlbumTakeResult | null {
+    const beast = this.currentBeast();
+    const visitor = this.data.visitors.current;
+    let subjectId: string | null = null;
+    let subjectKind: 'visitor' | 'beast' = 'beast';
+    if (beast) {
+      subjectId = beast;
+      subjectKind = 'beast';
+    } else if (visitor) {
+      subjectId = visitor.id;
+      subjectKind = 'visitor';
+    }
+    if (!subjectId) return null;
+
+    const slots = this.data.homestead.placed
+      .slice()
+      .sort((a, b) => {
+        if (a.layer !== b.layer) return a.layer - b.layer;
+        if (a.cy !== b.cy) return a.cy - b.cy;
+        if (a.cx !== b.cx) return a.cx - b.cx;
+        return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+      })
+      .slice(0, ALBUM_SLOT_LIMIT)
+      .map((item) => ({
+        furnitureId: item.furnitureId,
+        cx: item.cx,
+        cy: item.cy,
+        rot: item.rot,
+        color: item.color,
+      }));
+
+    const key = dayKey(now);
+    const result = addAlbumEntry(this.data.album.entries, {
+      id: '',
+      subjectId,
+      subjectKind,
+      dayKey: key,
+      at: now,
+      slots,
+    });
+    this.data.album.entries = result.entries;
+    if (result.added) {
+      this.data.touch.counts.photo += 1;
+      this.persistImmediate(now);
+      this.emit();
+    }
+    return {
+      id: result.entry.id,
+      subjectId,
+      subjectKind,
+      added: result.added,
+      evicted: result.evicted,
+      count: this.data.album.entries.length,
+    };
+  }
+
+  /** 相册条目的来访次数：与图鉴、来院判定同源（beast.visits），不另存一份 */
+  albumVisits(subjectId: string): number {
+    return this.data.beast.visits[subjectId] ?? 0;
+  }
+
+  /** 某只的观察文来源信息：到访次数与解锁态 */
+  observationState(id: string): { visits: number; unlocked: boolean } {
+    const visits = this.albumVisits(id);
+    return { visits, unlocked: observationUnlocked(visits) };
   }
 
   /* ---------------- P-11 兽客来院链路（批次 8） ---------------- */

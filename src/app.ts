@@ -6,6 +6,7 @@ import { SaveRepository, type StorageLike } from './core/saveStore.ts';
 import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
 import {
   ADVENTURE,
+  ALBUM,
   BEAST,
   CREATE,
   ERROR,
@@ -41,6 +42,7 @@ import { mountErrorScreen, type ErrorAction } from './ui/errorScreen.ts';
 import { GuideBar } from './ui/guide.ts';
 import { lookFromSave, puppetFromLook, puppetFromSave } from './ui/look.ts';
 import { OverlayHost, paintFood } from './ui/overlays.ts';
+import { AlbumPage } from './ui/pages/album.ts';
 import { CodexPage } from './ui/pages/codex.ts';
 import { DailyPage } from './ui/pages/daily.ts';
 import { DecorPage } from './ui/pages/decor.ts';
@@ -237,6 +239,21 @@ export class App {
       interactBeast: () => this.store?.interactBeast() ?? null,
       beastCard: () => this.store?.currentBeastCard() ?? null,
       beastState: () => this.store?.data.beast ?? null,
+      // 批次 9：相册 / 观察文 / 二级页观测（只读或内存写入，均不落盘）
+      photo: () => this.store?.takePhoto() ?? null,
+      album: () => this.store?.data.album ?? null,
+      visits: (id: string) => this.store?.albumVisits(id) ?? 0,
+      observations: () =>
+        this.store
+          ? this.data.roster.map((entry) => ({
+              id: entry.id,
+              name: entry.name,
+              family: entry.family,
+              ...this.store!.observationState(entry.id),
+            }))
+          : [],
+      openAlbum: () => this.router.openSub('album'),
+      openCodex: () => this.router.select('codex'),
       toast: (text: string) => this.overlays.toast(text),
     };
     (window as unknown as Record<string, unknown>).__pkemmo = bridge;
@@ -256,6 +273,10 @@ export class App {
     globals.debugBeastTick = (allowJudge = true) =>
       this.store?.beastTick(Date.now(), allowJudge) ?? false;
     globals.debugInteractBeast = () => this.store?.interactBeast() ?? null;
+    globals.debugPhoto = () => this.store?.takePhoto() ?? null;
+    globals.debugAlbum = () => this.store?.data.album ?? null;
+    globals.debugVisits = (id: string) => this.store?.albumVisits(id) ?? 0;
+    globals.debugOpenAlbum = () => this.router.openSub('album');
   }
 
   private defaultStorage(): StorageLike | null {
@@ -649,6 +670,7 @@ export class App {
         onDecorate: () => this.router.openSub('decor'),
         onVisitor: () => this.handleVisitor(),
         onBeast: () => this.handleBeast(),
+        onPhoto: () => this.handlePhoto(),
         onGift: () => this.handleGift(),
         getCreatureBounds: () => this.scene.creatureBounds(),
       })
@@ -678,8 +700,12 @@ export class App {
     );
     this.shell.registerPage(
       'journal',
-      new JournalPage(store, { onGoDaily: () => this.router.select('daily') })
+      new JournalPage(store, {
+        onGoDaily: () => this.router.select('daily'),
+        onAlbum: () => this.router.openSub('album'),
+      })
     );
+    this.shell.registerPage('album', new AlbumPage(store));
     this.decorPage = new DecorPage(store, {
       onToast: (text) => this.overlays.toast(text),
       getYardLayout: () => {
@@ -705,6 +731,9 @@ export class App {
     } else if (restored === 'decor') {
       this.router.select('yard');
       this.router.openSub('decor');
+    } else if (restored === 'album') {
+      this.router.select('journal');
+      this.router.openSub('album');
     } else if (restored !== 'yard') {
       this.router.select(restored);
     } else {
@@ -929,6 +958,19 @@ export class App {
     if (result.bond > 0) parts.push(`羁绊 +${result.bond}`);
     this.overlays.toast(parts.length > 0 ? `${result.line}（${parts.join(' · ')}）` : result.line);
     this.updateChrome();
+  }
+
+  /** 和在场客人合影：写入相册，不改布置、不结束停留 */
+  private handlePhoto(): void {
+    const store = this.store;
+    if (!store) return;
+    const result = store.takePhoto();
+    if (!result) {
+      this.overlays.toast(ALBUM.noGuest);
+      return;
+    }
+    this.overlays.toast(result.added ? ALBUM.taken : ALBUM.again);
+    emit('album.photo');
   }
 
   /** 收下门口包裹：材料 +1，领取后清空 */

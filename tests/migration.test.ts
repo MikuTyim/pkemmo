@@ -188,19 +188,19 @@ test('旧档门口包裹：只有 doorGift 时迁成单元素队列；重复迁�
   );
 });
 
-test('相册迁移：不足 8 槽补 null，超出 8 槽截断', () => {
+test('相册迁移：旧 8 槽转条目，超出 30 条截断（新在前）', () => {
   const short = rawSave();
   short.album = {
     slots: [{ id: 'P-1', subjectId: 'CH-01', dayKey: '2026-12-18', at: NOW }],
   };
-  const padded = parse(short);
-  assert.equal(padded.album.slots.length, 8);
-  assert.equal(padded.album.slots[0]?.id, 'P-1');
-  assert.equal(padded.album.slots[7], null);
+  const migrated = parse(short);
+  assert.equal(migrated.album.entries.length, 1);
+  assert.equal(migrated.album.entries[0]?.id, 'P-1');
+  assert.equal(migrated.album.entries[0]?.slots.length, 0);
 
   const long = rawSave();
   long.album = {
-    slots: Array.from({ length: 10 }, (_, index) => ({
+    slots: Array.from({ length: 40 }, (_, index) => ({
       id: `P-${index}`,
       subjectId: 'CH-01',
       dayKey: '2026-12-18',
@@ -208,6 +208,7 @@ test('相册迁移：不足 8 槽补 null，超出 8 槽截断', () => {
     })),
   };
   const trimmed = parse(long);
-  assert.equal(trimmed.album.slots.length, 8);
-  assert.equal(trimmed.album.slots[7]?.id, 'P-7');
+  assert.equal(trimmed.album.entries.length, 30);
+  assert.equal(trimmed.album.entries[0]?.id, 'P-39');
+  assert.equal(trimmed.album.entries[29]?.id, 'P-10');
 });

@@ -5688,3 +5688,188 @@ body {
   height: 64px;
   border-radius: 10px;
 }
+
+/* ---------------- 批次 9：图鉴二级 / 相册 / 合影 ---------------- */
+
+.codex-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 56px;
+}
+
+.codex-detail-emblem {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(111, 143, 106, 0.16), rgba(111, 143, 106, 0));
+}
+
+.codex-detail-headtext {
+  min-width: 0;
+}
+
+.codex-nameplate {
+  display: block;
+  width: 160px;
+  height: 44px;
+  margin: 2px 0 6px;
+  object-fit: contain;
+}
+
+.codex-observation {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid rgba(43, 42, 40, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 253, 246, 0.72);
+}
+
+.codex-observation-label {
+  display: block;
+  font-size: var(--fs-aux);
+  letter-spacing: 2px;
+  color: rgba(43, 42, 40, 0.46);
+}
+
+.codex-observation-text {
+  margin: 4px 0 6px;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: rgba(43, 42, 40, 0.82);
+}
+
+.codex-observation-text.is-locked {
+  color: rgba(43, 42, 40, 0.44);
+}
+
+.codex-observation-meta {
+  font-size: var(--fs-aux);
+  letter-spacing: 0.5px;
+  color: rgba(43, 42, 40, 0.5);
+}
+
+.journal-album {
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  min-width: 64px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(43, 42, 40, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.9);
+  font-family: inherit;
+  font-size: var(--fs-aux);
+  color: rgba(43, 42, 40, 0.68);
+  cursor: pointer;
+}
+
+.page-journal .page-head {
+  position: relative;
+}
+
+.yard-photo {
+  position: absolute;
+  right: 16px;
+  bottom: 118px;
+  z-index: 5;
+  min-width: 72px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(43, 42, 40, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.94);
+  font-family: inherit;
+  font-size: var(--fs-aux);
+  letter-spacing: 1px;
+  color: rgba(43, 42, 40, 0.72);
+  box-shadow: 0 6px 16px rgba(20, 20, 18, 0.12);
+  cursor: pointer;
+}
+
+.yard-photo.is-hidden {
+  display: none;
+}
+
+.page-album {
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.album-count-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.album-count {
+  font-size: var(--fs-aux);
+  letter-spacing: 1px;
+  color: rgba(43, 42, 40, 0.62);
+}
+
+.album-hint {
+  font-size: var(--fs-aux);
+  color: rgba(43, 42, 40, 0.44);
+}
+
+.album-hint.is-hidden {
+  display: none;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+
+.album-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(43, 42, 40, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 253, 246, 0.9);
+}
+
+.album-thumb {
+  flex: 0 0 auto;
+  display: block;
+  width: 96px;
+  height: 64px;
+  border-radius: 8px;
+}
+
+.album-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.album-name {
+  margin: 0;
+  font-size: var(--fs-body);
+  letter-spacing: 0.5px;
+}
+
+.album-day {
+  font-size: var(--fs-aux);
+  color: rgba(43, 42, 40, 0.46);
+}
+
+.album-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--fs-aux);
+  color: rgba(43, 42, 40, 0.52);
+}

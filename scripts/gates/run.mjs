@@ -16,6 +16,7 @@ const GATES = [
   ['G3', 'g3-validate.mjs', 'validate 白名单 + artId/palette 唯一'],
   ['G4', 'g4-pick-beast.mjs', 'pickBeast 签名冻结 + debug 注入'],
   ['G5', 'g5-furniture-table.mjs', '24 件家具表 / artId / 标签 / 材料'],
+  ['G6', 'g6-observations.mjs', 'P-12 观察笔记 30 段 / 字数 / 去重 / 禁用词'],
 ];
 
 const results = [];

@@ -45,7 +45,9 @@ const CHROME = '/opt/google/chrome/chrome';
 const CHROME_PORT = 9336;
 const DEFAULT_PORT = 5190;
 const NOW = new Date('2026-12-19T10:00:00+08:00').getTime();
-const SINGLE_BUDGET = Math.round(1.8 * 1024 * 1024);
+/** D-A-011／批次 9 口径：准出线 1,992,294 B（1.90 MiB），预警线 1,966,080 B（1.875 MiB） */
+const SINGLE_BUDGET = 1_992_294;
+const SINGLE_WARN = 1_966_080;
 const VIEWPORTS = [
   { width: 360, height: 640, cell: 52 },
   { width: 390, height: 844, cell: 57 },
@@ -146,7 +148,9 @@ async function checkSingleFile() {
   const ok = bytes <= SINGLE_BUDGET && unique.length === 0;
   return {
     ok,
-    detail: `${(bytes / 1048576).toFixed(2)} MB / 上限 1.80 MB；外链 ${unique.length} 个${
+    detail: `${bytes} B / 准出 ${SINGLE_BUDGET} B；${
+      bytes > SINGLE_WARN ? `已超预警线 ${SINGLE_WARN} B` : `低于预警线 ${SINGLE_WARN} B`
+    }；外链 ${unique.length} 个${
       unique.length ? `：${unique.slice(0, 3).join('、')}` : ''
     }`,
   };
@@ -373,7 +377,8 @@ async function checkMigrations() {
   }
   if (a.homestead.placed[0].x !== 0.2 || a.homestead.placed[1].x !== 0.9) problems.push('旧档 x/y 被回写');
   if (a.visitors.doorQueue.map((gift) => gift.from).join(',') !== 'VS-01,CH-04') problems.push('doorGift 未入队首');
-  if (a.album.slots.length !== 8) problems.push('相册未补 8 槽');
+  if (a.album.entries.length !== 1 || a.album.entries[0].id !== 'P-1') problems.push('旧相册 8 槽未迁为条目');
+  if (a.album.entries.some((entry) => !Array.isArray(entry.slots))) problems.push('相册条目缺 slots 字段');
   if (b.homestead.ver !== 2) problems.push('半新档 ver≠2');
   if (b.homestead.placed[0].cx !== 1 || b.homestead.placed[0].cy !== 1 || b.homestead.placed[0].rot !== 90) {
     problems.push('半新档格坐标被改');
@@ -381,7 +386,7 @@ async function checkMigrations() {
   if (c.homestead.ver !== 2 || c.homestead.placed.length !== 1) problems.push('已迁移档被改动');
   return {
     ok: problems.length === 0,
-    detail: problems.length ? problems.join('；') : '三档迁移：ver=2、x/y 只读、cx/cy/rot 正确、doorQueue 8 槽齐',
+    detail: problems.length ? problems.join('；') : '三档迁移：ver=2、x/y 只读、cx/cy/rot 正确、doorQueue 齐、旧相册转条目',
   };
 }
 
@@ -807,7 +812,7 @@ async function browserChecks(base, cdp) {
 /* ---------------- main ---------------- */
 
 async function main() {
-  await record('A1', '单文件体积 ≤1.8 MB 且无外链', checkSingleFile);
+  await record('A1', '单文件体积 ≤1,992,294 B（1.90 MiB）且无外链', checkSingleFile);
   await record('A2', '24 件家具 manifest 与 72 张资源', async () => {
     const out = await checkFurnitureAssets();
     return { ok: out.ok, detail: out.first ? `${out.detail}；首个问题：${out.first}` : out.detail };

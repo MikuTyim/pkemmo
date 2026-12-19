@@ -168,40 +168,144 @@ export function placementCells(
   return occupiedCells(item.cx, item.cy, def.footprint);
 }
 
-export interface AlbumPhotoInput {
+/** 每条合影最多记录 8 件家具；相册最多 30 条 */
+export const ALBUM_SLOT_LIMIT = 8;
+export const ALBUM_LIMIT = 30;
+
+export interface AlbumSlotMetaInput {
+  furnitureId: string;
+  cx: number;
+  cy: number;
+  rot: number;
+  color: number;
+}
+
+export interface AlbumEntryInput {
   id: string;
   subjectId: string;
+  subjectKind: 'visitor' | 'beast';
   dayKey: string;
   at: number;
-}export interface AlbumResult {
-  slots: Array<AlbumPhotoInput | null>;
+  slots: AlbumSlotMetaInput[];
+}
+
+export interface AlbumAcceptResult {
+  entries: Array<AlbumEntryInput>;
   rejected: number;
 }
 
-/** 相册固定 8 槽：非法项置空、同 id 只保留第一张、其余槽位补 null */
-export function acceptAlbumSlots(raw: readonly unknown[], slotCount = 8): AlbumResult {
-  const slots: Array<AlbumPhotoInput | null> = Array.from({ length: slotCount }, () => null);
+/** 幂等键：同一只、同一天只留一条合影 */
+export function albumEntryId(
+  subjectKind: 'visitor' | 'beast',
+  subjectId: string,
+  dayKey: string
+): string {
+  return `${subjectKind}:${subjectId}:${dayKey}`;
+}
+
+function acceptAlbumSlots(raw: unknown): AlbumSlotMetaInput[] {
+  if (!Array.isArray(raw)) return [];
+  const slots: AlbumSlotMetaInput[] = [];
+  for (const item of raw.slice(0, ALBUM_SLOT_LIMIT)) {
+    if (typeof item !== 'object' || item === null) continue;
+    const record = item as Record<string, unknown>;
+    const furnitureId = typeof record.furnitureId === 'string' ? record.furnitureId : '';
+    const cx = typeof record.cx === 'number' && Number.isFinite(record.cx) ? Math.round(record.cx) : null;
+    const cy = typeof record.cy === 'number' && Number.isFinite(record.cy) ? Math.round(record.cy) : null;
+    const rot = typeof record.rot === 'number' && Number.isFinite(record.rot) ? Math.round(record.rot) : null;
+    const color =
+      typeof record.color === 'number' && Number.isFinite(record.color) ? Math.round(record.color) : 0;
+    if (!furnitureId || cx === null || cy === null || rot === null) continue;
+    slots.push({ furnitureId, cx, cy, rot, color });
+  }
+  return slots;
+}
+
+/** 新在前：at 倒序；同 at 时 id 大者在前（小 id 视为更旧，先被淘汰） */
+function sortAlbum(entries: readonly AlbumEntryInput[]): AlbumEntryInput[] {
+  return entries.slice().sort((a, b) => {
+    if (b.at !== a.at) return b.at - a.at;
+    if (a.id === b.id) return 0;
+    return a.id < b.id ? 1 : -1;
+  });
+}
+
+/** 读档校验：逐条过滤脏数据、同 id 只留第一条、排序后截断 30 */
+export function acceptAlbumEntries(raw: readonly unknown[]): AlbumAcceptResult {
+  const entries: AlbumEntryInput[] = [];
   const seen = new Set<string>();
   let rejected = 0;
-  for (let i = 0; i < slotCount; i += 1) {
-    const item = raw[i];
-    if (typeof item !== 'object' || item === null) continue;
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) {
+      rejected += 1;
+      continue;
+    }
     const record = item as Record<string, unknown>;
     const id = typeof record.id === 'string' ? record.id : '';
     const subjectId = typeof record.subjectId === 'string' ? record.subjectId : '';
+    const dayKey = typeof record.dayKey === 'string' ? record.dayKey : '';
     const at = typeof record.at === 'number' && Number.isFinite(record.at) ? record.at : 0;
+    const subjectKind = record.subjectKind === 'visitor' ? 'visitor' : 'beast';
     if (!id || !subjectId || at <= 0 || seen.has(id)) {
       rejected += 1;
       continue;
     }
     seen.add(id);
-    slots[i] = {
+    entries.push({
       id,
       subjectId,
-      dayKey: typeof record.dayKey === 'string' ? record.dayKey : '',
+      subjectKind,
+      dayKey,
       at,
-    };
+      slots: acceptAlbumSlots(record.slots),
+    });
   }
-  if (raw.length > slotCount) rejected += raw.length - slotCount;
-  return { slots, rejected };
+  if (entries.length > ALBUM_LIMIT) rejected += entries.length - ALBUM_LIMIT;
+  return { entries: sortAlbum(entries).slice(0, ALBUM_LIMIT), rejected };
+}
+
+/**
+ * 写一条合影：同 subjectKind + subjectId + dayKey 只入册一次（幂等）；
+ * 超过 30 条时淘汰最旧一条（同 at 按 id 小者先淘汰）。
+ */
+export function addAlbumEntry(
+  entries: readonly AlbumEntryInput[],
+  input: AlbumEntryInput
+): { entries: AlbumEntryInput[]; entry: AlbumEntryInput; added: boolean; evicted: number } {
+  const key = albumEntryId(input.subjectKind, input.subjectId, input.dayKey);
+  const existing = entries.find((item) => item.id === key);
+  if (existing) {
+    return { entries: entries.slice(), entry: existing, added: false, evicted: 0 };
+  }
+  const next = sortAlbum([{ ...input, id: key, slots: acceptAlbumSlots(input.slots) }, ...entries]);
+  const evicted = Math.max(0, next.length - ALBUM_LIMIT);
+  return {
+    entries: next.slice(0, ALBUM_LIMIT),
+    entry: next[0],
+    added: true,
+    evicted,
+  };
+}
+
+/** 旧档 8 槽 → 条目（旧照片没有家具元数据，slots 记空，不丢 dayKey/at） */
+export function migrateAlbumSlots(raw: readonly unknown[]): AlbumEntryInput[] {
+  const entries: AlbumEntryInput[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) continue;
+    const record = item as Record<string, unknown>;
+    const id = typeof record.id === 'string' ? record.id : '';
+    const subjectId = typeof record.subjectId === 'string' ? record.subjectId : '';
+    const at = typeof record.at === 'number' && Number.isFinite(record.at) ? record.at : 0;
+    if (!id || !subjectId || at <= 0) continue;
+    const dayKey = typeof record.dayKey === 'string' ? record.dayKey : '';
+    entries.push({
+      id,
+      subjectId,
+      subjectKind: 'beast',
+      dayKey,
+      at,
+      slots: [],
+    });
+  }
+  return entries;
 }

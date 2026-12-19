@@ -11,6 +11,10 @@ import {
   type RosterEntry,
 } from '../../data/index.ts';
 import { drawPuppet, type BodyGroup } from '../../render/sprite.ts';
+import { onAtlasReady, paintEmblem } from '../../render/guestSign.ts';
+import { createNameplate, paintCrown } from '../../render/identityMarks.ts';
+import { observationFor } from '../../data/observations.ts';
+import type { CrownFamily, CrownStage } from '../../data/identityArt.ts';
 import { emptyState } from '../components.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
@@ -38,6 +42,8 @@ export class CodexPage implements PageView {
   private creatureRefs: CreatureCardRef[] = [];
   private detail: HTMLDivElement | null = null;
   private detailRefs: Array<{ canvas: HTMLCanvasElement; entry: RosterEntry; stage: BodyGroup; owned: boolean }> = [];
+  private detailEmblem: HTMLCanvasElement | null = null;
+  private detailAtlasOff: (() => void) | null = null;
 
   constructor(store: Store, data: GameData) {
     this.store = store;
@@ -375,6 +381,16 @@ export class CodexPage implements PageView {
       hgt - 2,
       { height: hgt - 8, silhouette: !owned }
     );
+    // 族冠只在已入册时挂，剪影不泄露族别
+    if (owned) {
+      paintCrown(
+        ctx,
+        entry.family as CrownFamily,
+        stage as CrownStage,
+        { x: w / 2, groundY: hgt - 2, height: hgt - 8 },
+        () => this.paintDetail()
+      );
+    }
   }
 
   private openDetail(entry: RosterEntry, owned: boolean): void {
@@ -389,11 +405,48 @@ export class CodexPage implements PageView {
     });
     panel.appendChild(close);
 
-    const title = h('h2', 'codex-detail-title', owned ? entry.name : CODEX.lockedName);
-    panel.appendChild(title);
-    panel.appendChild(h('p', 'codex-detail-sub', entry.familyLabel));
+    // 二级头：族徽（64 逻辑 px）＋ 名字/族名；未入册只出剪影，不挂徽与冠
+    const head = h('div', 'codex-detail-head');
+    this.detailEmblem = document.createElement('canvas');
+    this.detailEmblem.className = 'codex-detail-emblem';
+    this.detailEmblem.width = 128;
+    this.detailEmblem.height = 128;
+    head.appendChild(this.detailEmblem);
+    const headText = h('div', 'codex-detail-headtext');
+    headText.appendChild(h('h2', 'codex-detail-title', owned ? entry.name : CODEX.lockedName));
+    headText.appendChild(h('p', 'codex-detail-sub', entry.familyLabel));
+    head.appendChild(headText);
+    panel.appendChild(head);
+
+    if (owned) {
+      const plate = createNameplate(entry.family as CrownFamily);
+      if (plate) panel.appendChild(plate);
+    }
     panel.appendChild(h('p', 'codex-detail-source', `${CODEX.source}：${entry.unlockNote}`));
     panel.appendChild(this.detailStamps(entry));
+
+    // 观察：到访 0 次只出占位，不泄露观察文与名字（A2-B-07）；重复到访不重复解锁
+    if (owned) {
+      const state = this.store.observationState(entry.id);
+      const observation = h('div', 'codex-observation');
+      observation.appendChild(h('span', 'codex-observation-label', CODEX.observation));
+      const text = state.unlocked ? observationFor(entry.id)?.text ?? '' : '';
+      observation.appendChild(
+        h(
+          'p',
+          `codex-observation-text${state.unlocked ? '' : ' is-locked'}`,
+          state.unlocked ? text : CODEX.observationHint
+        )
+      );
+      observation.appendChild(
+        h(
+          'span',
+          'codex-observation-meta',
+          `${CODEX.visits} ${state.visits} ${CODEX.visitsUnit}`
+        )
+      );
+      panel.appendChild(observation);
+    }
 
     const stages = h('div', 'codex-stages');
     this.detailRefs = [];
@@ -424,12 +477,17 @@ export class CodexPage implements PageView {
     this.el.appendChild(overlay);
     this.detail = overlay;
     this.paintDetail();
+    this.detailAtlasOff = onAtlasReady(() => this.paintDetail());
     window.setTimeout(() => this.paintDetail(), 400);
   }
 
   private paintDetail(): void {
     for (const ref of this.detailRefs) {
       this.paintCanvas(ref.canvas, ref.entry, ref.stage, ref.owned);
+    }
+    if (this.detailEmblem && this.detailRefs[0]?.owned) {
+      // 图鉴二级不按 artFamily 回落：族徽查表键是 family
+      paintEmblem(this.detailEmblem, this.detailRefs[0].entry.family, 64);
     }
   }
 
@@ -438,6 +496,11 @@ export class CodexPage implements PageView {
       this.detail.remove();
       this.detail = null;
       this.detailRefs = [];
+      this.detailEmblem = null;
+    }
+    if (this.detailAtlasOff) {
+      this.detailAtlasOff();
+      this.detailAtlasOff = null;
     }
   }
 }

@@ -2,7 +2,7 @@ import { FULLNESS_MAX, NEEDS_FLOOR, TOUCH_DAILY_LIMIT } from '../../core/constan
 import { expNeeded, isGoalReady } from '../../core/logic.ts';
 import type { Store } from '../../core/store.ts';
 import type { TouchKind } from '../../core/save.ts';
-import { ADVENTURE, BEAST, DECOR, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
+import { ADVENTURE, ALBUM, BEAST, DECOR, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
 import { formatTimer, periodOf } from '../../core/time.ts';
 import { onAtlasReady, paintGuestSign, humanEmblemFamily } from '../../render/guestSign.ts';
 import { h } from '../dom.ts';
@@ -20,6 +20,8 @@ export interface YardCallbacks {
   onVisitor(): void;
   /** 和院内兽客打招呼（首次互动结算） */
   onBeast(): void;
+  /** 和在场客人合影（不结束停留、不改布置） */
+  onPhoto(): void;
   /** 收下门口包裹 */
   onGift(): void;
   /** 契兽真实渲染包围盒（CSS 像素，相对画布），用于热区对齐 */
@@ -69,6 +71,7 @@ export class YardPage implements PageView {
   };
   private travelBtn: HTMLButtonElement;
   private eventBar: HTMLButtonElement;
+  private photoBtn: HTMLButtonElement;
   private tapHint: HTMLSpanElement;
   private visitorNode: HTMLButtonElement;
   private visitorCanvas: HTMLCanvasElement;
@@ -209,6 +212,14 @@ export class YardPage implements PageView {
       else this.cb.onAdventure();
     });
     this.el.appendChild(this.eventBar);
+
+    // 合影：有客在院时才出现；与「打招呼」分开，不结束停留
+    this.photoBtn = h('button', 'yard-photo', ALBUM.photo);
+    this.photoBtn.type = 'button';
+    this.photoBtn.setAttribute('aria-label', ALBUM.photo);
+    this.photoBtn.classList.add('is-hidden');
+    this.photoBtn.addEventListener('click', () => this.cb.onPhoto());
+    this.el.appendChild(this.photoBtn);
 
     // 行动区：4 个点触 chip + 远行入口
     const action = h('div', 'yard-actions');
@@ -390,6 +401,10 @@ export class YardPage implements PageView {
       !!this.store.currentVisitor() || !!this.store.currentBeast()
     );
     this.clockBanner.classList.toggle('is-visible', this.store.locked);
+    this.photoBtn.classList.toggle(
+      'is-hidden',
+      !this.store.currentVisitor() && !this.store.currentBeast()
+    );
   }
 
   /** 门口人客：门牌按族徽装饰，只画一次；离场隐藏 */

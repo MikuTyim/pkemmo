@@ -112,3 +112,33 @@ export function humanEmblemFamily(id: string): A2Family {
   for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
   return HUMAN_FAMILIES[hash % HUMAN_FAMILIES.length];
 }
+
+/**
+ * 单枚族徽（图鉴二级用）：64 逻辑 px 起，按 2 倍像素绘制。
+ * 查表键是 `family`，未知族返回 false（不回落 artFamily）。
+ */
+export function paintEmblem(
+  canvas: HTMLCanvasElement,
+  family: string | null,
+  logical = 64
+): boolean {
+  loadAtlas();
+  const emblem = emblemFor(family);
+  if (!emblem) return false;
+  const size = Math.max(24, Math.round(logical));
+  const pixels = size * 2;
+  if (canvas.width !== pixels || canvas.height !== pixels) {
+    canvas.width = pixels;
+    canvas.height = pixels;
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return false;
+  ctx.clearRect(0, 0, pixels, pixels);
+  if (!atlasReady || !atlas) return false;
+  const cell = cellOf(emblem.artId);
+  if (!cell) return false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(atlas, cell.x, cell.y, cell.w, cell.h, 0, 0, pixels, pixels);
+  return true;
+}

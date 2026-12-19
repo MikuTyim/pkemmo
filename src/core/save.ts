@@ -13,7 +13,14 @@ import {
 } from './constants.ts';
 import { mulberry32, type Appearance } from './rng.ts';
 import { dayKey } from './time.ts';
-import { acceptAlbumSlots, acceptPlacements, type PlacementInput } from './placement.ts';
+import {
+  ALBUM_LIMIT,
+  ALBUM_SLOT_LIMIT,
+  acceptAlbumEntries,
+  migrateAlbumSlots,
+  acceptPlacements,
+  type PlacementInput,
+} from './placement.ts';
 import { recomputeYardTags, type YardTagCounts } from './homestead.ts';
 import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
 import { beastTraits } from '../data/arrival.ts';
@@ -74,8 +81,8 @@ export {
   YARD_PLACED_LIMIT,
   YARD_PRESET_ITEM_LIMIT,
 };
-/** 相册固定 8 槽，没拍的槽位保留 null，不压缩数组 */
-export const ALBUM_SLOTS = 8;
+/** 每条合影最多记录 8 件家具的元数据；相册最多 30 条，第 31 条淘汰最旧 */
+export { ALBUM_LIMIT, ALBUM_SLOT_LIMIT };
 
 export interface PlacedFurniture {
   id: string;
@@ -110,16 +117,28 @@ export interface HomesteadState {
   tags: YardTagCounts;
 }
 
-/** 相册：固定 8 槽，存完整 8 项（空槽为 null） */
-export interface AlbumPhoto {
-  id: string;
-  subjectId: string;
-  dayKey: string;
-  at: number;
+/** 合影里的一件家具：只存元数据，不存位图 */
+export interface AlbumSlotMeta {
+  furnitureId: string;
+  cx: number;
+  cy: number;
+  rot: number;
+  color: number;
 }
 
+/** 相册条目：一次合影一条，幂等键为 `subjectKind + subjectId + dayKey` */
+export interface AlbumEntry {
+  id: string;
+  subjectId: string;
+  subjectKind: 'visitor' | 'beast';
+  dayKey: string;
+  at: number;
+  slots: AlbumSlotMeta[];
+}
+
+/** 相册：≤30 条，按 at 倒序（新在前）；不存位图 base64 */
 export interface AlbumState {
-  slots: Array<AlbumPhoto | null>;
+  entries: AlbumEntry[];
 }
 
 export type WardrobeSlots = Record<SlotId, string | null>;
@@ -493,7 +512,7 @@ function defaultHomestead(): HomesteadState {
 }
 
 function defaultAlbum(): AlbumState {
-  return { slots: Array.from({ length: ALBUM_SLOTS }, () => null) };
+  return { entries: [] };
 }
 
 function defaultWardrobe(colorIndex: number): WardrobeState {
@@ -781,11 +800,18 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
   };
 }
 
-/** 相册固定 8 槽：缺的补 null，多的截断，重复 id 只留第一张 */
+/**
+ * 相册归一化：
+ *  - 新档 `entries` 数组：逐条校验、同 id 去重、按 at 倒序后截断 30；
+ *  - 旧档 `slots`（固定 8 槽）：逐槽转成条目（无家具元数据），不丢旧照片。
+ */
 function normalizeAlbum(p: Record<string, unknown>): AlbumState {
   const raw = isRecord(p.album) ? p.album : {};
-  const list = Array.isArray(raw.slots) ? raw.slots : [];
-  return { slots: acceptAlbumSlots(list, ALBUM_SLOTS).slots };
+  if (Array.isArray(raw.entries)) {
+    return { entries: acceptAlbumEntries(raw.entries).entries };
+  }
+  const legacy = Array.isArray(raw.slots) ? raw.slots : [];
+  return { entries: acceptAlbumEntries(migrateAlbumSlots(legacy)).entries };
 }
 
 function normalizeSlots(v: unknown): WardrobeSlots {

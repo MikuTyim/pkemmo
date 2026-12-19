@@ -20,6 +20,7 @@ export type GameEventId =
   | 'result.show'
   | 'level.up'
   | 'goal.claim'
+  | 'album.photo'
   | 'save.export'
   | 'save.import'
   | 'save.clear';

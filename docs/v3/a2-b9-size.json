@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-19T07:11:12.016Z",
+  "file": "dist-single/index.html",
+  "totalBytes": 1930590,
+  "passLine": 1992294,
+  "warnLine": 1966080,
+  "verdict": "PASS",
+  "buckets": {
+    "atlasBytes": 1491555,
+    "codeBytes": 438151,
+    "textBytes": 884
+  },
+  "detail": {
+    "atlas": {
+      "files": 385,
+      "inlineBlock": 1491555,
+      "note": "window.__ART_INLINE__ 图片段（base64 后，含 JSON 键与引号）"
+    },
+    "code": {
+      "styleSha": 72437,
+      "moduleSha": 365714,
+      "note": "CSS 与模块 JS 的 UTF-8 字节"
+    },
+    "text": {
+      "htmlShell": 884,
+      "note": "单文件 HTML 骨架（head/meta/title/挂载点/脚本标签）"
+    },
+    "copyTextBytes": 21369,
+    "copyTextNote": "玩家可见文案字面量 UTF-8 字节（strings/observations/roster），是代码段内子集，不重复计入总账"
+  },
+  "sumCheck": true
+}

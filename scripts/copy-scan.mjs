@@ -71,6 +71,7 @@ const sources = [
   ['src/core/strings.ts', stripComments(read('src/core/strings.ts'))],
   ['src/core/beastArrival.ts', stripComments(read('src/core/beastArrival.ts'))],
   ['src/data/roster.ts', stripComments(read('src/data/roster.ts'))],
+  ['src/data/observations.ts', stripComments(read('src/data/observations.ts'))],
   ['src/data/wardrobe.ts', stripComments(read('src/data/wardrobe.ts'))],
   [
     'src/data/content.ts#visitors',
