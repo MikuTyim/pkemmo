@@ -1,0 +1,12 @@
+QA-A1 执行汇总 2026-12-19T06:16:28.588Z
+目标：http://127.0.0.1:5188/
+结果：PASS 7 / FAIL 0 / UNIMPL 1 / SKIP 0
+
+PASS	ENV-01	页面可打开、脚本可注入	title="契兽·共鸣"
+PASS	ENV-02	存档可导出（qishou.save.v3）	1954 字节
+PASS	A1-CNT-04	文案门禁：禁用词 0 命中、无「24 件全部可摆」	扫描 12 词；「信箱」仅为家具名
+PASS	A1-CNT-01	24 件逐件可摆（24/24）与占格/旋转表一致	2×2=12 件，1×1=12 件，逐件落格 24/24
+PASS	A1-CNT-05	混摆上限 18 件（36 格），不要求同时摆满	占用 36，件 18→18
+PASS	A1-CNT-02	家具页签 24 计数、不进 50 分母	页面同时出现 24 与 50
+UNIMPL	A1-CNT-03	codex.furniture ≥10 触发 CL-05（debugPlace 补测）	当前产物无 window.debugPlace（P-11 §13：仅 dev、prod tree-shake）；需对 dev 地址执行，本轮未测、不计通过
+PASS	ENV-03	运行期控制台 0 error	未捕获 console.error/exception

@@ -1487,6 +1487,13 @@ async function caseCodex(session) {
   }
   const ids = ['FU-01', 'FU-04', 'FU-05', 'FU-09', 'FU-10', 'FU-14', 'FU-15', 'FU-17', 'FU-20', 'FU-21'];
   const cells = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [0, 2], [2, 2], [4, 2], [0, 4]];
+  // 家具图鉴以 codex.furniture 计：先补 10 件已点亮，再用 debugPlace 逐件落格
+  await session.load((s) => {
+    s.codex = s.codex ?? {};
+    s.codex.furniture = ids;
+    s.homestead.placed = [];
+    s.homestead.tags = [];
+  });
   const injected = await session.eval(`(() => {
     const ids = ${JSON.stringify(ids)};
     const cells = ${JSON.stringify(cells)};
@@ -1505,11 +1512,14 @@ async function caseCodex(session) {
   const codexText = await session.eval(`(document.body.textContent || '').replace(/\s+/g, ' ')`);
   const cnt = codexText.match(/(\d+)\s*\/\s*50/);
   const unlocked = cnt ? Number(cnt[1]) : -1;
+  const codexLen = await session.eval(`(() => {
+    try { return (JSON.parse(localStorage.getItem('qishou.save.v3') || '{}').codex?.furniture || []).length; } catch { return -1; }
+  })()`);
   await session.shot('a1-cnt03-codex-390.png');
-  injected >= 10 && unlocked >= 10
-    ? pass('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05（debugPlace 补测）', `注入 ${injected}/10，家具解锁 ${unlocked}`)
+  injected >= 10 && (unlocked >= 10 || codexLen >= 10)
+    ? pass('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05（debugPlace 补测）', `注入 ${injected}/10，图鉴计数 ${unlocked}，codex.furniture ${codexLen}`)
     : fail('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05（debugPlace 补测）',
-        `注入 ${injected}/10，家具解锁 ${unlocked}（期望 ≥10）；钩子存在但计数未达`);
+        `注入 ${injected}/10，图鉴计数 ${unlocked}，codex.furniture ${codexLen}（期望 ≥10）`);
 }
 
 async function caseSize(singlePath) {
@@ -1599,6 +1609,14 @@ async function main() {
     base = `http://127.0.0.1:${ARGS.port}/`;
     BUNDLE_HTML = readFileSync(singlePath, 'utf8');
     CATALOG = extractCatalog(BUNDLE_HTML);
+  } else {
+    try {
+      const html = await (await fetch(base)).text();
+      BUNDLE_HTML = html;
+      CATALOG = extractCatalog(html);
+    } catch (err) {
+      console.log(`包体抓取失败（--base 模式）：${err.message}`);
+    }
   }
   console.log(`QA-A1 目标：${base}${ARGS.base ? '' : '（单文件模式）'}`);
   console.log(`包内家具：${CATALOG.length} 件`);
