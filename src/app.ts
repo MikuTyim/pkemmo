@@ -683,6 +683,8 @@ export class App {
         onAction: (id) => this.handleAction(id),
         onGoal: () => this.openGoal(),
         onAdventure: () => this.openAdventure(),
+        onOrderPick: (id) => store.pickOrder(id),
+        onOrderClaim: () => store.claimOrder(),
       })
     );
     this.shell.registerPage('codex', new CodexPage(store, this.data));
