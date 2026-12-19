@@ -89,6 +89,7 @@ import {
   orderProgress,
   type OrderOption,
 } from './orders.ts';
+import { Showcase } from './showcase.ts';
 import {
   VISITOR_BOND_GAIN,
   VISITOR_FRIEND_VISITS,
@@ -246,6 +247,8 @@ export interface DebugBeastOptions {
 export class Store {
   data: SaveData;
   locked = false;
+  /** G14 共处单槽：slot / scene 由 200ms tick 推进，客户端只读 */
+  showcase = new Showcase();
   private listeners = new Set<() => void>();
   private lastSaveAt = 0;
   private persistFn: PersistFn;
@@ -382,6 +385,7 @@ export class Store {
         this.locked = true;
         this.emit();
       }
+      this.showcaseTick(now);
       return;
     }
     if (this.locked) {
@@ -391,10 +395,17 @@ export class Store {
     if (this.rolloverIfNeeded(now)) {
       this.persist(now);
       this.emit();
-      return;
-    }
-    if (now - this.lastSaveAt > 5000) {
+    } else if (now - this.lastSaveAt > 5000) {
       this.persist(now);
+    }
+    this.showcaseTick(now);
+  }
+
+  /** 200ms 心跳：单槽调度，只有新开共处才立即落盘 */
+  private showcaseTick(now: number): void {
+    if (this.showcase.beat(this.data, now, !!this.data.visitors.current, false, this.locked)) {
+      this.persistImmediate(now);
+      this.emit();
     }
   }
 

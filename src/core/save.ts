@@ -445,6 +445,8 @@ export interface SaveData {
   inventoryQuotaLeft: number;
   /** 材料配额最近重置的逻辑日 */
   inventoryQuotaDay: string;
+  /** G14 共处计次：家具 id → 最近播放的逻辑日；≤24 键 */
+  cozy: Record<string, string>;
   codex: CodexState;
   journal: JournalEntry[];
   visitors: VisitorState;
@@ -670,6 +672,9 @@ export const defaultOrderPicked = (): string | null => null;
 export const defaultOrderDone = (): boolean => false;
 export const defaultOrderStreak = (): number => 0;
 
+/** G14 共处计次默认值：空表，读档按 catalog 剪枝 */
+export const defaultCozy = (): Record<string, string> => ({});
+
 export function newSave(input: {
   name: string;
   species: SpeciesId;
@@ -710,6 +715,7 @@ export function newSave(input: {
     inventory: defaultInventory(),
     inventoryQuotaLeft: quota.left,
     inventoryQuotaDay: quota.day,
+    cozy: defaultCozy(),
     codex: defaultCodex(input.species, []),
     journal: [],
     visitors: defaultVisitors(),
@@ -987,6 +993,21 @@ function normalizeInventoryQuota(p: Record<string, unknown>, now: number): Inven
         ? p.inventoryQuotaDay
         : fallback.day,
   };
+}
+
+/** 共处计次：只留 catalog 内的家具 id 与合法逻辑日，键数 ≤24 */
+function normalizeCozy(p: Record<string, unknown>): Record<string, string> {
+  const raw = isRecord(p.cozy) ? p.cozy : {};
+  const out: Record<string, string> = {};
+  let count = 0;
+  for (const [id, day] of Object.entries(raw)) {
+    if (count >= 24) break;
+    if (!FURNITURE_IDS.has(id)) continue;
+    if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    out[id] = day;
+    count += 1;
+  }
+  return out;
 }
 
 function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collection: string[]): CodexState {
@@ -1389,6 +1410,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     inventory: normalizeInventory(p),
     inventoryQuotaLeft: quota.left,
     inventoryQuotaDay: quota.day,
+    cozy: normalizeCozy(p),
     codex,
     journal: normalizeJournal(p),
     visitors,
