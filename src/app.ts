@@ -205,8 +205,8 @@ export class App {
     const params = new URLSearchParams(window.location.search);
     if (params.get('debug') !== '1') return;
     // P-11 §13：仅 dev 构建挂载；正式单文件即使带 ?debug=1 也不暴露
-    const env = (import.meta as unknown as { env?: { DEV?: boolean } }).env;
-    if (!env?.DEV) return;
+    const env = (import.meta as unknown as { env?: { DEV?: boolean; MODE?: string } }).env;
+    if (!env?.DEV && env?.MODE !== 'development') return;
     const bridge = {
       state: () => this.store?.data ?? null,
       forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
