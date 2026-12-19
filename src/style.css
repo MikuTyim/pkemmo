@@ -5053,3 +5053,260 @@ body {
 
 
 
+
+/* ---------------- B4 印记与成就 ---------------- */
+
+.creature-card {
+  position: relative;
+}
+
+.codex-stamp-dots {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.stamp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(43, 42, 40, 0.38);
+  background: transparent;
+}
+
+.stamp-dot.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.codex-stamps {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.codex-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: rgba(43, 42, 40, 0.45);
+}
+
+.codex-stamp .stamp-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(43, 42, 40, 0.28);
+}
+
+.codex-stamp.is-on {
+  color: var(--ink);
+}
+
+.codex-stamp.is-on .stamp-mark {
+  border-style: solid;
+  border-color: var(--accent);
+  background: rgba(127, 160, 122, 0.22);
+}
+
+.codex-stamp.is-later {
+  opacity: 0.5;
+}
+
+.codex-grid.is-achievements {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.achievement-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid rgba(43, 42, 40, 0.12);
+  border-radius: 16px;
+  background: rgba(251, 247, 238, 0.72);
+  text-align: left;
+}
+
+.achievement-card.is-done {
+  background: rgba(127, 160, 122, 0.16);
+  border-color: rgba(58, 82, 54, 0.32);
+}
+
+.achievement-seal {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(43, 42, 40, 0.24);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(43, 42, 40, 0.45);
+}
+
+.achievement-card.is-done .achievement-seal {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.achievement-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.achievement-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.achievement-cond {
+  margin: 2px 0 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(43, 42, 40, 0.55);
+}
+
+.achievement-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(43, 42, 40, 0.12);
+  overflow: hidden;
+}
+
+.achievement-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.achievement-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 10px;
+  color: rgba(43, 42, 40, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.achievement-state {
+  flex: none;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(43, 42, 40, 0.18);
+  font-size: 10px;
+  color: rgba(43, 42, 40, 0.55);
+}
+
+.achievement-state.is-done {
+  border-color: transparent;
+  background: rgba(58, 82, 54, 0.72);
+  color: #fbf7ee;
+}
+
+.journal-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.journal-stamp {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 160, 122, 0.6);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: rgba(58, 82, 54, 0.85);
+  background: rgba(127, 160, 122, 0.16);
+}
+
+/* ---------------- B5 设置分组、引导条与动效开关 ---------------- */
+
+.setting-group {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: rgba(43, 42, 40, 0.45);
+}
+
+.setting-group-danger {
+  color: #a4625a;
+}
+
+.setting-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(43, 42, 40, 0.45);
+}
+
+.guide-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(127, 160, 122, 0.6);
+  background: rgba(251, 247, 238, 0.96);
+  box-shadow: 0 6px 16px rgba(43, 42, 40, 0.12);
+}
+
+.guide-bar.is-hidden {
+  display: none;
+}
+
+.guide-body {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.guide-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.guide-hint {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(43, 42, 40, 0.55);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.guide-actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.no-motion *,
+.no-motion *::before,
+.no-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

@@ -59,19 +59,21 @@ test('装扮与商城：24 件装扮与 12 件道具全部落库', () => {
   assert.equal(SHOP_PRICE_RANGE.consumable.min, 10);
 });
 
-test('图鉴 5 类目标数量与方案一致', () => {
+test('图鉴 5 类目标数量与方案一致（成就为第 6 分类，不计入分母）', () => {
   assert.deepEqual(CODEX_CATEGORY_IDS, [
     'creatures',
     'visitors',
     'recipes',
     'furniture',
     'mementos',
+    'achievements',
   ]);
   assert.equal(codexTarget(GAME_DATA, 'creatures'), 30);
   assert.equal(codexTarget(GAME_DATA, 'visitors'), 8);
   assert.equal(codexTarget(GAME_DATA, 'recipes'), 12);
   assert.equal(codexTarget(GAME_DATA, 'furniture'), 20);
   assert.equal(codexTarget(GAME_DATA, 'mementos'), 12);
+  assert.equal(codexTarget(GAME_DATA, 'achievements'), 12);
 });
 
 test('缺表报错可读：包含表名与缺失原因', () => {

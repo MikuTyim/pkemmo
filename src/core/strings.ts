@@ -365,7 +365,48 @@ export const SETTINGS = {
   version: '版本',
   close: '关闭',
   backToCreate: '重新契约',
+  groupPlay: '游玩',
+  groupSave: '存档',
+  groupAbout: '关于',
+  groupDanger: '危险区',
+  motion: '界面动效',
+  motionOn: '开',
+  motionOff: '关',
+  motionHint: '关掉后界面切换与弹窗不再有动画',
+  guideReplay: '重看引导',
+  guideReplayHint: '从摸头开始再走一遍',
+  aboutContent: '内容版本',
+  aboutAudio: '音频',
+  aboutAudioValue: '本版没有音频',
+  aboutHint: '单机养成，不联网、不排行。',
 };
+
+/** 首次引导：G1 摸头 → G2 日常 → G3 首购 → 穿上；降级为看一件商品 */
+export const GUIDE = {
+  step1: '先摸摸它的头',
+  step1Hint: '在小院里点一下它的头试试。',
+  step1Action: '摸摸它',
+  step2: '今天的约定在「日常」',
+  step2Hint: '去看看今天能做点什么。',
+  step2Action: '去日常',
+  step3: '给它买一件小东西',
+  step3Hint: '商城里有便宜的小件，买完就能穿上。',
+  step3Action: '去商城',
+  step4: '买到的装扮去穿上',
+  step4Hint: '在装扮页选一件穿上，就算完成了。',
+  step4Action: '去装扮',
+  browse: '打开商城看一件商品',
+  browseHint: '绒币不够也没关系，先看看有什么。',
+  browseAction: '去商城',
+  skip: '跳过',
+};
+
+/** 回归提示：第 2 天起每次最多 1 条，总共最多 3 条 */
+export const TIPS: string[] = [
+  '远行回来会带回材料，记得去门口看看。',
+  '门口有客人的包裹时，点一下就能收下。',
+  '手帐会把今天做过的小事记下来。',
+];
 
 export const STATUS = {
   title: '契约状态',
@@ -524,6 +565,7 @@ export const CODEX = {
     recipes: '食谱',
     furniture: '家具',
     mementos: '纪念',
+    achievements: '成就',
   },
   current: '当前契约',
   locked: '还没有遇见',
@@ -544,7 +586,20 @@ export const CODEX = {
     mementos: '完成今天的约定就能记下一件',
     recipes: '后续开放',
     furniture: '后续开放',
+    achievements: '从日常的小事开始积累',
   },
+  stampFirst: '初见',
+  stampTogether: '同行',
+  stampTaste: '知味',
+  stampFrame: '同框',
+  stampLater: '驻院切换版本开放',
+  achievementDone: '已达成',
+  achievementDoing: '进行中',
+  achievementReward: '奖励',
+  achievementRewardUnit: '绒币',
+  achievementSealDone: '成',
+  achievementSealTodo: '章',
+  achievementCount: '已达成',
   detailLocked: '还没有遇见',
   detailMarkLater: '驻院切换版本开放',
 };

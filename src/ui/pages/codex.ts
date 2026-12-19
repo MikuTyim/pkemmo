@@ -1,5 +1,5 @@
 import type { Store } from '../../core/store.ts';
-import { CODEX } from '../../core/strings.ts';
+import { CODEX, EMPTY } from '../../core/strings.ts';
 import {
   CODEX_CATEGORY_IDS,
   codexTarget,
@@ -11,6 +11,7 @@ import {
   type RosterEntry,
 } from '../../data/index.ts';
 import { drawPuppet, type BodyGroup } from '../../render/sprite.ts';
+import { emptyState } from '../components.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
 
@@ -28,10 +29,12 @@ export class CodexPage implements PageView {
   private data: GameData;
   private category: CodexCategory = 'creatures';
   private chips = new Map<CodexCategory, HTMLButtonElement>();
+  private tabsEl: HTMLDivElement;
   private grid: HTMLDivElement;
   private progress: HTMLSpanElement;
   private progressFill: HTMLDivElement;
   private signature = '';
+  private achievementSignature = '';
   private creatureRefs: CreatureCardRef[] = [];
   private detail: HTMLDivElement | null = null;
   private detailRefs: Array<{ canvas: HTMLCanvasElement; entry: RosterEntry; stage: BodyGroup; owned: boolean }> = [];
@@ -47,6 +50,7 @@ export class CodexPage implements PageView {
     this.el.appendChild(head);
 
     const tabs = h('div', 'codex-tabs');
+    this.tabsEl = tabs;
     for (const id of CODEX_CATEGORY_IDS) {
       const chip = h('button', 'codex-chip');
       chip.type = 'button';
@@ -57,8 +61,11 @@ export class CodexPage implements PageView {
       chip.addEventListener('click', () => {
         this.category = id;
         this.closeDetail();
+        this.signature = '';
+        this.achievementSignature = '';
         this.syncChips();
         this.render(true);
+        this.revealChip(chip);
       });
       tabs.appendChild(chip);
       this.chips.set(id, chip);
@@ -90,7 +97,20 @@ export class CodexPage implements PageView {
     this.paintDetail();
   }
 
+  /** 6 个分类在 360 宽需要横滑：选中后把 chip 滚进可视区 */
+  private revealChip(chip: HTMLButtonElement): void {
+    const tabs = this.tabsEl;
+    const left = chip.offsetLeft;
+    const right = left + chip.offsetWidth;
+    if (left < tabs.scrollLeft) {
+      tabs.scrollLeft = Math.max(0, left - 8);
+    } else if (right > tabs.scrollLeft + tabs.clientWidth) {
+      tabs.scrollLeft = right - tabs.clientWidth + 8;
+    }
+  }
+
   private owned(category: CodexCategory): string[] {
+    if (category === 'achievements') return [];
     return this.store.data.codex[category];
   }
 
@@ -101,13 +121,24 @@ export class CodexPage implements PageView {
       chip.classList.toggle('is-current', id === this.category);
       const count = chip.querySelector('.codex-chip-count');
       if (!count) continue;
-      if (isCodexOpen(id)) {
+      if (id === 'achievements') {
+        // 成就第 6 分类，不计入 50 分母
+        count.textContent = `${this.store.data.achievements.claimed.length}/${this.data.achievements.length}`;
+        chip.classList.remove('is-closed');
+      } else if (isCodexOpen(id)) {
         count.textContent = `${this.owned(id).length}/${codexTarget(this.data, id)}`;
         chip.classList.remove('is-closed');
       } else {
         count.textContent = CODEX.openLater;
         chip.classList.add('is-closed');
       }
+    }
+    if (this.category === 'achievements') {
+      const got = this.store.data.achievements.claimed.length;
+      const total = this.data.achievements.length;
+      this.progress.textContent = `${CODEX.achievementCount} ${got}/${total}`;
+      this.progressFill.style.width = `${Math.min(100, (got / Math.max(1, total)) * 100).toFixed(1)}%`;
+      return;
     }
     const total = codexTotalTarget(this.data);
     const got = codexTotalOwned(this.store.data.codex);
@@ -127,10 +158,18 @@ export class CodexPage implements PageView {
         return this.data.furniture.find((item) => item.id === id)?.name ?? id;
       case 'mementos':
         return this.data.mementos.find((item) => item.id === id)?.name ?? id;
+      case 'achievements':
+        return this.data.achievements.find((item) => item.id === id)?.name ?? id;
     }
   }
 
   private render(force: boolean): void {
+    if (this.category === 'achievements') {
+      this.grid.classList.add('is-achievements');
+      this.renderAchievements(force);
+      return;
+    }
+    this.grid.classList.remove('is-achievements');
     const owned = this.owned(this.category);
     const target = codexTarget(this.data, this.category);
     const signature = `${this.category}:${owned.join(',')}:${target}`;
@@ -160,6 +199,7 @@ export class CodexPage implements PageView {
         card.appendChild(
           h('span', 'codex-card-sub', isOwned ? entry.familyLabel : entry.unlockNote)
         );
+        if (isOwned) card.appendChild(this.cardStamps(entry));
         const open = (): void => this.openDetail(entry, isOwned);
         card.addEventListener('click', open);
         card.addEventListener('keydown', (event) => {
@@ -202,6 +242,104 @@ export class CodexPage implements PageView {
       return this.data.mementos.find((item) => item.id === id)?.flavor ?? '';
     }
     return '';
+  }
+
+  /* ---------------- 印记（本版 2 枚，另 2 枚留灰位） ---------------- */
+
+  /** 初见=已入册；同行=通过远行或访客来源入册；知味/同框等名册切换版本 */
+  private stampState(entry: RosterEntry): { first: boolean; together: boolean } {
+    const owned = this.store.data.codex.creatures.includes(entry.id);
+    const kind = entry.unlock.kind;
+    return { first: owned, together: owned && (kind === 'adventure' || kind === 'visitor') };
+  }
+
+  private cardStamps(entry: RosterEntry): HTMLElement {
+    const state = this.stampState(entry);
+    const row = h('span', 'codex-stamp-dots');
+    row.appendChild(h('i', `stamp-dot${state.first ? ' is-on' : ''}`));
+    row.appendChild(h('i', `stamp-dot${state.together ? ' is-on' : ''}`));
+    return row;
+  }
+
+  private detailStamps(entry: RosterEntry): HTMLElement {
+    const state = this.stampState(entry);
+    const row = h('div', 'codex-stamps');
+    const defs: Array<[string, boolean, boolean]> = [
+      [CODEX.stampFirst, state.first, false],
+      [CODEX.stampTogether, state.together, false],
+      [CODEX.stampTaste, false, true],
+      [CODEX.stampFrame, false, true],
+    ];
+    for (const [label, on, later] of defs) {
+      const node = h('span', `codex-stamp${on ? ' is-on' : ''}${later ? ' is-later' : ''}`);
+      node.appendChild(h('i', 'stamp-mark'));
+      node.appendChild(h('span', 'stamp-label', label));
+      if (later) node.title = CODEX.stampLater;
+      row.appendChild(node);
+    }
+    return row;
+  }
+
+  /* ---------------- 成就：图鉴第 6 分类，不计入 50 分母 ---------------- */
+
+  private renderAchievements(force: boolean): void {
+    const metrics = this.store.achievementMetrics();
+    const claimed = this.store.data.achievements.claimed;
+    const signature = `${claimed.join(',')}|${this.data.achievements
+      .map((item) => Math.min(item.target, metrics[item.metric] ?? 0))
+      .join(',')}`;
+    if (!force && signature === this.achievementSignature) {
+      this.syncChips();
+      return;
+    }
+    this.achievementSignature = signature;
+    this.syncChips();
+    this.grid.replaceChildren();
+    this.creatureRefs = [];
+
+    if (this.data.achievements.length === 0) {
+      this.grid.appendChild(
+        emptyState({ title: EMPTY.achievementTitle, hint: EMPTY.achievementHint })
+      );
+      return;
+    }
+
+    for (const item of this.data.achievements) {
+      const done = claimed.includes(item.id);
+      const value = Math.min(item.target, Math.max(0, metrics[item.metric] ?? 0));
+      const card = h('article', `achievement-card${done ? ' is-done' : ''}`);
+      card.appendChild(h('span', 'achievement-seal', done ? CODEX.achievementSealDone : CODEX.achievementSealTodo));
+
+      const body = h('div', 'achievement-body');
+      body.appendChild(h('h3', 'achievement-name', item.name));
+      body.appendChild(h('p', 'achievement-cond', item.condition));
+
+      const track = h('div', 'achievement-track');
+      const fill = h('div', 'achievement-fill');
+      fill.style.width = `${Math.round((value / Math.max(1, item.target)) * 100)}%`;
+      track.appendChild(fill);
+      body.appendChild(track);
+
+      const meta = h('div', 'achievement-meta');
+      meta.appendChild(h('span', 'achievement-progress', `${value}/${item.target}`));
+      meta.appendChild(
+        h(
+          'span',
+          'achievement-reward',
+          `${CODEX.achievementReward} ${item.coins} ${CODEX.achievementRewardUnit}`
+        )
+      );
+      body.appendChild(meta);
+      card.appendChild(body);
+      card.appendChild(
+        h(
+          'span',
+          `achievement-state${done ? ' is-done' : ''}`,
+          done ? CODEX.achievementDone : CODEX.achievementDoing
+        )
+      );
+      this.grid.appendChild(card);
+    }
   }
 
   private paintCards(): void {
@@ -255,6 +393,7 @@ export class CodexPage implements PageView {
     panel.appendChild(title);
     panel.appendChild(h('p', 'codex-detail-sub', entry.familyLabel));
     panel.appendChild(h('p', 'codex-detail-source', `${CODEX.source}：${entry.unlockNote}`));
+    panel.appendChild(this.detailStamps(entry));
 
     const stages = h('div', 'codex-stages');
     this.detailRefs = [];

@@ -144,6 +144,14 @@ export interface OfflineState {
   events: OfflineEvent[];
 }
 
+/** 首次引导进度：摸头 → 日常 → 首购 → 穿上；降级时第三步改为看一件商品 */
+export interface GuideState {
+  step: number;
+  done: boolean;
+  bought: boolean;
+  viewed: boolean;
+}
+
 /** 红点已读时间：只加字段，不改存档 key */
 export interface UiState {
   lastSeen: {
@@ -151,6 +159,11 @@ export interface UiState {
     journalAt: number;
   };
   codexSeen: number;
+  /** 动效开关：默认开 */
+  motion: boolean;
+  guide: GuideState;
+  /** 已展示过的回归提示 ID，最多 3 条 */
+  tips: string[];
 }
 
 /** 成就：已入账 ID，幂等防重复发币 */
@@ -498,7 +511,13 @@ export function newSave(input: {
     journal: [],
     visitors: defaultVisitors(),
     achievements: { claimed: [] },
-    ui: { lastSeen: { codexAt: 0, journalAt: 0 }, codexSeen: 0 },
+    ui: {
+      lastSeen: { codexAt: 0, journalAt: 0 },
+      codexSeen: 0,
+      motion: true,
+      guide: { step: 1, done: false, bought: false, viewed: false },
+      tips: [],
+    },
     offline: { lastLeftAt: input.now, events: [] },
     touch: defaultTouch(input.now),
     adventure: defaultAdventure(input.now),
@@ -738,12 +757,21 @@ function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collecti
 function normalizeUi(p: Record<string, unknown>): UiState {
   const raw = isRecord(p.ui) ? p.ui : {};
   const lastSeen = isRecord(raw.lastSeen) ? raw.lastSeen : {};
+  const guide = isRecord(raw.guide) ? raw.guide : {};
   return {
     lastSeen: {
       codexAt: Math.max(0, Math.round(num(lastSeen.codexAt, num(raw.codexAt, 0)))),
       journalAt: Math.max(0, Math.round(num(lastSeen.journalAt, num(raw.journalAt, 0)))),
     },
     codexSeen: Math.max(0, Math.round(num(raw.codexSeen, 0))),
+    motion: raw.motion !== false,
+    guide: {
+      step: roundInt(num(guide.step, 1), 1, 4),
+      done: bool(guide.done),
+      bought: bool(guide.bought),
+      viewed: bool(guide.viewed),
+    },
+    tips: stringList(raw.tips).slice(0, 3),
   };
 }
 

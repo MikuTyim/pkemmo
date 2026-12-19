@@ -119,7 +119,12 @@ async function main() {
   };
 
   const seed = async () => {
-    await evaluate(`localStorage.setItem('qishou.save.v3', ${JSON.stringify(JSON.stringify(save))})`);
+    // 新文档脚本前写档，避免上一页 beforeunload 落盘造成跨视口串档
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try{localStorage.setItem('qishou.save.v3', ${JSON.stringify(
+        JSON.stringify(save)
+      )});}catch(e){}`,
+    });
     await cdp.send('Page.reload');
     await sleep(1600);
   };

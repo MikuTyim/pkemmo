@@ -120,11 +120,19 @@ export class ShopPage implements PageView {
     store: Store,
     data: GameData,
     private readonly onToast: (text: string) => void,
-    private readonly onDress: () => void
+    private readonly onDress: () => void,
+    /** 引导 G3 降级用：玩家操作了某个商品即算「查看一件商品」 */
+    private readonly onInspect?: (id: string) => void
   ) {
     this.store = store;
     this.data = data;
     this.el = h('div', 'page-shop');
+    // 卡片本身可点：G3 降级只要求「查看一件商品」，不强制购买
+    this.el.addEventListener('click', (event) => {
+      const card = (event.target as HTMLElement).closest<HTMLElement>('[data-sku]');
+      const sku = card?.dataset.sku;
+      if (sku) this.onInspect?.(sku);
+    });
 
     const head = h('div', 'page-head');
     const titleRow = h('div', 'shop-title-row');
@@ -173,6 +181,7 @@ export class ShopPage implements PageView {
     const grid = h('div', 'shop-grid');
     for (const part of this.data.parts) {
       const card = h('div', 'shop-card');
+      card.dataset.sku = part.id;
       const thumbWrap = h('div', 'shop-thumb-wrap');
       const img = document.createElement('img');
       img.className = 'shop-thumb';
@@ -207,6 +216,7 @@ export class ShopPage implements PageView {
     const grid = h('div', 'shop-grid');
     this.data.patterns.forEach((pattern, index) => {
       const card = h('div', 'shop-card');
+      card.dataset.sku = pattern.id;
       const thumbWrap = h('div', 'shop-thumb-wrap');
       const canvas = document.createElement('canvas');
       canvas.className = 'shop-pattern';
@@ -237,6 +247,7 @@ export class ShopPage implements PageView {
     const grid = h('div', 'shop-grid');
     DYE_NAMES.forEach((name, index) => {
       const card = h('div', 'shop-card');
+      card.dataset.sku = `dye-${index}`;
       const thumbWrap = h('div', 'shop-thumb-wrap dye-thumb');
       const dot = h('span', 'dye-dot');
       dot.style.background = ['#8FA98A', '#9FB3C4', '#8FC0BE', '#D6BC8C', '#C99A86', '#A295B5'][index];
@@ -264,6 +275,7 @@ export class ShopPage implements PageView {
     const grid = h('div', 'shop-grid');
     for (const entry of ROSTER.filter((item) => item.unlock.kind === 'shop')) {
       const card = h('div', 'shop-card');
+      card.dataset.sku = entry.id;
       const thumbWrap = h('div', 'shop-thumb-wrap creature-thumb');
       thumbWrap.dataset.initial = entry.name.charAt(0);
       const canvas = document.createElement('canvas');
@@ -307,6 +319,7 @@ export class ShopPage implements PageView {
   }
 
   private actCreature(id: string): void {
+    this.onInspect?.(id);
     if (this.store.data.codex.creatures.includes(id)) return;
     const result = this.store.buyCreature(id, CREATURE_PRICE);
     this.onToast(
@@ -316,6 +329,7 @@ export class ShopPage implements PageView {
   }
 
   private actPart(part: PartDef): void {
+    this.onInspect?.(part.id);
     if (!this.store.ownsPart(part.id)) {
       const result = this.store.buyPart(part.id);
       this.onToast(
@@ -332,6 +346,7 @@ export class ShopPage implements PageView {
   }
 
   private actPattern(pattern: PatternDef): void {
+    this.onInspect?.(pattern.id);
     if (!this.store.hasPattern(pattern.id)) {
       const result = this.store.buyPattern(pattern.id);
       this.onToast(result.ok ? SHOP.bought : result.reason === 'coins' ? SHOP.coinsShort : SHOP.empty);
@@ -344,6 +359,7 @@ export class ShopPage implements PageView {
   }
 
   private actDye(index: number): void {
+    this.onInspect?.(`dye-${index}`);
     if (!this.store.hasDye(index)) {
       const result = this.store.buyDye(index);
       this.onToast(result.ok ? SHOP.bought : result.reason === 'coins' ? SHOP.coinsShort : SHOP.empty);

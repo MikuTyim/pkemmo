@@ -9,9 +9,11 @@ import {
   CREATE,
   ERROR,
   FEED,
+  GUIDE,
   MEMORY,
   RHYTHM,
   SAVE_STATE,
+  TIPS,
   TOAST,
   TOUCH,
   VISITOR,
@@ -34,6 +36,7 @@ import { mountCover } from './ui/components.ts';
 import { h } from './ui/dom.ts';
 import { downloadText } from './ui/download.ts';
 import { mountErrorScreen, type ErrorAction } from './ui/errorScreen.ts';
+import { GuideBar } from './ui/guide.ts';
 import { lookFromSave, puppetFromLook, puppetFromSave } from './ui/look.ts';
 import { OverlayHost, paintFood } from './ui/overlays.ts';
 import { CodexPage } from './ui/pages/codex.ts';
@@ -65,6 +68,9 @@ export class App {
   private shell: Shell | null = null;
   private router = new Router();
   private overlays: OverlayHost;
+  private guide: GuideBar;
+  private guideBuyBaseline = 0;
+  private returnTipTimer = 0;
   private adventure: AdventureOverlay;
   private screenLayer: HTMLDivElement;
   private createFlow: CreateFlow | null = null;
@@ -122,7 +128,17 @@ export class App {
       },
       openCodex: () => this.router.select('codex'),
       touch: (kind) => this.handleTouch(kind),
+      motionEnabled: () => this.store?.data.ui.motion !== false,
+      toggleMotion: () => this.toggleMotion(),
+      replayGuide: () => this.replayGuide(),
+      contentRevision: this.data.revision,
     });
+
+    this.guide = new GuideBar({
+      onAction: () => this.guideAction(),
+      onSkip: () => this.skipGuide(),
+    });
+    this.uiRoot.appendChild(this.guide.el);
 
     this.adventure = new AdventureOverlay(uiRoot, {
       getStore: () => {
@@ -326,6 +342,8 @@ export class App {
     this.shell.setCanBack(this.router.canBack);
     this.shell.setDots(this.computeDots());
     this.shell.updatePages();
+    this.advanceGuide();
+    this.syncGuide();
   }
 
   /** 红点：小院=远行归来，日常=目标可领，装扮=可免费领取，图鉴/手帐=有新内容 */
@@ -348,6 +366,184 @@ export class App {
       codex: store.hasNewCodex(),
       journal: store.hasNewJournal(),
     };
+  }
+
+  /* ---------------- 首次引导 G1-G3 ---------------- */
+
+  /** G3 预算可行：余额 ≥60 且商城还有 ≤60 的可买件；否则降级为看一件商品 */
+  private canBuyForGuide(): boolean {
+    const store = this.store;
+    if (!store) return false;
+    if (store.data.wallet.coins < 60) return false;
+    return this.data.parts.some((part) => part.price <= 60 && !store.ownsPart(part.id));
+  }
+
+  private applyMotion(): void {
+    const on = this.store?.data.ui.motion !== false;
+    this.frame.classList.toggle('no-motion', !on);
+  }
+
+  private toggleMotion(): void {
+    const store = this.store;
+    if (!store) return;
+    store.data.ui.motion = store.data.ui.motion === false;
+    store.persist();
+    this.applyMotion();
+  }
+
+  /** 设置页「重看引导」：从摸头重新走一遍 */
+  private replayGuide(): void {
+    const store = this.store;
+    if (!store) return;
+    store.data.ui.guide = { step: 1, done: false, bought: false, viewed: false };
+    this.guideBuyBaseline = store.data.wallet.purchases.length;
+    store.persist();
+    this.router.select('yard');
+    this.syncGuide(true);
+  }
+
+  private skipGuide(): void {
+    const store = this.store;
+    if (!store) return;
+    store.data.ui.guide.done = true;
+    store.persist();
+    this.guide.hide();
+  }
+
+  private guideAction(): void {
+    const store = this.store;
+    if (!store) return;
+    const step = store.data.ui.guide.step;
+    if (step === 1) this.handleTouch('head');
+    else if (step === 2) this.router.select('daily');
+    else if (step === 3) this.openShop();
+    else this.router.select('dress');
+  }
+
+  /** 引导推进：G1 摸头 → G2 看日常 → G3 买一件 → G4 穿上；降级直接完成 */
+  private advanceGuide(): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done) return;
+    if (guide.step === 2 && this.router.currentPage === 'daily') {
+      guide.step = 3;
+      guide.bought = false;
+      guide.viewed = false;
+      this.guideBuyBaseline = store.data.wallet.purchases.length;
+      store.persist();
+      return;
+    }
+    if (guide.step === 3) {
+      if (!this.canBuyForGuide()) {
+        if (guide.viewed) {
+          guide.done = true;
+          store.persist();
+        }
+        return;
+      }
+      if (store.data.wallet.purchases.length > this.guideBuyBaseline) {
+        guide.bought = true;
+        guide.step = 4;
+        store.persist();
+      }
+      return;
+    }
+    if (guide.step === 4) {
+      const slots = store.data.wardrobe.slots;
+      const wearing =
+        slots.head !== null ||
+        slots.body !== null ||
+        slots.hand !== null ||
+        slots.foot !== null ||
+        slots.back !== null ||
+        slots.accessory !== null;
+      if (wearing) {
+        guide.done = true;
+        store.persist();
+      }
+    }
+  }
+
+  private syncGuide(force = false): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done || this.overlays.hasModal()) {
+      this.guide.hide();
+      return;
+    }
+    let title = '';
+    let hint = '';
+    let action = '';
+    let stepKey = '';
+    if (guide.step === 1) {
+      title = GUIDE.step1;
+      hint = GUIDE.step1Hint;
+      action = GUIDE.step1Action;
+      stepKey = 'g1';
+    } else if (guide.step === 2) {
+      title = GUIDE.step2;
+      hint = GUIDE.step2Hint;
+      action = GUIDE.step2Action;
+      stepKey = 'g2';
+    } else if (guide.step === 3) {
+      if (this.canBuyForGuide()) {
+        title = GUIDE.step3;
+        hint = GUIDE.step3Hint;
+        action = GUIDE.step3Action;
+        stepKey = 'g3';
+      } else {
+        title = GUIDE.browse;
+        hint = GUIDE.browseHint;
+        action = GUIDE.browseAction;
+        stepKey = 'g3-browse';
+      }
+    } else {
+      title = GUIDE.step4;
+      hint = GUIDE.step4Hint;
+      action = GUIDE.step4Action;
+      stepKey = 'g4';
+    }
+    this.guide.show(title, hint, action, `${stepKey}:${force ? 'forced' : 'auto'}`);
+  }
+
+  /** G1 完成：任意一次有效的摸头 */
+  private completeGuideTouch(): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done || guide.step !== 1) return;
+    guide.step = 2;
+    store.persist();
+    this.syncGuide(true);
+  }
+
+  /** G3 降级：玩家在商城操作了任意一个商品即算「查看一件商品」 */
+  private inspectSku(_id: string): void {
+    const store = this.store;
+    if (!store) return;
+    const guide = store.data.ui.guide;
+    if (guide.done || guide.step !== 3) return;
+    guide.viewed = true;
+    store.persist();
+  }
+
+  /** 回归提示：第 2 天起，每次载入最多 1 条，总共最多 3 条，不打断小游戏 */
+  private maybeShowReturnTip(): void {
+    const store = this.store;
+    if (!store || this.busy || this.scene.game) return;
+    if (this.overlays.hasModal()) return;
+    // 引导未走完时先不弹回归提示，避免两条提示叠在一起
+    if (!store.data.ui.guide.done) return;
+    if (dayIndex(store.data.createdAt, Date.now()) < 2) return;
+    const tips = store.data.ui.tips;
+    if (tips.length >= 3) return;
+    const index = TIPS.findIndex((_text, i) => !tips.includes(`TIP-${i + 1}`));
+    if (index < 0) return;
+    tips.push(`TIP-${index + 1}`);
+    store.persist();
+    this.overlays.toast(TIPS[index]);
   }
 
   private openShop(): void {
@@ -420,7 +616,8 @@ export class App {
         store,
         this.data,
         (text) => this.overlays.toast(text),
-        () => this.router.select('dress')
+        () => this.router.select('dress'),
+        (id) => this.inspectSku(id)
       )
     );
     this.shell.registerPage(
@@ -429,6 +626,7 @@ export class App {
     );
 
     this.screenLayer.replaceChildren(this.shell.el);
+    this.shell.attachOverlay(this.guide.el);
     const raw = window.location.hash.replace('#', '');
     const restored = (ALL_PAGE_IDS as string[]).includes(raw) ? (raw as PageId) : 'yard';
     if (restored === 'shop') {
@@ -471,6 +669,9 @@ export class App {
     this.shell.setVisible(true);
     this.shell.setActive(this.router.currentPage);
     this.store.visitorTick(Date.now(), true);
+    this.applyMotion();
+    window.clearTimeout(this.returnTipTimer);
+    this.returnTipTimer = window.setTimeout(() => this.maybeShowReturnTip(), 1600);
     if (withGoal && isGoalReady(this.store.data)) {
       window.setTimeout(() => this.openGoal(), 420);
     }
@@ -609,6 +810,7 @@ export class App {
       return;
     }
     const result = store.touch(kind);
+    if (result.applied) this.completeGuideTouch();
     this.showTouchResult(result);
   }
 

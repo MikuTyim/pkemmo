@@ -33,6 +33,11 @@ export interface OverlayCallbacks {
   importText: (text: string) => ImportResult;
   openCodex: () => void;
   touch: (kind: TouchKind) => void;
+  /** 动效开关与引导重播；不传时设置页隐藏这两行 */
+  motionEnabled?: () => boolean;
+  toggleMotion?: () => void;
+  replayGuide?: () => void;
+  contentRevision?: string;
 }
 
 interface ModalOptions {
@@ -74,6 +79,11 @@ export class OverlayHost {
 
   closeAll(): void {
     this.el.querySelectorAll('.modal-layer').forEach((node) => node.remove());
+  }
+
+  /** 是否有弹窗在场：引导条据此让位，避免压住弹窗 */
+  hasModal(): boolean {
+    return this.el.querySelector('.modal-layer') !== null;
   }
 
   /** 通用二次确认，供清档与重新开始复用 */
@@ -365,6 +375,50 @@ export class OverlayHost {
       const panel = h('div', 'panel settings-panel');
       panel.appendChild(this.panelHeader(SETTINGS.title, close));
 
+      // 游玩
+      panel.appendChild(h('div', 'setting-group', SETTINGS.groupPlay));
+      if (this.cb.toggleMotion) {
+        const motionRow = h('div', 'setting-row');
+        const motionHead = h('div', 'setting-head');
+        motionHead.appendChild(h('span', 'setting-label', SETTINGS.motion));
+        motionHead.appendChild(h('span', 'setting-value', SETTINGS.motionHint));
+        motionRow.appendChild(motionHead);
+        const motionBtn = h(
+          'button',
+          'btn btn-small',
+          this.cb.motionEnabled?.() === false ? SETTINGS.motionOff : SETTINGS.motionOn
+        );
+        motionBtn.type = 'button';
+        motionBtn.setAttribute('aria-pressed', String(this.cb.motionEnabled?.() !== false));
+        motionBtn.addEventListener('click', () => {
+          emit('ui.tap');
+          this.cb.toggleMotion?.();
+          const on = this.cb.motionEnabled?.() !== false;
+          motionBtn.textContent = on ? SETTINGS.motionOn : SETTINGS.motionOff;
+          motionBtn.setAttribute('aria-pressed', String(on));
+        });
+        motionRow.appendChild(motionBtn);
+        panel.appendChild(motionRow);
+      }
+      if (this.cb.replayGuide) {
+        const guideRow = h('div', 'setting-row');
+        const guideHead = h('div', 'setting-head');
+        guideHead.appendChild(h('span', 'setting-label', SETTINGS.guideReplay));
+        guideHead.appendChild(h('span', 'setting-value', SETTINGS.guideReplayHint));
+        guideRow.appendChild(guideHead);
+        const replay = h('button', 'btn btn-small', SETTINGS.guideReplay);
+        replay.type = 'button';
+        replay.addEventListener('click', () => {
+          emit('ui.tap');
+          close();
+          this.cb.replayGuide?.();
+        });
+        guideRow.appendChild(replay);
+        panel.appendChild(guideRow);
+      }
+
+      // 存档
+      panel.appendChild(h('div', 'setting-group', SETTINGS.groupSave));
       const saveRow = h('div', 'setting-row');
       const saveHead = h('div', 'setting-head');
       saveHead.appendChild(h('span', 'setting-label', SETTINGS.save));
@@ -388,6 +442,24 @@ export class OverlayHost {
       saveRow.appendChild(saveActions);
       panel.appendChild(saveRow);
 
+      // 关于
+      panel.appendChild(h('div', 'setting-group', SETTINGS.groupAbout));
+      const versionRow = h('div', 'setting-row version-row');
+      versionRow.appendChild(h('span', 'setting-label', SETTINGS.version));
+      versionRow.appendChild(h('span', 'setting-version', APP_VERSION));
+      panel.appendChild(versionRow);
+      const contentRow = h('div', 'setting-row version-row');
+      contentRow.appendChild(h('span', 'setting-label', SETTINGS.aboutContent));
+      contentRow.appendChild(h('span', 'setting-version', this.cb.contentRevision ?? ''));
+      panel.appendChild(contentRow);
+      const audioRow = h('div', 'setting-row version-row');
+      audioRow.appendChild(h('span', 'setting-label', SETTINGS.aboutAudio));
+      audioRow.appendChild(h('span', 'setting-version', SETTINGS.aboutAudioValue));
+      panel.appendChild(audioRow);
+      panel.appendChild(h('p', 'setting-note', SETTINGS.aboutHint));
+
+      // 危险区
+      panel.appendChild(h('div', 'setting-group setting-group-danger', SETTINGS.groupDanger));
       const clearRow = h('div', 'setting-row');
       const clearHead = h('div', 'setting-head');
       clearHead.appendChild(h('span', 'setting-label', SETTINGS.clear));
@@ -401,11 +473,6 @@ export class OverlayHost {
       });
       clearRow.appendChild(clearBtn);
       panel.appendChild(clearRow);
-
-      const versionRow = h('div', 'setting-row version-row');
-      versionRow.appendChild(h('span', 'setting-label', SETTINGS.version));
-      versionRow.appendChild(h('span', 'setting-version', APP_VERSION));
-      panel.appendChild(versionRow);
       return panel;
     });
   }

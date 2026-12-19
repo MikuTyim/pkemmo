@@ -79,7 +79,13 @@ export function findSlot(data: GameData, id: SlotDef['id']): SlotDef | null {
   return data.slots.find((slot) => slot.id === id) ?? null;
 }
 
-export type CodexCategory = 'creatures' | 'visitors' | 'recipes' | 'furniture' | 'mementos';
+export type CodexCategory =
+  | 'creatures'
+  | 'visitors'
+  | 'recipes'
+  | 'furniture'
+  | 'mementos'
+  | 'achievements';
 
 export const CODEX_CATEGORY_IDS: CodexCategory[] = [
   'creatures',
@@ -87,6 +93,7 @@ export const CODEX_CATEGORY_IDS: CodexCategory[] = [
   'recipes',
   'furniture',
   'mementos',
+  'achievements',
 ];
 
 export function codexTarget(data: GameData, category: CodexCategory): number {
@@ -101,6 +108,8 @@ export function codexTarget(data: GameData, category: CodexCategory): number {
       return data.targets.furniture;
     case 'mementos':
       return data.targets.mementos;
+    case 'achievements':
+      return data.achievements.length;
   }
 }
 
@@ -118,8 +127,12 @@ export function codexTotalTarget(data: GameData): number {
   return CODEX_OPEN_CATEGORIES.reduce((sum, category) => sum + codexTarget(data, category), 0);
 }
 
-export function codexTotalOwned(codex: Record<CodexCategory, string[]>): number {
-  return CODEX_OPEN_CATEGORIES.reduce((sum, category) => sum + codex[category].length, 0);
+export function codexTotalOwned(codex: {
+  creatures: string[];
+  visitors: string[];
+  mementos: string[];
+}): number {
+  return codex.creatures.length + codex.visitors.length + codex.mementos.length;
 }
 
 export { DataValidationError, formatIssues, validateGameData };

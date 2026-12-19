@@ -138,6 +138,11 @@ export class Shell {
     this.backBtn.classList.toggle('is-hidden', !canBack);
   }
 
+  /** 引导条浮在页面区底部：不挤压舞台，不遮底栏与角色 */
+  attachOverlay(node: HTMLElement): void {
+    this.pageHost.appendChild(node);
+  }
+
   updatePages(): void {
     for (const view of this.pages.values()) view.update();
   }

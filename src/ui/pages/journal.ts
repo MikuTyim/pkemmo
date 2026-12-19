@@ -1,5 +1,5 @@
 import type { Store } from '../../core/store.ts';
-import { EMPTY, JOURNAL } from '../../core/strings.ts';
+import { CODEX, EMPTY, JOURNAL } from '../../core/strings.ts';
 import { dayKey, formatDayLabel, periodOf } from '../../core/time.ts';
 import { emptyState } from '../components.ts';
 import { h } from '../dom.ts';
@@ -87,7 +87,15 @@ export class JournalPage implements PageView {
     const entries = data.journal.slice().reverse();
     for (const entry of entries) {
       const card = h('article', 'journal-entry');
-      card.appendChild(h('div', 'journal-entry-date', formatDayLabel(entry.dayKey)));
+      const head = h('div', 'journal-entry-head');
+      head.appendChild(h('div', 'journal-entry-date', formatDayLabel(entry.dayKey)));
+      // 印记：访客条目记「初见」，远行条目记「同行」，其余不盖印
+      if (entry.visitorIds.length > 0) {
+        head.appendChild(h('span', 'journal-stamp', CODEX.stampFirst));
+      } else if (entry.id.startsWith('JN-adventure')) {
+        head.appendChild(h('span', 'journal-stamp', CODEX.stampTogether));
+      }
+      card.appendChild(head);
       const first = entry.note || entry.lines[0] || JOURNAL.emptyList;
       card.appendChild(h('p', 'journal-entry-text', first));
       this.list.appendChild(card);
