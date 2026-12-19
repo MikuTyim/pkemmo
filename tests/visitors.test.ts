@@ -96,7 +96,8 @@ test('P09-VS-05 第三次到访成朋友，朋友礼只写 pendingGift', () => {
   assert.equal(data.visitors.pendingGift.length, 1);
   assert.equal(data.visitors.pendingGift[0].id, 'FU-09');
   assert.equal(data.visitors.pendingGift[0].from, 'VS-01');
-  assert.equal(data.codex.furniture.length, 0);
+  // 新档自带首件家具，朋友礼只进 pendingGift，不写入图鉴家具
+  assert.deepEqual(data.codex.furniture, ['FU-01']);
   assert.equal(data.codex.recipes.length, 0);
   assert.equal(data.codex.visitors.includes('VS-01'), true);
 });

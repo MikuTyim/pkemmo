@@ -296,8 +296,10 @@ export class DecorPage implements PageView {
     this.tools.rotate.disabled = !selected;
     this.tools.remove.disabled = !selected;
     this.tools.save.disabled = this.draft.length === 0 && this.store.data.homestead.placed.length === 0;
-    if (this.draft.length === 0) this.hint.textContent = DECOR.empty;
-    else if (selected) this.hint.textContent = `${this.nameOf(selected.furnitureId)} · ${DECOR.selected}`;
+    if (this.draft.length === 0) {
+      // 面板里没有可拖的件时，不再提示「从下面拖一件进来」（下方是空的）
+      this.hint.textContent = this.cards.size === 0 ? DECOR.noFurniture : DECOR.empty;
+    } else if (selected) this.hint.textContent = `${this.nameOf(selected.furnitureId)} · ${DECOR.selected}`;
     else this.hint.textContent = DECOR.hint;
     // 进入布置页与每次摆放/收起/撤销/保存都走 refresh，面板始终跟草稿一致
     this.refreshTags();

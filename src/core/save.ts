@@ -498,11 +498,17 @@ function defaultCreature(
   };
 }
 
+/**
+ * 新档首件家具（B-A-008）：只写进新档默认值，旧档迁移不回填，
+ * 避免老档凭空多一件、也避免刷新时重复发放。
+ */
+const STARTER_FURNITURE_IDS: readonly string[] = ['FU-01'];
+
 function defaultHomestead(): HomesteadState {
   return {
     ver: 2,
     unlockedAreas: ['front'],
-    owned: [],
+    owned: [...STARTER_FURNITURE_IDS],
     placed: [],
     presets: [],
     comfort: 0,
@@ -540,7 +546,8 @@ function defaultCodex(_species: SpeciesId, mementos: string[]): CodexState {
     creatures: INITIAL_ROSTER.slice(),
     visitors: [],
     recipes: [],
-    furniture: [],
+    // 新档首件家具同步点亮图鉴，避免家具分类恒为 0；旧档不回填
+    furniture: [...STARTER_FURNITURE_IDS],
     mementos: mementos.slice(),
   };
 }
