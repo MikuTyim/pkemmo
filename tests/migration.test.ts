@@ -112,7 +112,7 @@ test('旧档 tags 数组迁移：从 placed 重算为 Record<TagId, number>', ()
   assert.deepEqual(Object.keys(data.homestead.tags).sort(), ['damp', 'flower']);
 });
 
-test('A1-MIG-07 旧档重叠/已下架件：非法件退回 owned，合法件保留 placed，总件数不减', () => {
+test('A1-MIG-07 旧档重叠件退回 owned，已下架 id 被白名单丢弃，合法件保留', () => {
   const raw = rawSave();
   raw.homestead = {
     ver: 1,
@@ -135,12 +135,13 @@ test('A1-MIG-07 旧档重叠/已下架件：非法件退回 owned，合法件保
     data.homestead.placed.map((item) => item.furnitureId),
     ['FU-01', 'FU-03']
   );
-  // 非法件不丢：全部退回 owned，迁移前后件数 5 → 5
+  // 重叠件不丢：退回 owned；已下架的 FU-99 不在 24 件表内，按 owned 白名单丢弃
   assert.deepEqual(
     data.homestead.owned.slice().sort(),
-    ['FU-01', 'FU-02', 'FU-03', 'FU-11', 'FU-99']
+    ['FU-01', 'FU-02', 'FU-03', 'FU-11']
   );
-  assert.equal(data.homestead.owned.length, 5);
+  assert.equal(data.homestead.owned.includes('FU-99'), false);
+  assert.equal(data.homestead.owned.length, 4);
   // 气质只按保留在院里的件重算
   assert.deepEqual(data.homestead.tags, { sun: 1, warm: 1 });
 });
