@@ -1,0 +1,132 @@
+{
+  "at": "2026-12-19T09:56:19.780Z",
+  "batch": "A2-B11",
+  "packs": {
+    "dev": {
+      "file": "v3-handoff/a2-b10-r2/index.html",
+      "bytes": 1937631,
+      "sha256": "0a92ecca91854f4b8f099de9d9f5146da9c980143f73d28dd8b5f92d8297b99b"
+    },
+    "prod": {
+      "file": "v3-handoff/a2-b10-r2/prod.html",
+      "bytes": 1934302,
+      "sha256": "e80f541b9cf8d3fb82bf8db155083785ba2820eaf51ea681e294d99962640563"
+    }
+  },
+  "diff": {
+    "bytes": 4,
+    "segments": 2,
+    "changes": [
+      "crown-gloomcap-s1 anchor.y 175->194",
+      "crown-gloomcap-s3 anchor.y 31->65"
+    ],
+    "artHashesUnchanged": true
+  },
+  "gates": {
+    "A2-G4": {
+      "status": "PASS",
+      "pass": 5,
+      "total": 5
+    },
+    "A2-G5": {
+      "status": "FAIL",
+      "pass": 5,
+      "total": 6
+    }
+  },
+  "segments": {
+    "R-01": {
+      "status": "FAIL",
+      "a1": {
+        "pass": 67,
+        "skip": 1,
+        "fail": 0
+      },
+      "a2": {
+        "pass": 56,
+        "fail": 1,
+        "blocker": "A2-L-08"
+      }
+    },
+    "R-02": {
+      "status": "PASS",
+      "screens": 33,
+      "viewports": [
+        "360x800",
+        "390x844",
+        "430x932"
+      ],
+      "overflow": 0,
+      "extra768": {
+        "status": "PASS",
+        "gridMinPx": 120
+      }
+    },
+    "R-03": {
+      "status": "PASS",
+      "timezones": [
+        "Asia/Shanghai",
+        "UTC",
+        "America/New_York"
+      ],
+      "unitTests": "196/196 each"
+    },
+    "R-04": {
+      "status": "PASS",
+      "pass": 12,
+      "total": 12
+    },
+    "R-05": {
+      "status": "PASS",
+      "devBytes": 1937631,
+      "prodBytes": 1934302,
+      "warnLine": 1966080,
+      "hardLimit": 1992294,
+      "nonDocRequests": 0
+    },
+    "R-06": {
+      "status": "PASS",
+      "pass": 8,
+      "total": 8
+    }
+  },
+  "blockers": [
+    {
+      "id": "A2-B11-QA-01",
+      "case": "A2-L-08",
+      "severity": "S2",
+      "status": "OPEN",
+      "summary": "回拨锁定失效：r2/b10 构建 persist 直接覆写 lastSeenAt，b9 的 markSeen 单调修复未合并；回拨期误判 2026-12-18，恢复后横幅不收起、missStreak 变 1",
+      "impact": [
+        "A2-G2 13/14",
+        "R-01 56/57",
+        "A2-G5 5/6",
+        "准出阻塞"
+      ],
+      "recommendation": "从含 markSeen 的分支重出包并保留两处 gloomcap anchor；新包复跑 A2-L-08、R-01 受影响项、R-05"
+    }
+  ],
+  "fixtureFixes": [
+    {
+      "cases": [
+        "A2-J-12",
+        "A2-J-14"
+      ],
+      "reason": "昨日兽客应取 beast.lastBeastId（P-11 §8/A2-B8），旧夹具用 visitors.current"
+    },
+    {
+      "cases": [
+        "A2-L-11",
+        "A2-L-13"
+      ],
+      "reason": "包内压缩变量名变更，按文本锚点解析替代 la/wo 正则"
+    }
+  ],
+  "evidence": {
+    "report": "v3-handoff/qa-a2/A2-B11-QA-REPORT.md",
+    "signoff": "v3-handoff/qa-a2/A2-B10-R2-SIGNOFF.md",
+    "l08Diff": "qa-shots/v3a/b11/l08-build-diff.json",
+    "r02": "qa-shots/v3a/b11/a2-g5-shots/a2-r02-report.json",
+    "a03": "qa-shots/v3a/b11/a2-a03/a2-a03-report.json"
+  }
+}

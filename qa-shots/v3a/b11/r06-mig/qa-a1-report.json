@@ -1,0 +1,107 @@
+{
+  "at": "2026-12-19T09:53:02.741Z",
+  "base": "http://127.0.0.1:5188/",
+  "results": [
+    {
+      "id": "A1-MIG-01",
+      "title": "V1 旧档：ver=2、坐标折算、x/y 不写回、已购不丢",
+      "status": "PASS",
+      "reason": "cx/cy=[[1,2],[5,3]]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-02",
+      "title": "V2 半新档：格坐标与角度保留",
+      "status": "PASS",
+      "reason": "cx=4 cy=2 rot=90",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-03",
+      "title": "V3 缺字段：ver=2、rot=0、tags 重算",
+      "status": "PASS",
+      "reason": "[\"花香\",\"湿润\"]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-04",
+      "title": "未知 furnitureId 全丢弃",
+      "status": "PASS",
+      "reason": "10 → 0",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-05",
+      "title": "坐标折叠逐条对表（越界丢弃）",
+      "status": "PASS",
+      "reason": "rows=[[0,0],[5,5]]",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-07",
+      "title": "升级件越界/重叠回背包、不丢件",
+      "status": "PASS",
+      "reason": "placed=[\"FU-01\",\"FU-03\"]，owned 保留 4 件，越界件已出 placed",
+      "evidence": ""
+    },
+    {
+      "id": "A1-MIG-06",
+      "title": "序列化往返等值、≤512 KB、无位图",
+      "status": "PASS",
+      "reason": "2618 字节",
+      "evidence": ""
+    },
+    {
+      "id": "ENV-03",
+      "title": "运行期控制台 0 error",
+      "status": "PASS",
+      "reason": "未捕获 console.error/exception",
+      "evidence": ""
+    }
+  ],
+  "consoleErrors": [],
+  "netRequests": [
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    },
+    {
+      "type": "Document",
+      "url": "http://127.0.0.1:5188/"
+    }
+  ],
+  "catalog": 24,
+  "saveBytes": 2618
+}

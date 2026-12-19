@@ -1,0 +1,12 @@
+QA-A1 执行汇总 2026-12-19T09:53:02.741Z
+目标：http://127.0.0.1:5188/
+结果：PASS 8 / FAIL 0 / UNIMPL 0 / SKIP 0
+
+PASS	A1-MIG-01	V1 旧档：ver=2、坐标折算、x/y 不写回、已购不丢	cx/cy=[[1,2],[5,3]]
+PASS	A1-MIG-02	V2 半新档：格坐标与角度保留	cx=4 cy=2 rot=90
+PASS	A1-MIG-03	V3 缺字段：ver=2、rot=0、tags 重算	["花香","湿润"]
+PASS	A1-MIG-04	未知 furnitureId 全丢弃	10 → 0
+PASS	A1-MIG-05	坐标折叠逐条对表（越界丢弃）	rows=[[0,0],[5,5]]
+PASS	A1-MIG-07	升级件越界/重叠回背包、不丢件	placed=["FU-01","FU-03"]，owned 保留 4 件，越界件已出 placed
+PASS	A1-MIG-06	序列化往返等值、≤512 KB、无位图	2618 字节
+PASS	ENV-03	运行期控制台 0 error	未捕获 console.error/exception

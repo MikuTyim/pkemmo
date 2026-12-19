@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-19T09:55:35.806Z",
+  "subject": "A2-L-08 回拨锁定：r2/b10 与 b9 构建的 persist 实现差异",
+  "r2": {
+    "sha256": "0a92ecca91854f4b8f099de9d9f5146da9c980143f73d28dd8b5f92d8297b99b",
+    "bytes": 1937631,
+    "persist": "persist(t=Date.now()){this.data.lastSeenAt=t,this.lastSaveAt=t,this.persistFn(this.data,t)}",
+    "persistImmediate": "persistImmediate(t=Date.now()){this.data.lastSeenAt=t,this.lastSaveAt=t,this.persistImmediateFn(this.data,t)}",
+    "hasMarkSeen": false
+  },
+  "b9": {
+    "file": "v3-handoff/a2-b9-dev/index.html",
+    "persist": "persist(t=Date.now()){this.markSeen(t),this.lastSaveAt=t,this.persistFn(this.data,t)}",
+    "markSeen": "markSeen(t){this.data.lastSeenAt=Math.max(this.data.lastSeenAt,t)}",
+    "hasMarkSeen": true
+  },
+  "currentSource": {
+    "file": "src/core/store.ts",
+    "line266": "this.data.lastSeenAt = now;",
+    "line273": "this.data.lastSeenAt = now;",
+    "hasMarkSeen": false
+  }
+}

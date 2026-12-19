@@ -1,0 +1,10 @@
+QA-A1 执行汇总 2026-12-19T09:52:26.027Z
+目标：http://127.0.0.1:5199/index.html?debug=1
+结果：PASS 6 / FAIL 0 / UNIMPL 0 / SKIP 0
+
+PASS	A1-CNT-04	文案门禁：禁用词 0 命中、无「24 件全部可摆」	扫描 12 词；「信箱」仅为家具名
+PASS	A1-CNT-01	24 件逐件可摆（24/24）与占格/旋转表一致	2×2=12 件，1×1=12 件，逐件落格 24/24
+PASS	A1-CNT-05	混摆上限 18 件（36 格），不要求同时摆满	占用 36，件 18→18
+PASS	A1-CNT-02	家具页签 24 计数、不进 50 分母	页面同时出现 24 与 50
+PASS	A1-CNT-03	codex.furniture ≥10 触发 CL-05（debugPlace 补测）	注入 10/10，图鉴计数 4，codex.furniture 10
+PASS	ENV-03	运行期控制台 0 error	未捕获 console.error/exception
