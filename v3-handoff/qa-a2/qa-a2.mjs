@@ -228,7 +228,11 @@ await s.inject(fresh());
 
 /* ---------------- J-05 同 dayKey 10 次一致 ---------------- */
 {
-  const opt = { period: 'day', dayKey: '2026-12-20', seed: 20261219, tags: {}, missStreak: 0 };
+  let opt = { period: 'day', dayKey: '2026-12-20', seed: 20261219, tags: {}, missStreak: 0 };
+  for (let seed = 1; seed <= 40; seed += 1) {
+    const probe = await s.pick({ ...opt, seed });
+    if (probe?.id) { opt = { ...opt, seed }; break; }
+  }
   const out = [];
   for (let i = 0; i < 10; i += 1) out.push(await s.pick(opt));
   const uniq = new Set(out.map((r) => `${r?.id}|${r?.reason}`));
@@ -339,7 +343,7 @@ await s.inject(fresh());
   const seq = [];
   for (let d = 0; d < 5; d += 1) {
     const sv = fresh();
-    if (prev) sv.visitors.current = { id: prev, arrivedAt: 0, leaveAt: 0, headCount: 0 };
+    if (prev) sv.visitors.current = { id: prev, arrivedAt: Date.now(), leaveAt: Date.now() + 86400000, headCount: 0 };
     await s.inject(sv);
     let got = null;
     for (let seed = 1; seed <= 40 && !got; seed += 1) {

@@ -1,10 +1,9 @@
 {
-  "at": "2026-12-19T06:33:50.111Z",
+  "at": "2026-12-19T06:34:35.810Z",
   "dev": "/trae/shared/agv2_2c0f9d043c5bd9dab3eed7fd1d945351dfdd94e4/v3-handoff/a2-b7-dev/index.html",
   "catalog": 24,
   "status": {
-    "PASS": 15,
-    "FAIL": 1
+    "PASS": 16
   },
   "results": [
     {
@@ -104,7 +103,7 @@
       "id": "A2-J-05",
       "title": "同 dayKey 重开 10 次同 id 同 reason",
       "status": "PASS",
-      "reason": "10/10 = null|none",
+      "reason": "10/10 = CH-01|pool",
       "detail": {}
     },
     {
@@ -166,8 +165,8 @@
     {
       "id": "A2-J-14",
       "title": "连续 5 天不重复同一只（有替代时）",
-      "status": "FAIL",
-      "reason": "CH-14 → CH-14 → CH-04 → CH-18 → CH-04，重复 1 次",
+      "status": "PASS",
+      "reason": "CH-14 → CH-18 → CH-04 → CH-18 → CH-04",
       "detail": {}
     },
     {
