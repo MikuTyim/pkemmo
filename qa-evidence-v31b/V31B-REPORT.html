@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pkemmo · V3.1 准出包定向复验（base5）</title>
+<style>
+:root{--ink:#23211e;--muted:#6b6459;--line:#e2dbcf;--paper:#f6f2ea;--ok:#2f7a4c;--bad:#b1372f}
+*{box-sizing:border-box}body{margin:0;padding:32px 20px 64px;background:var(--paper);color:var(--ink);font:14px/1.7 -apple-system,"Noto Sans CJK SC","PingFang SC",sans-serif}
+main{max-width:1080px;margin:0 auto}h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:30px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);font-size:12.5px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.card{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.card b{display:block;font-size:21px}.card span{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;background:#fffdf8;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#efe9dd}
+tr.ok td:last-child{color:var(--ok);font-weight:700}tr.bad td:last-child{color:var(--bad);font-weight:700}
+code{background:#efe9dd;padding:1px 5px;border-radius:4px;font-size:12px}.note{color:var(--muted);font-size:12px}
+.def{background:#f3f8f2;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:12px 14px;margin:10px 0}
+.def h3{margin:0 0 6px;font-size:14px}dl{margin:0;display:grid;grid-template-columns:76px 1fr;gap:2px 10px}dt{color:var(--muted);font-size:12px}dd{margin:0}
+</style></head><body><main>
+<h1>pkemmo · V3.1 准出包定向复验（base5）</h1>
+<p class="sub">被测件 <code>v31-integration/index.html</code> · 1,959,533 B · SHA-256 <code>20680204d9ecf7e735c585689efbf46899b8b39df7c93e0c9dd489abf9abae71</code><br>
+复现：<code>63797a7</code> + <code>v31-base5.patch</code> → <code>pnpm build:single</code> → 与交付包 <b>cmp 字节一致</b><br>
+执行 2026-12-20 · 360×800 / 390×844 / 430×932 × DPR2 · Chromium headless</p>
+
+<div class="cards">
+<div class="card"><b>29/29</b><span>定向用例通过</span></div>
+<div class="card"><b>1,959,533 B</b><span>较 base4 +361 B；上限 1,992,294 B</span></div>
+<div class="card"><b>+25,183 B</b><span>净增（≤40,960）</span></div>
+<div class="card"><b>385 → 385</b><span>内联图集条目（无新增）</span></div>
+<div class="card"><b>0</b><span>网络请求 / 外链 / 音频</span></div>
+</div>
+
+<h2>一、结论</h2>
+<p><b>6 项定向复验全部通过，准出包可交付试玩。</b>D01 兽客卡三档不再重叠、文案不裁切；D02 设置面板与卡片等高且「清空存档」完整可见；FU-17 在三处均显示「旧木门匣」且无旧名残留；语气体泡只在「无浮层的小院」可见，手作抽屉顶边不裁切；CL-05 商城 60 绒币可购、锁态文案无「家具 10 件」误导；受影响路由与浮层复跑无新增内联资源，体积与零网络不变。</p>
+
+<h2>二、复验项与结果</h2>
+<table><thead><tr><th>分组</th><th>用例</th><th>PASS</th><th>FAIL</th></tr></thead><tbody>
+<tr><td>D01 兽客卡布局</td><td>3</td><td>3</td><td>0</td></tr>
+<tr><td>D02 设置浮层</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>FU-17 命名</td><td>4</td><td>4</td><td>0</td></tr>
+<tr><td>语气体泡</td><td>3</td><td>3</td><td>0</td></tr>
+<tr><td>手作抽屉</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>D03 CL-05</td><td>3</td><td>3</td><td>0</td></tr>
+<tr><td>路由复跑</td><td>8</td><td>8</td><td>0</td></tr>
+<tr><td>浮层复跑</td><td>4</td><td>4</td><td>0</td></tr>
+<tr><td>零网络/内联</td><td>2</td><td>2</td><td>0</td></tr>
+<tr><td><b>合计</b></td><td><b>29</b></td><td><b>29</b></td><td><b>0</b></td></tr>
+</tbody></table>
+
+<h2>三、逐项实测</h2>
+<div class="def"><h3>D01 · 兽客卡（360 / 390 / 430）</h3><dl>
+<dt>卡片</dt><dd>360：112×218；390/430：128×207；文案 feature/reason/tip 全部落在卡片内（scrollWidth=clientWidth，无横向裁切）</dd>
+<dt>重叠</dt><dd>feature×拍照 0、reason×拍照 0、tip×拍照 0、卡片×行动区 0、tip×行动区 0（相交面积均 0 px²）</dd>
+<dt>拍照键</dt><dd>已移出卡片区域：390 下 <code>.yard-photo</code>=(302,670,72,44)，行动区=(16,351,358,59)，互不相交</dd>
+<dt>证据</dt><dd>shots/360-yard.png、shots/390-yard.png、shots/430-yard.png</dd>
+</dl></div>
+
+<div class="def"><h3>D02 · 设置浮层（360×800）</h3><dl>
+<dt>等高</dt><dd>panel=(12,12.8,336,774.5) 与 modal-card 完全同高；卡片 scrollHeight 775 = clientHeight 775（无内部溢出）</dd>
+<dt>危险区</dt><dd>「清空存档」=(30,702.3,300,54)，底边 756.3 完整落在视口与卡片内</dd>
+<dt>证据</dt><dd>shots/360-settings.png</dd>
+</dl></div>
+
+<div class="def"><h3>FU-17 · 旧木门匣 命名一致</h3><dl>
+<dt>手作</dt><dd>抽屉行 <code>[data-furniture="FU-17"]</code> 名称「旧木门匣」，配方「木×4 矿×1」，可手作并成功入 owned</dd>
+<dt>已拥有/布置</dt><dd>实作后「已拥有」行与布置列表均显示「旧木门匣」</dd>
+<dt>图鉴</dt><dd>家具页按本版口径标「后续开放」不列名（hits=[]），无同物异名</dd>
+<dt>残留扫描</dt><dd>全站文本匹配 <code>旧木门*</code> 无异常条目；<code>旧木门牌</code> 属纪念 ME-12，非 FU-17 旧名</dd>
+<dt>证据</dt><dd>shots/fu17-craft.png、shots/fu17-owned.png、shots/fu17-codex.png</dd>
+</dl></div>
+
+<div class="def"><h3>语气气泡与手作抽屉</h3><dl>
+<dt>小院</dt><dd>yard 且 0 浮层时气泡可见（文本「它打了个哈欠。它听见脚步，抬起头。」）</dd>
+<dt>离开小院</dt><dd>daily 页计算样式 <code>display:none</code>，矩形 0×0 → 不可见</dd>
+<dt>有浮层</dt><dd>设置打开时 <code>body:has(.modal-layer) .morning-scene</code> 命中 <code>display:none</code> → 不可见</dd>
+<dt>抽屉</dt><dd>手作抽屉 sheet=(0,416,390,428)，首子元素为 <code>decor-craft__head</code>，标题顶 433 ≥ 抽屉顶 416，无裁切</dd>
+<dt>证据</dt><dd>shots/bubble-yard.png、shots/bubble-modal.png、shots/craft-sheet-top.png</dd>
+</dl></div>
+
+<div class="def"><h3>D03 · CL-05 商城可购 + 锁态文案</h3><dl>
+<dt>商品</dt><dd>商城辅色卡 <code>[data-sku="dye-4"]</code>：名称「苔灰」、价格「60 绒币」、按钮「购买」</dd>
+<dt>购买</dt><dd>点击后绒币 −60，<code>wardrobe.owned</code> 新增 <code>CL-05</code></dd>
+<dt>文案</dt><dd>购买前辅色行「辅色｜空」、不含「家具」字样；购买后不再出现「未解锁」，不按「图鉴免费解锁」口径判定</dd>
+<dt>证据</dt><dd>shots/cl05-shop.png、shots/cl05-dress.png</dd>
+</dl></div>
+
+<h2>四、回归与包体</h2>
+<table><thead><tr><th>项</th><th>实测</th></tr></thead><tbody>
+<tr><td>8 路由</td><td>yard/daily/codex/dress/journal/shop/decor/album 全部渲染、无横向溢出（scrollW=390）</td></tr>
+<tr><td>4 浮层</td><td>设置/导出/导入/契约状态 均打开且卡片不越界</td></tr>
+<tr><td>体积</td><td>1,959,533 B ≤ 1,992,294 B（余量 32,761 B）；较 base4 +361 B</td></tr>
+<tr><td>净增</td><td>+25,183 B ≤ 40,960 B</td></tr>
+<tr><td>内联资源</td><td><code>__ART_INLINE__</code> 385 条（与 base4 相同，无新增条目）；<code>&lt;script&gt;</code> 2 个；外链 0</td></tr>
+<tr><td>网络/音频</td><td>复跑全程 0 外部请求、0 页面异常；无 Audio/AudioContext</td></tr>
+<tr><td>门禁</td><td>单测 242/242；gates 11/11；copy-scan 0 命中；g7-net --dist 0 请求</td></tr>
+</tbody></table>
+
+<h2>五、用例明细</h2>
+<table><thead><tr><th>用例</th><th>分组</th><th>预期</th><th>实测</th><th>结果</th></tr></thead><tbody>
+<tr class="ok"><td>D01-360</td><td>D01 兽客卡布局</td><td>360 宽：文案/拍照键/提示/行动区均不重叠且文案不裁切</td><td>card=[232,92.8,112,218] photo=[272,626,72,44] actions=[16,366.8,328,59] inside=true 重叠=[&quot;feature×photo:0&quot;,&quot;reason×photo:0&quot;,&quot;tip×photo:0&quot;,&quot;card×actions:0&quot;,&quot;tip×actions:0&quot;] 裁切={&quot;feature&quot;:{&quot;sw&quot;:96,&quot;cw&quot;:96,&quot;sh&quot;:28,&quot;ch&quot;:27},&quot;reason&quot;:{&quot;sw&quot;:104,&quot;cw&quot;:104,&quot;sh&quot;:28,&quot;ch&quot;:27},&quot;tip&quot;:{&quot;sw&quot;:80,&quot;cw&quot;:80,&quot;sh&quot;:13,&quot;ch&quot;:12}}</td><td>PASS</td></tr>
+<tr class="ok"><td>D01-390</td><td>D01 兽客卡布局</td><td>390 宽：文案/拍照键/提示/行动区均不重叠且文案不裁切</td><td>card=[246,88.4,128,207] photo=[302,670,72,44] actions=[16,351.4,358,59] inside=true 重叠=[&quot;feature×photo:0&quot;,&quot;reason×photo:0&quot;,&quot;tip×photo:0&quot;,&quot;card×actions:0&quot;,&quot;tip×actions:0&quot;] 裁切={&quot;feature&quot;:{&quot;sw&quot;:112,&quot;cw&quot;:112,&quot;sh&quot;:14,&quot;ch&quot;:14},&quot;reason&quot;:{&quot;sw&quot;:120,&quot;cw&quot;:120,&quot;sh&quot;:14,&quot;ch&quot;:14},&quot;tip&quot;:{&quot;sw&quot;:80,&quot;cw&quot;:80,&quot;sh&quot;:13,&quot;ch&quot;:12}}</td><td>PASS</td></tr>
+<tr class="ok"><td>D01-430</td><td>D01 兽客卡布局</td><td>430 宽：文案/拍照键/提示/行动区均不重叠且文案不裁切</td><td>card=[286,88.4,128,207] photo=[342,758,72,44] actions=[16,351.4,398,59] inside=true 重叠=[&quot;feature×photo:0&quot;,&quot;reason×photo:0&quot;,&quot;tip×photo:0&quot;,&quot;card×actions:0&quot;,&quot;tip×actions:0&quot;] 裁切={&quot;feature&quot;:{&quot;sw&quot;:112,&quot;cw&quot;:112,&quot;sh&quot;:14,&quot;ch&quot;:14},&quot;reason&quot;:{&quot;sw&quot;:120,&quot;cw&quot;:120,&quot;sh&quot;:14,&quot;ch&quot;:14},&quot;tip&quot;:{&quot;sw&quot;:80,&quot;cw&quot;:80,&quot;sh&quot;:13,&quot;ch&quot;:12}}</td><td>PASS</td></tr>
+<tr class="ok"><td>D02-360</td><td>D02 设置浮层</td><td>360×800：面板与卡片等高，「清空存档」完整可见</td><td>panel=[12,12.8,336,774.5] card=[12,12.8,336,774.5] clear=[30,702.3,300,54] scroll={&quot;sh&quot;:775,&quot;ch&quot;:775} 等高=true</td><td>PASS</td></tr>
+<tr class="ok"><td>FU17-01</td><td>FU-17 命名</td><td>手作抽屉 FU-17 名称 = 旧木门匣</td><td>name={&quot;name&quot;:&quot;旧木门匣&quot;,&quot;note&quot;:&quot;木×4 矿×1&quot;,&quot;disabled&quot;:false} inv={&quot;wood&quot;:4,&quot;ore&quot;:3}</td><td>PASS</td></tr>
+<tr class="ok"><td>FU17-02</td><td>FU-17 命名</td><td>已拥有/布置候选 FU-17 名称 = 旧木门匣（手作后可见）</td><td>crafted=true ownedRow=&quot;旧木门匣&quot; candidate=&quot;苔垫矮凳|藤编摇椅|原木长凳|蒲团|旧木门匣&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>FU17-03</td><td>FU-17 命名</td><td>图鉴-家具：若列名则为旧木门匣；本版标「后续开放」不列名则无同物异名</td><td>chip=&quot;家具后续开放&quot; hits=[] cards=0</td><td>PASS</td></tr>
+<tr class="ok"><td>FU17-04</td><td>FU-17 命名</td><td>全局无 FU-17 旧名残留（旧木门匣以外不出现同物异名）</td><td>命中的旧木门* 串=[]</td><td>PASS</td></tr>
+<tr class="ok"><td>BUBBLE-01</td><td>语气体泡</td><td>小院且无浮层时出现语气体泡</td><td>page=yard bubble=true modal=0 text=&quot;它打了个哈欠。它听见脚步，抬起头&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>BUBBLE-02</td><td>语气体泡</td><td>离开小院后语气体泡不出现</td><td>page=daily bubble=false</td><td>PASS</td></tr>
+<tr class="ok"><td>BUBBLE-03</td><td>语气体泡</td><td>有浮层时语气体泡不出现（不与浮层重叠）</td><td>modal=1 bubbleVisible=false display=none bubbleRect=[0,0,0,0]</td><td>PASS</td></tr>
+<tr class="ok"><td>SHEET-TOP</td><td>手作抽屉</td><td>手作抽屉顶边不裁切（标题行完整在抽屉内、无负偏移）</td><td>sheet=[0,416,390,428] head=[433,56] first=decor-craft__head scrollTop=0</td><td>PASS</td></tr>
+<tr class="ok"><td>D03-01</td><td>D03 CL-05</td><td>商城可见 CL-05 辅色卡（含价格与购买键）</td><td>exists=true name=苔灰 price=60 绒币 buy=购买 card=&quot;苔灰辅色60 绒币购买&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>D03-02</td><td>D03 CL-05</td><td>CL-05 可购买：扣 60 绒币并写入 wardrobe.owned</td><td>coinsΔ=60 owned=true ownedList=[&quot;CL-05&quot;]</td><td>PASS</td></tr>
+<tr class="ok"><td>D03-03</td><td>D03 CL-05</td><td>锁态标签不误导（不出现「家具 10 件」式错误解锁口径）</td><td>购买前=&quot;辅色|空&quot; 含家具=false 购买后=&quot;辅色|空&quot; 仍锁=false</td><td>PASS</td></tr>
+<tr class="ok"><td>R-yard</td><td>路由复跑</td><td>yard 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>R-daily</td><td>路由复跑</td><td>daily 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>R-codex</td><td>路由复跑</td><td>codex 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>R-dress</td><td>路由复跑</td><td>dress 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>R-journal</td><td>路由复跑</td><td>journal 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>R-shop</td><td>路由复跑</td><td>shop 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>R-decor</td><td>路由复跑</td><td>decor 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>R-album</td><td>路由复跑</td><td>album 路由渲染正常、无横向溢出</td><td>active=true scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>O-settings</td><td>浮层复跑</td><td>settings 浮层打开且不越界</td><td>cls=panel settings-panel title=设置 fits=true</td><td>PASS</td></tr>
+<tr class="ok"><td>O-export</td><td>浮层复跑</td><td>export 浮层打开且不越界</td><td>cls=panel save-panel title=导出存档 fits=true</td><td>PASS</td></tr>
+<tr class="ok"><td>O-import</td><td>浮层复跑</td><td>import 浮层打开且不越界</td><td>cls=panel save-panel title=导入存档 fits=true</td><td>PASS</td></tr>
+<tr class="ok"><td>O-status</td><td>浮层复跑</td><td>status 浮层打开且不越界</td><td>cls=panel status-panel title=契约状态 fits=true</td><td>PASS</td></tr>
+<tr class="ok"><td>E-NET</td><td>零网络/内联</td><td>复跑期间 0 外部网络请求、0 页面异常</td><td>net=0  errs=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>E-INLINE</td><td>零网络/内联</td><td>无新增内联资源：内联条目数与外链数不变</td><td>inlineImages=385 inlineBytes=1474771 scripts=2 externalLinks=0</td><td>PASS</td></tr>
+</tbody></table>
+<p class="note">说明：为保证离线/跨天用例可执行，复验使用「页面内时钟偏移」注入；因此部分截图小院顶部会出现「设备时间异常，请校准系统时间」提示条，这是测试手段的副作用，真机正常系统时间下不出现，不计为缺陷。全部操作均为真实 UI 点击，未使用 debug 钩子或直写存档字段。</p>
+<p class="note">准出包已复制到 <code>v3-handoff/v31-final/index.html</code>（与交付包同 SHA-256），可直接双击试玩。脚本：<code>qa-evidence-v31b/scripts/v31b.mjs</code>；逐条数据：<code>qa-evidence-v31b/v31b-cases.json</code>。</p>
+</main></body></html>

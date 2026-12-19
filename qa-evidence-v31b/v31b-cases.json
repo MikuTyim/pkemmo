@@ -1,0 +1,234 @@
+[
+ {
+  "id": "D01-360",
+  "group": "D01",
+  "expected": "360 宽：文案/拍照键/提示/行动区均不重叠且文案不裁切",
+  "actual": "card=[232,92.8,112,218] photo=[272,626,72,44] actions=[16,366.8,328,59] inside=true 重叠=[\"feature×photo:0\",\"reason×photo:0\",\"tip×photo:0\",\"card×actions:0\",\"tip×actions:0\"] 裁切={\"feature\":{\"sw\":96,\"cw\":96,\"sh\":28,\"ch\":27},\"reason\":{\"sw\":104,\"cw\":104,\"sh\":28,\"ch\":27},\"tip\":{\"sw\":80,\"cw\":80,\"sh\":13,\"ch\":12}}",
+  "status": "PASS",
+  "evidence": "shots/360-yard.png"
+ },
+ {
+  "id": "D01-390",
+  "group": "D01",
+  "expected": "390 宽：文案/拍照键/提示/行动区均不重叠且文案不裁切",
+  "actual": "card=[246,88.4,128,207] photo=[302,670,72,44] actions=[16,351.4,358,59] inside=true 重叠=[\"feature×photo:0\",\"reason×photo:0\",\"tip×photo:0\",\"card×actions:0\",\"tip×actions:0\"] 裁切={\"feature\":{\"sw\":112,\"cw\":112,\"sh\":14,\"ch\":14},\"reason\":{\"sw\":120,\"cw\":120,\"sh\":14,\"ch\":14},\"tip\":{\"sw\":80,\"cw\":80,\"sh\":13,\"ch\":12}}",
+  "status": "PASS",
+  "evidence": "shots/390-yard.png"
+ },
+ {
+  "id": "D01-430",
+  "group": "D01",
+  "expected": "430 宽：文案/拍照键/提示/行动区均不重叠且文案不裁切",
+  "actual": "card=[286,88.4,128,207] photo=[342,758,72,44] actions=[16,351.4,398,59] inside=true 重叠=[\"feature×photo:0\",\"reason×photo:0\",\"tip×photo:0\",\"card×actions:0\",\"tip×actions:0\"] 裁切={\"feature\":{\"sw\":112,\"cw\":112,\"sh\":14,\"ch\":14},\"reason\":{\"sw\":120,\"cw\":120,\"sh\":14,\"ch\":14},\"tip\":{\"sw\":80,\"cw\":80,\"sh\":13,\"ch\":12}}",
+  "status": "PASS",
+  "evidence": "shots/430-yard.png"
+ },
+ {
+  "id": "D02-360",
+  "group": "D02",
+  "expected": "360×800：面板与卡片等高，「清空存档」完整可见",
+  "actual": "panel=[12,12.8,336,774.5] card=[12,12.8,336,774.5] clear=[30,702.3,300,54] scroll={\"sh\":775,\"ch\":775} 等高=true",
+  "status": "PASS",
+  "evidence": "shots/360-settings.png"
+ },
+ {
+  "id": "FU17-01",
+  "group": "naming",
+  "expected": "手作抽屉 FU-17 名称 = 旧木门匣",
+  "actual": "name={\"name\":\"旧木门匣\",\"note\":\"木×4 矿×1\",\"disabled\":false} inv={\"wood\":4,\"ore\":3}",
+  "status": "PASS",
+  "evidence": "shots/fu17-craft.png"
+ },
+ {
+  "id": "FU17-02",
+  "group": "naming",
+  "expected": "已拥有/布置候选 FU-17 名称 = 旧木门匣（手作后可见）",
+  "actual": "crafted=true ownedRow=\"旧木门匣\" candidate=\"苔垫矮凳|藤编摇椅|原木长凳|蒲团|旧木门匣\"",
+  "status": "PASS",
+  "evidence": "shots/fu17-owned.png"
+ },
+ {
+  "id": "FU17-03",
+  "group": "naming",
+  "expected": "图鉴-家具：若列名则为旧木门匣；本版标「后续开放」不列名则无同物异名",
+  "actual": "chip=\"家具后续开放\" hits=[] cards=0",
+  "status": "PASS",
+  "evidence": "shots/fu17-codex.png"
+ },
+ {
+  "id": "FU17-04",
+  "group": "naming",
+  "expected": "全局无 FU-17 旧名残留（旧木门匣以外不出现同物异名）",
+  "actual": "命中的旧木门* 串=[]",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "BUBBLE-01",
+  "group": "bubble",
+  "expected": "小院且无浮层时出现语气体泡",
+  "actual": "page=yard bubble=true modal=0 text=\"它打了个哈欠。它听见脚步，抬起头\"",
+  "status": "PASS",
+  "evidence": "shots/bubble-yard.png"
+ },
+ {
+  "id": "BUBBLE-02",
+  "group": "bubble",
+  "expected": "离开小院后语气体泡不出现",
+  "actual": "page=daily bubble=false",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "BUBBLE-03",
+  "group": "bubble",
+  "expected": "有浮层时语气体泡不出现（不与浮层重叠）",
+  "actual": "modal=1 bubbleVisible=false display=none bubbleRect=[0,0,0,0]",
+  "status": "PASS",
+  "evidence": "shots/bubble-modal.png"
+ },
+ {
+  "id": "SHEET-TOP",
+  "group": "sheet",
+  "expected": "手作抽屉顶边不裁切（标题行完整在抽屉内、无负偏移）",
+  "actual": "sheet=[0,416,390,428] head=[433,56] first=decor-craft__head scrollTop=0",
+  "status": "PASS",
+  "evidence": "shots/craft-sheet-top.png"
+ },
+ {
+  "id": "D03-01",
+  "group": "D03",
+  "expected": "商城可见 CL-05 辅色卡（含价格与购买键）",
+  "actual": "exists=true name=苔灰 price=60 绒币 buy=购买 card=\"苔灰辅色60 绒币购买\"",
+  "status": "PASS",
+  "evidence": "shots/cl05-shop.png"
+ },
+ {
+  "id": "D03-02",
+  "group": "D03",
+  "expected": "CL-05 可购买：扣 60 绒币并写入 wardrobe.owned",
+  "actual": "coinsΔ=60 owned=true ownedList=[\"CL-05\"]",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "D03-03",
+  "group": "D03",
+  "expected": "锁态标签不误导（不出现「家具 10 件」式错误解锁口径）",
+  "actual": "购买前=\"辅色|空\" 含家具=false 购买后=\"辅色|空\" 仍锁=false",
+  "status": "PASS",
+  "evidence": "shots/cl05-dress.png"
+ },
+ {
+  "id": "R-yard",
+  "group": "routes",
+  "expected": "yard 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-yard.png"
+ },
+ {
+  "id": "R-daily",
+  "group": "routes",
+  "expected": "daily 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-daily.png"
+ },
+ {
+  "id": "R-codex",
+  "group": "routes",
+  "expected": "codex 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-codex.png"
+ },
+ {
+  "id": "R-dress",
+  "group": "routes",
+  "expected": "dress 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-dress.png"
+ },
+ {
+  "id": "R-journal",
+  "group": "routes",
+  "expected": "journal 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-journal.png"
+ },
+ {
+  "id": "R-shop",
+  "group": "routes",
+  "expected": "shop 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-shop.png"
+ },
+ {
+  "id": "R-decor",
+  "group": "routes",
+  "expected": "decor 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-decor.png"
+ },
+ {
+  "id": "R-album",
+  "group": "routes",
+  "expected": "album 路由渲染正常、无横向溢出",
+  "actual": "active=true scrollW=390/390",
+  "status": "PASS",
+  "evidence": "shots/route-album.png"
+ },
+ {
+  "id": "O-settings",
+  "group": "overlays",
+  "expected": "settings 浮层打开且不越界",
+  "actual": "cls=panel settings-panel title=设置 fits=true",
+  "status": "PASS",
+  "evidence": "shots/ov-settings.png"
+ },
+ {
+  "id": "O-export",
+  "group": "overlays",
+  "expected": "export 浮层打开且不越界",
+  "actual": "cls=panel save-panel title=导出存档 fits=true",
+  "status": "PASS",
+  "evidence": "shots/ov-export.png"
+ },
+ {
+  "id": "O-import",
+  "group": "overlays",
+  "expected": "import 浮层打开且不越界",
+  "actual": "cls=panel save-panel title=导入存档 fits=true",
+  "status": "PASS",
+  "evidence": "shots/ov-import.png"
+ },
+ {
+  "id": "O-status",
+  "group": "overlays",
+  "expected": "status 浮层打开且不越界",
+  "actual": "cls=panel status-panel title=契约状态 fits=true",
+  "status": "PASS",
+  "evidence": "shots/ov-status.png"
+ },
+ {
+  "id": "E-NET",
+  "group": "evidence",
+  "expected": "复跑期间 0 外部网络请求、0 页面异常",
+  "actual": "net=0  errs=0 ",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "E-INLINE",
+  "group": "evidence",
+  "expected": "无新增内联资源：内联条目数与外链数不变",
+  "actual": "inlineImages=385 inlineBytes=1474771 scripts=2 externalLinks=0",
+  "status": "PASS",
+  "evidence": ""
+ }
+]
