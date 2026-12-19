@@ -39,7 +39,7 @@
 | 判读说明与清单 | 5 | 见 `checksums.sha256.json` | `docs/` |
 | 哈希清单 | 2 | 见 `checksums.sha256.json` | `SHA256SUMS.txt`、`checksums.sha256.json` |
 
-> 全包文件数与总字节以 `checksums.sha256.json` 的 `totals` 字段为准；该 JSON 覆盖除 `SHA256SUMS.txt` 与自身以外的全部文件。
+> 冻结判据只看 32 张美术 PNG 与图集两哈希；文档增补不算变更。全包共**79 文件 / 2,057,785 B**，改后 SHA 即判读依据。
 
 ---
 
