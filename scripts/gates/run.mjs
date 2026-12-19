@@ -18,6 +18,7 @@ const GATES = [
   ['G5', 'g5-furniture-table.mjs', '24 件家具表 / artId / 标签 / 材料'],
   ['G6', 'g6-observations.mjs', 'P-12 观察笔记 30 段 / 字数 / 去重 / 禁用词'],
   ['S1a', 's1-tokens.mjs', '令牌层 13 token + 4/3/2 + 别名层（hex≤20 / rgba≤24 / 圆角 4 档 / 正文≥4.5:1）'],
+  ['S1b', 's1b-kit.mjs', '原语层 5 构造 + 7/3/7 + 4 态（硬影只在可点 / 容器软影 / 数据无影）'],
 ];
 
 const results = [];
