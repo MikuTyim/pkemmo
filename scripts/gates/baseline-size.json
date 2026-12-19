@@ -1,0 +1,12 @@
+{
+  "label": "r3",
+  "sha256": "b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a",
+  "baseline": 1934350,
+  "release": 1992294,
+  "warn": 1966080,
+  "p0Budget": 40700,
+  "p0Cap": 40960,
+  "artifact": "dist-single/index.html",
+  "updated": "2026-12-20",
+  "source": "V3.1-R4-定稿 §1.1、§2.3 P-09、V31-D-013／V31-D-014"
+}

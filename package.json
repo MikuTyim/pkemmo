@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc --noEmit && vite build",
+    "build:single": "pnpm build && node scripts/inline-single.mjs dist dist-single",
     "preview": "vite preview --host 0.0.0.0 --port 5173",
     "test": "node --test tests/*.test.ts",
     "copy:scan": "node scripts/copy-scan.mjs",
@@ -16,8 +17,10 @@
     "gates:g4": "node scripts/gates/g4-pick-beast.mjs",
     "gates:g5": "node scripts/gates/g5-furniture-table.mjs",
     "gates:g6": "node scripts/gates/g6-observations.mjs",
+    "gates:g7": "node scripts/gates/g7-size.mjs",
+    "gates:g8": "node scripts/gates/g8-copy.mjs",
     "accept:b6": "node scripts/acceptance/b6.mjs",
-    "check": "tsc --noEmit && node --test tests/*.test.ts && node scripts/copy-scan.mjs"
+    "check": "tsc --noEmit && node --test tests/*.test.ts && node scripts/copy-scan.mjs && node scripts/gates/g7-net.mjs --src"
   },
   "devDependencies": {
     "typescript": "5.6.3",
