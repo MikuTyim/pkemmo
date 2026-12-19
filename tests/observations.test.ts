@@ -26,6 +26,16 @@ test('A2-B-06 / P12-01～05：30 段齐、字数达标、全表与锚点去重',
   assert.equal(new Set(OBSERVATIONS.map((item) => item.anchor)).size, 30);
 });
 
+test('P12-11：单段逗号 ≤6（V1.1 润色后 30/30）', () => {
+  const rows = OBSERVATIONS.map((item) => ({
+    id: item.id,
+    count: (item.text.match(/，/g) ?? []).length,
+  }));
+  const bad = rows.filter((row) => row.count > 6);
+  assert.deepEqual(bad, [], `逗号超标：${bad.map((row) => `${row.id}=${row.count}`).join('、')}`);
+  assert.ok(Math.min(...rows.map((row) => row.count)) >= 4);
+});
+
 test('A2-B-06 / P12-06～08：禁用词、阈值词与族/性格对齐', () => {
   const banned = ['颜色', '换色', '配色', '染色', '稀有', '概率', '捕捉', '失败', '错过', '来不及'];
   for (const item of OBSERVATIONS) {
@@ -38,10 +48,11 @@ test('A2-B-06 / P12-06～08：禁用词、阈值词与族/性格对齐', () => {
   }
 });
 
-test('A2-B-08：观察文按到访次数解锁，0 次不出文案', () => {
+test('A2-B-08 / P12-12：观察文按到访次数解锁，0 次不出文案', () => {
   assert.equal(OBSERVATION_UNLOCK_VISITS, 1);
   assert.equal(observationUnlocked(0), false);
   assert.equal(observationUnlocked(1), true);
+  assert.equal(observationUnlocked(2), true);
   assert.equal(observationUnlocked(9), true);
   assert.equal(observationUnlocked(Number.NaN), false);
   assert.equal(observationFor('CH-01')?.id, 'CH-01');

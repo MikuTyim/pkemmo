@@ -126,8 +126,9 @@ check('A2-B-06', 'P-12 30 段：键各一次、60–90 字、全表去重、无�
     const han = (item.text.match(HAN) ?? []).length;
     expect(han >= 60 && han <= 90, `${item.id} 汉字 ${han}`);
     expect(!/[0-9０-９]|版本|概率|稀有/.test(item.text), `${item.id} 含阈值/版本词`);
+    expect((item.text.match(/，/g) ?? []).length <= 6, `${item.id} 逗号超标`);
   }
-  return '30 键各 1 次；汉字 61–72；无重复段；无阈值/版本词';
+  return '30 键各 1 次；汉字 61–72；无重复段；无阈值/版本词；逗号 4–6';
 });
 
 check('A2-B-07', 'beastVisits==0 只出剪影，不出观察文', () => {

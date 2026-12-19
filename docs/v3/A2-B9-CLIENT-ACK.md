@@ -5,44 +5,43 @@
 | 批次 | 9（A2-G3） |
 | 日期 | 2026-12-19 |
 | 分支 | `feat/p09-batch-a` |
-| 顺序 | 先 P-12 30 段入库并按 P12-01～08 验，再动图鉴二级 UI 与相册 |
+| 顺序 | 先 P-12 30 段入库并按 P12-01～08／11／12 验，再动图鉴二级 UI 与相册 |
+| 文案版本 | P-12 **V1.1**（观察文 `beastVisits ≥ 1` 定稿＋9 段逗号润色） |
 | 体积口径 | 准出线 **1,992,294 B**（1.90 MiB）／预警线 **1,966,080 B**（1.875 MiB）／平台线 6 MB |
-| 结论 | P12-01～08 全绿；A2-B-01～16 全绿（B-14 截图待人工判读）；13/13 验收 PASS；体积 **PASS 且低于预警线**，未启用图集降 q，无需 A-12 变更单 |
+| 结论 | P12-01～08／11／12 全绿；A2-B-01～16 全绿（B-14 截图待人工判读）；13/13 验收 PASS；体积 **PASS 且低于预警线**，未启用图集降 q，无需 A-12 变更单 |
 
 ---
 
 ## 1. P-12 入库（先做）
 
-新增 [observations.ts](file:///workspace/pkemmo-t0eyho40/src/data/observations.ts)：30 段逐字取自 `v3-design/P-12-observations.md` §2，字段 `id／name／family／personality／anchor／text`；同时导出 `observationFor()`、`OBSERVATION_UNLOCK_VISITS=1`、`observationUnlocked()`。
+新增 [observations.ts](file:///workspace/pkemmo-t0eyho40/src/data/observations.ts)：30 段逐字取自 `v3-design/P-12-observations.md` **V1.1** §2，字段 `id／name／family／personality／anchor／text`；同时导出 `observationFor()`、`OBSERVATION_UNLOCK_VISITS=1`、`observationUnlocked()`。
+
+V1.1 相对 V1.0 只改 9 段标点（CH-01/02/05/11/17/20/22/27/30，逗号 7–8 → 4–6），字义、汉字数与动作锚点均未变；已重新逐字入库并复核。
 
 门禁：[g6-observations.mjs](file:///workspace/pkemmo-t0eyho40/scripts/gates/g6-observations.mjs)（已挂进 `scripts/gates/run.mjs`，`pnpm gates:g6` 可单跑）。
 
 | 门禁 | 检查 | 结果 | 实测 |
 | --- | --- | --- | --- |
 | P12-01 | 30 个 ID 各一次，且与名册一致 | PASS | 30 条 / unique 30 |
-| P12-02 | 每段 60–90 汉字 | PASS | 30/30，汉字 61–72 |
+| P12-02 | 每段 60–90 汉字 | PASS | 30/30，汉字 61–72（V1.1 未变） |
 | P12-03 | 含标点总字符 ≤90 | PASS | 30/30，最长 80 |
 | P12-04 | 全表去重 | PASS | unique 30 |
-| P12-05 | 动作锚点不重复 | PASS | unique 30 |
+| P12-05 | 动作锚点不重复 | PASS | unique 30（V1.1 未变） |
 | P12-06 | 禁用词命中 0 | PASS | 0 命中（颜色/换色/稀有/概率/捕捉/失败/错过/来不及/明信片/信箱/联机等） |
 | P12-07 | 无数字与版本/概率词 | PASS | 0 命中 |
 | P12-08 | 族／名／性格对齐 P-08 修订稿 | PASS | 30/30（族、名、性格三列逐条比对 P-08 §2） |
+| P12-11 | 单段逗号 ≤6 | PASS | 30/30，逗号 4–6 |
+| P12-12 | `beastVisits==0` 不显示、≥1 显示、不重复叠加 | PASS | 门槛 =1；0 锁定、1/2/9 解锁 |
 
-文案已纳入 `scripts/copy-scan.mjs`，扫描 0 命中。单测 [observations.test.ts](file:///workspace/pkemmo-t0eyho40/tests/observations.test.ts) 覆盖 A2-B-06 与解锁门槛。
+文案已纳入 `scripts/copy-scan.mjs`，扫描 0 命中。单测 [observations.test.ts](file:///workspace/pkemmo-t0eyho40/tests/observations.test.ts) 覆盖 A2-B-06、P12-11 与 P12-12 解锁门槛。
 
-### 1.1 待确认（不挡本批，需 PM 一句话定稿）
+### 1.1 解锁口径（V1.1 已定稿，实现未改）
 
-P-12 头部写「该契兽入册即解锁」，QA-A2 §3 的 A2-B-07／B-08 要求「按 `beastVisits` 解锁观察文」。本批按 QA 口径落地并做了折中：
+P-12 V1.1 明确：**首次来院后解锁（`beastVisits ≥ 1`）**；入册只展示名字、族名、族徽、族冠、名牌；0 次只出占位句、不泄露文案。与本批实现一致，`codex.ts`／`store.ts` 未做改动：
 
-- **入册即出**：名字、族名、族徽、族冠、名牌；
-- **观察文**：`beastVisits ≥ 1` 才显示，0 次出占位句；重复到访只升不降、不重复叠加；
-- 来院专属 CH-04／14／18 新档未入册，`visits=0`，图鉴只出剪影与「？？？」，不泄露名字与观察文。
-
-若 PM 判定以 P-12 头部为准（入册即出观察文），只需把 `codex.ts` 的解锁判断从 `store.observationState()` 改为 `owned`，不动数据与门禁。
-
-### 1.2 文案 S3 备注（不影响 P12 门禁）
-
-P-12 §1 写「单段逗号 ≤6」，实表有 9 段为 7–8 个逗号（CH-01/02/05/11/17/20/22/27/30）。P12-01～08 不含此阈值，本批逐字入库、未改写；建议 W4 前由文案组统一润色。
+- 入册即出：名字、族名、族徽、族冠、名牌；
+- 观察文：`beastVisits ≥ 1` 才显示，0 次出占位句；重复到访只升不降、不重复叠加；
+- 来院专属 CH-04／14／18 新档未入册，`visits=0`，图鉴只出剪影与「？？？」。
 
 ---
 
@@ -89,6 +88,8 @@ P-12 §1 写「单段逗号 ≤6」，实表有 9 段为 7–8 个逗号（CH-01
 | dev 单文件 | 1,933,449 B |
 | 批次 8 → 9 增量 | +22,191 B（图集 0，代码/文本 +22,191） |
 
+> P-12 V1.1 为等长标点替换（`，`→`。`，均 3 B），重建后单文件字节数与 V1.0 一致：prod 1,930,590 B、dev 1,933,449 B；构成三项不变。
+
 构成拆分（口径写在 `docs/v3/a2-b9-size.json`，三项相加 == 文件字节）：
 
 | 类别 | 字节 | 占比 | 口径 |
@@ -108,8 +109,8 @@ P-12 §1 写「单段逗号 ≤6」，实表有 9 段为 7–8 个逗号（CH-01
 
 | 命令 | 结果 |
 | --- | --- |
-| `pnpm check` | tsc 0 error；**195/195** 单测通过；copy-scan 0 命中 |
-| `node scripts/gates/run.mjs` | **6/6** 关闭（新增 G6） |
+| `pnpm check` | tsc 0 error；**196/196** 单测通过；copy-scan 0 命中 |
+| `node scripts/gates/run.mjs` | **6/6** 关闭（G6 覆盖 P12-01～08／11／12） |
 | `pnpm accept:b6` | **13 PASS / 0 FAIL**（A1 已按 D-A-011 新线判，其余 12 项未改动） |
 | `node scripts/qa-a2-b9.mjs` | 12/12 PASS（A2-G3 数据层） |
 | `node scripts/shots-b9.mjs` | 5/5 PASS（B-04/05/07/13/14） |
@@ -137,6 +138,5 @@ P-12 §1 写「单段逗号 ≤6」，实表有 9 段为 7–8 个逗号（CH-01
 
 ## 6. 待办去向
 
-1. PM 定稿观察文解锁口径（§1.1），若改「入册即出」只动一处判断。
-2. QA 对 B-14 三档截图做人工判读签字；B-13 已用 18 张解码＋截图双证。
-3. 文案组按 P-12 §1 处理 9 段逗号数（S3，不影响本批门禁）。
+1. QA 对 B-14 三档截图做人工判读签字；B-13 已用 18 张解码＋截图双证。
+2. P-12 V1.1 已定稿并复跑：P12-01～08／11／12 全绿，单文件与 dev 包已重建；本批可直接进 QA 签字。

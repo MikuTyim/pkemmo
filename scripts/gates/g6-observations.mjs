@@ -172,17 +172,34 @@ for (const item of OBSERVATIONS) {
 }
 r.check('P12-08', '族／名／性格对齐 P-08 修订稿', alignBad.length === 0, alignBad.join('、') || '30/30');
 
-/* 解锁口径：B-07／B-08 的运行时行为，随数据一起守住 */
+/* P12-11：单段逗号 ≤6（V1.1 润色后 30/30） */
+const commaRows = OBSERVATIONS.map((item) => ({
+  id: item.id,
+  count: (item.text.match(/，/g) ?? []).length,
+}));
+const commaBad = commaRows.filter((row) => row.count > 6);
 r.check(
-  'P12-08+',
-  '观察文按到访解锁（0 不显示、1 次解锁）',
+  'P12-11',
+  '单段逗号 ≤6（30/30）',
+  commaBad.length === 0 && commaRows.length === 30,
+  commaBad.length === 0
+    ? `逗号 ${Math.min(...commaRows.map((row) => row.count))}–${Math.max(...commaRows.map((row) => row.count))}`
+    : `越界 ${commaBad.map((row) => `${row.id}=${row.count}`).join('、')}`
+);
+
+/* P12-12：beastVisits == 0 不显示；≥1 显示；重复到访不叠加（数据侧门槛） */
+r.check(
+  'P12-12',
+  '观察文按到访解锁（0 不显示、≥1 显示、不叠加）',
   OBSERVATION_UNLOCK_VISITS === 1 &&
     !observationUnlocked(0) &&
     observationUnlocked(1) &&
+    observationUnlocked(2) &&
+    observationUnlocked(9) &&
     observationFor('CH-01')?.id === 'CH-01' &&
     observationFor('CH-99') === null,
   `threshold=${OBSERVATION_UNLOCK_VISITS}`
 );
 
-const failed = r.done('G6 属 A-2 批次 9：P12-01～08 全绿才允许接图鉴二级 UI');
+const failed = r.done('G6 属 A-2 批次 9：P12-01～08／11／12 全绿才允许接图鉴二级 UI');
 process.exit(failed > 0 ? 1 : 0);
