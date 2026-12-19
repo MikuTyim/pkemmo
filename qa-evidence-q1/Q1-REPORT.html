@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pkemmo · V3.1 收口包 Q1 全量回归报告</title>
+<style>
+:root{--ink:#23211e;--muted:#6b6459;--line:#e2dbcf;--paper:#f6f2ea;--ok:#2f7a4c;--bad:#b1372f;--skip:#8a6d2f}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 64px;background:var(--paper);color:var(--ink);font:14px/1.7 -apple-system,"Noto Sans CJK SC","PingFang SC",sans-serif}
+main{max-width:1080px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:17px;margin:32px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.card{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card b{display:block;font-size:22px;line-height:1.2}
+.card span{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;background:#fffdf8;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#efe9dd;font-weight:600}
+tr.ok td:last-child{color:var(--ok);font-weight:700}
+tr.bad td:last-child{color:var(--bad);font-weight:700}
+tr.skip td:last-child{color:var(--skip);font-weight:700}
+code{background:#efe9dd;padding:1px 5px;border-radius:4px;font-size:12px}
+.def{background:#fffdf8;border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:12px 14px;margin:10px 0}
+.def.s4{border-left-color:var(--skip)}
+.def h3{margin:0 0 6px;font-size:14px}
+dl{margin:0;display:grid;grid-template-columns:84px 1fr;gap:2px 10px}
+dt{color:var(--muted);font-size:12px}
+dd{margin:0}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--muted)}
+.note{font-size:12px;color:var(--muted)}
+</style></head><body><main>
+<h1>pkemmo · V3.1 收口包 Q1 全量回归报告</h1>
+<p class="sub">被测件：<code>v31-integration/index.html</code> · 1,959,172 B · SHA-256 <code>dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f</code><br>
+执行日期 2026-12-20 · 视口 360×800 / 390×844 / 430×932 × DPR 1/2 · Chromium（headless）</p>
+
+<div class="cards">
+  <div class="card"><b>165/166</b><span>执行用例通过（SKIP 1 条另列）</span></div>
+  <div class="card"><b>99.4%</b><span>通过率（不含 SKIP）</span></div>
+  <div class="card"><b>1</b><span>失败</span></div>
+  <div class="card"><b>1,959,172 B</b><span>体积上限 1,992,294 B</span></div>
+  <div class="card"><b>+24,822 B</b><span>净增上限 40,960 B</span></div>
+</div>
+
+<h2>一、结论</h2>
+<p><b>Q1 判定：通过（附条件）</b>。8 路由、4 浮层、6 条迁移、关键闭环（owned 0→1→2、手作扣料与幂等、定场 7 日与 06:00、委托三选一与 15 币、共处单槽、埋点与清档）全部实测通过；体积/净增/0 网络/0 音频/0 外链/copy-scan 均达标；无 S1／S2。</p>
+<p class="note">遗留 1 条 S3（兽客卡文案越界与拍照热区重叠）+ 2 条 S4（设置浮层 360 需滚动；家具图鉴口径观察项），均不阻塞闭环与存档，建议随下一补丁修。修复仅允许等价替换（CSS/文案层），不得新增内联资源。</p>
+
+<h2>二、用例分布</h2>
+<table><thead><tr><th>分组</th><th>用例</th><th>PASS</th><th>SKIP</th><th>FAIL</th></tr></thead><tbody>
+<tr><td>静态与门禁</td><td>9</td><td>9</td><td>0</td><td>0</td></tr>
+<tr><td>视觉/布局</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>w360-d1</td><td>19</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><td>w360-d2</td><td>19</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><td>w390-d1</td><td>19</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><td>w390-d2</td><td>19</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><td>w430-d1</td><td>19</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><td>w430-d2</td><td>19</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><td>owned 闭环</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>手作</td><td>7</td><td>7</td><td>0</td><td>0</td></tr>
+<tr><td>图鉴</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>运行时</td><td>3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>布置</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>共处</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>委托</td><td>6</td><td>5</td><td>1</td><td>0</td></tr>
+<tr><td>定场</td><td>8</td><td>8</td><td>0</td><td>0</td></tr>
+<tr><td>06:00 边界</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>埋点/清档</td><td>3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>存档迁移</td><td>6</td><td>6</td><td>0</td><td>0</td></tr>
+<tr><td>离线结算</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>存档等值</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td><b>合计</b></td><td><b>167</b></td><td><b>165</b></td><td><b>1</b></td><td><b>1</b></td></tr>
+</tbody></table>
+
+<h2>三、缺陷清单</h2>
+<div class="def ">
+<h3>V31-Q1-D01 · S3 · 小院兽客卡：特征/来意文案越出卡片边界，并与「拍照」热区重叠，底部提示被裁切</h3>
+<dl>
+<dt>位置</dt><dd>小院（yard）兽客位 · .yard-beast 卡片（128×222 @390）</dd>
+<dt>复现</dt><dd>1) 载入单文件 2) 等待兽客到院（或载入含兽客的存档）3) 观察右上兽客卡：特征行「喜欢湿润和花香的角落。」越出卡片左右边界；来意行「它循着绒芽族的气息来了。」与「拍照」按钮重叠；提示「点一下，打个招呼」被卡片下沿裁切</dd>
+<dt>预期</dt><dd>文案在卡片内换行/省略，不与拍照热区重叠，不裁切</dd>
+<dt>实际</dt><dd>三档（360/390/430）均复现：card=(246,73,128,222)，reason/tip 横向越界并与 photo 热区相交</dd>
+<dt>证据</dt><dd>shots/w360-d2/yard.png、shots/w390-d2/yard.png、shots/w430-d2/yard.png</dd>
+<dt>影响</dt><dd>HUD 可读性下降，与可点热区重叠；不影响养成闭环与存档</dd>
+</dl></div>
+<div class="def s4">
+<h3>V31-Q1-D02 · S4 · 设置浮层在 360×800 需内部滚动 16px，「清空存档」需滑动才完整露出</h3>
+<dl>
+<dt>位置</dt><dd>设置浮层 · .settings-panel（360×800）</dd>
+<dt>复现</dt><dd>1) 360×800 载入 2) 顶栏齿轮打开设置 3) 观察危险区：面板高 804 &gt; 卡片 776，需滚动才能看全「清空存档」</dd>
+<dt>预期</dt><dd>360×800 首屏完整露出危险区，或面板明确可滚动提示</dd>
+<dt>实际</dt><dd>panel 804px / modal-card 776px（scrollH 804 &gt; clientH 776，可滚动），按钮可点</dd>
+<dt>证据</dt><dd>shots/func 与 probe 记录（panel 12..816，card 12..788）</dd>
+<dt>影响</dt><dd>体验问题，可滚动可达，不阻塞</dd>
+</dl></div>
+<div class="def s4">
+<h3>V31-Q1-D03 · S4 · 观察项：辅色 CL-05 解锁条件仍引用 codex.furniture≥10，而家具图鉴标注「后续开放」恒为 0</h3>
+<dl>
+<dt>位置</dt><dd>src/core/store.ts isSecondaryUnlocked(4) / 图鉴-家具页签</dd>
+<dt>复现</dt><dd>1) 任意存档进入图鉴-家具（显示「后续开放」）2) 查看装扮-辅色第 5 档：解锁条件为家具 10 件，实际不可达</dd>
+<dt>预期</dt><dd>解锁条件与本版实际可收集口径一致，或该档在本版置灰并标注</dd>
+<dt>实际</dt><dd>codex.furniture 无任何写入点（craftFurniture/saveYardLayout 均不写），辅色第 5 档与「家具≥10」成就本版不可达</dd>
+<dt>证据</dt><dd>shots/func/06-codex-furniture.png</dd>
+<dt>影响</dt><dd>不影响本轮闭环；若为有意延后，建议在策划表登记，避免验收口径冲突</dd>
+</dl></div>
+<p class="note">S1／S2：无。分级依据 <code>docs/v3/QA-A1-CASES.md §0.4</code>（S1 阻塞 / S2 严重 / S3 一般 / S4 轻微）。</p>
+
+<h2>四、关键闭环实测摘要</h2>
+<table><thead><tr><th>闭环</th><th>实测</th></tr></thead><tbody>
+<tr><td>owned 0→1→2</td><td>clean profile <code>owned=[]</code>；开档赠件 <code>grantStarter</code> 落地 FU-01（0→1）；布置页手作 FU-02（1→2）、FU-03（2→3）、FU-04（3→4）。全程仅 UI 点击读取存档校验，未用夹具/debug/直写 <code>codex.furniture</code></td></tr>
+<tr><td>手作扣料与幂等</td><td>配方木×5 纤维×4 等逐项扣减精确；已拥有件不再出现在「可手作」；同帧双击 owned 仅 +1、扣料仅一次；料不足按钮置灰且点击后存档字节不变</td></tr>
+<tr><td>定场 7 日</td><td>连续 7 个逻辑日正文 id <code>M9,M7,M17,M2,M16,M10,M4</code>，7 条互异；同日重入复用当日 id</td></tr>
+<tr><td>06:00 边界</td><td>北京时间 05:59:5x → <code>2027-03-04</code>；06:00:00 → <code>2027-03-05</code>（dayKey 与顶栏日期同步切换）</td></tr>
+<tr><td>委托</td><td>三选一固定 3 条并带进度；选中即锁其余两条；领取 <code>+15</code> 绒币、<code>orderDone=true</code>、手帐 +1；重复领取 0 币；时钟回拨锁定后按钮「现在做不了」且存档字节不变。日总 45（legacy 30 + 委托 15）由 <code>tests/orders.test.ts:173</code> 覆盖</td></tr>
+<tr><td>共处</td><td>停留 ≥150 s 单槽落一次 <code>cozy{FU-01: dayKey}</code>；同日再等 160 s 不重复计次；每日 ≤12 次由 <code>tests/cozy.test.ts:101</code> 覆盖</td></tr>
+<tr><td>埋点</td><td>独立 key <code>qishou.telemetry.v1</code>，不写入存档；funnel <code>open/create/touch/order</code> 与 counts 随行为累加；清档后 <code>save.v3</code>、<code>backups</code>、<code>telemetry</code> 同删</td></tr>
+</tbody></table>
+
+<h2>五、证据与复现</h2>
+<ul>
+<li>截图：<code>qa-evidence-q1/shots/&lt;视口&gt;-&lt;DPR&gt;/*.png</code>（8 路由 + 4 浮层 ×6 档）、<code>qa-evidence-q1/shots/func/*.png</code>（闭环）</li>
+<li>用例数据：<code>qa-evidence-q1/part*.json</code>（逐条 expected/actual/证据）</li>
+<li>复现脚本：<code>qa-evidence-q1/scripts/{part1,part2a,part2b,part2c}.mjs</code>（需 <code>playwright-core</code> + Chrome，静态服务指向 dist-single）</li>
+<li>源码复现：<code>git checkout 63797a7</code> → <code>git apply --binary v31-base4.patch</code> → <code>pnpm build:single</code> → 与交付包 <code>cmp</code> 一致</li>
+</ul>
+
+<h2>六、全量用例明细</h2>
+<details><summary>展开 167 条</summary>
+<table><thead><tr><th>用例</th><th>分组</th><th>预期</th><th>实测</th><th>结果</th></tr></thead><tbody>
+<tr class="ok"><td>S-INTEGRITY</td><td>静态与门禁</td><td>交付包 1,959,172 B 且 SHA-256 与约定一致</td><td>1959172 B / dda9c8a805d8f824…</td><td>PASS</td></tr>
+<tr class="ok"><td>S-REPRO</td><td>静态与门禁</td><td>63797a7 + v31-base4.patch 重建产物与交付包字节相同</td><td>pnpm build:single 重建 → cmp 字节一致（同 SHA-256）</td><td>PASS</td></tr>
+<tr class="ok"><td>S-SIZE</td><td>静态与门禁</td><td>体积 ≤ 1,992,294 B</td><td>1959172 B ≤ 1,992,294 B（余量 33122 B）</td><td>PASS</td></tr>
+<tr class="ok"><td>S-NET</td><td>静态与门禁</td><td>净增 ≤ 40,960 B（基线 1,934,350）</td><td>净增 24822 B ≤ 40,960 B</td><td>PASS</td></tr>
+<tr class="ok"><td>S-REQUEST</td><td>静态与门禁</td><td>单文件 0 网络请求（源码 0 处 fetch/XHR/WS）</td><td>[PASS] g7-net --dist：1 个文件，0 请求命中；[PASS] g7-net --src：70 个文件，0 请求命中</td><td>PASS</td></tr>
+<tr class="ok"><td>S-EXTERNAL</td><td>静态与门禁</td><td>0 外链资源、0 音频</td><td>唯一 http 串为 http://www.w3.org/2000/svg ×2（SVG 命名空间）；&lt;audio&gt;/&lt;video&gt; 0；Audio/AudioContext 0</td><td>PASS</td></tr>
+<tr class="ok"><td>S-COPY</td><td>静态与门禁</td><td>copy-scan 0 命中</td><td>copy-scan: 0 命中（豁免 4/4 处，P-11 已登记）</td><td>PASS</td></tr>
+<tr class="ok"><td>S-UNIT</td><td>静态与门禁</td><td>仓库单测全绿</td><td># tests 242 # pass 242 # fail 0</td><td>PASS</td></tr>
+<tr class="ok"><td>S-GATES</td><td>静态与门禁</td><td>11 道 gate 全关</td><td>11/11 道关闭</td><td>PASS</td></tr>
+<tr class="bad"><td>V-HUD-01</td><td>视觉/布局</td><td>小院兽客卡：特征/来意/提示文案不越出卡片、不与拍照热区重叠</td><td>card=(246,73,128,222)：特征行与来意行横向越出卡片，来意行与「拍照」按钮重叠，「点一下，打个招呼」被下沿裁切；360/390/430 三档复现（S3）</td><td>FAIL</td></tr>
+<tr class="ok"><td>w360-d1-stage</td><td>w360-d1</td><td>canvas backing 360×800</td><td>canvas 360×800 / css 360×800</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-yard</td><td>w360-d1</td><td>yard 路由渲染、文本&gt;20、无横向溢出</td><td>page=yard text=155 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-daily</td><td>w360-d1</td><td>daily 路由渲染、文本&gt;20、无横向溢出</td><td>page=daily text=243 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-codex</td><td>w360-d1</td><td>codex 路由渲染、文本&gt;20、无横向溢出</td><td>page=codex text=392 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-dress</td><td>w360-d1</td><td>dress 路由渲染、文本&gt;20、无横向溢出</td><td>page=dress text=259 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-journal</td><td>w360-d1</td><td>journal 路由渲染、文本&gt;20、无横向溢出</td><td>page=journal text=82 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-shop</td><td>w360-d1</td><td>shop 路由渲染、文本&gt;20、无横向溢出</td><td>page=shop text=485 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-decor</td><td>w360-d1</td><td>decor 路由渲染、文本&gt;20、无横向溢出</td><td>page=decor text=97 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-album</td><td>w360-d1</td><td>album 路由渲染、文本&gt;20、无横向溢出</td><td>page=album text=61 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-settings</td><td>w360-d1</td><td>settings 浮层：顶层 .settings-panel、标题「设置」、卡片不越界</td><td>panel=true title=设置 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-settings-close</td><td>w360-d1</td><td>settings 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-export</td><td>w360-d1</td><td>export 浮层：顶层 .save-panel、标题「导出存档」、卡片不越界</td><td>panel=true title=导出存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-export-close</td><td>w360-d1</td><td>export 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-import</td><td>w360-d1</td><td>import 浮层：顶层 .save-panel、标题「导入存档」、卡片不越界</td><td>panel=true title=导入存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-import-close</td><td>w360-d1</td><td>import 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-status</td><td>w360-d1</td><td>status 浮层：顶层 .status-panel、标题「状态」、卡片不越界</td><td>panel=true title=契约状态 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-ov-status-close</td><td>w360-d1</td><td>status 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-errors</td><td>w360-d1</td><td>0 页面异常 / 0 控制台错误</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d1-net</td><td>w360-d1</td><td>0 外部网络请求</td><td>外部请求=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-stage</td><td>w360-d2</td><td>canvas backing 720×1600</td><td>canvas 720×1600 / css 360×800</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-yard</td><td>w360-d2</td><td>yard 路由渲染、文本&gt;20、无横向溢出</td><td>page=yard text=155 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-daily</td><td>w360-d2</td><td>daily 路由渲染、文本&gt;20、无横向溢出</td><td>page=daily text=243 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-codex</td><td>w360-d2</td><td>codex 路由渲染、文本&gt;20、无横向溢出</td><td>page=codex text=392 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-dress</td><td>w360-d2</td><td>dress 路由渲染、文本&gt;20、无横向溢出</td><td>page=dress text=259 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-journal</td><td>w360-d2</td><td>journal 路由渲染、文本&gt;20、无横向溢出</td><td>page=journal text=82 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-shop</td><td>w360-d2</td><td>shop 路由渲染、文本&gt;20、无横向溢出</td><td>page=shop text=485 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-decor</td><td>w360-d2</td><td>decor 路由渲染、文本&gt;20、无横向溢出</td><td>page=decor text=97 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-album</td><td>w360-d2</td><td>album 路由渲染、文本&gt;20、无横向溢出</td><td>page=album text=61 scrollW=360/360</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-settings</td><td>w360-d2</td><td>settings 浮层：顶层 .settings-panel、标题「设置」、卡片不越界</td><td>panel=true title=设置 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-settings-close</td><td>w360-d2</td><td>settings 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-export</td><td>w360-d2</td><td>export 浮层：顶层 .save-panel、标题「导出存档」、卡片不越界</td><td>panel=true title=导出存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-export-close</td><td>w360-d2</td><td>export 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-import</td><td>w360-d2</td><td>import 浮层：顶层 .save-panel、标题「导入存档」、卡片不越界</td><td>panel=true title=导入存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-import-close</td><td>w360-d2</td><td>import 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-status</td><td>w360-d2</td><td>status 浮层：顶层 .status-panel、标题「状态」、卡片不越界</td><td>panel=true title=契约状态 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-ov-status-close</td><td>w360-d2</td><td>status 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-errors</td><td>w360-d2</td><td>0 页面异常 / 0 控制台错误</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w360-d2-net</td><td>w360-d2</td><td>0 外部网络请求</td><td>外部请求=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-stage</td><td>w390-d1</td><td>canvas backing 390×844</td><td>canvas 390×844 / css 390×844</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-yard</td><td>w390-d1</td><td>yard 路由渲染、文本&gt;20、无横向溢出</td><td>page=yard text=155 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-daily</td><td>w390-d1</td><td>daily 路由渲染、文本&gt;20、无横向溢出</td><td>page=daily text=243 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-codex</td><td>w390-d1</td><td>codex 路由渲染、文本&gt;20、无横向溢出</td><td>page=codex text=392 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-dress</td><td>w390-d1</td><td>dress 路由渲染、文本&gt;20、无横向溢出</td><td>page=dress text=259 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-journal</td><td>w390-d1</td><td>journal 路由渲染、文本&gt;20、无横向溢出</td><td>page=journal text=82 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-shop</td><td>w390-d1</td><td>shop 路由渲染、文本&gt;20、无横向溢出</td><td>page=shop text=485 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-decor</td><td>w390-d1</td><td>decor 路由渲染、文本&gt;20、无横向溢出</td><td>page=decor text=97 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-album</td><td>w390-d1</td><td>album 路由渲染、文本&gt;20、无横向溢出</td><td>page=album text=61 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-settings</td><td>w390-d1</td><td>settings 浮层：顶层 .settings-panel、标题「设置」、卡片不越界</td><td>panel=true title=设置 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-settings-close</td><td>w390-d1</td><td>settings 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-export</td><td>w390-d1</td><td>export 浮层：顶层 .save-panel、标题「导出存档」、卡片不越界</td><td>panel=true title=导出存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-export-close</td><td>w390-d1</td><td>export 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-import</td><td>w390-d1</td><td>import 浮层：顶层 .save-panel、标题「导入存档」、卡片不越界</td><td>panel=true title=导入存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-import-close</td><td>w390-d1</td><td>import 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-status</td><td>w390-d1</td><td>status 浮层：顶层 .status-panel、标题「状态」、卡片不越界</td><td>panel=true title=契约状态 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-ov-status-close</td><td>w390-d1</td><td>status 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-errors</td><td>w390-d1</td><td>0 页面异常 / 0 控制台错误</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d1-net</td><td>w390-d1</td><td>0 外部网络请求</td><td>外部请求=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-stage</td><td>w390-d2</td><td>canvas backing 780×1688</td><td>canvas 780×1688 / css 390×844</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-yard</td><td>w390-d2</td><td>yard 路由渲染、文本&gt;20、无横向溢出</td><td>page=yard text=155 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-daily</td><td>w390-d2</td><td>daily 路由渲染、文本&gt;20、无横向溢出</td><td>page=daily text=243 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-codex</td><td>w390-d2</td><td>codex 路由渲染、文本&gt;20、无横向溢出</td><td>page=codex text=392 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-dress</td><td>w390-d2</td><td>dress 路由渲染、文本&gt;20、无横向溢出</td><td>page=dress text=259 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-journal</td><td>w390-d2</td><td>journal 路由渲染、文本&gt;20、无横向溢出</td><td>page=journal text=82 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-shop</td><td>w390-d2</td><td>shop 路由渲染、文本&gt;20、无横向溢出</td><td>page=shop text=485 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-decor</td><td>w390-d2</td><td>decor 路由渲染、文本&gt;20、无横向溢出</td><td>page=decor text=97 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-album</td><td>w390-d2</td><td>album 路由渲染、文本&gt;20、无横向溢出</td><td>page=album text=61 scrollW=390/390</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-settings</td><td>w390-d2</td><td>settings 浮层：顶层 .settings-panel、标题「设置」、卡片不越界</td><td>panel=true title=设置 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-settings-close</td><td>w390-d2</td><td>settings 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-export</td><td>w390-d2</td><td>export 浮层：顶层 .save-panel、标题「导出存档」、卡片不越界</td><td>panel=true title=导出存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-export-close</td><td>w390-d2</td><td>export 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-import</td><td>w390-d2</td><td>import 浮层：顶层 .save-panel、标题「导入存档」、卡片不越界</td><td>panel=true title=导入存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-import-close</td><td>w390-d2</td><td>import 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-status</td><td>w390-d2</td><td>status 浮层：顶层 .status-panel、标题「状态」、卡片不越界</td><td>panel=true title=契约状态 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-ov-status-close</td><td>w390-d2</td><td>status 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-errors</td><td>w390-d2</td><td>0 页面异常 / 0 控制台错误</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w390-d2-net</td><td>w390-d2</td><td>0 外部网络请求</td><td>外部请求=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-stage</td><td>w430-d1</td><td>canvas backing 430×932</td><td>canvas 430×932 / css 430×932</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-yard</td><td>w430-d1</td><td>yard 路由渲染、文本&gt;20、无横向溢出</td><td>page=yard text=155 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-daily</td><td>w430-d1</td><td>daily 路由渲染、文本&gt;20、无横向溢出</td><td>page=daily text=243 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-codex</td><td>w430-d1</td><td>codex 路由渲染、文本&gt;20、无横向溢出</td><td>page=codex text=392 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-dress</td><td>w430-d1</td><td>dress 路由渲染、文本&gt;20、无横向溢出</td><td>page=dress text=259 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-journal</td><td>w430-d1</td><td>journal 路由渲染、文本&gt;20、无横向溢出</td><td>page=journal text=82 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-shop</td><td>w430-d1</td><td>shop 路由渲染、文本&gt;20、无横向溢出</td><td>page=shop text=485 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-decor</td><td>w430-d1</td><td>decor 路由渲染、文本&gt;20、无横向溢出</td><td>page=decor text=97 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-album</td><td>w430-d1</td><td>album 路由渲染、文本&gt;20、无横向溢出</td><td>page=album text=61 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-settings</td><td>w430-d1</td><td>settings 浮层：顶层 .settings-panel、标题「设置」、卡片不越界</td><td>panel=true title=设置 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-settings-close</td><td>w430-d1</td><td>settings 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-export</td><td>w430-d1</td><td>export 浮层：顶层 .save-panel、标题「导出存档」、卡片不越界</td><td>panel=true title=导出存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-export-close</td><td>w430-d1</td><td>export 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-import</td><td>w430-d1</td><td>import 浮层：顶层 .save-panel、标题「导入存档」、卡片不越界</td><td>panel=true title=导入存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-import-close</td><td>w430-d1</td><td>import 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-status</td><td>w430-d1</td><td>status 浮层：顶层 .status-panel、标题「状态」、卡片不越界</td><td>panel=true title=契约状态 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-ov-status-close</td><td>w430-d1</td><td>status 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-errors</td><td>w430-d1</td><td>0 页面异常 / 0 控制台错误</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d1-net</td><td>w430-d1</td><td>0 外部网络请求</td><td>外部请求=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-stage</td><td>w430-d2</td><td>canvas backing 860×1864</td><td>canvas 860×1864 / css 430×932</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-yard</td><td>w430-d2</td><td>yard 路由渲染、文本&gt;20、无横向溢出</td><td>page=yard text=155 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-daily</td><td>w430-d2</td><td>daily 路由渲染、文本&gt;20、无横向溢出</td><td>page=daily text=243 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-codex</td><td>w430-d2</td><td>codex 路由渲染、文本&gt;20、无横向溢出</td><td>page=codex text=392 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-dress</td><td>w430-d2</td><td>dress 路由渲染、文本&gt;20、无横向溢出</td><td>page=dress text=259 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-journal</td><td>w430-d2</td><td>journal 路由渲染、文本&gt;20、无横向溢出</td><td>page=journal text=82 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-shop</td><td>w430-d2</td><td>shop 路由渲染、文本&gt;20、无横向溢出</td><td>page=shop text=485 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-decor</td><td>w430-d2</td><td>decor 路由渲染、文本&gt;20、无横向溢出</td><td>page=decor text=97 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-album</td><td>w430-d2</td><td>album 路由渲染、文本&gt;20、无横向溢出</td><td>page=album text=61 scrollW=430/430</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-settings</td><td>w430-d2</td><td>settings 浮层：顶层 .settings-panel、标题「设置」、卡片不越界</td><td>panel=true title=设置 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-settings-close</td><td>w430-d2</td><td>settings 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-export</td><td>w430-d2</td><td>export 浮层：顶层 .save-panel、标题「导出存档」、卡片不越界</td><td>panel=true title=导出存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-export-close</td><td>w430-d2</td><td>export 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-import</td><td>w430-d2</td><td>import 浮层：顶层 .save-panel、标题「导入存档」、卡片不越界</td><td>panel=true title=导入存档 fits=true scrollable=true modal=2 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-import-close</td><td>w430-d2</td><td>import 关闭后顶层浮层消失</td><td>before=2 after=1</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-status</td><td>w430-d2</td><td>status 浮层：顶层 .status-panel、标题「状态」、卡片不越界</td><td>panel=true title=契约状态 fits=true scrollable=true modal=1 kit=false</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-ov-status-close</td><td>w430-d2</td><td>status 关闭后顶层浮层消失</td><td>before=1 after=0</td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-errors</td><td>w430-d2</td><td>0 页面异常 / 0 控制台错误</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>w430-d2-net</td><td>w430-d2</td><td>0 外部网络请求</td><td>外部请求=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>F-OWN-00</td><td>owned 闭环</td><td>干净档 owned=[] 且 codex.furniture=[]</td><td>owned=[] codex.furniture=[] version=3 coins=80</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MAT-OFFLINE</td><td>手作</td><td>离线结算产出材料 &gt;0 且进入库存</td><td>cycles=12 wood11,fiber12,dew1,ore3 {}</td><td>PASS</td></tr>
+<tr class="ok"><td>F-OWN-01</td><td>owned 闭环</td><td>干净档经真实链路 owned 0→1（非夹具/非 debug/非直写）</td><td>cycles=12 owned=[&quot;FU-01&quot;] 增长事件=[{&quot;cycle&quot;:1,&quot;added&quot;:[&quot;FU-01&quot;],&quot;journal&quot;:&quot;铃兰站在花丛边，身上的花枝轻轻响。&quot;,&quot;door&quot;:[]}]</td><td>PASS</td></tr>
+<tr class="ok"><td>F-CRAFT-LIST</td><td>手作</td><td>可手作页列出未拥有家具，材料不足置灰</td><td>rows=23 enabled=13 sample=藤编摇椅/木×5 纤维×4/</td><td>PASS</td></tr>
+<tr class="ok"><td>F-OWN-02</td><td>手作</td><td>手作一件 → owned 恰 +1 且严格按配方扣料</td><td>id=FU-02 costs=[[&quot;wood&quot;,5],[&quot;fiber&quot;,4]] owned 1→2=[&quot;FU-01&quot;,&quot;FU-02&quot;] 扣料一致=true</td><td>PASS</td></tr>
+<tr class="ok"><td>F-OWN-03</td><td>手作</td><td>手作第二件 → owned 再 +1 且扣料准确</td><td>id=FU-03 owned 2→3=[&quot;FU-01&quot;,&quot;FU-02&quot;,&quot;FU-03&quot;] 扣料一致=true</td><td>PASS</td></tr>
+<tr class="ok"><td>F-CRAFT-IDEM-01</td><td>手作</td><td>已拥有件不出现在可手作列表，owned 无重复</td><td>owned=3 唯一=3 列表含已拥有=0</td><td>PASS</td></tr>
+<tr class="ok"><td>F-CRAFT-IDEM-02</td><td>手作</td><td>同帧双击只扣一次料、owned 只 +1</td><td>id=FU-04 ownedΔ=1 多次扣料=false</td><td>PASS</td></tr>
+<tr class="ok"><td>F-CRAFT-NOFUND</td><td>手作</td><td>料不足按钮置灰、点击不写档</td><td>id=FU-06 disabled=true 存档字节一致=true</td><td>PASS</td></tr>
+<tr class="ok"><td>F-CODEX-FURN</td><td>图鉴</td><td>家具图鉴按 P-08 口径「后续开放」，不随 owned 增长；owned 只进布置</td><td>owned=4 codex.furniture=0 chip=&quot;家具后续开放&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-RUNTIME-ERR</td><td>运行时</td><td>功能流程 0 页面异常 / 0 控制台错误</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>F-PLACE-01</td><td>布置</td><td>布置页保存 → placed 1 件且 owned ⊇ placed</td><td>owned=[&quot;FU-01&quot;,&quot;FU-02&quot;,&quot;FU-03&quot;,&quot;FU-04&quot;] placed=[&quot;FU-01&quot;] ver=2</td><td>PASS</td></tr>
+<tr class="ok"><td>F-COZY-01</td><td>共处</td><td>停留 ≥150s 后共处单槽落一次 cozy 计次</td><td>cozy={&quot;FU-01&quot;:&quot;2026-12-22&quot;} 新增=[&quot;FU-01&quot;] day=2026-12-22</td><td>PASS</td></tr>
+<tr class="ok"><td>F-COZY-02</td><td>共处</td><td>同件每日只 1 次：同日再等 160s 不重复计次</td><td>cozy={&quot;FU-01&quot;:&quot;2026-12-22&quot;} 新增=[]</td><td>PASS</td></tr>
+<tr class="ok"><td>F-ORDER-3</td><td>委托</td><td>委托固定三选一且给出进度</td><td>chips=[{&quot;text&quot;:&quot;完成 1 次陪玩0/1&quot;,&quot;disabled&quot;:false},{&quot;text&quot;:&quot;完成 1 次学习0/1&quot;,&quot;disabled&quot;:false},{&quot;text&quot;:&quot;打理 1 次0/1&quot;,&quot;disabled&quot;:false}]</td><td>PASS</td></tr>
+<tr class="ok"><td>F-ORDER-PICK</td><td>委托</td><td>选中一条 → 另外两条 disabled、存档 orderPicked 落盘</td><td>orderPicked=DG-6 chips=[{&quot;disabled&quot;:true,&quot;sel&quot;:false},{&quot;disabled&quot;:true,&quot;sel&quot;:false},{&quot;disabled&quot;:true,&quot;sel&quot;:true}] btn=连续 0 天 · 领取 15 绒币/false</td><td>PASS</td></tr>
+<tr class="ok"><td>F-ORDER-CLAIM</td><td>委托</td><td>领取委托 → 绒币 +15、orderDone=true、手帐落一条</td><td>coinsΔ=15 orderDone=true streak=1 journal+1</td><td>PASS</td></tr>
+<tr class="ok"><td>F-ORDER-DOUBLE</td><td>委托</td><td>当日重复领取被拒（绒币不再增加）</td><td>coins 145→145 按钮=true</td><td>PASS</td></tr>
+<tr class="skip"><td>F-ORDER-CAP45</td><td>委托</td><td>日总绒币上限 45（legacy 30 + 委托 15）</td><td>本日已领取委托 15、legacy 目标按钮={&quot;label&quot;:&quot;挑选纪念&quot;,&quot;disabled&quot;:false}；常量 ORDER_COINS=15/ORDER_DAILY_COIN_CAP=45 由单测 orders.test.ts 覆盖</td><td>SKIP</td></tr>
+<tr class="ok"><td>F-ORDER-LOCKED</td><td>委托</td><td>时钟回拨 → locked：委托置灰「现在做不了」、点击不写档</td><td>label=&quot;现在做不了&quot; disabled=true chips=[true,true,true] toast=&quot;设备时间异常，请校准系统时间&quot; orderPicked=&quot;DG-6&quot;(锁定前 &quot;DG-6&quot;) 字节一致=true</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-D1</td><td>定场</td><td>第 1 日定场正文不与最近 6 日重复</td><td>day=2026-12-22 bodyId=M9 used= text=&quot;它打了个哈欠。它听见脚步，抬起头。&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-D2</td><td>定场</td><td>第 2 日定场正文不与最近 6 日重复</td><td>day=2026-12-23 bodyId=M7 used=M9 text=&quot;&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-D3</td><td>定场</td><td>第 3 日定场正文不与最近 6 日重复</td><td>day=2026-12-24 bodyId=M17 used=M7,M9 text=&quot;它回头望向院门。它听见脚步，抬起头。&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-D4</td><td>定场</td><td>第 4 日定场正文不与最近 6 日重复</td><td>day=2026-12-25 bodyId=M2 used=M17,M7,M9 text=&quot;它蹲在门口听风。它听见脚步，抬起头。&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-D5</td><td>定场</td><td>第 5 日定场正文不与最近 6 日重复</td><td>day=2026-12-26 bodyId=M16 used=M2,M17,M7,M9 text=&quot;&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-D6</td><td>定场</td><td>第 6 日定场正文不与最近 6 日重复</td><td>day=2026-12-27 bodyId=M10 used=M16,M2,M17,M7,M9 text=&quot;晨风翻过矮墙。它听见脚步，抬起头。&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-D7</td><td>定场</td><td>第 7 日定场正文不与最近 6 日重复</td><td>day=2026-12-28 bodyId=M4 used=M10,M16,M2,M17,M7 text=&quot;它低头碰了碰草叶。它听见脚步，抬起头&quot;</td><td>PASS</td></tr>
+<tr class="ok"><td>F-MORN-7</td><td>定场</td><td>连续 7 日定场正文 7 条互不相同</td><td>ids=M9,M7,M17,M2,M16,M10,M4 唯一=7</td><td>PASS</td></tr>
+<tr class="ok"><td>F-DAY-0559</td><td>06:00 边界</td><td>05:59:5x 仍归前一日（06:00 为界）</td><td>dayKey=2027-03-04</td><td>PASS</td></tr>
+<tr class="ok"><td>F-DAY-0600</td><td>06:00 边界</td><td>06:00:00 起算新一日</td><td>dayKey=2027-03-05</td><td>PASS</td></tr>
+<tr class="ok"><td>F-TEL-KEY</td><td>埋点/清档</td><td>埋点写在独立 key，不进存档</td><td>keys=q1.clockOffset,qishou.morn,qishou.save.v3,qishou.save.v3.backups,qishou.telemetry.v1 funnel={&quot;open&quot;:1797928962445,&quot;create&quot;:1797928962449,&quot;touch&quot;:1797929290416,&quot;order&quot;:1797929295968} counts={&quot;open&quot;:10,&quot;touch&quot;:3,&quot;action&quot;:0,&quot;order&quot;:1} 存档含埋点=false</td><td>PASS</td></tr>
+<tr class="ok"><td>F-TEL-COUNTS</td><td>埋点/清档</td><td>打开/点触/委托 计数随行为累加（action 需学习/陪玩）</td><td>counts={&quot;open&quot;:10,&quot;touch&quot;:3,&quot;action&quot;:0,&quot;order&quot;:1}</td><td>PASS</td></tr>
+<tr class="ok"><td>F-TEL-CLEAR</td><td>埋点/清档</td><td>清档同时清掉埋点 key（及备份）</td><td>typed=true before=q1.clockOffset,qishou.morn,qishou.save.v3,qishou.save.v3.backups,qishou.telemetry.v1 after=q1.clockOffset,qishou.morn</td><td>PASS</td></tr>
+<tr class="ok"><td>F-RUNTIME-ERR2</td><td>运行时</td><td>订单/共处/定场/埋点流程 0 异常</td><td>errors=0 </td><td>PASS</td></tr>
+<tr class="ok"><td>MIG-1</td><td>存档迁移</td><td>V1 旧档 → V3：不崩、owned 不丢、x/y 折算 cx/cy、ver=2</td><td>version=3 owned=[&quot;FU-01&quot;,&quot;FU-02&quot;,&quot;FU-10&quot;] placed=[[&quot;A&quot;,1,2,0,0.2,0.4],[&quot;B&quot;,5,3,0,0.9,0.6]] ver=2 err=0</td><td>PASS</td></tr>
+<tr class="ok"><td>MIG-2</td><td>存档迁移</td><td>ver=1 半新档：保留 cx/cy/rot，ver 写回 2，不用 x/y 反算</td><td>ver=2 placed=[1,1,90,0.1,0.1]</td><td>PASS</td></tr>
+<tr class="ok"><td>MIG-3</td><td>存档迁移</td><td>缺 tags/rot 的档：tags 由 placed 重算、rot 补 0</td><td>tags={&quot;flower&quot;:2,&quot;damp&quot;:2} rot=[0,0]</td><td>PASS</td></tr>
+<tr class="ok"><td>MIG-4</td><td>存档迁移</td><td>旧 doorGift 迁到 doorQueue 队首，不覆盖已有队列</td><td>queue=[[&quot;v1&quot;,&quot;FU-09&quot;],[&quot;v2&quot;,&quot;FU-10&quot;]]</td><td>PASS</td></tr>
+<tr class="ok"><td>MIG-5</td><td>存档迁移</td><td>旧 album.slots 逐槽转 entries，不丢 dayKey/at</td><td>entries=[[&quot;E1&quot;,&quot;RST-01&quot;,&quot;2026-12-18&quot;]] slots残留=false</td><td>PASS</td></tr>
+<tr class="ok"><td>MIG-6</td><td>存档迁移</td><td>pendingGift 家具补发进 owned，读两次不增长，食谱留在待领</td><td>owned1=[&quot;FU-01&quot;,&quot;FU-09&quot;] owned2=[&quot;FU-01&quot;,&quot;FU-09&quot;] pending=[&quot;RC-07&quot;]</td><td>PASS</td></tr>
+<tr class="ok"><td>F-OFFLINE-IDEM</td><td>离线结算</td><td>离线结算只发一次：连续两次进入材料不再增长</td><td>materials wood3→3,fiber5→5,dew1→1,ore3→3</td><td>PASS</td></tr>
+<tr class="ok"><td>F-RELOAD-EQ</td><td>存档等值</td><td>刷新往返：除 lastSeenAt/offline 外存档深度等值</td><td>相同=true 差异字段=[]</td><td>PASS</td></tr>
+<tr class="ok"><td>F-AUDIO</td><td>运行时</td><td>运行期 0 音频实例（Audio/AudioContext 构造 0 次）</td><td>audio=0 ctx=0</td><td>PASS</td></tr>
+</tbody></table>
+</details>
+<p class="note">SKIP 说明：F-ORDER-CAP45 的 UI 侧需当日 legacy 目标（100 共鸣）达成后方能同领 30+15；本轮以单测 <code>orders.test.ts:173</code> 覆盖数值口径，UI 侧已验证单笔 15 与重复领取为 0。</p>
+</main></body></html>
