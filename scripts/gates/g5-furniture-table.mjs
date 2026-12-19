@@ -67,5 +67,63 @@ r.check(
   `图纸 ${gridTwo.length}、content ${contentTwo.length}、furnitureArt ${artTwo.length}；FU-11=${foot11?.w}×${foot11?.h}`
 );
 
+// G5-⑧：manifest 对账。content.ts 为唯一口径；manifest 暂不动，
+// 只登记 FU-21／23／24 三件材料漂移为已知例外。manifest 修好后此处应失败并摘除例外。
+const MANIFEST_EXCEPTIONS = new Set(['FU-21', 'FU-23', 'FU-24']);
+const CN_MATERIAL = { 木: 'wood', 纤维: 'fiber', 露: 'dew', 矿: 'ore' };
+let manifestItems = [];
+try {
+  manifestItems = JSON.parse(read('docs/v3/art/furniture/manifest.furniture.json')).items ?? [];
+} catch {
+  manifestItems = [];
+}
+const manifestById = new Map(
+  manifestItems.map((item) => [`FU-${String(item.fuId).padStart(2, '0')}`, item])
+);
+const normalizeCosts = (costs) =>
+  costs
+    .map((cost) => ({ material: cost.material, amount: cost.amount }))
+    .sort((a, b) => a.material.localeCompare(b.material));
+const fieldDrift = [];
+const costDrift = [];
+for (const row of rows) {
+  const item = manifestById.get(row.id);
+  if (!item) {
+    fieldDrift.push(`${row.id}:缺`);
+    continue;
+  }
+  const tags = [...(item.tags ?? [])].sort().join('/');
+  const rowTags = [...row.tags].sort().join('/');
+  const footprint = Array.isArray(item.footprint) ? item.footprint : [];
+  if (
+    item.name !== row.name ||
+    item.category !== row.category ||
+    tags !== rowTags ||
+    footprint[0] !== row.footprint ||
+    footprint[1] !== row.footprint
+  ) {
+    fieldDrift.push(row.id);
+  }
+  const manifestCosts = normalizeCosts(
+    Object.entries(item.materials ?? {}).map(([name, amount]) => ({
+      material: CN_MATERIAL[name] ?? name,
+      amount,
+    }))
+  );
+  if (JSON.stringify(manifestCosts) !== JSON.stringify(normalizeCosts(row.costs))) {
+    costDrift.push(row.id);
+  }
+}
+const driftIds = new Set(costDrift);
+const exceptionsOk =
+  driftIds.size === MANIFEST_EXCEPTIONS.size &&
+  [...MANIFEST_EXCEPTIONS].every((id) => driftIds.has(id));
+r.check(
+  'G5-⑧',
+  'manifest 对账：名称/类目/标签/占格一致，材料仅 FU-21／23／24 登记漂移（以 content.ts 为准）',
+  manifestItems.length === 24 && fieldDrift.length === 0 && exceptionsOk,
+  `manifest ${manifestItems.length} 行；字段漂移 ${fieldDrift.join('/') || '无'}；材料漂移 ${costDrift.join('/') || '无'}`
+);
+
 const failed = r.done('G5 依赖策划-数值的 P-14 24 件表（本批只冻结校验脚本）');
 process.exit(failed > 0 ? 1 : 0);

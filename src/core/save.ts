@@ -30,12 +30,16 @@ import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/rost
 import { beastTraits } from '../data/arrival.ts';
 import type { BeastReason } from './beast.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
-import { CONSUMABLE_CATALOG, FURNITURE_CATALOG, RECIPE_CATALOG } from '../data/content.ts';
+import { CONSUMABLE_CATALOG, FURNITURE_CATALOG, RECIPE_CATALOG, VISITOR_CATALOG } from '../data/content.ts';
 
 /** 合法族冠 id：旧档/手改档里的未知值在归一化时丢弃 */
 const CROWN_IDS = new Set(CROWN_ART.map((crown) => crown.artId));
 /** 合法家具 id：owned 只保留当前 24 件表内的 id */
 const FURNITURE_IDS = new Set(FURNITURE_CATALOG.map((item) => item.id));
+/** 朋友礼里的家具 id：与访客表 friendGiftId 同源，不另写名单 */
+const FURNITURE_GIFT_IDS = new Set(
+  VISITOR_CATALOG.map((item) => item.friendGiftId).filter((id) => FURNITURE_IDS.has(id))
+);
 /** 合法库存 id：食物、四种材料、食谱食材、商城耗材 */
 const INVENTORY_IDS = new Set<string>([
   ...FOOD_IDS,
@@ -1163,6 +1167,25 @@ function normalizePendingGifts(v: unknown): PendingGift[] {
   return out.slice(-8);
 }
 
+/**
+ * 朋友礼补发：家具类幂等移入 owned，食谱留在 pendingGift；
+ * FU-18 在已见访客 ≥4 后发放。每次读档从同一存档重算，读两次不增长。
+ */
+function acceptPendingGifts(
+  owned: string[],
+  pending: PendingGift[],
+  metVisitors: number
+): { owned: string[]; pending: PendingGift[] } {
+  const next = new Set(owned);
+  const rest: PendingGift[] = [];
+  for (const gift of pending) {
+    if (FURNITURE_GIFT_IDS.has(gift.id)) next.add(gift.id);
+    else rest.push(gift);
+  }
+  if (metVisitors >= 4) next.add('FU-18');
+  return { owned: normalizeOwnedFurniture([...next]), pending: rest };
+}
+
 function normalizeAchievements(p: Record<string, unknown>): AchievementState {
   const raw = isRecord(p.achievements) ? p.achievements : {};
   return { claimed: stringList(raw.claimed) };
@@ -1303,6 +1326,12 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
   const lastSeenAt = Math.max(0, num(p.lastSeenAt, now));
   const createdAt = Math.max(0, num(p.createdAt, lastSeenAt));
   const quota = normalizeInventoryQuota(p, now);
+  const homestead = normalizeHomestead(p);
+  const codex = normalizeCodex(p, core.species, collection);
+  const visitors = normalizeVisitors(p);
+  const gifts = acceptPendingGifts(homestead.owned, visitors.pendingGift, codex.visitors.length);
+  homestead.owned = gifts.owned;
+  visitors.pendingGift = gifts.pending;
   return {
     version: SAVE_VERSION,
     ...core,
@@ -1317,16 +1346,16 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     lastSeenAt,
     createdAt,
     creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, now),
-    homestead: normalizeHomestead(p),
+    homestead,
     album: normalizeAlbum(p),
     wardrobe: normalizeWardrobe(p, core.colorIndex),
     wallet: normalizeWallet(p, migratedFrom === null ? 0 : COINS_INITIAL),
     inventory: normalizeInventory(p),
     inventoryQuotaLeft: quota.left,
     inventoryQuotaDay: quota.day,
-    codex: normalizeCodex(p, core.species, collection),
+    codex,
     journal: normalizeJournal(p),
-    visitors: normalizeVisitors(p),
+    visitors,
     beast: normalizeBeast(p),
     achievements: normalizeAchievements(p),
     ui: normalizeUi(p),
