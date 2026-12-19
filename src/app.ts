@@ -209,6 +209,11 @@ export class App {
       forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
       leaveVisitor: () => this.store?.debugLeaveVisitor() ?? false,
       resetVisitor: () => this.store?.debugResetVisitorMiss(),
+      place: (id: string, cx: number, cy: number, rot?: number) =>
+        this.store?.debugPlace(id, cx, cy, rot ?? 0) ?? false,
+      forceBeast: (id: string | null) => this.store?.debugForceBeast(id) ?? null,
+      setDay: (key: string | null) => this.store?.debugSetDay(key) ?? null,
+      pickBeast: () => this.store?.debugPickBeast() ?? null,
       claimGift: () => this.store?.claimDoorGift() ?? null,
       toast: (text: string) => this.overlays.toast(text),
     };

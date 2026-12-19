@@ -47,7 +47,7 @@ r.check(
   `w(9)=${tagWeight(9)} base0=${beastBaseScore({}, 'CH-01')}`
 );
 
-const candidates = ['src/core/beasts.ts', 'src/core/pick.ts', 'src/core/visitors.ts'];
+const candidates = ['src/core/beast.ts', 'src/core/beasts.ts', 'src/core/pick.ts', 'src/core/visitors.ts'];
 let source = '';
 let sourceFile = '';
 for (const file of candidates) {

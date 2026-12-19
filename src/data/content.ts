@@ -2478,7 +2478,7 @@ export const CONSUMABLE_CATALOG: ConsumableDef[] = [
   },
   {
     "id": "IT-11",
-    "name": "明信片边框·暖纸",
+    "name": "留影边框·暖纸",
     "category": "postcard",
     "price": 40,
     "description": "米色的边，像旧照片。",
@@ -2501,7 +2501,7 @@ export const CONSUMABLE_CATALOG: ConsumableDef[] = [
   },
   {
     "id": "IT-12",
-    "name": "明信片边框·夜灯",
+    "name": "留影边框·夜灯",
     "category": "postcard",
     "price": 60,
     "description": "夜里导出会好看。",

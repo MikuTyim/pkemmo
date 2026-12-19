@@ -86,7 +86,9 @@ import {
   visitorRoll,
 } from './visitors.ts';
 import type { VisitorDef } from '../data/types.ts';
-import { ROSTER, type RosterEntry } from '../data/roster.ts';
+import { INITIAL_ROSTER, ROSTER, type RosterEntry } from '../data/roster.ts';
+import { arrivalPeriodOf, arrivalPool, beastTraits } from '../data/arrival.ts';
+import { pickBeast, type BeastPick, type BeastReason } from './beast.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
 import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
 
@@ -169,6 +171,11 @@ export class Store {
   private persistImmediateFn: PersistFn;
   /** 10 秒防刷滚动窗口只放内存；antiSpamUntil 会写存档 */
   private hitTimes: number[] = [];
+  /** P-11 §13 调试注入：只放内存，不写存档 */
+  private debugOverride: { forcedId: string | null; dayKey: string | null } = {
+    forcedId: null,
+    dayKey: null,
+  };
 
   constructor(
     data: SaveData,
@@ -890,6 +897,75 @@ export class Store {
     this.persistImmediate(now);
     this.emit();
     return { placed: result.placed, rejected: result.rejected };
+  }
+
+  /* ---------------- P-11 §13 调试注入（仅 ?debug=1 暴露，不写存档） ---------------- */
+
+  /**
+   * 直接摆放 1 件家具并重算气质。
+   * 只改内存：不调用 persist，调用后存档字节不变。
+   */
+  debugPlace(furnitureId: string, cx: number, cy: number, rot = 0): boolean {
+    const def = FURNITURE_CATALOG.find((item) => item.id === furnitureId);
+    if (!def) return false;
+    const next: PlacementInput[] = this.data.homestead.placed.map((item) => ({ ...item }));
+    const id = `debug-${next.length + 1}`;
+    next.push({
+      id,
+      furnitureId,
+      cx,
+      cy,
+      rot,
+      x: (cx + 0.5) / 6,
+      y: (cy + 0.5) / 6,
+      layer: def.layer,
+      color: 0,
+    });
+    const result = acceptPlacements(next);
+    if (!result.placed.some((item) => item.id === id)) return false;
+    this.data.homestead.placed = result.placed.map((item) => ({ ...item }));
+    this.syncYardTags();
+    this.emit();
+    return true;
+  }
+
+  /** 下一次判定强制返回该 ID；优先于保底，传 null 清除 */
+  debugForceBeast(id: string | null): string | null {
+    if (id === null) {
+      this.debugOverride.forcedId = null;
+      return null;
+    }
+    if (!beastTraits(id)) return null;
+    this.debugOverride.forcedId = id;
+    return id;
+  }
+
+  /** 覆盖判定用 dayKey；不改 visitors.judgeDay 与任何缓存，传 null 恢复 */
+  debugSetDay(key: string | null): string | null {
+    if (key === null) {
+      this.debugOverride.dayKey = null;
+      return null;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+    this.debugOverride.dayKey = key;
+    return key;
+  }
+
+  /** 按当前气质与 missStreak 跑一次判定，供 QA 读 id／reason */
+  debugPickBeast(now = Date.now()): BeastPick {
+    const forced = this.debugOverride.forcedId;
+    // 强制通道按保底口径返回（必出），不扩展 reason 联合
+    if (forced) return { id: forced, reason: 'pity' as BeastReason };
+    const pool = arrivalPool(INITIAL_ROSTER, ROSTER);
+    return pickBeast(
+      this.debugOverride.dayKey ?? dayKey(now),
+      this.data.appearance.seed,
+      arrivalPeriodOf(now),
+      this.data.homestead.tags,
+      pool,
+      this.data.visitors.missStreak,
+      { lastBeastId: this.data.visitors.current?.id ?? null, unlocked: INITIAL_ROSTER }
+    );
   }
 
   currentVisitor(): VisitorDef | null {
