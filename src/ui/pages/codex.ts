@@ -3,6 +3,9 @@ import { CODEX } from '../../core/strings.ts';
 import {
   CODEX_CATEGORY_IDS,
   codexTarget,
+  codexTotalOwned,
+  codexTotalTarget,
+  isCodexOpen,
   type CodexCategory,
   type GameData,
   type RosterEntry,
@@ -27,6 +30,7 @@ export class CodexPage implements PageView {
   private chips = new Map<CodexCategory, HTMLButtonElement>();
   private grid: HTMLDivElement;
   private progress: HTMLSpanElement;
+  private progressFill: HTMLDivElement;
   private signature = '';
   private creatureRefs: CreatureCardRef[] = [];
   private detail: HTMLDivElement | null = null;
@@ -48,7 +52,7 @@ export class CodexPage implements PageView {
       chip.type = 'button';
       chip.dataset.category = id;
       chip.appendChild(h('span', 'codex-chip-name', CODEX.categories[id]));
-      const count = h('span', 'codex-chip-count', '0/0');
+      const count = h('span', 'codex-chip-count', '');
       chip.appendChild(count);
       chip.addEventListener('click', () => {
         this.category = id;
@@ -61,10 +65,17 @@ export class CodexPage implements PageView {
     }
     this.el.appendChild(tabs);
 
+    // 总进度：只统计本版可获得的三类
     const progressRow = h('div', 'codex-progress');
-    progressRow.appendChild(h('span', 'codex-progress-label', CODEX.progress));
+    const progressHead = h('div', 'codex-progress-head');
+    progressHead.appendChild(h('span', 'codex-progress-label', CODEX.progress));
     this.progress = h('span', 'codex-progress-value', '');
-    progressRow.appendChild(this.progress);
+    progressHead.appendChild(this.progress);
+    progressRow.appendChild(progressHead);
+    const track = h('div', 'codex-progress-track');
+    this.progressFill = h('div', 'codex-progress-fill');
+    track.appendChild(this.progressFill);
+    progressRow.appendChild(track);
     this.el.appendChild(progressRow);
 
     this.grid = h('div', 'codex-grid');
@@ -89,8 +100,19 @@ export class CodexPage implements PageView {
       if (!chip) continue;
       chip.classList.toggle('is-current', id === this.category);
       const count = chip.querySelector('.codex-chip-count');
-      if (count) count.textContent = `${this.owned(id).length}/${codexTarget(this.data, id)}`;
+      if (!count) continue;
+      if (isCodexOpen(id)) {
+        count.textContent = `${this.owned(id).length}/${codexTarget(this.data, id)}`;
+        chip.classList.remove('is-closed');
+      } else {
+        count.textContent = CODEX.openLater;
+        chip.classList.add('is-closed');
+      }
     }
+    const total = codexTotalTarget(this.data);
+    const got = codexTotalOwned(this.store.data.codex);
+    this.progress.textContent = `${CODEX.totalPrefix} ${got}/${total}`;
+    this.progressFill.style.width = `${Math.min(100, (got / Math.max(1, total)) * 100).toFixed(1)}%`;
   }
 
   private nameFor(category: CodexCategory, id: string): string {
@@ -118,7 +140,6 @@ export class CodexPage implements PageView {
     }
     this.signature = signature;
     this.syncChips();
-    this.progress.textContent = `${CODEX.owned} ${owned.length} / ${target}`;
 
     this.grid.replaceChildren();
     this.creatureRefs = [];
@@ -135,7 +156,10 @@ export class CodexPage implements PageView {
         canvas.height = 176;
         card.appendChild(canvas);
         card.appendChild(h('span', 'codex-card-name', isOwned ? entry.name : CODEX.lockedName));
-        card.appendChild(h('span', 'codex-card-sub', entry.familyLabel));
+        // 锁定卡只留一句来源，不再重复“尚未相遇”
+        card.appendChild(
+          h('span', 'codex-card-sub', isOwned ? entry.familyLabel : entry.unlockNote)
+        );
         const open = (): void => this.openDetail(entry, isOwned);
         card.addEventListener('click', open);
         card.addEventListener('keydown', (event) => {
@@ -154,15 +178,30 @@ export class CodexPage implements PageView {
       const card = h('div', 'codex-card is-owned');
       card.appendChild(h('span', 'codex-card-mark', '◆'));
       card.appendChild(h('span', 'codex-card-name', this.nameFor(this.category, id)));
+      const note = this.noteFor(this.category, id);
+      if (note) card.appendChild(h('span', 'codex-card-sub', note));
       this.grid.appendChild(card);
     });
+    if (!isCodexOpen(this.category)) return;
+    const source = CODEX.lockSource[this.category];
     const locked = Math.max(0, target - owned.length);
     for (let i = 0; i < locked; i++) {
       const card = h('div', 'codex-card is-locked');
-      card.appendChild(h('span', 'codex-card-q', '?'));
-      card.appendChild(h('span', 'codex-card-lock', CODEX.locked));
+      card.appendChild(h('span', 'codex-card-q', CODEX.lockedName));
+      card.appendChild(h('span', 'codex-card-sub', source));
       this.grid.appendChild(card);
     }
+  }
+
+  /** 已收集卡片的一句说明：访客写介绍，纪念写味道 */
+  private noteFor(category: CodexCategory, id: string): string {
+    if (category === 'visitors') {
+      return this.data.visitors.find((item) => item.id === id)?.intro ?? '';
+    }
+    if (category === 'mementos') {
+      return this.data.mementos.find((item) => item.id === id)?.flavor ?? '';
+    }
+    return '';
   }
 
   private paintCards(): void {
@@ -214,12 +253,8 @@ export class CodexPage implements PageView {
 
     const title = h('h2', 'codex-detail-title', owned ? entry.name : CODEX.lockedName);
     panel.appendChild(title);
-    panel.appendChild(
-      h('p', 'codex-detail-sub', `${entry.familyLabel} · ${entry.id}${owned ? '' : ` · ${CODEX.locked}`}`)
-    );
-    panel.appendChild(
-      h('p', 'codex-detail-unlock', `${CODEX.unlock}：${entry.unlockNote}`)
-    );
+    panel.appendChild(h('p', 'codex-detail-sub', entry.familyLabel));
+    panel.appendChild(h('p', 'codex-detail-source', `${CODEX.source}：${entry.unlockNote}`));
 
     const stages = h('div', 'codex-stages');
     this.detailRefs = [];
@@ -238,6 +273,13 @@ export class CodexPage implements PageView {
       this.detailRefs.push({ canvas, entry, stage, owned });
     });
     panel.appendChild(stages);
+
+    if (owned) {
+      const remaining = Math.max(0, this.data.roster.length - this.owned('creatures').length);
+      panel.appendChild(
+        h('p', 'codex-detail-remaining', `${CODEX.remaining} ${remaining} ${CODEX.remainingUnit}`)
+      );
+    }
 
     overlay.appendChild(panel);
     this.el.appendChild(overlay);

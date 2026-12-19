@@ -79,10 +79,19 @@ export interface WardrobePreset {
   slots: WardrobeSlots;
 }
 
+/** 装扮预设：8 槽 + 主色/辅色，2 位；与家具布局预设分开存 */
+export interface OutfitPreset {
+  name: string;
+  slots: WardrobeSlots;
+  primary: number;
+  secondary: number | null;
+}
+
 export interface WardrobeState {
   owned: string[];
   slots: WardrobeSlots;
   presets: WardrobePreset[];
+  outfitPresets: OutfitPreset[];
   palette: { primary: number; secondary: number | null };
 }
 
@@ -137,9 +146,38 @@ export interface OfflineState {
 
 /** 红点已读时间：只加字段，不改存档 key */
 export interface UiState {
-  codexAt: number;
+  lastSeen: {
+    codexAt: number;
+    journalAt: number;
+  };
   codexSeen: number;
-  journalAt: number;
+}
+
+/** 成就：已入账 ID，幂等防重复发币 */
+export interface AchievementState {
+  claimed: string[];
+}
+
+/** 访客朋友礼：本版只落档，等食谱/家具开放后补发 */
+export interface PendingGift {
+  id: string;
+  from: string;
+  dayKey: string;
+}
+
+/** 当前在场访客：停留窗口、互动次数；刷新后在窗口内仍在 */
+export interface VisitorSession {
+  id: string;
+  arrivedAt: number;
+  leaveAt: number;
+  headCount: number;
+}
+
+/** 门口包裹：离开时留下 1 个，未领取会一直保留 */
+export interface DoorGift {
+  from: string;
+  itemId: string;
+  dayKey: string;
 }
 
 export interface VisitorState {
@@ -147,6 +185,13 @@ export interface VisitorState {
   friends: string[];
   affinity: Record<string, number>;
   lastVisitDay: string | null;
+  pendingGift: PendingGift[];
+  /** 本逻辑日是否已经判定过（每逻辑日 1 次） */
+  judgeDay: string;
+  /** 连续无客天数，用于第 4 天保底 */
+  missStreak: number;
+  current: VisitorSession | null;
+  doorGift: DoorGift | null;
 }
 
 /* ---------------- P-07 点触互动 ---------------- */
@@ -233,6 +278,8 @@ export interface SaveData {
   feedCount: number;
   goalClaimed: boolean;
   goalPicked: string | null;
+  /** 累计完成每日目标次数，用于成就 */
+  goalClaims: number;
   collection: string[];
   dayKey: string;
   lastSeenAt: number;
@@ -245,6 +292,7 @@ export interface SaveData {
   codex: CodexState;
   journal: JournalEntry[];
   visitors: VisitorState;
+  achievements: AchievementState;
   ui: UiState;
   offline: OfflineState;
   touch: TouchSave;
@@ -347,6 +395,7 @@ function defaultWardrobe(colorIndex: number): WardrobeState {
     owned: [],
     slots: emptyWardrobeSlots(),
     presets: [],
+    outfitPresets: [],
     palette: { primary: colorIndex, secondary: null },
   };
 }
@@ -371,7 +420,17 @@ function defaultCodex(_species: SpeciesId, mementos: string[]): CodexState {
 }
 
 function defaultVisitors(): VisitorState {
-  return { today: [], friends: [], affinity: {}, lastVisitDay: null };
+  return {
+    today: [],
+    friends: [],
+    affinity: {},
+    lastVisitDay: null,
+    pendingGift: [],
+    judgeDay: '',
+    missStreak: 0,
+    current: null,
+    doorGift: null,
+  };
 }
 
 function defaultTouch(now: number): TouchSave {
@@ -425,6 +484,7 @@ export function newSave(input: {
     feedCount: 0,
     goalClaimed: false,
     goalPicked: null,
+    goalClaims: 0,
     collection: [],
     dayKey: dayKey(input.now),
     lastSeenAt: input.now,
@@ -437,7 +497,8 @@ export function newSave(input: {
     codex: defaultCodex(input.species, []),
     journal: [],
     visitors: defaultVisitors(),
-    ui: { codexAt: 0, codexSeen: 0, journalAt: 0 },
+    achievements: { claimed: [] },
+    ui: { lastSeen: { codexAt: 0, journalAt: 0 }, codexSeen: 0 },
     offline: { lastLeftAt: input.now, events: [] },
     touch: defaultTouch(input.now),
     adventure: defaultAdventure(input.now),
@@ -586,10 +647,22 @@ function normalizeWardrobe(p: Record<string, unknown>, colorIndex: number): Ward
     presets.push({ name: item.name, slots: normalizeSlots(item.slots) });
   }
   const palette = isRecord(raw.palette) ? raw.palette : {};
+  const outfitPresets: OutfitPreset[] = [];
+  const outfitRaw = Array.isArray(raw.outfitPresets) ? raw.outfitPresets : [];
+  for (const item of outfitRaw.slice(0, 2)) {
+    if (!isRecord(item) || typeof item.name !== 'string') continue;
+    outfitPresets.push({
+      name: item.name,
+      slots: normalizeSlots(item.slots),
+      primary: roundInt(num(item.primary, colorIndex), 0, 11),
+      secondary: typeof item.secondary === 'number' ? roundInt(item.secondary, 0, 5) : null,
+    });
+  }
   return {
     owned: stringList(raw.owned),
     slots: normalizeSlots(raw.slots),
     presets,
+    outfitPresets,
     palette: {
       primary: roundInt(num(palette.primary, colorIndex), 0, 11),
       secondary:
@@ -664,10 +737,13 @@ function normalizeCodex(p: Record<string, unknown>, species: SpeciesId, collecti
 
 function normalizeUi(p: Record<string, unknown>): UiState {
   const raw = isRecord(p.ui) ? p.ui : {};
+  const lastSeen = isRecord(raw.lastSeen) ? raw.lastSeen : {};
   return {
-    codexAt: Math.max(0, Math.round(num(raw.codexAt, 0))),
+    lastSeen: {
+      codexAt: Math.max(0, Math.round(num(lastSeen.codexAt, num(raw.codexAt, 0)))),
+      journalAt: Math.max(0, Math.round(num(lastSeen.journalAt, num(raw.journalAt, 0)))),
+    },
     codexSeen: Math.max(0, Math.round(num(raw.codexSeen, 0))),
-    journalAt: Math.max(0, Math.round(num(raw.journalAt, 0))),
   };
 }
 
@@ -699,7 +775,7 @@ function normalizeVisitors(p: Record<string, unknown>): VisitorState {
   const affinity: Record<string, number> = {};
   if (isRecord(raw.affinity)) {
     for (const key of Object.keys(raw.affinity)) {
-      affinity[key] = clamp(Math.round(num(raw.affinity[key], 0)), 0, 3);
+      affinity[key] = clamp(Math.round(num(raw.affinity[key], 0)), 0, 99);
     }
   }
   return {
@@ -707,7 +783,52 @@ function normalizeVisitors(p: Record<string, unknown>): VisitorState {
     friends: stringList(raw.friends),
     affinity,
     lastVisitDay: typeof raw.lastVisitDay === 'string' ? raw.lastVisitDay : null,
+    pendingGift: normalizePendingGifts(raw.pendingGift),
+    judgeDay: typeof raw.judgeDay === 'string' ? raw.judgeDay : '',
+    missStreak: roundInt(num(raw.missStreak, 0), 0, 999),
+    current: normalizeVisitorSession(raw.current),
+    doorGift: normalizeDoorGift(raw.doorGift),
   };
+}
+
+function normalizeVisitorSession(v: unknown): VisitorSession | null {
+  if (!isRecord(v) || typeof v.id !== 'string' || v.id.length === 0) return null;
+  const arrivedAt = Math.max(0, Math.round(num(v.arrivedAt, 0)));
+  if (arrivedAt === 0) return null;
+  const leaveAt = Math.max(arrivedAt, Math.round(num(v.leaveAt, arrivedAt)));
+  return {
+    id: v.id,
+    arrivedAt,
+    leaveAt,
+    headCount: roundInt(num(v.headCount, 0), 0, 99),
+  };
+}
+
+function normalizeDoorGift(v: unknown): DoorGift | null {
+  if (!isRecord(v) || typeof v.from !== 'string' || typeof v.itemId !== 'string') return null;
+  return {
+    from: v.from,
+    itemId: v.itemId,
+    dayKey: typeof v.dayKey === 'string' ? v.dayKey : '',
+  };
+}
+
+function normalizePendingGifts(v: unknown): PendingGift[] {
+  const out: PendingGift[] = [];
+  for (const item of Array.isArray(v) ? v : []) {
+    if (!isRecord(item) || typeof item.id !== 'string' || typeof item.from !== 'string') continue;
+    out.push({
+      id: item.id,
+      from: item.from,
+      dayKey: typeof item.dayKey === 'string' ? item.dayKey : '',
+    });
+  }
+  return out.slice(-8);
+}
+
+function normalizeAchievements(p: Record<string, unknown>): AchievementState {
+  const raw = isRecord(p.achievements) ? p.achievements : {};
+  return { claimed: stringList(raw.claimed) };
 }
 
 function normalizeOffline(p: Record<string, unknown>, lastSeenAt: number): OfflineState {
@@ -852,6 +973,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     goalClaimed: bool(p.goalClaimed),
     goalPicked:
       typeof p.goalPicked === 'string' ? (LEGACY_MEMENTO_MAP[p.goalPicked] ?? p.goalPicked) : null,
+    goalClaims: Math.max(0, Math.round(num(p.goalClaims, 0))),
     collection,
     dayKey: typeof p.dayKey === 'string' && p.dayKey ? p.dayKey : dayKey(now),
     lastSeenAt,
@@ -864,6 +986,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     codex: normalizeCodex(p, core.species, collection),
     journal: normalizeJournal(p),
     visitors: normalizeVisitors(p),
+    achievements: normalizeAchievements(p),
     ui: normalizeUi(p),
     offline: normalizeOffline(p, lastSeenAt),
     touch: normalizeTouch(p, now),
@@ -909,7 +1032,7 @@ export function parseSaveText(text: string, now: number): SaveParse {
   try {
     parsed = JSON.parse(text);
   } catch {
-    return { ok: false, reason: 'json', detail: '存档不是有效的 JSON 文本' };
+    return { ok: false, reason: 'json', detail: '这段存档文本读不出来' };
   }
   return parseSave(parsed, now);
 }

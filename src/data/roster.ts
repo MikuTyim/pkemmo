@@ -39,10 +39,10 @@ const STAGE_NAMES: [string, string, string] = ['幼体', '成长体', '成熟体
 export const UNLOCK_NOTES: Record<RosterUnlockKind, string> = {
   starter: '一开始就在院子里',
   level: '再长大一点',
-  adventure: '也许会在远行路上遇见',
+  adventure: '远行带回',
   visitor: '和客人多来几次',
-  codex: '多认识几只契兽',
-  shop: '商城常驻',
+  codex: '再多记几只就会遇见',
+  shop: '商城兑换',
 };
 
 function entry(

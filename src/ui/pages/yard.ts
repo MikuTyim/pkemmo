@@ -2,8 +2,10 @@ import { FULLNESS_MAX, NEEDS_FLOOR, TOUCH_DAILY_LIMIT } from '../../core/constan
 import { expNeeded, isGoalReady } from '../../core/logic.ts';
 import type { Store } from '../../core/store.ts';
 import type { TouchKind } from '../../core/save.ts';
-import { ADVENTURE, TOAST, TOUCH, YARD } from '../../core/strings.ts';
+import { ADVENTURE, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
 import { formatTimer, periodOf } from '../../core/time.ts';
+import { hashString } from '../../core/rng.ts';
+import { drawVisitorSilhouette } from '../../render/visitor.ts';
 import { h } from '../dom.ts';
 import { displayName } from '../look.ts';
 import type { PageView } from './page.ts';
@@ -13,6 +15,10 @@ export interface YardCallbacks {
   onDaily(): void;
   onTouch(kind: TouchKind): void;
   onAdventure(): void;
+  /** 摸一下在场访客 */
+  onVisitor(): void;
+  /** 收下门口包裹 */
+  onGift(): void;
   /** 契兽真实渲染包围盒（CSS 像素，相对画布），用于热区对齐 */
   getCreatureBounds(): { x: number; y: number; width: number; height: number };
 }
@@ -60,6 +66,10 @@ export class YardPage implements PageView {
   };
   private travelBtn: HTMLButtonElement;
   private eventBar: HTMLButtonElement;
+  private visitorNode: HTMLButtonElement;
+  private visitorCanvas: HTMLCanvasElement;
+  private visitorName: HTMLSpanElement;
+  private visitorPainted = '';
   private clockBanner: HTMLDivElement;
   private hitLayer: HTMLDivElement;
   private pointerId: number | null = null;
@@ -120,6 +130,20 @@ export class YardPage implements PageView {
     // 角色舞台：透明占位，画布在下层
     const spacer = h('div', 'yard-tap');
     spacer.appendChild(h('span', 'yard-tap-hint', TOUCH.dragHint));
+    // 访客：程序化剪影 + 名字牌，贴舞台左下，不压契兽与点触热区
+    this.visitorNode = h('button', 'yard-visitor');
+    this.visitorNode.type = 'button';
+    this.visitorNode.setAttribute('aria-label', VISITOR.nameplate);
+    this.visitorCanvas = document.createElement('canvas');
+    this.visitorCanvas.className = 'yard-visitor-art';
+    this.visitorCanvas.width = 96;
+    this.visitorCanvas.height = 112;
+    this.visitorNode.appendChild(this.visitorCanvas);
+    this.visitorName = h('span', 'yard-visitor-name', '');
+    this.visitorNode.appendChild(this.visitorName);
+    this.visitorNode.appendChild(h('span', 'yard-visitor-tip', VISITOR.tip));
+    this.visitorNode.addEventListener('click', () => this.cb.onVisitor());
+    spacer.appendChild(this.visitorNode);
     this.el.appendChild(spacer);
 
     // 事件条：同一时间只显示最高优先级一条
@@ -129,6 +153,8 @@ export class YardPage implements PageView {
     this.eventBar.addEventListener('click', () => {
       const kind = this.eventBar.dataset.kind;
       if (kind === 'goal') this.cb.onDaily();
+      else if (kind === 'visitor') this.cb.onVisitor();
+      else if (kind === 'gift') this.cb.onGift();
       else this.cb.onAdventure();
     });
     this.el.appendChild(this.eventBar);
@@ -297,15 +323,35 @@ export class YardPage implements PageView {
     } else if (away) {
       this.setTravel(`${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`);
     } else if (data.level < 3) {
-      this.setTravel('等级 3 解锁');
+      this.setTravel('未解锁');
     } else if (data.adventure.dailyCount >= 2) {
       this.setTravel(ADVENTURE.maxDaily);
     } else {
       this.setTravel(`${data.adventure.dailyCount}/2`);
     }
 
+    this.syncVisitor();
     this.syncEvent();
     this.clockBanner.classList.toggle('is-visible', this.store.locked);
+  }
+
+  /** 在场访客：只画一次剪影，离场隐藏；名字牌跟随内容表 */
+  private syncVisitor(): void {
+    const def = this.store.currentVisitor();
+    this.visitorNode.classList.toggle('is-visible', !!def);
+    if (!def) return;
+    this.visitorName.textContent = def.name;
+    if (this.visitorPainted === def.id) return;
+    this.visitorPainted = def.id;
+    const ctx = this.visitorCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, this.visitorCanvas.width, this.visitorCanvas.height);
+    drawVisitorSilhouette(
+      ctx,
+      this.visitorCanvas.width,
+      this.visitorCanvas.height,
+      hashString(def.id) >>> 0
+    );
   }
 
   private setTravel(text: string): void {
@@ -315,14 +361,21 @@ export class YardPage implements PageView {
     this.travelBtn.appendChild(h('span', 'chip-count', text));
   }
 
-  /** 事件条优先级：可领取目标 > 访客（B 批）> 门口包裹 / 远行归来 */
+  /** 事件条优先级：可领取目标 > 在场访客 > 门口包裹 > 远行归来 */
   private syncEvent(): void {
     const data = this.store.data;
+    const visitor = this.store.currentVisitor();
     let kind = '';
     let text = '';
     if (isGoalReady(data) && !this.store.locked) {
       kind = 'goal';
       text = YARD.eventGoal;
+    } else if (visitor) {
+      kind = 'visitor';
+      text = `${visitor.name}${VISITOR.event}`;
+    } else if (data.visitors.doorGift) {
+      kind = 'gift';
+      text = VISITOR.eventGift;
     } else if (data.adventure.pendingResult) {
       kind = 'package';
       text = YARD.eventAdventure;

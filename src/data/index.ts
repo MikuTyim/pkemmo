@@ -118,7 +118,7 @@ export function codexTotalTarget(data: GameData): number {
   return CODEX_OPEN_CATEGORIES.reduce((sum, category) => sum + codexTarget(data, category), 0);
 }
 
-export function codexTotalOwned(data: GameData, codex: Record<CodexCategory, string[]>): number {
+export function codexTotalOwned(codex: Record<CodexCategory, string[]>): number {
   return CODEX_OPEN_CATEGORIES.reduce((sum, category) => sum + codex[category].length, 0);
 }
 

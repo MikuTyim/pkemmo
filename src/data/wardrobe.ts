@@ -379,7 +379,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
       "kind": "codex",
       "category": "recipes",
       "target": 6,
-      "note": "等食谱开放后"
+      "note": "食谱开放后"
     },
     "artKey": "A-08"
   },
@@ -404,7 +404,7 @@ export const PATTERN_CATALOG: PatternDef[] = [
       "kind": "codex",
       "category": "achievements",
       "target": 8,
-      "note": "多完成几件小事"
+      "note": "多完成几件小事后"
     },
     "artKey": "A-08"
   }

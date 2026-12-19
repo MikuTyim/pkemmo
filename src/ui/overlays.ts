@@ -44,22 +44,32 @@ interface ModalOptions {
 export class OverlayHost {
   readonly el: HTMLDivElement;
   private toastLayer: HTMLDivElement;
+  private lastToast = { text: '', at: 0 };
 
   constructor(private root: HTMLElement, private cb: OverlayCallbacks) {
     this.el = h('div', 'overlay-host');
     this.toastLayer = h('div', 'toast-layer');
+    this.toastLayer.setAttribute('aria-live', 'polite');
     this.el.appendChild(this.toastLayer);
     this.root.appendChild(this.el);
   }
 
+  /** 最多堆叠 2 条，2.4 秒退场；同文案 1 秒内去重 */
   toast(text: string): void {
+    const now = Date.now();
+    if (text === this.lastToast.text && now - this.lastToast.at < 1000) return;
+    this.lastToast = { text, at: now };
+    while (this.toastLayer.childElementCount >= 2) {
+      this.toastLayer.firstElementChild?.remove();
+    }
     const t = h('div', 'toast', text);
+    t.setAttribute('role', 'status');
     this.toastLayer.appendChild(t);
     requestAnimationFrame(() => t.classList.add('is-in'));
     window.setTimeout(() => {
       t.classList.remove('is-in');
       window.setTimeout(() => t.remove(), 260);
-    }, 2200);
+    }, 2400);
   }
 
   closeAll(): void {
@@ -102,13 +112,17 @@ export class OverlayHost {
 
   private openModal(build: (close: () => void) => HTMLElement, opts: ModalOptions = {}): () => void {
     const layer = h('div', 'modal-layer');
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'true');
     if (opts.className) layer.classList.add(opts.className);
     const backdrop = h('div', 'modal-backdrop');
     const card = h('div', 'modal-card');
+    const previous = document.activeElement as HTMLElement | null;
     const close = () => {
       if (!layer.isConnected) return;
       layer.classList.remove('is-in');
       window.setTimeout(() => layer.remove(), 180);
+      previous?.focus?.({ preventScroll: true });
       opts.onClose?.();
     };
     card.appendChild(build(close));
@@ -116,7 +130,41 @@ export class OverlayHost {
     layer.appendChild(card);
     this.el.appendChild(layer);
     if (opts.closable !== false) backdrop.addEventListener('click', close);
-    requestAnimationFrame(() => layer.classList.add('is-in'));
+
+    layer.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (opts.closable === false) return;
+        event.preventDefault();
+        emit('ui.close');
+        close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      // 焦点圈定在弹窗内
+      const items = Array.from(
+        card.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+        )
+      ).filter((node) => node.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      }
+    });
+
+    requestAnimationFrame(() => {
+      layer.classList.add('is-in');
+      const target = card.querySelector<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), textarea:not([disabled])'
+      );
+      target?.focus({ preventScroll: true });
+    });
     return close;
   }
 

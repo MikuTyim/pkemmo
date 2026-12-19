@@ -3,11 +3,15 @@ import { DRESS, SHOP, SLOT_TEXT } from '../../core/strings.ts';
 import type { GameData } from '../../data/index.ts';
 import type { PartDef, PatternDef } from '../../data/types.ts';
 import { DYE_NAMES, DYE_PRICE, PATTERN_PRICE } from '../../data/wardrobe.ts';
-import { artUrl } from '../../render/sprite.ts';
+import { artUrl, drawPuppet } from '../../render/sprite.ts';
+import { ROSTER } from '../../data/roster.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
 
-type ShopCategory = 'part' | 'pattern' | 'dye';
+type ShopCategory = 'part' | 'pattern' | 'dye' | 'creature';
+
+/** 商城契兽 3 只（CH-20/25/30），与图鉴同源 */
+const CREATURE_PRICE = 120;
 
 interface PartRef {
   part: PartDef;
@@ -34,6 +38,7 @@ const TABS: Array<{ id: ShopCategory; label: string }> = [
   { id: 'part', label: SHOP.section },
   { id: 'pattern', label: SHOP.patternSection },
   { id: 'dye', label: SHOP.dyeSection },
+  { id: 'creature', label: SHOP.creatureSection },
 ];
 
 function paintPattern(canvas: HTMLCanvasElement, index: number): void {
@@ -100,6 +105,14 @@ export class ShopPage implements PageView {
   private partRefs: PartRef[] = [];
   private patternRefs: PatternRef[] = [];
   private dyeRefs: DyeRef[] = [];
+  private creatureRefs: Array<{
+    id: string;
+    name: string;
+    canvas: HTMLCanvasElement;
+    button: HTMLButtonElement;
+    price: HTMLSpanElement;
+    card: HTMLDivElement;
+  }> = [];
   private countChip: HTMLSpanElement;
   private sectionLabel: HTMLSpanElement;
 
@@ -148,6 +161,7 @@ export class ShopPage implements PageView {
     this.grids.set('part', this.buildPartGrid());
     this.grids.set('pattern', this.buildPatternGrid());
     this.grids.set('dye', this.buildDyeGrid());
+    this.grids.set('creature', this.buildCreatureGrid());
     for (const grid of this.grids.values()) panel.appendChild(grid);
     this.el.appendChild(panel);
 
@@ -176,6 +190,7 @@ export class ShopPage implements PageView {
       const price = h('span', 'shop-price', `${part.price} ${SHOP.priceUnit}`);
       meta.appendChild(price);
       card.appendChild(meta);
+      thumbWrap.dataset.initial = part.name.charAt(0);
 
       const button = h('button', 'shop-buy', SHOP.buy);
       button.type = 'button';
@@ -245,6 +260,61 @@ export class ShopPage implements PageView {
     return grid;
   }
 
+  private buildCreatureGrid(): HTMLDivElement {
+    const grid = h('div', 'shop-grid');
+    for (const entry of ROSTER.filter((item) => item.unlock.kind === 'shop')) {
+      const card = h('div', 'shop-card');
+      const thumbWrap = h('div', 'shop-thumb-wrap creature-thumb');
+      thumbWrap.dataset.initial = entry.name.charAt(0);
+      const canvas = document.createElement('canvas');
+      canvas.className = 'shop-creature';
+      canvas.width = 160;
+      canvas.height = 160;
+      drawPuppet(
+        canvas.getContext('2d') as CanvasRenderingContext2D,
+        {
+          family: entry.artFamily,
+          stage: 's1',
+          slots: {},
+          palettePrimary: entry.palette,
+          pattern: 0,
+          back: 0,
+          eyes: 0,
+          mood: 60,
+        },
+        { t: 0, happy: 0, entrance: 1, mood: 60 },
+        80,
+        156,
+        { height: 140, silhouette: !this.store.data.codex.creatures.includes(entry.id) }
+      );
+      thumbWrap.appendChild(canvas);
+      card.appendChild(thumbWrap);
+      card.appendChild(h('div', 'shop-name', entry.name));
+      const meta = h('div', 'shop-meta');
+      meta.appendChild(h('span', 'shop-slot', entry.familyLabel));
+      const price = h('span', 'shop-price', `${CREATURE_PRICE} ${SHOP.priceUnit}`);
+      meta.appendChild(price);
+      card.appendChild(meta);
+
+      const button = h('button', 'shop-buy', SHOP.buy);
+      button.type = 'button';
+      button.addEventListener('click', () => this.actCreature(entry.id));
+      card.appendChild(button);
+      grid.appendChild(card);
+      this.creatureRefs.push({ id: entry.id, name: entry.name, canvas, button, price, card });
+    }
+    return grid;
+  }
+
+  private actCreature(id: string): void {
+    if (this.store.data.codex.creatures.includes(id)) return;
+    const result = this.store.buyCreature(id, CREATURE_PRICE);
+    this.onToast(
+      result.ok ? SHOP.bought : result.reason === 'coins' ? SHOP.coinsShort : SHOP.empty
+    );
+    this.update();
+  }
+
   private actPart(part: PartDef): void {
     if (!this.store.ownsPart(part.id)) {
       const result = this.store.buyPart(part.id);
@@ -297,20 +367,26 @@ export class ShopPage implements PageView {
 
   update(): void {
     const wardrobe = this.store.data.wardrobe;
+    const coins = this.store.data.wallet.coins;
     const ownedCount = this.data.parts.filter((part) => wardrobe.owned.includes(part.id)).length;
     const patternCount = this.data.patterns.filter((pattern) => wardrobe.owned.includes(pattern.id)).length;
     const dyeCount = DYE_NAMES.filter((_, index) => this.store.hasDye(index)).length;
-    this.countChip.textContent =
-      this.category === 'part'
-        ? `${SHOP.outfitCount} · ${DRESS.ownedCount} ${ownedCount}/24`
-        : this.category === 'pattern'
-          ? `${SHOP.patternSection} · ${patternCount}/6`
-          : `${SHOP.dyeSection} · ${dyeCount}/6`;
+    const creatureCount = this.store.data.codex.creatures.length;
+    if (this.category === 'part') {
+      this.countChip.textContent = `${SHOP.outfitCount} ${ownedCount}/${this.data.parts.length}`;
+    } else if (this.category === 'pattern') {
+      this.countChip.textContent = `${SHOP.patternSection} ${patternCount}/${this.data.patterns.length}`;
+    } else if (this.category === 'dye') {
+      this.countChip.textContent = `${SHOP.dyeSection} ${dyeCount}/${DYE_NAMES.length}`;
+    } else {
+      this.countChip.textContent = `${SHOP.creatureSection} ${creatureCount}/${this.data.roster.length}`;
+    }
 
     for (const ref of this.partRefs) {
       const owned = wardrobe.owned.includes(ref.part.id);
       const equipped = owned && wardrobe.slots[ref.part.slot] === ref.part.id;
       const free = !owned && this.store.isPartFree(ref.part.id);
+      const canBuy = coins >= ref.part.price;
       ref.price.textContent = free
         ? SHOP.freeClaim
         : owned
@@ -319,8 +395,16 @@ export class ShopPage implements PageView {
       ref.card.classList.toggle('is-owned', owned);
       ref.card.classList.toggle('is-equipped', equipped);
       ref.price.classList.toggle('is-free', free);
-      ref.button.textContent = equipped ? SHOP.equipped : owned ? SHOP.equip : free ? SHOP.freeClaim : SHOP.buy;
-      ref.button.disabled = equipped;
+      ref.button.textContent = equipped
+        ? SHOP.equipped
+        : owned
+          ? SHOP.equip
+          : free
+            ? SHOP.freeClaim
+            : canBuy
+              ? SHOP.buy
+              : SHOP.needCoins;
+      ref.button.disabled = equipped || (!owned && !free && !canBuy);
       ref.button.classList.toggle('is-equipped', equipped);
       ref.button.classList.toggle('is-free', free);
     }
@@ -329,12 +413,19 @@ export class ShopPage implements PageView {
       const available = this.store.hasPattern(ref.pattern.id);
       const equipped = available && wardrobe.slots.pattern === ref.pattern.id;
       const owned = wardrobe.owned.includes(ref.pattern.id);
+      const canBuy = coins >= PATTERN_PRICE;
       ref.price.textContent = available && !owned ? SHOP.unlocked : owned ? SHOP.owned : `${PATTERN_PRICE} ${SHOP.priceUnit}`;
       ref.card.classList.toggle('is-owned', available);
       ref.card.classList.toggle('is-equipped', equipped);
       ref.price.classList.toggle('is-free', available && !owned);
-      ref.button.textContent = equipped ? SHOP.equipped : available ? SHOP.equip : SHOP.buy;
-      ref.button.disabled = equipped;
+      ref.button.textContent = equipped
+        ? SHOP.equipped
+        : available
+          ? SHOP.equip
+          : canBuy
+            ? SHOP.buy
+            : SHOP.needCoins;
+      ref.button.disabled = equipped || (!available && !canBuy);
       ref.button.classList.toggle('is-equipped', equipped);
     }
 
@@ -342,13 +433,29 @@ export class ShopPage implements PageView {
       const available = this.store.hasDye(ref.index);
       const active = wardrobe.palette.secondary === ref.index;
       const owned = wardrobe.owned.includes(`CL-0${ref.index + 1}`);
+      const canBuy = coins >= DYE_PRICE;
       ref.price.textContent = available && !owned ? SHOP.unlocked : owned ? SHOP.owned : `${DYE_PRICE} ${SHOP.priceUnit}`;
       ref.card.classList.toggle('is-owned', available);
       ref.card.classList.toggle('is-equipped', active);
       ref.price.classList.toggle('is-free', available && !owned);
-      ref.button.textContent = active ? SHOP.inUse : available ? SHOP.useDye : SHOP.buy;
-      ref.button.disabled = active;
+      ref.button.textContent = active
+        ? SHOP.inUse
+        : available
+          ? SHOP.useDye
+          : canBuy
+            ? SHOP.buy
+            : SHOP.needCoins;
+      ref.button.disabled = active || (!available && !canBuy);
       ref.button.classList.toggle('is-equipped', active);
+    }
+
+    for (const ref of this.creatureRefs) {
+      const owned = this.store.data.codex.creatures.includes(ref.id);
+      const canBuy = coins >= CREATURE_PRICE;
+      ref.card.classList.toggle('is-owned', owned);
+      ref.price.textContent = owned ? SHOP.owned : `${CREATURE_PRICE} ${SHOP.priceUnit}`;
+      ref.button.textContent = owned ? SHOP.owned : canBuy ? SHOP.buy : SHOP.needCoins;
+      ref.button.disabled = owned || !canBuy;
     }
   }
 }

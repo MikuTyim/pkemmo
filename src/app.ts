@@ -14,8 +14,10 @@ import {
   SAVE_STATE,
   TOAST,
   TOUCH,
+  VISITOR,
 } from './core/strings.ts';
-import { dayKey, formatDayLabel, formatTimer } from './core/time.ts';
+import { dayIndex, dayKey, formatDayLabel, formatTimer, weekdayLabel } from './core/time.ts';
+import { MATERIAL_NAMES, type AdventureMaterial } from './core/adventure.ts';
 import type { GameData } from './data/index.ts';
 import { MemoryGame } from './minigames/memory.ts';
 import { RhythmGame } from './minigames/rhythm.ts';
@@ -28,6 +30,7 @@ import {
 } from './render/viewport.ts';
 import { AdventureOverlay } from './ui/adventure.ts';
 import { CreateFlow, type CreateDraft } from './ui/create.ts';
+import { mountCover } from './ui/components.ts';
 import { h } from './ui/dom.ts';
 import { downloadText } from './ui/download.ts';
 import { mountErrorScreen, type ErrorAction } from './ui/errorScreen.ts';
@@ -39,7 +42,7 @@ import { DressPage } from './ui/pages/dress.ts';
 import { JournalPage } from './ui/pages/journal.ts';
 import { ShopPage } from './ui/pages/shop.ts';
 import { YardPage } from './ui/pages/yard.ts';
-import { Router } from './ui/router.ts';
+import { ALL_PAGE_IDS, Router, type PageId } from './ui/router.ts';
 import { Shell } from './ui/shell.ts';
 
 const REASON_TEXT: Record<BlockReason, string> = {
@@ -76,6 +79,7 @@ export class App {
   private feedStage: HTMLDivElement | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private suppressPersist = false;
+  private cover: { finish: () => void } | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -93,6 +97,7 @@ export class App {
     this.appRoot = frame.parentElement ?? document.body;
     this.data = data;
     this.repo = new SaveRepository(storage ?? this.defaultStorage());
+    this.cover = mountCover(uiRoot);
 
     this.screenLayer = h('div', 'screen-layer');
     uiRoot.appendChild(this.screenLayer);
@@ -147,6 +152,13 @@ export class App {
       const store = this.store;
       if (!store) return;
       store.tick();
+      // 访客心跳：离开/包裹随时处理，判定只在玩家停在小院时触发
+      const beforeVisitor = store.data.visitors.current?.id ?? '';
+      store.visitorTick(Date.now(), this.router.currentPage === 'yard');
+      const arrived = store.currentVisitor();
+      if (arrived && arrived.id !== beforeVisitor) {
+        this.overlays.toast(`${arrived.name}${VISITOR.event}`);
+      }
       const returned = store.checkAdventureReturn();
       if (returned) {
         this.overlays.toast(ADVENTURE.pending);
@@ -165,6 +177,23 @@ export class App {
     });
 
     requestAnimationFrame(this.loop);
+    this.installDebugBridge();
+  }
+
+  /** QA 调试开关：只有 ?debug=1 时暴露，正式游玩不出现任何入口 */
+  private installDebugBridge(): void {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('debug') !== '1') return;
+    const bridge = {
+      state: () => this.store?.data ?? null,
+      forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
+      leaveVisitor: () => this.store?.debugLeaveVisitor() ?? false,
+      resetVisitor: () => this.store?.debugResetVisitorMiss(),
+      claimGift: () => this.store?.claimDoorGift() ?? null,
+      toast: (text: string) => this.overlays.toast(text),
+    };
+    (window as unknown as Record<string, unknown>).__pkemmo = bridge;
   }
 
   private defaultStorage(): StorageLike | null {
@@ -237,6 +266,8 @@ export class App {
     );
     this.store = store;
     store.subscribe(() => this.onStoreChange());
+    store.syncCodex(now);
+    store.awardAchievements(now);
     this.lastLocked = store.locked;
     this.buildShell();
     const settled: BootSettlement = store.settleBoot(lastSeen, now);
@@ -270,6 +301,8 @@ export class App {
   }
 
   private onStoreChange(): void {
+    this.store?.syncCodex();
+    this.store?.awardAchievements();
     this.refreshLook();
     this.updateChrome();
     if (!this.store) return;
@@ -281,9 +314,44 @@ export class App {
 
   private updateChrome(): void {
     if (!this.store || !this.shell) return;
-    this.shell.updateTop(formatDayLabel(dayKey(Date.now())), this.store.data.wallet.coins);
+    const now = Date.now();
+    this.shell.updateTop(
+      {
+        day: dayIndex(this.store.data.createdAt, now),
+        date: formatDayLabel(dayKey(now)),
+        weekday: weekdayLabel(dayKey(now)),
+      },
+      this.store.data.wallet.coins
+    );
     this.shell.setCanBack(this.router.canBack);
+    this.shell.setDots(this.computeDots());
     this.shell.updatePages();
+  }
+
+  /** 红点：小院=远行归来，日常=目标可领，装扮=可免费领取，图鉴/手帐=有新内容 */
+  private computeDots(): Partial<Record<PageId, boolean>> {
+    const store = this.store;
+    if (!store) return {};
+    const data = store.data;
+    const wearSlots = ['head', 'body', 'hand', 'foot', 'back', 'accessory'] as const;
+    const freePart = this.data.parts.some(
+      (part) => wearSlots.includes(part.slot as (typeof wearSlots)[number]) &&
+        !store.ownsPart(part.id) && store.isPartFree(part.id)
+    );
+    const freePattern = this.data.patterns.some(
+      (pattern) => !store.hasPattern(pattern.id) && store.isPatternUnlocked(pattern.id)
+    );
+    return {
+      yard: !!data.adventure.pendingResult,
+      daily: isGoalReady(data),
+      dress: freePart || freePattern,
+      codex: store.hasNewCodex(),
+      journal: store.hasNewJournal(),
+    };
+  }
+
+  private openShop(): void {
+    this.router.openSub('shop');
   }
 
   private buildShell(): void {
@@ -298,10 +366,26 @@ export class App {
       onBack: () => {
         this.router.back();
       },
+      onCoins: () => this.openShop(),
     });
     this.router.subscribe((state) => {
       this.shell?.setActive(state.page);
       this.shell?.setCanBack(this.router.canBack);
+      // 刷新后停在当前页：商城仍回装扮
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', `#${state.page}`);
+      }
+      if (state.page === 'codex') {
+        window.setTimeout(() => {
+          this.store?.markCodexSeen();
+          this.updateChrome();
+        }, 300);
+      } else if (state.page === 'journal') {
+        window.setTimeout(() => {
+          this.store?.markJournalSeen();
+          this.updateChrome();
+        }, 300);
+      }
       emit('nav.change');
     });
 
@@ -312,6 +396,8 @@ export class App {
         onDaily: () => this.router.select('daily'),
         onTouch: (kind) => this.handleTouch(kind),
         onAdventure: () => this.openAdventure(),
+        onVisitor: () => this.handleVisitor(),
+        onGift: () => this.handleGift(),
         getCreatureBounds: () => this.scene.creatureBounds(),
       })
     );
@@ -326,7 +412,7 @@ export class App {
     this.shell.registerPage('codex', new CodexPage(store, this.data));
     this.shell.registerPage(
       'dress',
-      new DressPage(store, this.data, () => this.router.select('shop'))
+      new DressPage(store, this.data, () => this.openShop())
     );
     this.shell.registerPage(
       'shop',
@@ -337,10 +423,22 @@ export class App {
         () => this.router.select('dress')
       )
     );
-    this.shell.registerPage('journal', new JournalPage(store));
+    this.shell.registerPage(
+      'journal',
+      new JournalPage(store, { onGoDaily: () => this.router.select('daily') })
+    );
 
     this.screenLayer.replaceChildren(this.shell.el);
-    this.router.select('yard');
+    const raw = window.location.hash.replace('#', '');
+    const restored = (ALL_PAGE_IDS as string[]).includes(raw) ? (raw as PageId) : 'yard';
+    if (restored === 'shop') {
+      this.router.select('dress');
+      this.router.openSub('shop');
+    } else if (restored !== 'yard') {
+      this.router.select(restored);
+    } else {
+      this.router.select('yard');
+    }
     this.updateChrome();
   }
 
@@ -372,6 +470,7 @@ export class App {
     this.screenLayer.classList.remove('is-hidden');
     this.shell.setVisible(true);
     this.shell.setActive(this.router.currentPage);
+    this.store.visitorTick(Date.now(), true);
     if (withGoal && isGoalReady(this.store.data)) {
       window.setTimeout(() => this.openGoal(), 420);
     }
@@ -427,6 +526,7 @@ export class App {
     );
     this.store = store;
     store.subscribe(() => this.onStoreChange());
+    store.awardAchievements(now);
     this.lastLocked = false;
     this.busy = true;
 
@@ -512,8 +612,33 @@ export class App {
     this.showTouchResult(result);
   }
 
-  private showTouchResult(result: TouchResult): void {
-    if (result.reason === 'locked') {
+  /** 摸一下在场访客：当日首次 +3 羁绊，第三次只出感谢台词 */
+  private handleVisitor(): void {
+    const store = this.store;
+    if (!store || this.busy) return;
+    const def = store.currentVisitor();
+    if (!def) return;
+    const result = store.interactVisitor();
+    if (!result) return;
+    if (result.exhausted) {
+      this.overlays.toast(VISITOR.thanks);
+      return;
+    }
+    const index = result.bond > 0 ? 0 : 1;
+    const line = def.arrivalLines[index] ?? def.arrivalLines[0] ?? def.intro;
+    const suffix = result.bond > 0 ? `（${VISITOR.bondLabel} +${result.bond}）` : '';
+    this.overlays.toast(`${line}${suffix}`);
+  }
+
+  /** 收下门口包裹：材料 +1，领取后清空 */
+  private handleGift(): void {
+    const claim = this.store?.claimDoorGift();
+    if (!claim) return;
+    const name = MATERIAL_NAMES[claim.itemId as AdventureMaterial] ?? claim.itemId;
+    this.overlays.toast(`${VISITOR.giftClaimed}：${name} ×1`);
+  }
+
+  private showTouchResult(result: TouchResult): void {    if (result.reason === 'locked') {
       this.overlays.toast(TOAST.clockLocked);
       return;
     }
@@ -708,17 +833,14 @@ export class App {
   }
 
   private showSaveError(raw: string, detail: string): void {
+    this.cover?.finish();
     const backups = this.repo.listBackups();
-    const actions: ErrorAction[] = [
-      {
-        label: ERROR.exportRaw,
-        onClick: () => downloadText('qishou-save-recovery.json', raw),
-      },
-    ];
+    const actions: ErrorAction[] = [];
     if (backups.length > 0) {
       const index = backups.length - 1;
       actions.push({
         label: `${ERROR.exportBackup}（${formatDayLabel(backups[index].dayKey)}）`,
+        kind: 'primary',
         onClick: () => {
           const restored = this.repo.restoreBackup(index, Date.now());
           if (!restored) {
@@ -732,6 +854,11 @@ export class App {
         },
       });
     }
+    actions.push({
+      label: ERROR.exportRaw,
+      kind: 'ghost',
+      onClick: () => downloadText('qishou-save-recovery.json', raw),
+    });
     actions.push({
       label: ERROR.restart,
       kind: 'danger',
@@ -795,6 +922,11 @@ export class App {
     this.ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
     this.ctx.clearRect(0, 0, vp.width, vp.height);
     this.scene.draw(this.ctx);
+    if (this.cover) {
+      // 首帧已经画完，封面按最短 350ms / 最长 900ms 淡出
+      this.cover.finish();
+      this.cover = null;
+    }
     requestAnimationFrame(this.loop);
   };
 }

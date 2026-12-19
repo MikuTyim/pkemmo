@@ -1287,10 +1287,10 @@ export const ACHIEVEMENT_CATALOG: AchievementDef[] = [
   },
   {
     "id": "AC-02",
-    "name": "第一件家具",
-    "condition": "首次保存含家具的布局",
-    "description": "院子终于有了一件像样的东西。",
-    "metric": "furniture_layout",
+    "name": "第一件衣裳",
+    "condition": "购买并穿上任意部位装扮",
+    "description": "它今天看起来不太一样。",
+    "metric": "parts_equipped",
     "target": 1,
     "coins": 20
   },
@@ -1314,19 +1314,19 @@ export const ACHIEVEMENT_CATALOG: AchievementDef[] = [
   },
   {
     "id": "AC-05",
-    "name": "三道手艺",
-    "condition": "图鉴·食谱达到 3/12",
-    "description": "灶台边有了固定的味道。",
-    "metric": "recipes",
+    "name": "三样照看",
+    "condition": "摸头、逗玩、梳毛、喂食中完成 3 类",
+    "description": "它慢慢习惯了你的手。",
+    "metric": "care_kinds",
     "target": 3,
     "coins": 20
   },
   {
     "id": "AC-06",
     "name": "七日手帐",
-    "condition": "手帐累计 7 条",
+    "condition": "手帐记录 7 天",
     "description": "一周的小事，翻回去都在。",
-    "metric": "journal_entries",
+    "metric": "journal_days",
     "target": 7,
     "coins": 20
   },
@@ -1341,10 +1341,10 @@ export const ACHIEVEMENT_CATALOG: AchievementDef[] = [
   },
   {
     "id": "AC-08",
-    "name": "院有气质",
-    "condition": "小院同时显示 ≥3 个气质词",
-    "description": "院子有了自己的脾气。",
-    "metric": "yard_tags",
+    "name": "三样花纹",
+    "condition": "拥有或解锁 3 种花纹",
+    "description": "它身上慢慢有了自己的纹路。",
+    "metric": "patterns_unlocked",
     "target": 3,
     "coins": 20
   },

@@ -110,7 +110,8 @@ export class Shell {
       }
     }
     for (const [pageId, button] of this.dockButtons) {
-      const current = pageId === id;
+      // 商城不占底栏：停在商城时高亮装扮
+      const current = pageId === (id === 'shop' ? 'dress' : id);
       button.classList.toggle('is-current', current);
       if (current) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');

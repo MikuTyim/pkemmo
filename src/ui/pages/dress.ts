@@ -5,11 +5,12 @@ import {
   type SlotId,
 } from '../../core/constants.ts';
 import type { Store } from '../../core/store.ts';
-import { COLOR_NAMES, DRESS, SLOT_TEXT } from '../../core/strings.ts';
+import { COLOR_NAMES, DRESS, EMPTY, SLOT_TEXT } from '../../core/strings.ts';
 import { findPart, findPattern, type GameData } from '../../data/index.ts';
 import { stageForLevel, type BodyGroup } from '../../data/outfits.ts';
 import { DYE_NAMES, PATTERN_CATALOG } from '../../data/wardrobe.ts';
 import { drawPuppetPreview, puppetSlots, type PuppetState } from '../../render/sprite.ts';
+import { emptyState } from '../components.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
 
@@ -45,6 +46,7 @@ export class DressPage implements PageView {
   private pickerSlot: SlotId | null = null;
   private pickerKey = '';
   private stageOverride: BodyGroup | null = null;
+  private presetsBox: HTMLDivElement;
 
   constructor(store: Store, data: GameData, private readonly onShop: () => void) {
     this.store = store;
@@ -77,6 +79,7 @@ export class DressPage implements PageView {
       this.stageButtons.set(tab.key, button);
     }
     preview.appendChild(tabs);
+    preview.appendChild(h('p', 'stage-hint', DRESS.stageHint));
     this.el.appendChild(preview);
 
     const panel = h('div', 'dress-panel');
@@ -89,6 +92,8 @@ export class DressPage implements PageView {
       card.appendChild(h('span', 'slot-name', slot.name));
       const value = h('span', 'slot-value', DRESS.emptySlot);
       card.appendChild(value);
+      const hint = h('span', 'slot-hint', '去挑一件');
+      card.appendChild(hint);
       if (isWearSlot(slot.id) || slot.id === 'pattern' || slot.id === 'palette') {
         card.classList.add('is-pickable');
         const pick = (): void => {
@@ -129,7 +134,13 @@ export class DressPage implements PageView {
     this.secondaryText = h('span', 'palette-text', DRESS.emptySlot);
     secondaryRow.appendChild(this.secondaryText);
     palette.appendChild(secondaryRow);
-    this.el.appendChild(palette);
+    this.el.insertBefore(palette, panel);
+
+    // 搭配预设：2 位，保存/穿上/覆盖/清空，不改存档 key
+    this.presetsBox = h('div', 'preset-card');
+    this.presetsBox.appendChild(h('div', 'section-title', DRESS.presets));
+    this.el.appendChild(this.presetsBox);
+    this.el.appendChild(h('p', 'dress-note', DRESS.presetHint));
 
     const actions = h('div', 'dress-actions');
     const shopButton = h('button', 'btn btn-small btn-primary', DRESS.toShop);
@@ -213,7 +224,56 @@ export class DressPage implements PageView {
       { t: performance.now(), happy: 0, entrance: 1, mood: state.mood },
       180
     );
+    this.renderPresets();
     this.renderPicker(false);
+  }
+
+  private renderPresets(): void {
+    const presets = this.store.data.wardrobe.outfitPresets;
+    const current = this.store.data.wardrobe;
+    this.presetsBox.replaceChildren(h('div', 'section-title', DRESS.presets));
+    for (let index = 0; index < 2; index += 1) {
+      const preset = presets[index];
+      const row = h('div', 'preset-row');
+      row.appendChild(
+        h('span', 'preset-name', DRESS.presetNames[index] ?? `搭配${index + 1}`)
+      );
+      const same =
+        !!preset &&
+        SLOT_IDS.every((slot) => preset.slots[slot] === current.slots[slot]) &&
+        preset.primary === current.palette.primary &&
+        preset.secondary === current.palette.secondary;
+      row.appendChild(
+        h('span', `preset-state${same ? ' is-current' : ''}`, preset ? (same ? DRESS.presetInUse : '') : DRESS.presetEmpty)
+      );
+
+      const save = h('button', 'btn btn-small btn-ghost', preset ? '覆盖' : DRESS.presetSave);
+      save.type = 'button';
+      save.addEventListener('click', () => {
+        this.store.saveOutfitPreset(index);
+        this.update();
+      });
+      row.appendChild(save);
+
+      const apply = h('button', 'btn btn-small btn-primary', DRESS.presetApply);
+      apply.type = 'button';
+      apply.disabled = !preset || same;
+      apply.addEventListener('click', () => {
+        this.store.applyOutfitPreset(index);
+        this.update();
+      });
+      row.appendChild(apply);
+
+      const clear = h('button', 'btn btn-small btn-ghost', DRESS.presetClear);
+      clear.type = 'button';
+      clear.disabled = !preset;
+      clear.addEventListener('click', () => {
+        this.store.clearOutfitPreset(index);
+        this.update();
+      });
+      row.appendChild(clear);
+      this.presetsBox.appendChild(row);
+    }
   }
 
   private renderPicker(force: boolean): void {
@@ -254,13 +314,14 @@ export class DressPage implements PageView {
 
     const grid = h('div', 'picker-grid');
     if (owned.length === 0) {
-      const empty = h('div', 'picker-empty');
-      empty.appendChild(h('span', '', '这个槽位还没有可穿的装扮。'));
-      const go = h('button', 'btn btn-small btn-primary', DRESS.toShop);
-      go.type = 'button';
-      go.addEventListener('click', () => this.onShop());
-      empty.appendChild(go);
-      grid.appendChild(empty);
+      grid.appendChild(
+        emptyState({
+          title: EMPTY.dressTitle,
+          hint: EMPTY.dressHint,
+          actionLabel: DRESS.toShop,
+          onAction: () => this.onShop(),
+        })
+      );
     } else {
       for (const part of owned) {
         const item = h(

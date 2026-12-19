@@ -103,7 +103,7 @@ test('V1 迁移补齐 V3 分片：需求、羁绊、绒币、8 槽位、契谱',
   assert.equal(Object.keys(data.wardrobe.slots).length, SLOT_IDS.length);
   for (const slot of SLOT_IDS) assert.equal(data.wardrobe.slots[slot], null);
   assert.equal(data.wardrobe.palette.primary, 3);
-  assert.deepEqual(data.codex.creatures, ['CH-01']);
+  assert.deepEqual(data.codex.creatures, ['CH-01', 'CH-06', 'CH-11']);
   assert.deepEqual(data.codex.mementos, ['ME-01']);
   assert.equal(data.offline.lastLeftAt, NOW - 3600_000);
   assert.deepEqual(data.journal, []);

@@ -16,6 +16,8 @@ export interface DailyCallbacks {
 interface ActivityRef {
   button: HTMLButtonElement;
   badge: HTMLSpanElement;
+  meta: HTMLSpanElement;
+  reason: HTMLSpanElement;
 }
 
 const ACTION_ORDER: ActionId[] = ['study', 'play', 'feed'];
@@ -28,7 +30,9 @@ export class DailyPage implements PageView {
   private goalValue: HTMLSpanElement;
   private goalNote: HTMLParagraphElement;
   private goalButton: HTMLButtonElement;
-  private expText: HTMLSpanElement;
+  private statusExp: HTMLSpanElement;
+  private statusFood: HTMLSpanElement;
+  private statusAway: HTMLSpanElement;
   private travelBtn: HTMLButtonElement;
   private acts: Partial<Record<ActionId, ActivityRef>> = {};
 
@@ -38,16 +42,11 @@ export class DailyPage implements PageView {
     this.el = h('div', 'page-daily');
 
     const head = h('div', 'page-head daily-head');
-    const headText = h('div', 'daily-head-text');
-    headText.appendChild(h('h1', 'page-title', DAILY.title));
-    headText.appendChild(h('p', 'page-sub', DAILY.sub));
-    head.appendChild(headText);
-    this.travelBtn = h('button', 'daily-travel', ADVENTURE.entry);
-    this.travelBtn.type = 'button';
-    this.travelBtn.addEventListener('click', () => this.cb.onAdventure());
-    head.appendChild(this.travelBtn);
+    head.appendChild(h('h1', 'page-title', DAILY.title));
+    head.appendChild(h('p', 'page-sub', DAILY.sub));
     this.el.appendChild(head);
 
+    // 目标卡：目标名 / 进度 / 奖励预览 / 状态按钮
     const goal = h('div', 'goal-card');
     const goalHead = h('div', 'goal-head');
     goalHead.appendChild(h('span', 'goal-label', DAILY.goal));
@@ -58,6 +57,10 @@ export class DailyPage implements PageView {
     this.goalFill = h('div', 'goal-track-fill');
     track.appendChild(this.goalFill);
     goal.appendChild(track);
+    const reward = h('div', 'goal-reward');
+    reward.appendChild(h('span', 'goal-reward-seal'));
+    reward.appendChild(h('span', 'goal-reward-text', DAILY.goalReward));
+    goal.appendChild(reward);
     this.goalNote = h('p', 'goal-note', DAILY.goalHint);
     goal.appendChild(this.goalNote);
     this.goalButton = h('button', 'btn btn-primary goal-claim', DAILY.goalReady);
@@ -66,7 +69,15 @@ export class DailyPage implements PageView {
     goal.appendChild(this.goalButton);
     this.el.appendChild(goal);
 
-    this.el.appendChild(h('div', 'section-title activity-title', DAILY.activities));
+    // 活动区标题行 + 远行入口（44px，与卡片右边缘对齐）
+    const titleRow = h('div', 'activity-head');
+    titleRow.appendChild(h('div', 'section-title activity-title', DAILY.activities));
+    this.travelBtn = h('button', 'daily-travel');
+    this.travelBtn.type = 'button';
+    this.travelBtn.addEventListener('click', () => this.cb.onAdventure());
+    titleRow.appendChild(this.travelBtn);
+    this.el.appendChild(titleRow);
+
     const list = h('div', 'activity-list');
     for (const id of ACTION_ORDER) {
       const button = h('button', `activity-card activity-${id}`);
@@ -81,20 +92,28 @@ export class DailyPage implements PageView {
       const body = h('span', 'activity-body');
       body.appendChild(h('span', 'activity-name', HOME.actions[id].name));
       body.appendChild(h('span', 'activity-desc', HOME.actions[id].desc));
-      body.appendChild(h('span', 'activity-meta', DAILY.activityMeta[id]));
+      const meta = h('span', 'activity-meta', DAILY.activityMeta[id]);
+      body.appendChild(meta);
+      const reason = h('span', 'activity-off', '');
+      body.appendChild(reason);
       button.appendChild(body);
 
       const badge = h('span', 'activity-badge');
       button.appendChild(badge);
       button.addEventListener('click', () => this.cb.onAction(id));
       list.appendChild(button);
-      this.acts[id] = { button, badge };
+      this.acts[id] = { button, badge, meta, reason };
     }
     this.el.appendChild(list);
 
+    // 日常状态条：共鸣 / 食物 / 远行
     const foot = h('div', 'daily-foot');
-    this.expText = h('span', 'daily-exp', '');
-    foot.appendChild(this.expText);
+    this.statusExp = h('span', 'daily-stat');
+    this.statusFood = h('span', 'daily-stat');
+    this.statusAway = h('span', 'daily-stat');
+    foot.appendChild(this.statusExp);
+    foot.appendChild(this.statusFood);
+    foot.appendChild(this.statusAway);
     this.el.appendChild(foot);
 
     this.update();
@@ -102,58 +121,96 @@ export class DailyPage implements PageView {
 
   update(): void {
     const data = this.store.data;
+    const claimed = data.goalClaimed;
+    const ready = isGoalReady(data);
+    const reached = data.dailyExp >= DAILY_GOAL_EXP;
     const goalPct = Math.min(1, data.dailyExp / DAILY_GOAL_EXP);
     this.goalFill.style.width = `${(goalPct * 100).toFixed(1)}%`;
     this.goalValue.textContent = `${Math.min(data.dailyExp, DAILY_GOAL_EXP)}/${DAILY_GOAL_EXP}`;
-    const ready = isGoalReady(data);
-    this.goalButton.classList.toggle('is-hidden', !ready);
+    this.goalButton.classList.toggle('is-hidden', !ready || claimed);
     this.goalButton.classList.toggle('is-off', this.store.locked);
-    this.goalNote.textContent = data.goalClaimed ? DAILY.goalClaimed : DAILY.goalHint;
     this.goalButton.textContent = DAILY.goalReady;
-    this.el.classList.toggle('goal-is-ready', ready || data.goalClaimed);
+    this.el.classList.toggle('goal-is-ready', ready && !claimed);
+    this.el.classList.toggle('goal-is-claimed', claimed);
 
-    this.expText.textContent = `${DAILY.expCap} ${Math.min(data.dailyExp, DAILY_EXP_CAP)}/${DAILY_EXP_CAP}`;
-
-    const adventure = data.adventure;
-    if (adventure.pendingResult) {
-      this.travelBtn.textContent = ADVENTURE.pending;
-      this.travelBtn.classList.add('is-ready');
-    } else if (adventure.active && !adventure.active.completed) {
-      this.travelBtn.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
-      this.travelBtn.classList.remove('is-ready');
-    } else if (data.level < 3) {
-      this.travelBtn.textContent = ADVENTURE.entry;
-      this.travelBtn.classList.remove('is-ready');
-    } else if (adventure.dailyCount >= 2) {
-      this.travelBtn.textContent = ADVENTURE.maxDaily;
-      this.travelBtn.classList.remove('is-ready');
+    if (claimed) {
+      this.goalNote.textContent = DAILY.goalClaimed;
+    } else if (ready) {
+      this.goalNote.textContent = DAILY.goalReady;
+    } else if (reached) {
+      this.goalNote.textContent = `${DAILY.goalAhead} 0 ${DAILY.goalAheadUnit}`;
     } else {
-      this.travelBtn.textContent = `${ADVENTURE.entry} ${adventure.dailyCount}/2`;
-      this.travelBtn.classList.remove('is-ready');
+      this.goalNote.textContent = `${DAILY.goalAhead} ${Math.max(
+        0,
+        DAILY_GOAL_EXP - data.dailyExp
+      )} ${DAILY.goalAheadUnit}`;
     }
 
     const away = this.store.isAway();
+    const capReached = data.dailyExp >= DAILY_EXP_CAP;
     for (const id of ACTION_ORDER) {
       const ref = this.acts[id];
       if (!ref) continue;
       const check = this.store.canAct(id);
       const locked = this.store.locked;
-      ref.button.classList.toggle('is-off', locked || !check.ok);
-      ref.button.setAttribute('aria-disabled', String(locked || !check.ok));
+      const expBlocked = (id === 'study' || id === 'play') && capReached;
+      const off = locked || !check.ok || expBlocked;
+      ref.button.classList.toggle('is-off', off);
+      ref.button.setAttribute('aria-disabled', String(off));
 
-      if (away) {
-        ref.badge.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
-        ref.badge.classList.add('is-visible');
-        ref.badge.classList.add('is-alert');
-      } else if (id === 'feed') {
+      let reason = '';
+      if (locked) reason = DAILY.activityOff;
+      else if (away) reason = DAILY.activityAway;
+      else if (id === 'feed' && check.reason === 'feedLimit') reason = DAILY.activityDone;
+      else if (id === 'feed' && check.reason === 'noFood') reason = DAILY.foodEmpty;
+      else if (expBlocked) reason = DAILY.capReached;
+      ref.reason.textContent = reason;
+      ref.reason.classList.toggle('is-visible', reason !== '');
+
+      if (id === 'feed') {
         const left = Math.max(0, FEED_DAILY_LIMIT - data.feedCount);
-        ref.badge.textContent = `${DAILY.feedLeft} ${left}/${FEED_DAILY_LIMIT}`;
+        ref.meta.textContent = `${DAILY.activityMeta[id]} · ${DAILY.activityLeft} ${left} ${DAILY.activityTimes}`;
+        ref.badge.textContent = `${left}/${FEED_DAILY_LIMIT}`;
         ref.badge.classList.add('is-visible');
         ref.badge.classList.toggle('is-alert', left === 0 || this.store.foodTotal() <= 0);
       } else {
+        ref.meta.textContent = `${DAILY.activityMeta[id]} · 不限次数`;
         ref.badge.classList.remove('is-visible');
         ref.badge.classList.remove('is-alert');
       }
+    }
+
+    this.statusExp.textContent = `${DAILY.statusExp} ${Math.min(
+      data.dailyExp,
+      DAILY_EXP_CAP
+    )}/${DAILY_EXP_CAP}`;
+    this.statusFood.textContent = `${DAILY.statusFood} ${this.store.foodTotal()} ${DAILY.statusFoodUnit}`;
+    if (data.adventure.pendingResult) {
+      this.statusAway.textContent = ADVENTURE.pending;
+    } else if (away) {
+      this.statusAway.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
+    } else if (data.level < 3) {
+      this.statusAway.textContent = `${ADVENTURE.entry} · 等级 3 后开放`;
+    } else if (data.adventure.dailyCount >= 2) {
+      this.statusAway.textContent = ADVENTURE.maxDaily;
+    } else {
+      this.statusAway.textContent = `${ADVENTURE.entry} ${data.adventure.dailyCount}/2`;
+    }
+
+    if (data.adventure.pendingResult) {
+      this.travelBtn.textContent = ADVENTURE.pending;
+      this.travelBtn.classList.add('is-ready');
+    } else if (away) {
+      this.travelBtn.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
+      this.travelBtn.classList.remove('is-ready');
+    } else if (data.level < 3) {
+      this.travelBtn.textContent = DAILY.travelIdle;
+      this.travelBtn.classList.add('is-locked');
+      this.travelBtn.classList.remove('is-ready');
+    } else {
+      this.travelBtn.textContent = DAILY.travelIdle;
+      this.travelBtn.classList.remove('is-locked');
+      this.travelBtn.classList.remove('is-ready');
     }
   }
 }

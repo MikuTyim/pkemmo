@@ -69,12 +69,12 @@ test('花纹：等级达标可解锁穿戴，未达标不可穿', () => {
   assert.equal(data.wardrobe.owned.includes('PT-01'), true);
 });
 
-test('旧档契兽 id 迁移到 30 只名册，不丢收藏', () => {
+test('旧档契兽 id 迁移到 30 只名册，并补齐三只初始伙伴', () => {
   const now = Date.now();
   const data = save(now);
   data.codex.creatures = ['bud'];
   const parsed = parseSave(JSON.parse(JSON.stringify(data)), now);
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
-  assert.deepEqual(parsed.data.codex.creatures, ['CH-01']);
+  assert.deepEqual(parsed.data.codex.creatures, ['CH-01', 'CH-06', 'CH-11']);
 });

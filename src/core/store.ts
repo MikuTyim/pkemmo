@@ -2,6 +2,8 @@ import {
   ADVENTURE_DAILY_LIMIT,
   CLOCK_ROLLBACK_TOLERANCE_MS,
   COINS_GOAL_REWARD,
+  COINS_VISITOR_FIRST,
+  COINS_VISITOR_FRIEND,
   FEED_DAILY_LIMIT,
   FOOD_IDS,
   FOOD_STOCK_DAILY,
@@ -61,13 +63,30 @@ import type {
   AdventurePending,
   JournalEntry,
   OfflineEvent,
+  OutfitPreset,
   SaveData,
   Stats,
   TouchKind,
 } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
-import { dayKey } from './time.ts';
+import { dayIndex, dayKey, periodOf } from './time.ts';
+import {
+  DEFAULT_YARD_TAGS,
+  VISITOR_BOND_GAIN,
+  VISITOR_FRIEND_VISITS,
+  VISITOR_GUARANTEE_DAYS,
+  VISITOR_INTERACT_LIMIT,
+  VISITOR_STAY_MS,
+  pickVisitor,
+  visitorArrivalLine,
+  visitorById,
+  visitorChance,
+  visitorPackageItem,
+  visitorRoll,
+} from './visitors.ts';
+import type { VisitorDef } from '../data/types.ts';
 import { ROSTER, type RosterEntry } from '../data/roster.ts';
+import { ACHIEVEMENT_CATALOG } from '../data/content.ts';
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
 export interface ActionCheck {
@@ -125,6 +144,19 @@ export interface AdventureClaimResult {
 export type BuyResult =
   | { ok: true; free: boolean }
   | { ok: false; reason: 'missing' | 'owned' | 'coins' };
+
+/** 访客互动结果：每位每日最多 2 次，第 3 次只出感谢台词 */
+export interface VisitorInteract {
+  ok: boolean;
+  exhausted: boolean;
+  bond: number;
+  count: number;
+}
+
+export interface DoorGiftClaim {
+  itemId: string;
+  from: string;
+}
 
 export class Store {
   data: SaveData;
@@ -185,6 +217,12 @@ export class Store {
       this.data.dailyExp = 0;
       this.data.goalClaimed = false;
       this.data.goalPicked = null;
+      // 跨 06:00：在场访客提前离开留包裹，清当天到访与判定标记
+      if (this.data.visitors.current) this.departVisitor(now);
+      if (this.data.visitors.today.length > 0 || this.data.visitors.judgeDay !== '') {
+        this.data.visitors.today = [];
+        this.data.visitors.judgeDay = '';
+      }
       changed = true;
     }
 
@@ -491,6 +529,7 @@ export class Store {
     if (!this.goalCandidates.includes(id)) return false;
     this.data.goalClaimed = true;
     this.data.goalPicked = id;
+    this.data.goalClaims += 1;
     this.writeJournal('今天的约定完成了，它绕着院子走了一圈。', 'goal', now);
     if (!this.data.collection.includes(id)) this.data.collection.push(id);
     if (!this.data.codex.mementos.includes(id)) this.data.codex.mementos.push(id);
@@ -675,14 +714,14 @@ export class Store {
   /* ---------------- P-06 商城与换装 ---------------- */
 
   /** 手帐：每个完成事件追加一条，最多保留 30 天 */
-  private writeJournal(text: string, tag: string, now: number): void {
+  private writeJournal(text: string, tag: string, now: number, visitorIds: string[] = []): void {
     const entry: JournalEntry = {
       id: `JN-${tag}-${now}-${this.data.journal.length}`,
       dayKey: dayKey(now),
       seed: this.data.appearance.seed,
       weather: 'sunny',
       lines: [text],
-      visitorIds: [],
+      visitorIds: visitorIds.slice(),
       gains: [],
       stickerId: null,
       note: text.slice(0, 20),
@@ -722,7 +761,7 @@ export class Store {
     }
   }
 
-  private codexCount(category: string): number {
+  codexCount(category: string): number {
     const list = (this.data.codex as unknown as Record<string, string[]>)[category];
     return Array.isArray(list) ? list.length : 0;
   }
@@ -776,13 +815,13 @@ export class Store {
   }
 
   markCodexSeen(now = Date.now()): void {
-    this.data.ui.codexAt = now;
+    this.data.ui.lastSeen.codexAt = now;
     this.data.ui.codexSeen = this.codexTotalOwned();
     this.persist(now);
   }
 
   markJournalSeen(now = Date.now()): void {
-    this.data.ui.journalAt = now;
+    this.data.ui.lastSeen.journalAt = now;
     this.persist(now);
   }
 
@@ -792,7 +831,294 @@ export class Store {
 
   hasNewJournal(): boolean {
     const latest = this.data.journal[this.data.journal.length - 1];
-    return !!latest && latest.createdAt > this.data.ui.journalAt;
+    return !!latest && latest.createdAt > this.data.ui.lastSeen.journalAt;
+  }
+
+  /* ---------------- 访客最小闭环 ---------------- */
+
+  /** 院子气质：布置过家具用自己的标签，否则默认「安静 + 温暖」 */
+  yardTags(): string[] {
+    const tags = this.data.homestead.tags;
+    return tags.length > 0 ? tags : DEFAULT_YARD_TAGS;
+  }
+
+  currentVisitor(): VisitorDef | null {
+    return visitorById(this.data.visitors.current?.id ?? null);
+  }
+
+  visitorLeaveAt(): number {
+    return this.data.visitors.current?.leaveAt ?? 0;
+  }
+
+  visitorHeadCount(): number {
+    return this.data.visitors.current?.headCount ?? 0;
+  }
+
+  /**
+   * 访客心跳：先处理离开与门口包裹，再做当日判定。
+   * allowJudge 只在玩家进小院时为 true，保证「当天首次进小院触发」。
+   */
+  visitorTick(now = Date.now(), allowJudge = true): boolean {
+    if (this.locked) return false;
+    const visitors = this.data.visitors;
+    let changed = false;
+    if (visitors.current && now >= visitors.current.leaveAt) {
+      this.departVisitor(now);
+      changed = true;
+    }
+    if (allowJudge && !visitors.current && visitors.judgeDay !== dayKey(now)) {
+      this.judgeVisitor(now);
+      changed = true;
+    }
+    if (changed) this.emit();
+    return changed;
+  }
+
+  /** 每逻辑日 1 次判定：新档首日不判，连续 3 天无客第 4 天保底 */
+  private judgeVisitor(now: number): void {
+    const visitors = this.data.visitors;
+    const key = dayKey(now);
+    visitors.judgeDay = key;
+    if (dayIndex(this.data.createdAt, now) <= 1) {
+      this.persist(now);
+      return;
+    }
+    const candidate = pickVisitor(
+      key,
+      this.data.appearance.seed,
+      periodOf(now),
+      visitors.affinity
+    );
+    if (!candidate) {
+      this.persist(now);
+      return;
+    }
+    const guarantee = visitors.missStreak >= VISITOR_GUARANTEE_DAYS;
+    const roll = visitorRoll(key, this.data.appearance.seed);
+    if (!guarantee && roll >= visitorChance(candidate, this.yardTags())) {
+      visitors.missStreak += 1;
+      this.persist(now);
+      return;
+    }
+    this.arriveVisitor(candidate, now);
+  }
+
+  /** 到访：写图鉴、手帐、绒币与朋友礼；只加字段不改存档 key */
+  private arriveVisitor(def: VisitorDef, now: number): void {
+    const visitors = this.data.visitors;
+    const key = dayKey(now);
+    const previous = visitors.affinity[def.id] ?? 0;
+    visitors.affinity[def.id] = Math.min(99, previous + 1);
+    if (!visitors.today.includes(def.id)) visitors.today.push(def.id);
+    visitors.lastVisitDay = key;
+    visitors.missStreak = 0;
+    visitors.current = {
+      id: def.id,
+      arrivedAt: now,
+      leaveAt: now + VISITOR_STAY_MS,
+      headCount: 0,
+    };
+    if (!this.data.codex.visitors.includes(def.id)) this.data.codex.visitors.push(def.id);
+    if (previous === 0) this.grantCoins(def.firstMeetCoins || COINS_VISITOR_FIRST);
+
+    const becameFriend =
+      visitors.affinity[def.id] >= VISITOR_FRIEND_VISITS && !visitors.friends.includes(def.id);
+    if (becameFriend) {
+      visitors.friends.push(def.id);
+      this.grantCoins(def.friendCoins || COINS_VISITOR_FRIEND);
+      // 朋友礼只写 pendingGift，等食谱/家具开放再补发，不写关闭分类
+      if (!visitors.pendingGift.some((gift) => gift.id === def.friendGiftId)) {
+        visitors.pendingGift.push({ id: def.friendGiftId, from: def.id, dayKey: key });
+        if (visitors.pendingGift.length > 8) {
+          visitors.pendingGift.splice(0, visitors.pendingGift.length - 8);
+        }
+      }
+      this.writeJournal(def.friendLine, 'visitor', now, [def.id]);
+    } else {
+      this.writeJournal(
+        visitorArrivalLine(def, key, this.data.appearance.seed),
+        'visitor',
+        now,
+        [def.id]
+      );
+    }
+    this.persistImmediate(now);
+  }
+
+  /** 离开：门口留 1 个包裹，未领取会一直保留 */
+  private departVisitor(now: number): void {
+    const visitors = this.data.visitors;
+    const current = visitors.current;
+    if (!current) return;
+    visitors.current = null;
+    if (!visitors.doorGift) {
+      const key = dayKey(current.arrivedAt);
+      visitors.doorGift = {
+        from: current.id,
+        itemId: visitorPackageItem(current.id, key, this.data.appearance.seed),
+        dayKey: key,
+      };
+    }
+    this.persistImmediate(now);
+  }
+
+  /** 摸头互动：当日首次 +3 羁绊，第 3 次只出感谢台词 */
+  interactVisitor(now = Date.now()): VisitorInteract | null {
+    if (this.locked) return null;
+    const visitors = this.data.visitors;
+    const current = visitors.current;
+    if (!current) return null;
+    if (now >= current.leaveAt) {
+      this.departVisitor(now);
+      this.emit();
+      return null;
+    }
+    if (current.headCount >= VISITOR_INTERACT_LIMIT) {
+      return { ok: false, exhausted: true, bond: 0, count: current.headCount };
+    }
+    const bond = current.headCount === 0 ? this.addBond(VISITOR_BOND_GAIN) : 0;
+    current.headCount += 1;
+    this.persistImmediate(now);
+    this.emit();
+    return { ok: true, exhausted: false, bond, count: current.headCount };
+  }
+
+  /** 领取门口包裹：材料 +1，领取后清空并落档 */
+  claimDoorGift(now = Date.now()): DoorGiftClaim | null {
+    const gift = this.data.visitors.doorGift;
+    if (!gift) return null;
+    this.data.inventory[gift.itemId] = (this.data.inventory[gift.itemId] ?? 0) + 1;
+    this.data.visitors.doorGift = null;
+    this.persistImmediate(now);
+    this.emit();
+    return { itemId: gift.itemId, from: gift.from };
+  }
+
+  /* ---------------- QA 调试开关（仅 ?debug=1 时由 App 暴露） ---------------- */
+
+  debugForceVisitor(id: string | null, now = Date.now()): string | null {
+    const def = visitorById(id ?? 'VS-01');
+    if (!def) return null;
+    this.data.visitors.judgeDay = dayKey(now);
+    this.data.visitors.current = null;
+    this.arriveVisitor(def, now);
+    this.emit();
+    return def.id;
+  }
+
+  debugLeaveVisitor(now = Date.now()): boolean {
+    if (!this.data.visitors.current) return false;
+    this.departVisitor(now);
+    this.emit();
+    return true;
+  }
+
+  debugResetVisitorMiss(now = Date.now()): void {
+    this.data.visitors.missStreak = 0;
+    this.data.visitors.judgeDay = '';
+    this.persist(now);
+    this.emit();
+  }
+
+  /* ---------------- 成就指标与发奖 ---------------- */
+
+  /** 单一指标派生：全部从存档现算，不新增服务端 */
+  achievementMetrics(): Record<string, number> {
+    const counts = this.data.touch.counts;
+    const careKinds =
+      (counts.head > 0 ? 1 : 0) +
+      (counts.tease > 0 ? 1 : 0) +
+      (counts.brush > 0 ? 1 : 0) +
+      (this.data.feedCount > 0 ? 1 : 0);
+    const wearSlots: SlotId[] = ['head', 'body', 'hand', 'foot', 'back', 'accessory'];
+    const partsOwned = PART_CATALOG.filter((part) => this.ownsPart(part.id)).length;
+    const patternsUnlocked = PATTERN_CATALOG.filter((pattern) => this.hasPattern(pattern.id)).length;
+    const journalDays = new Set(this.data.journal.map((entry) => entry.dayKey)).size;
+    return {
+      contract: 1,
+      parts_equipped: wearSlots.some((slot) => this.data.wardrobe.slots[slot] !== null) ? 1 : 0,
+      visitors_met: this.data.codex.visitors.length,
+      visitor_friends: this.data.visitors.friends.length,
+      care_kinds: careKinds,
+      journal_days: journalDays,
+      wardrobe_presets: this.data.wardrobe.outfitPresets.length,
+      patterns_unlocked: patternsUnlocked,
+      bond: this.data.creature.bond,
+      codex_total: this.codexTotalOwned(),
+      daily_goals: this.data.goalClaims,
+      parts_owned: partsOwned,
+    };
+  }
+
+  /** 达成即入账 20 绒币，claimed 幂等；返回本次新达成的 ID */
+  awardAchievements(now = Date.now()): string[] {
+    const metrics = this.achievementMetrics();
+    const fresh: string[] = [];
+    for (const item of ACHIEVEMENT_CATALOG) {
+      if (this.data.achievements.claimed.includes(item.id)) continue;
+      if ((metrics[item.metric] ?? 0) < item.target) continue;
+      this.data.achievements.claimed.push(item.id);
+      this.grantCoins(item.coins);
+      fresh.push(item.id);
+    }
+    if (fresh.length > 0) this.persist(now);
+    return fresh;
+  }
+
+  /** 商城契兽：买后写图鉴并去重，与 roster 同源 */
+  buyCreature(id: string, price: number, now = Date.now()): BuyResult {
+    const entry = ROSTER.find((item) => item.id === id) ?? null;
+    if (!entry || entry.unlock.kind !== 'shop') return { ok: false, reason: 'missing' };
+    if (this.data.codex.creatures.includes(id)) return { ok: false, reason: 'owned' };
+    if (this.data.wallet.coins < price) return { ok: false, reason: 'coins' };
+    this.data.wallet.coins -= price;
+    this.data.wallet.spentTotal += price;
+    this.data.wallet.purchases.push({ itemId: id, price, at: now });
+    if (this.data.wallet.purchases.length > PURCHASE_LOG_LIMIT) {
+      this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
+    }
+    this.data.codex.creatures.push(id);
+    this.persistImmediate(now);
+    this.emit();
+    return { ok: true, free: false };
+  }
+
+  /* ---------------- 装扮预设 ---------------- */
+
+  saveOutfitPreset(index: number, now = Date.now()): boolean {
+    if (index < 0 || index > 1) return false;
+    const preset: OutfitPreset = {
+      name: index === 0 ? '搭配一' : '搭配二',
+      slots: { ...this.data.wardrobe.slots },
+      primary: this.data.wardrobe.palette.primary,
+      secondary: this.data.wardrobe.palette.secondary,
+    };
+    const list = this.data.wardrobe.outfitPresets;
+    while (list.length <= index) list.push(preset);
+    list[index] = preset;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  applyOutfitPreset(index: number, now = Date.now()): boolean {
+    const preset = this.data.wardrobe.outfitPresets[index];
+    if (!preset) return false;
+    this.data.wardrobe.slots = { ...preset.slots };
+    this.data.wardrobe.palette.primary = preset.primary;
+    this.data.wardrobe.palette.secondary =
+      preset.secondary !== null && this.hasDye(preset.secondary) ? preset.secondary : null;
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  clearOutfitPreset(index: number, now = Date.now()): boolean {
+    if (!this.data.wardrobe.outfitPresets[index]) return false;
+    this.data.wardrobe.outfitPresets.splice(index, 1);
+    this.persistImmediate(now);
+    this.emit();
+    return true;
   }
 
   /** 购买装扮：条件免费直接入手，否则扣绒币并记入购买流水；重复购买不扣钱 */

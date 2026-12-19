@@ -35,15 +35,17 @@ let fatalShown = false;
 function restartActions(): Array<{ label: string; kind?: 'primary' | 'danger' | 'ghost'; onClick: () => void }> {
   return [
     {
+      label: ERROR.retry,
+      kind: 'primary',
+      onClick: () => window.location.reload(),
+    },
+    {
       label: ERROR.exportRaw,
+      kind: 'ghost',
       onClick: () => {
         const raw = storedSaveText();
         if (raw) downloadText('qishou-save-recovery.json', raw);
       },
-    },
-    {
-      label: ERROR.retry,
-      onClick: () => window.location.reload(),
     },
     {
       label: ERROR.restart,
