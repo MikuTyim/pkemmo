@@ -203,6 +203,69 @@ test('A2-L-08 回拨锁定期间不判，解除后同 dayKey 不重判', () => {
   assert.equal(data.beast.lastJudgeDayKey, judged);
 });
 
+test('A2-L-08 冷启动回拨：启动期落盘不回退 lastSeenAt，锁定不解除、不补判', () => {
+  const data = fresh();
+  data.lastSeenAt = NOW;
+  data.beast.lastJudgeDayKey = dayKey(NOW);
+  data.beast.missStreak = 2;
+  const rolled = NOW - DAY;
+  const store = new Store(data, rolled);
+
+  assert.equal(store.locked, true);
+  // 启动期任意落盘（迁移、离线结算、自动存档）不得把锁定依据改成回拨时间
+  store.persist(rolled);
+  store.persistImmediate(rolled);
+  assert.equal(data.lastSeenAt, NOW, 'lastSeenAt 被回拨时间覆盖');
+  assert.equal(store.locked, true, '落盘后锁定被自动解除');
+
+  store.beastTick(rolled, true);
+  store.tick(rolled);
+  assert.equal(store.locked, true);
+  assert.equal(data.beast.lastJudgeDayKey, dayKey(NOW), '回拨期间补判了一天');
+  assert.equal(data.beast.missStreak, 2, '回拨期间 missStreak 被改写');
+  assert.equal(store.currentBeast(), null);
+
+  // 时间恢复后解锁，同 dayKey 不重判
+  store.tick(NOW + 1000);
+  assert.equal(store.locked, false);
+  store.beastTick(NOW + 1000, true);
+  assert.equal(data.beast.lastJudgeDayKey, dayKey(NOW));
+});
+
+test('A2-L-08 运行中回拨：tick 立即上锁，后续落盘保持单调，恢复后不重判', () => {
+  const data = fresh();
+  data.lastSeenAt = NOW;
+  data.beast.lastJudgeDayKey = dayKey(NOW);
+  data.beast.missStreak = 2;
+  const store = new Store(data, NOW);
+  assert.equal(store.locked, false);
+
+  let lockedEvents = 0;
+  store.subscribe(() => {
+    if (store.locked) lockedEvents += 1;
+  });
+
+  const rolled = NOW - DAY;
+  store.tick(rolled);
+  assert.equal(store.locked, true);
+  assert.ok(lockedEvents >= 1, '未发出锁定事件（时钟横幅不亮）');
+
+  store.persist(rolled);
+  store.persistImmediate(rolled);
+  assert.equal(data.lastSeenAt, NOW);
+  store.tick(rolled);
+  assert.equal(store.locked, true);
+
+  store.beastTick(rolled, true);
+  assert.equal(data.beast.lastJudgeDayKey, dayKey(NOW));
+  assert.equal(data.beast.missStreak, 2);
+
+  store.tick(NOW + 1000);
+  assert.equal(store.locked, false);
+  store.beastTick(NOW + 1000, true);
+  assert.equal(data.beast.lastJudgeDayKey, dayKey(NOW));
+});
+
 test('debug 池：新档 6 只、脏数据过滤、上下文来自真实存档', () => {
   const data = fresh();
   const store = new Store(data, NOW);

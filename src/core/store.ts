@@ -262,15 +262,24 @@ export class Store {
     for (const fn of this.listeners) fn();
   }
 
+  /**
+   * 落盘基准时间单调不回退：
+   * 时钟回拨时 `lastSeenAt` 保持旧值，否则任意一次启动期落盘都会把锁定依据改成回拨后的时间，
+   * 下一次 tick 判据 `now < lastSeenAt - tolerance` 不成立就自动解锁（A2-L-08）。
+   */
+  private markSeen(now: number): void {
+    this.data.lastSeenAt = Math.max(this.data.lastSeenAt, now);
+  }
+
   persist(now = Date.now()): void {
-    this.data.lastSeenAt = now;
+    this.markSeen(now);
     this.lastSaveAt = now;
     this.persistFn(this.data, now);
   }
 
   /** 关键时点（点触计数、派遣、归来、领取）立即落盘，不等 1 秒防抖 */
   persistImmediate(now = Date.now()): void {
-    this.data.lastSeenAt = now;
+    this.markSeen(now);
     this.lastSaveAt = now;
     this.persistImmediateFn(this.data, now);
   }
@@ -780,7 +789,7 @@ export class Store {
       this.data.offline.events = plan.events;
       offline = plan.events;
     }
-    this.data.lastSeenAt = now;
+    this.data.lastSeenAt = Math.max(this.data.lastSeenAt, now);
     this.persistImmediate(now);
     return { adventure: returned, offline, slices };
   }

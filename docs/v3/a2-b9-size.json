@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-19T07:15:57.951Z",
+  "generatedAt": "2026-12-19T08:17:14.203Z",
   "p12Version": "V1.1",
   "file": "dist-single/index.html",
-  "totalBytes": 1930590,
+  "totalBytes": 1930675,
   "passLine": 1992294,
   "warnLine": 1966080,
   "verdict": "PASS",
   "buckets": {
     "atlasBytes": 1491555,
-    "codeBytes": 438151,
+    "codeBytes": 438236,
     "textBytes": 884
   },
   "detail": {
@@ -19,7 +19,7 @@
     },
     "code": {
       "styleSha": 72437,
-      "moduleSha": 365714,
+      "moduleSha": 365799,
       "note": "CSS 与模块 JS 的 UTF-8 字节"
     },
     "text": {
