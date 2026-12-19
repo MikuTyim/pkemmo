@@ -52,6 +52,13 @@ export const GAME_DATA: GameData = {
   targets: CONTENT_TARGETS,
 };
 
+/** 24 件家具配方：成本直接引用 FURNITURE_CATALOG.costs，不复制第二份材料表 */
+export const FURNITURE_RECIPES = FURNITURE_CATALOG.map(({ id, name, costs }) => ({
+  id,
+  name,
+  costs,
+}));
+
 export interface LoadedGameData {
   data: GameData;
   issues: DataIssue[];

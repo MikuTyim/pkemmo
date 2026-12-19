@@ -38,12 +38,14 @@ test('P09-CX-03 等级/远行/图鉴总数三类来源可入册，写入去重',
   data.adventure.totalCompleted = 1;
   const adventureAdded = store.syncCodex(NOW);
   assert.equal(adventureAdded.includes('CH-02'), true);
-  // 图鉴门槛只数非契兽条目（访客/食谱/家具/纪念），契兽 30 只不计入
+  // 图鉴门槛只数非契兽条目（访客/食谱/纪念），契兽与家具不计入
   data.codex.mementos = ['ME-01', 'ME-02'];
   data.codex.recipes = ['RC-01', 'RC-02', 'RC-03'];
   data.codex.furniture = ['FU-01', 'FU-02', 'FU-03'];
-  assert.equal(data.codex.creatures.includes('CH-04'), false);
+  assert.equal(store.syncCodex(NOW).includes('CH-09'), false);
+  data.codex.mementos = ['ME-01', 'ME-02', 'ME-03', 'ME-04', 'ME-05'];
   assert.equal(store.syncCodex(NOW).includes('CH-09'), true);
+  assert.equal(data.codex.creatures.includes('CH-04'), false);
   const again = store.syncCodex(NOW);
   assert.deepEqual(again, []);
 });
