@@ -17,6 +17,7 @@ const GATES = [
   ['G4', 'g4-pick-beast.mjs', 'pickBeast 签名冻结 + debug 注入'],
   ['G5', 'g5-furniture-table.mjs', '24 件家具表 / artId / 标签 / 材料'],
   ['G6', 'g6-observations.mjs', 'P-12 观察笔记 30 段 / 字数 / 去重 / 禁用词'],
+  ['S1a', 's1-tokens.mjs', '令牌层 13 token + 4/3/2 + 别名层（hex≤20 / rgba≤24 / 圆角 4 档 / 正文≥4.5:1）'],
 ];
 
 const results = [];

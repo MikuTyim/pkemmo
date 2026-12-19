@@ -16,6 +16,7 @@
     "gates:g4": "node scripts/gates/g4-pick-beast.mjs",
     "gates:g5": "node scripts/gates/g5-furniture-table.mjs",
     "gates:g6": "node scripts/gates/g6-observations.mjs",
+    "gates:s1": "node scripts/gates/s1-tokens.mjs",
     "accept:b6": "node scripts/acceptance/b6.mjs",
     "check": "tsc --noEmit && node --test tests/*.test.ts && node scripts/copy-scan.mjs"
   },
