@@ -262,15 +262,24 @@ export class Store {
     for (const fn of this.listeners) fn();
   }
 
+  /**
+   * 单调推进「最后在线水位」：回拨期间不把 lastSeenAt 写低。
+   * persist／persistImmediate／settleBoot 三处统一走这里，避免回拨时
+   * 写盘反把锁定条件抹平（解锁、重判、missStreak 被 +1）。
+   */
+  private markSeen(now: number): void {
+    this.data.lastSeenAt = Math.max(this.data.lastSeenAt, now);
+  }
+
   persist(now = Date.now()): void {
-    this.data.lastSeenAt = now;
+    this.markSeen(now);
     this.lastSaveAt = now;
     this.persistFn(this.data, now);
   }
 
   /** 关键时点（点触计数、派遣、归来、领取）立即落盘，不等 1 秒防抖 */
   persistImmediate(now = Date.now()): void {
-    this.data.lastSeenAt = now;
+    this.markSeen(now);
     this.lastSaveAt = now;
     this.persistImmediateFn(this.data, now);
   }
@@ -780,7 +789,7 @@ export class Store {
       this.data.offline.events = plan.events;
       offline = plan.events;
     }
-    this.data.lastSeenAt = now;
+    this.markSeen(now);
     this.persistImmediate(now);
     return { adventure: returned, offline, slices };
   }
