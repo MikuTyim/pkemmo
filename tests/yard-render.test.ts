@@ -4,11 +4,14 @@ import {
   FURNITURE_MANIFEST,
   cellRect,
   furnitureArtPaths,
+  furnitureOrientation,
+  applyFurnitureOrientation,
   placeholderColor,
   validateFurnitureManifest,
   yardLayout,
 } from '../src/render/yard.ts';
 import { FURNITURE_CATALOG } from '../src/data/content.ts';
+import { normalizeRot } from '../src/core/placement.ts';
 
 test('A-12 manifest：24 条与内容表／图纸逐行对应，0 缺 0 多', () => {
   assert.equal(FURNITURE_MANIFEST.furniture.length, 24);
@@ -63,4 +66,52 @@ test('A-12 占位：按标签取色，未知标签按 artId 稳定取色', () =>
   const first = placeholderColor('fu-99-plant', []);
   assert.equal(first, placeholderColor('fu-99-plant', []));
   assert.match(first, /^#[0-9A-F]{6}$/i);
+});
+
+test('P-11 裁定：rot:4 的 90/270 用水平镜像，不再整帧旋转', () => {
+  assert.deepEqual(furnitureOrientation(0, 4), { rotate: 0, mirror: false });
+  assert.deepEqual(furnitureOrientation(90, 4), { rotate: 0, mirror: true });
+  assert.deepEqual(furnitureOrientation(180, 4), { rotate: 180, mirror: false });
+  assert.deepEqual(furnitureOrientation(270, 4), { rotate: 180, mirror: true });
+  // 负数与超界同样归一
+  assert.deepEqual(furnitureOrientation(-90, 4), { rotate: 180, mirror: true });
+  assert.deepEqual(furnitureOrientation(450, 4), { rotate: 0, mirror: true });
+});
+
+test('P-11 裁定：rot:2 只出 0/180 且禁止镜像', () => {
+  for (const rot of [0, 90, 180, 270, -90, 450]) {
+    const orient = furnitureOrientation(rot, 2);
+    assert.equal(orient.mirror, false);
+    assert.equal(orient.rotate === 0 || orient.rotate === 180, true);
+  }
+  assert.deepEqual(furnitureOrientation(90, 2), { rotate: 0, mirror: false });
+  assert.deepEqual(furnitureOrientation(270, 2), { rotate: 180, mirror: false });
+});
+
+test('P-11 裁定：镜像轴落在 pivotLocal.x，90 只 translate+scale，不 rotate', () => {
+  const calls: string[] = [];
+  const ctx = {
+    translate: (x: number, y: number) => calls.push(`translate(${x},${y})`),
+    rotate: (rad: number) => calls.push(`rotate(${rad.toFixed(3)})`),
+    scale: (x: number, y: number) => calls.push(`scale(${x},${y})`),
+  };
+  applyFurnitureOrientation(ctx, furnitureOrientation(90, 4), 38.5, 69.8);
+  assert.deepEqual(calls, ['translate(38.5,69.8)', 'scale(-1,1)']);
+
+  calls.length = 0;
+  applyFurnitureOrientation(ctx, furnitureOrientation(270, 4), 38.5, 69.8);
+  assert.deepEqual(calls, ['translate(38.5,69.8)', 'rotate(3.142)', 'scale(-1,1)']);
+
+  calls.length = 0;
+  applyFurnitureOrientation(ctx, furnitureOrientation(90, 2), 38.5, 69.8);
+  assert.deepEqual(calls, ['translate(38.5,69.8)']);
+});
+
+test('P-11 裁定：存档仍存 0/90/180/270，rot:4 四向不折算', () => {
+  for (const rot of [0, 90, 180, 270]) {
+    assert.equal(normalizeRot(rot, 4), rot);
+  }
+  // rot:2 只收 0/180（旧档 90/270 折回，属于既有归一，不是本轮迁移）
+  assert.equal(normalizeRot(90, 2), 0);
+  assert.equal(normalizeRot(270, 2), 180);
 });

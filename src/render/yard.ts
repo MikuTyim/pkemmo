@@ -331,6 +331,34 @@ function normalizeYardItem(item: YardItem): YardItem | null {
 }
 
 /**
+ * 朝向落到画布变换：旋 180 或水平镜像。
+ * P-11 裁定：rot:4 的 90 = 0 的镜像、270 = 180 的镜像；rot:2 只允许 0/180 且不镜像。
+ * 镜像轴取 pivotLocal.x，即绕锚点竖线翻转。
+ */
+export function furnitureOrientation(
+  rot: number,
+  allowed: 2 | 4
+): { rotate: 0 | 180; mirror: boolean } {
+  const snapped = ((Math.round(rot / 90) * 90) % 360 + 360) % 360;
+  if (allowed === 2) return { rotate: snapped >= 180 ? 180 : 0, mirror: false };
+  if (snapped === 90) return { rotate: 0, mirror: true };
+  if (snapped === 270) return { rotate: 180, mirror: true };
+  return { rotate: snapped === 180 ? 180 : 0, mirror: false };
+}
+
+/** 把朝向落到画布：先移到锚点，再决定旋转 180 与水平镜像；镜像轴即 pivot 竖线 */
+export function applyFurnitureOrientation(
+  g: Pick<CanvasRenderingContext2D, 'translate' | 'rotate' | 'scale'>,
+  orientation: { rotate: 0 | 180; mirror: boolean },
+  pivotX: number,
+  pivotY: number
+): void {
+  g.translate(pivotX, pivotY);
+  if (orientation.rotate !== 0) g.rotate(Math.PI);
+  if (orientation.mirror) g.scale(-1, 1);
+}
+
+/**
  * 后景／前景两层离屏烘焙器。
  * 只在「摆放变化 / 视口变化 / 图片加载完成」时重建，其余帧直接 drawImage。
  * 缓存完全独立于主宠 `FRAME_CACHE`，不会挤掉主宠帧。
@@ -421,12 +449,6 @@ export class YardPainter {
     this.key = key;
   }
 
-  /** rot:2 只允许 0/180；旧档的 90/270 按 0/180 处理 */
-  private effectiveRot(rot: number, allowed: 2 | 4): number {
-    if (allowed === 4) return rot;
-    return rot >= 180 ? 180 : 0;
-  }
-
   private paintItem(
     g: CanvasRenderingContext2D,
     entry: FurnitureArtEntry,
@@ -440,11 +462,10 @@ export class YardPainter {
     const fy = layout.top + item.cy * (layout.cell + layout.gap);
     const pivotX = fx + (entry.pivotLocal[0] / 2) * scale;
     const pivotY = fy + (entry.pivotLocal[1] / 2) * scale;
-    const rot = this.effectiveRot(item.rot, entry.rot);
+    const orient = furnitureOrientation(item.rot, entry.rot);
 
     g.save();
-    g.translate(pivotX, pivotY);
-    if (rot !== 0) g.rotate((rot * Math.PI) / 180);
+    applyFurnitureOrientation(g, orient, pivotX, pivotY);
 
     const shadow = this.image(entry.shadow);
     if (shadow) {
