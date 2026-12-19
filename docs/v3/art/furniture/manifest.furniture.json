@@ -1,0 +1,253 @@
+{
+  "schema": "furniture-pack-v1",
+  "pack": "qishou-furniture-v1",
+  "status": "samples-3",
+  "date": "2026-12-19",
+  "frame": {
+    "logical": {
+      "w": 264,
+      "h": 264
+    },
+    "export": {
+      "w": 528,
+      "h": 528
+    },
+    "scale": 2
+  },
+  "grid": {
+    "cols": 6,
+    "rows": 6,
+    "cell": {
+      "logical": 44,
+      "export": 88
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "maxPieces": 36
+  },
+  "anchorRule": "footprint bottom-center；pivotLocal = [44*fw, 88*fh]（@2x）",
+  "layers": [
+    {
+      "id": "back",
+      "order": "behind-actor"
+    },
+    {
+      "id": "front",
+      "order": "in-front-of-actor"
+    }
+  ],
+  "sorting": "back 层按 cy 升序；front 层按 cy 升序；同 cy 按 artId 升序；阴影并入 back 层",
+  "units": {
+    "box": "@2x px，相对 footprint 左上角",
+    "pivot": "@2x px，相对图片左上角"
+  },
+  "sizeBudget": {
+    "1x1": "≤18KB",
+    "2x2": "≤35KB"
+  },
+  "items": [
+    {
+      "artId": "fu-01-seat",
+      "fuId": "FU-01",
+      "name": "苔垫矮凳",
+      "category": "seat",
+      "categoryName": "座椅",
+      "tags": [
+        "温暖"
+      ],
+      "materials": {
+        "木": 2,
+        "纤维": 2
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/seat/fu-01-seat@2x.png",
+      "shadowFile": "furniture/shadow/fu-01-seat-shadow@2x.png",
+      "icon": "furniture/icon/fu-01-seat-icon.png",
+      "box": [
+        5.5,
+        18.2,
+        83.8,
+        90.0
+      ],
+      "shadowBox": [
+        9,
+        72,
+        80,
+        96
+      ],
+      "pivot": [
+        38.5,
+        69.8
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        78,
+        72
+      ],
+      "bytes": 10221,
+      "dyePartitions": [
+        {
+          "id": "cushion",
+          "name": "苔垫",
+          "defaultColor": "#6F8F6A"
+        },
+        {
+          "id": "frame",
+          "name": "木框",
+          "defaultColor": "#6E5246"
+        },
+        {
+          "id": "cord",
+          "name": "绑绳",
+          "defaultColor": "#C9A227"
+        }
+      ]
+    },
+    {
+      "artId": "fu-10-plant",
+      "fuId": "FU-10",
+      "name": "铃兰丛",
+      "category": "plant",
+      "categoryName": "植物",
+      "tags": [
+        "花香",
+        "湿润"
+      ],
+      "materials": {
+        "露": 3,
+        "纤维": 2
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "back",
+      "rot": 4,
+      "file": "furniture/plant/fu-10-plant@2x.png",
+      "shadowFile": "furniture/shadow/fu-10-plant-shadow@2x.png",
+      "icon": "furniture/icon/fu-10-plant-icon.png",
+      "box": [
+        7.2,
+        9.5,
+        80.8,
+        89.8
+      ],
+      "shadowBox": [
+        20,
+        73,
+        72,
+        97
+      ],
+      "pivot": [
+        36.8,
+        78.5
+      ],
+      "pivotLocal": [
+        44,
+        88
+      ],
+      "size": [
+        74,
+        80
+      ],
+      "bytes": 12111,
+      "dyePartitions": [
+        {
+          "id": "leaves",
+          "name": "叶丛",
+          "defaultColor": "#5E7F4A"
+        },
+        {
+          "id": "bloom",
+          "name": "花铃",
+          "defaultColor": "#F5EFE4"
+        },
+        {
+          "id": "pot",
+          "name": "陶盆",
+          "defaultColor": "#A67F6B"
+        }
+      ]
+    },
+    {
+      "artId": "fu-08-table",
+      "fuId": "FU-08",
+      "name": "石砌灶台",
+      "category": "table",
+      "categoryName": "桌台",
+      "tags": [
+        "温暖"
+      ],
+      "materials": {
+        "矿": 6,
+        "木": 3
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "layer": "front",
+      "rot": 2,
+      "file": "furniture/table/fu-08-table@2x.png",
+      "shadowFile": "furniture/shadow/fu-08-table-shadow@2x.png",
+      "icon": "furniture/icon/fu-08-table-icon.png",
+      "box": [
+        4.5,
+        40.5,
+        172.5,
+        175.2
+      ],
+      "shadowBox": [
+        13,
+        145,
+        164,
+        186
+      ],
+      "pivot": [
+        83.5,
+        135.5
+      ],
+      "pivotLocal": [
+        88,
+        176
+      ],
+      "size": [
+        168,
+        135
+      ],
+      "bytes": 29386,
+      "dyePartitions": [
+        {
+          "id": "stone",
+          "name": "石体",
+          "defaultColor": "#8D857A"
+        },
+        {
+          "id": "iron",
+          "name": "铁锅",
+          "defaultColor": "#3C3B40"
+        },
+        {
+          "id": "fire",
+          "name": "灶火",
+          "defaultColor": "#C9A227"
+        },
+        {
+          "id": "wood",
+          "name": "柴薪",
+          "defaultColor": "#4A3830"
+        }
+      ]
+    }
+  ]
+}

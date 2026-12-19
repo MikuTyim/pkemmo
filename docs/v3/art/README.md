@@ -17,6 +17,12 @@ v3-art/
 ├─ manifest.json             # 唯一数据源：30 种 / 三阶段 / 六槽位 / 门禁 / 待机动作
 ├─ puppet-layers.json        # 13 层层序、槽位、锚点、表情组合、批帧索引
 ├─ OUTFITS-CLIENT.md         # 24 件装扮的客户端替换说明（槽位图层映射）
+├─ FURNITURE-CLIENT.md       # A-12 家具契约：网格/锚点/前后景/染色分区 + 24 件清单
+├─ furniture/                # 院子家具（528×528 @2x 帧，1×1 / 2×2 占格）
+│  ├─ <category>/<artId>@2x.png    # 件层（seat/table/plant/lamp/ornament）
+│  ├─ shadow/<artId>-shadow@2x.png # 软阴影独立层
+│  ├─ icon/<artId>-icon.png        # 布置页卡片缩略图 256×256
+│  └─ manifest.furniture.json      # 家具段唯一数据源（24 件齐后并入 manifest.json）
 ├─ outfits/                  # 商城 24 件部位装扮（每件一个独立件层，按体型组出图）
 │  ├─ <drxx>/outfit-<drxx>-<s1|s2|s3>@2x.png
 │  └─ thumbs/thumb-<drxx>.png      # 商城卡片缩略图 256×256
