@@ -7,7 +7,8 @@
     "PM-A-FINAL.md §4.3",
     "A2-IDENTITY-CLIENT.md v1.0",
     "IDENTITY-CLIENT.md v1",
-    "QA-A2-CASES.md V1.4 §4"
+    "QA-A2-CASES.md V1.4 §4",
+    "D-A-012（六族代表 CH-01/06/11/18/21/26；CH-04/14 同族候补）"
   ],
   "counts": {
     "assets": 32,
@@ -26,9 +27,9 @@
     "atlasWebpBytes": 38794,
     "manifestBytes": 30157,
     "previewBytes": 1192033,
-    "docBytes": 40593,
-    "readmeBytes": 9259,
-    "hashedFilesBytes": 2029998
+    "docBytes": 42333,
+    "readmeBytes": 8985,
+    "hashedFilesBytes": 2031464
   },
   "keyHashes": {
     "atlasPngSha256": "c429da10bd1cbdd02e79b5de9c1d8651869ab74829cc3372d4221f8af8091dfc",
@@ -40,8 +41,8 @@
     {
       "path": "FREEZE-README.md",
       "role": "readme",
-      "bytes": 9259,
-      "sha256": "2dbe3d9e1d8a0c5557afa8432b65c1eed3fd1ab9fbeb0d2e353dbf1ed16b2931"
+      "bytes": 8985,
+      "sha256": "8e1f624e059c9b022f4239b9270c973b4f091cf6c77641afe634ee960205b708"
     },
     {
       "path": "a2/atlas/atlas-guests-a2@2x.png",
@@ -184,20 +185,20 @@
     {
       "path": "docs/A2-A-02-A03-JUDGE.md",
       "role": "doc",
-      "bytes": 10045,
-      "sha256": "13b5c98200abf88eb283e6b53db6cf9a9de46f3715e7b28a5e885bce0b5d3367"
+      "bytes": 11310,
+      "sha256": "31239b7405f283336284397714af57599d938db45abd4e63e472f012728bf287"
     },
     {
       "path": "docs/FAMILY-MAP-6x3.csv",
       "role": "doc",
-      "bytes": 6483,
-      "sha256": "243428bae8937a8d9e5eea1af353912c4e73ac8c80f33b938c9cadb8e977d940"
+      "bytes": 6549,
+      "sha256": "5ec99223d85edbf9fec9f850aa7364061d46d2417a0a3ed9d7b8cdea7978e461"
     },
     {
       "path": "docs/FAMILY-MAP-6x3.md",
       "role": "doc",
-      "bytes": 9062,
-      "sha256": "e1b811b19ff124ab01785e65a65d3cec35f897c394794ab6bea7590d2d44045a"
+      "bytes": 9471,
+      "sha256": "41d99c023e9c254745aecd1af378773c4af19671ef3c3b2cc8c621549663ebb6"
     },
     {
       "path": "docs/a2-art-check-freeze.json",

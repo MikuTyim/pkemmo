@@ -9,13 +9,13 @@
 
 | 项 | 结果 |
 | --- | --- |
-| PM 派工 6 只（CH-01／04／06／11／14／18）实际覆盖 | **4/6 族**：bud、crystal、tide、ember |
-| 缺哪两族 | **chime（铃羽族）／gloomcap（夜蕈族）** |
-| 18 个体型组合对应唯一族冠 | **12 个**（bud／crystal／tide／ember × 3）；不是 18 |
-| 同族重复 | CH-01 与 CH-04 同为 bud；CH-11 与 CH-14 同为 tide |
-| 这 6 只的实际身份 | `P-11` §5 `newSavePool` = 3 初始（CH-01／06／11）＋3 来院专属（CH-04／14／18） |
-| 对 A2-A-02 的影响 | 按现名单**无法判满 6 族**，结论应为 BLOCKED 或改口径，不能直接判 PASS |
-| 本包处理 | 不擅自改名单；附 CH-21／CH-26 补位映射，等 PM-A 确认 |
+| 六族代表（D-A-012 已确认） | CH-01 `bud`／CH-06 `crystal`／CH-11 `tide`／CH-18 `ember`／CH-21 `chime`／CH-26 `gloomcap` → **6/6 族** |
+| 同族候补 | CH-04（`bud`）、CH-14（`tide`）；只作候补，不计入 6 族 |
+| 覆盖 | 6 族 × 3 体型 = **18 个唯一族冠全覆盖** |
+| 原派工名单 | CH-01／04／06／11／14／18 只覆盖 4/6 族；D-A-012 已校正 |
+| 原 6 只身份 | `P-11` §5 `newSavePool` = 3 初始（CH-01／06／11）＋3 来院专属（CH-04／14／18） |
+| 对 A2-A-02 的影响 | 可按 6 族判读；证据形式见 §5（院内单槽，6 族不同屏） |
+| 本包处理 | 已确认 D-A-012；不改美术件，CH-04／CH-14 标为候补 |
 
 ---
 
@@ -24,7 +24,7 @@
 | 说法 | 含义 | 本包对应 |
 | --- | --- | --- |
 | 体型三档 | `s1` 幼体／`s2` 成长体／`s3` 成熟体 | 族冠按 `crown-<family>-<stage>` 出图，18 张；**本文 §2–§3** |
-| 截图三档 | 视口 360×800／390×844／430×932 | QA 每档 1 张六族图，共 3 张；**本文 §5** |
+| 截图三档 | 视口 360×800／390×844／430×932 | 每档 6 张单体图＋1 张固定顺序拼图（共 3 组）；**本文 §5** |
 | 概率三档 | `tag 0.55／pool 0.30／pity 1.00` | 与美术无关，不在本包范围 |
 
 - `family` 决定族冠／族徽／名牌；`artFamily` 只决定素体形状（ember→crystal、chime→tide、gloomcap→bud）。
@@ -33,16 +33,16 @@
 
 ---
 
-## 2. PM 派工 6 只 × 三体型（18 行）
+## 2. D-A-012 六族代表 × 三体型（18 行）
 
 | 代表 | 名称 | family | 族名 | artFamily 素体 | palette | s1 幼体 | s2 成长体 | s3 成熟体 | 备注 |
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
-| CH-01 | 苔团 | `bud` | 绒芽族 | `bud` | 2 | `crown-bud-s1` | `crown-bud-s2` | `crown-bud-s3` | 初始；与 CH-04 同族 |
-| CH-04 | 露团 | `bud` | 绒芽族 | `bud` | 5 | `crown-bud-s1` | `crown-bud-s2` | `crown-bud-s3` | 来院专属；与 CH-01 同族 |
-| CH-06 | 棱晶 | `crystal` | 棱晶族 | `crystal` | 1 | `crown-crystal-s1` | `crown-crystal-s2` | `crown-crystal-s3` | 初始 |
-| CH-11 | 潮泡 | `tide` | 潮泡族 | `tide` | 0 | `crown-tide-s1` | `crown-tide-s2` | `crown-tide-s3` | 初始；与 CH-14 同族 |
-| CH-14 | 汐汐 | `tide` | 潮泡族 | `tide` | 3 | `crown-tide-s1` | `crown-tide-s2` | `crown-tide-s3` | 来院专属；与 CH-11 同族 |
-| CH-18 | 炭团 | `ember` | 焰穗族 | `crystal` | 5 | `crown-ember-s1` | `crown-ember-s2` | `crown-ember-s3` | 来院专属；素体借用 crystal |
+| CH-01 | 苔团 | `bud` | 绒芽族 | `bud` | 2 | `crown-bud-s1` | `crown-bud-s2` | `crown-bud-s3` | 绒芽族代表 |
+| CH-06 | 棱晶 | `crystal` | 棱晶族 | `crystal` | 1 | `crown-crystal-s1` | `crown-crystal-s2` | `crown-crystal-s3` | 棱晶族代表 |
+| CH-11 | 潮泡 | `tide` | 潮泡族 | `tide` | 0 | `crown-tide-s1` | `crown-tide-s2` | `crown-tide-s3` | 潮泡族代表 |
+| CH-18 | 炭团 | `ember` | 焰穗族 | `crystal` | 5 | `crown-ember-s1` | `crown-ember-s2` | `crown-ember-s3` | 焰穗族代表；素体借用 crystal |
+| CH-21 | 铃羽 | `chime` | 铃羽族 | `tide` | 10 | `crown-chime-s1` | `crown-chime-s2` | `crown-chime-s3` | 铃羽族代表；素体借用 tide |
+| CH-26 | 夜蕈 | `gloomcap` | 夜蕈族 | `bud` | 7 | `crown-gloomcap-s1` | `crown-gloomcap-s2` | `crown-gloomcap-s3` | 夜蕈族代表；素体借用 bud |
 
 **逐只文件对应**（每只每阶段同一套，替换 `<stage>` 即可）：
 
@@ -55,29 +55,27 @@
 
 **覆盖核对**：
 
-| family | 派工代表 | 三体型齐 | 备注 |
-| --- | --- | :---: | --- |
-| `bud` | CH-01、CH-04 | 是 | 两只同族，不能当两族判 |
-| `crystal` | CH-06 | 是 | — |
-| `tide` | CH-11、CH-14 | 是 | 两只同族，不能当两族判 |
-| `ember` | CH-18 | 是 | 素体是 crystal，靠冠／徽／牌识别 |
-| `chime` | **无** | **否** | 6 个族冠文件未被任何派工代表覆盖 |
-| `gloomcap` | **无** | **否** | 同上 |
+| family | 代表（D-A-012） | 同族候补 | 三体型齐 | 备注 |
+| --- | --- | --- | :---: | --- |
+| `bud` | CH-01 | CH-04 | 是 | 候补不计入 6 族 |
+| `crystal` | CH-06 | — | 是 | — |
+| `tide` | CH-11 | CH-14 | 是 | 候补不计入 6 族 |
+| `ember` | CH-18 | — | 是 | 素体是 crystal，靠冠／徽／牌识别 |
+| `chime` | CH-21 | — | 是 | 素体是 tide |
+| `gloomcap` | CH-26 | — | 是 | 素体是 bud |
 
 ---
 
-## 3. 补位 2 只（待 PM-A 确认，不擅自替换）
+## 3. 同族候补 2 只（D-A-012）
 
 | 代表 | 名称 | family | 族名 | artFamily 素体 | palette | s1 | s2 | s3 | 作用 |
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
-| CH-21 | 铃羽 | `chime` | 铃羽族 | `tide` | 10 | `crown-chime-s1` | `crown-chime-s2` | `crown-chime-s3` | 补铃羽族 |
-| CH-26 | 夜蕈 | `gloomcap` | 夜蕈族 | `bud` | 7 | `crown-gloomcap-s1` | `crown-gloomcap-s2` | `crown-gloomcap-s3` | 补夜蕈族 |
+| CH-04 | 露团 | `bud` | 绒芽族 | `bud` | 5 | `crown-bud-s1` | `crown-bud-s2` | `crown-bud-s3` | CH-01 同族候补 |
+| CH-14 | 汐汐 | `tide` | 潮泡族 | `tide` | 3 | `crown-tide-s1` | `crown-tide-s2` | `crown-tide-s3` | CH-11 同族候补 |
 
-- 加入后：6 族 × 3 体型 = **18 个唯一族冠全覆盖**。
-- 两只都是 `unlock.kind = adventure`，不在 `debugForceBeast` 的现派工白名单内。需客户端确认：
-  1. 把 CH-21／CH-26 加入 `debugForceBeast` 白名单；或
-  2. QA 用存档注入把这两只置为当日来客（不新增美术件）。
-- 若 PM 坚持“只测池内 6 只”，则 A2-A-02 应改写为“池内 6 只可指认”，并明确**不覆盖** chime／gloomcap；不能按“6 族”判 PASS。
+- CH-04／CH-14 只换 palette，族冠／族徽／名牌与 CH-01／CH-11 完全相同；**不计入 6 族**，也不能用来顶替 chime／gloomcap。
+- D-A-012 已确认 `CH-21`／`CH-26` 为铃羽族／夜蕈族正式代表；两只都是 `unlock.kind = adventure`，不在 `debugForceBeast` 原白名单内，客户端需放行白名单或由 QA 用存档注入。
+- D-A-012 已确认代表名单，不再有“待 PM 确认”的口径；美术件不变。
 
 ---
 
@@ -103,29 +101,32 @@
 
 ---
 
-## 5. 视口三档截图矩阵（A2-A-02）
+## 5. 视口三档证据形式（A2-A-02）
 
-QA 证据槽位（每个文件内应同时出现 6 族代表）：
+> **单槽限制**：院内 `BeastState.current` 是单槽（`BeastSession | null`，`src/core/save.ts`），6 族同屏不成立。因此每档证据 = **6 张单体图 + 1 张固定顺序拼图**；拼图由同一构建、同一场景、同一视口下的 6 张单体图按固定顺序拼成，不是现场 6 只同院。
 
-| 文件 | 视口 | 应含 | 现状 |
-| --- | --- | --- | --- |
-| `a2-g4-family-360.png` | 360×800 | 6 族各 1 只 | 现名单仅 4 族，缺 2 族 |
-| `a2-g4-family-390.png` | 390×844 | 6 族各 1 只 | 同上 |
-| `a2-g4-family-430.png` | 430×932 | 6 族各 1 只 | 同上 |
+| 视口 | 单体图（6 张） | 拼图（1 张，固定顺序） |
+| --- | --- | --- |
+| 360×800 | `a2-g4-family-360-<family>.png` × 6 | `a2-g4-family-360.png` |
+| 390×844 | `a2-g4-family-390-<family>.png` × 6 | `a2-g4-family-390.png` |
+| 430×932 | `a2-g4-family-430-<family>.png` × 6 | `a2-g4-family-430.png` |
+
+- 拼图固定顺序：**bud → crystal → tide → ember → chime → gloomcap**；每格标 family 与代表 ID，便于判读对照。
+- 合计证据：**18 张单体图 + 3 张拼图**。
 
 判读记录表（建议 QA 直接复制）：
 
 | family | 代表 ID | 360 可指认 | 390 可指认 | 430 可指认 | 判读 | 备注 |
 | --- | --- | :---: | :---: | :---: | --- | --- |
-| `bud` | CH-01 或 CH-04 | ☐ | ☐ | ☐ | | 同族两只只取 1 只 |
+| `bud` | CH-01（候补 CH-04） | ☐ | ☐ | ☐ | | 候补不计入 6 族 |
 | `crystal` | CH-06 | ☐ | ☐ | ☐ | | |
-| `tide` | CH-11 或 CH-14 | ☐ | ☐ | ☐ | | 同族两只只取 1 只 |
+| `tide` | CH-11（候补 CH-14） | ☐ | ☐ | ☐ | | 候补不计入 6 族 |
 | `ember` | CH-18 | ☐ | ☐ | ☐ | | 素体 crystal |
-| `chime` | CH-21（补位） | ☐ | ☐ | ☐ | | 需白名单／存档注入 |
-| `gloomcap` | CH-26（补位） | ☐ | ☐ | ☐ | | 需白名单／存档注入 |
+| `chime` | CH-21 | ☐ | ☐ | ☐ | | 已确认 D-A-012 |
+| `gloomcap` | CH-26 | ☐ | ☐ | ☐ | | 已确认 D-A-012 |
 
-- 判读只看“能否一口叫出族别”，不看个体名；同一族出现两只时只取 1 只计入 6 族。
-- 若 QA 只能用现名单，请在记录表明确写“chime／gloomcap 未覆盖”，结论按 BLOCKED 或按改写后的口径判，不得写“6/6 PASS”。
+- 判读只看“能否一口叫出族别”，不看个体名；候补只用于复核同族稳定性，不计入 6 族。
+- 若构建无法锁定 CH-21／CH-26，记 BLOCKED 并回报客户端；不得用 CH-04／CH-14 顶替 chime／gloomcap。
 
 ---
 
@@ -145,6 +146,6 @@ QA 证据槽位（每个文件内应同时出现 6 族代表）：
 
 ## 7. 变更与回报
 
-- 本文只做“代表→资源”的对照，不改派工名单、不改美术件。
-- 补位是否生效、A2-A-02 口径是否改写，由 PM-A 书面确认；客户端同步 `debugForceBeast` 白名单。
-- 确认后如名单变化，只需更新本文件与 `FAMILY-MAP-6x3.csv`，美术件与哈希不变。
+- 本文只做“代表→资源”的对照，不改美术件。
+- D-A-012 已确认六族代表与候补；A2-A-02 口径按本文件执行，客户端需同步 `debugForceBeast` 白名单（CH-21／CH-26）。
+- 如后续名单变化，只需更新本文件与 `FAMILY-MAP-6x3.csv`；美术件与冻结哈希不变。
