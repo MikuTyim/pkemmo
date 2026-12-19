@@ -70,6 +70,7 @@ import type {
 } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
 import { recomputeYardTags } from './homestead.ts';
+import { acceptPlacements, type PlacementInput, type PlacementReject } from './placement.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
 import {
   VISITOR_BOND_GAIN,
@@ -862,6 +863,27 @@ export class Store {
   /** 当前气质：只读派生结果，空院返回 [] */
   yardTags(): string[] {
     return this.data.homestead.tags;
+  }
+
+  /**
+   * 布置页保存：整表替换 placed，写回 ver=2，重算气质并立即落盘。
+   * 非法坐标／越界／同格冲突／超 36 件由 acceptPlacements 拦掉；
+   * 摆进院子的家具补进 owned，保证“已摆放 ⊆ 已拥有”。
+   */
+  saveYardLayout(
+    items: readonly PlacementInput[],
+    now = Date.now()
+  ): { placed: PlacementInput[]; rejected: PlacementReject[] } {
+    const result = acceptPlacements(items);
+    this.data.homestead.placed = result.placed.map((item) => ({ ...item }));
+    this.data.homestead.ver = 2;
+    const owned = new Set(this.data.homestead.owned);
+    for (const item of result.placed) owned.add(item.furnitureId);
+    this.data.homestead.owned = [...owned];
+    this.syncYardTags();
+    this.persistImmediate(now);
+    this.emit();
+    return { placed: result.placed, rejected: result.rejected };
   }
 
   currentVisitor(): VisitorDef | null {

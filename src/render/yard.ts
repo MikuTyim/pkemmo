@@ -28,6 +28,11 @@ export const FURNITURE_ART_SIZE: Record<1 | 2, number> = { 1: 256, 2: 512 };
 /** 单件体积上限（KB），供资源清单自检 */
 export const FURNITURE_ART_LIMIT_KB: Record<1 | 2, number> = { 1: 18, 2: 35 };
 
+/** 占格数 → 契约画布边长 */
+export function placeItemSize(footprint: number): number {
+  return FURNITURE_ART_SIZE[footprint === 2 ? 2 : 1];
+}
+
 export interface FurnitureArtEntry {
   artId: string;
   category: FurnitureCategory;
@@ -169,6 +174,24 @@ export function cellRect(
   };
 }
 
+/** 场景与布置页共用的网格位置：底边落在视口 80% 处，避开底栏 */
+export function yardViewportLayout(vp: Viewport): YardLayout {
+  const bottom = Math.min(vp.y(0.8), vp.contentBottom - vp.px(0.02));
+  return yardLayout(vp.width, bottom);
+}
+
+/** 屏幕点 → 格坐标；落在网格外返回 null。gap 区吸附到左侧/上方格 */
+export function yardCellAt(
+  layout: YardLayout,
+  x: number,
+  y: number
+): { cx: number; cy: number } | null {
+  const cx = Math.floor((x - layout.left) / (layout.cell + layout.gap));
+  const cy = Math.floor((y - layout.top) / (layout.cell + layout.gap));
+  if (cx < 0 || cy < 0 || cx >= layout.cols || cy >= layout.rows) return null;
+  return { cx, cy };
+}
+
 /* ---------------- 占位色块 ---------------- */
 
 /** 标签 → 占位色（与纸感底色同族，避免高饱和） */
@@ -292,8 +315,7 @@ export class YardPainter {
   /** 画其中一层；没有摆放时不建画布 */
   draw(ctx: CanvasRenderingContext2D, layer: 'back' | 'front', vp: Viewport): void {
     if (this.items.length === 0) return;
-    const bottom = Math.min(vp.y(0.8), vp.contentBottom - vp.px(0.02));
-    const layout = yardLayout(vp.width, bottom);
+    const layout = yardViewportLayout(vp);
     const key = [
       vp.backingWidth,
       vp.backingHeight,
@@ -355,26 +377,34 @@ export class YardPainter {
   ): void {
     const shadow = this.image(entry.shadow);
     const body = this.image(entry.body);
-    g.save();
-    g.translate(rect.x + rect.width / 2, rect.y + rect.height);
-    if (rot !== 0) g.rotate((rot * Math.PI) / 180);
-    const drawW = rot === 90 || rot === 270 ? rect.height : rect.width;
-    const drawH = rot === 90 || rot === 270 ? rect.width : rect.height;
+    const centerX = rect.x + rect.width / 2;
+    const centerY = rect.y + rect.height / 2;
+    const bottomY = rect.y + rect.height;
+    const rotated = rot === 90 || rot === 270;
+    const drawW = rotated ? rect.height : rect.width;
+    const drawH = rotated ? rect.width : rect.height;
+
+    // 影子固定在占格下边中点，不随摆件旋转
     if (shadow) {
       g.globalAlpha = 0.35;
-      g.drawImage(shadow, -drawW / 2, -drawH, drawW, drawH);
+      g.drawImage(shadow, centerX - rect.width / 2, bottomY - rect.height, rect.width, rect.height);
       g.globalAlpha = 1;
     } else {
       g.fillStyle = 'rgba(43,42,40,0.14)';
       g.beginPath();
-      g.ellipse(0, -drawH * 0.03, drawW * 0.42, drawH * 0.07, 0, 0, Math.PI * 2);
+      g.ellipse(centerX, bottomY - rect.height * 0.03, rect.width * 0.42, rect.height * 0.07, 0, 0, Math.PI * 2);
       g.fill();
     }
+
+    // 本体绕占格中心旋转，保证 90/180/270 后仍落在同一占格内
+    g.save();
+    g.translate(centerX, centerY);
+    if (rot !== 0) g.rotate((rot * Math.PI) / 180);
     if (body) {
-      g.drawImage(body, -drawW / 2, -drawH, drawW, drawH);
+      g.drawImage(body, -drawW / 2, -drawH / 2, drawW, drawH);
     } else {
       const canvas = this.placeholder(entry, tags);
-      g.drawImage(canvas, -drawW / 2, -drawH, drawW, drawH);
+      g.drawImage(canvas, -drawW / 2, -drawH / 2, drawW, drawH);
     }
     g.restore();
   }

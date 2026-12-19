@@ -3,13 +3,14 @@
  * 商城不占底栏，从装扮页进入，返回时回到装扮页。
  */
 
-export type PageId = 'yard' | 'daily' | 'codex' | 'dress' | 'journal' | 'shop';
+export type TabPageId = 'yard' | 'daily' | 'codex' | 'dress' | 'journal';
+export type PageId = TabPageId | 'shop' | 'decor';
 
 /** 底栏只放 5 个页签 */
-export const PAGE_IDS: PageId[] = ['yard', 'daily', 'codex', 'dress', 'journal'];
+export const PAGE_IDS: TabPageId[] = ['yard', 'daily', 'codex', 'dress', 'journal'];
 
-/** 常驻注册页面（含不占底栏的商城） */
-export const ALL_PAGE_IDS: PageId[] = [...PAGE_IDS, 'shop'];
+/** 常驻注册页面（含不占底栏的商城与布置） */
+export const ALL_PAGE_IDS: PageId[] = [...PAGE_IDS, 'shop', 'decor'];
 
 export interface RouteState {
   page: PageId;

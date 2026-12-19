@@ -2,7 +2,7 @@ import { FULLNESS_MAX, NEEDS_FLOOR, TOUCH_DAILY_LIMIT } from '../../core/constan
 import { expNeeded, isGoalReady } from '../../core/logic.ts';
 import type { Store } from '../../core/store.ts';
 import type { TouchKind } from '../../core/save.ts';
-import { ADVENTURE, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
+import { ADVENTURE, DECOR, TOAST, TOUCH, VISITOR, YARD } from '../../core/strings.ts';
 import { formatTimer, periodOf } from '../../core/time.ts';
 import { hashString } from '../../core/rng.ts';
 import { drawVisitorSilhouette } from '../../render/visitor.ts';
@@ -15,6 +15,8 @@ export interface YardCallbacks {
   onDaily(): void;
   onTouch(kind: TouchKind): void;
   onAdventure(): void;
+  /** 进入独立布置页 */
+  onDecorate(): void;
   /** 摸一下在场访客 */
   onVisitor(): void;
   /** 收下门口包裹 */
@@ -104,6 +106,13 @@ export class YardPage implements PageView {
     this.hint = h('span', 'yard-hint', YARD.idleHint);
     id.appendChild(this.hint);
     top.appendChild(id);
+
+    // 独立布置页入口：44×44 命中区，不压五个贴宠热区
+    const decorate = h('button', 'yard-decor', DECOR.entry);
+    decorate.type = 'button';
+    decorate.setAttribute('aria-label', DECOR.title);
+    decorate.addEventListener('click', () => this.cb.onDecorate());
+    top.appendChild(decorate);
     this.el.appendChild(top);
 
     // 状态条：三项需求统一单位，低值显示原因

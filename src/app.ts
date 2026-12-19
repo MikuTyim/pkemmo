@@ -24,6 +24,7 @@ import type { GameData } from './data/index.ts';
 import { MemoryGame } from './minigames/memory.ts';
 import { RhythmGame } from './minigames/rhythm.ts';
 import { Scene } from './render/scene.ts';
+import { yardViewportLayout } from './render/yard.ts';
 import {
   DPR_MAX,
   Viewport,
@@ -41,6 +42,7 @@ import { lookFromSave, puppetFromLook, puppetFromSave } from './ui/look.ts';
 import { OverlayHost, paintFood } from './ui/overlays.ts';
 import { CodexPage } from './ui/pages/codex.ts';
 import { DailyPage } from './ui/pages/daily.ts';
+import { DecorPage } from './ui/pages/decor.ts';
 import { DressPage } from './ui/pages/dress.ts';
 import { JournalPage } from './ui/pages/journal.ts';
 import { ShopPage } from './ui/pages/shop.ts';
@@ -66,6 +68,7 @@ export class App {
   private repo: SaveRepository;
   private store: Store | null = null;
   private shell: Shell | null = null;
+  private decorPage: DecorPage | null = null;
   private router = new Router();
   private overlays: OverlayHost;
   private guide: GuideBar;
@@ -574,6 +577,11 @@ export class App {
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#${state.page}`);
       }
+      if (state.page !== 'decor') {
+        // 离开布置页：丢弃未保存草稿，画面回到存档值
+        this.decorPage?.leave();
+        this.refreshLook();
+      }
       if (state.page === 'codex') {
         window.setTimeout(() => {
           this.store?.markCodexSeen();
@@ -595,6 +603,7 @@ export class App {
         onDaily: () => this.router.select('daily'),
         onTouch: (kind) => this.handleTouch(kind),
         onAdventure: () => this.openAdventure(),
+        onDecorate: () => this.router.openSub('decor'),
         onVisitor: () => this.handleVisitor(),
         onGift: () => this.handleGift(),
         getCreatureBounds: () => this.scene.creatureBounds(),
@@ -627,6 +636,20 @@ export class App {
       'journal',
       new JournalPage(store, { onGoDaily: () => this.router.select('daily') })
     );
+    this.decorPage = new DecorPage(store, {
+      onToast: (text) => this.overlays.toast(text),
+      getYardLayout: () => {
+        const rect = this.frame.getBoundingClientRect();
+        const layout = yardViewportLayout(this.viewport);
+        return {
+          ...layout,
+          left: layout.left + rect.left,
+          top: layout.top + rect.top,
+        };
+      },
+      onPreview: (items) => this.scene.setYard(items),
+    });
+    this.shell.registerPage('decor', this.decorPage);
 
     this.screenLayer.replaceChildren(this.shell.el);
     this.shell.attachBelowTopbar(this.guide.el);
@@ -635,6 +658,9 @@ export class App {
     if (restored === 'shop') {
       this.router.select('dress');
       this.router.openSub('shop');
+    } else if (restored === 'decor') {
+      this.router.select('yard');
+      this.router.openSub('decor');
     } else if (restored !== 'yard') {
       this.router.select(restored);
     } else {
@@ -648,7 +674,9 @@ export class App {
     const look = lookFromSave(this.store.data);
     this.scene.setLook(look);
     this.scene.setPuppet(puppetFromSave(this.store.data));
-    this.scene.setYard(this.store.data.homestead.placed);
+    this.scene.setYard(
+      this.decorPage?.previewItems() ?? this.store.data.homestead.placed
+    );
     this.scene.mood = this.store.data.creature.needs.mood;
     this.setAccent(look.color);
   }

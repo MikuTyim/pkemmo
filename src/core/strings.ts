@@ -511,6 +511,24 @@ export const YARD = {
   },
 };
 
+export const DECOR = {
+  title: '布置小院',
+  entry: '布置',
+  hint: '拖动家具到格子里，点选后可旋转',
+  panel: '家具',
+  sample: '样板',
+  undo: '撤销',
+  rotate: '旋转',
+  remove: '收起',
+  save: '保存',
+  saved: '布置已保存',
+  empty: '院子还是空的，从下面拖一件进来',
+  blockedOccupied: '这块地方已经放东西了',
+  blockedBounds: '这里放不下，换个位置',
+  blockedLimit: '小院最多放 36 件',
+  selected: '已选中',
+};
+
 export const VISITOR = {
   nameplate: '客人',
   tip: '摸摸它',

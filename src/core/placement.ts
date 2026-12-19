@@ -120,14 +120,60 @@ export function acceptPlacements(
   return { placed, rejected };
 }
 
+export interface PlacementRef {
+  id: string;
+  furnitureId: string;
+  cx: number;
+  cy: number;
+}
+
+/**
+ * 单件落点预检：拖入／移动前先问一次，返回 null 表示可放。
+ * 与 acceptPlacements 同口径，但允许把同一实例移到自身覆盖的格子上；
+ * 已存在的实例不参与 36 件上限判断。
+ */
+export function placementConflict(
+  items: readonly PlacementRef[],
+  catalog: readonly FootprintSource[],
+  candidate: PlacementRef
+): PlacementRejectReason | null {
+  const def = catalog.find((item) => item.id === candidate.furnitureId);
+  if (!def) return 'unknown';
+  if (!Number.isInteger(candidate.cx) || !Number.isInteger(candidate.cy)) return 'coord';
+  if (!footprintFitsGrid(candidate.cx, candidate.cy, def.footprint)) return 'bounds';
+
+  const exists = items.some((item) => item.id === candidate.id);
+  if (!exists && items.length >= YARD_PLACED_LIMIT) return 'limit';
+
+  const occupied = new Set<string>();
+  for (const item of items) {
+    if (item.id === candidate.id) continue;
+    const other = catalog.find((row) => row.id === item.furnitureId);
+    if (!other) continue;
+    for (const cell of occupiedCells(item.cx, item.cy, other.footprint)) occupied.add(cell);
+  }
+  const target = occupiedCells(candidate.cx, candidate.cy, def.footprint);
+  if (target.some((cell) => occupied.has(cell))) return 'occupied';
+
+  return null;
+}
+
+/** 一件家具覆盖的格子键（用于布置页高亮与点击选中） */
+export function placementCells(
+  item: PlacementRef,
+  catalog: readonly FootprintSource[]
+): string[] {
+  const def = catalog.find((row) => row.id === item.furnitureId);
+  if (!def) return [];
+  return occupiedCells(item.cx, item.cy, def.footprint);
+}
+
 export interface AlbumPhotoInput {
   id: string;
   subjectId: string;
   dayKey: string;
   at: number;
-}
-
-export interface AlbumResult {
+}export interface AlbumResult {
   slots: Array<AlbumPhotoInput | null>;
   rejected: number;
 }
