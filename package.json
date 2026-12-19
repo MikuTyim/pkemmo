@@ -15,6 +15,7 @@
     "gates:g3": "node scripts/gates/g3-validate.mjs",
     "gates:g4": "node scripts/gates/g4-pick-beast.mjs",
     "gates:g5": "node scripts/gates/g5-furniture-table.mjs",
+    "accept:b6": "node scripts/acceptance/b6.mjs",
     "check": "tsc --noEmit && node --test tests/*.test.ts && node scripts/copy-scan.mjs"
   },
   "devDependencies": {
