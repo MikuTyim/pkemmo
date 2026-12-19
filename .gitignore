@@ -2,3 +2,19 @@ node_modules
 dist
 .DS_Store
 *.log
+
+# 构建产物：每次构建都会重写，不入库
+dist-dev/
+dist-dev-single/
+dist-single/
+v2/dist/
+
+# 验收/QA 截图与证据目录：按批次不断新增，不入库
+v3-qa2/
+v3-qa3/
+v3-qa4/
+qa-shots*/
+qa-evidence-*/
+
+# 注意：public/art/v3/（运行时资源）与 docs/v3/art/（美术源）必须保留，
+# 由 scripts/sync-art.mjs 维护，禁止用 *.png / *.webp 之类的通配一刀切。

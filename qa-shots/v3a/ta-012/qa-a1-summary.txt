@@ -1,7 +1,0 @@
-QA-A1 执行汇总 2026-12-19T06:58:50.124Z
-目标：http://127.0.0.1:5188/
-结果：PASS 3 / FAIL 0 / UNIMPL 0 / SKIP 0
-
-PASS	A1-SIZE-01	单文件 ≤1,992,294 B（1.90 MiB，预警 1,966,080 B）	1910527 B（1.82 MB），未超预警
-PASS	A1-SIZE-02	单文件自包含（无外链 JS/CSS）	内联图片 386 处
-PASS	ENV-03	运行期控制台 0 error	未捕获 console.error/exception
