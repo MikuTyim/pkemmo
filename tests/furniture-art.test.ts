@@ -23,6 +23,19 @@ test('A-12 逐件核对：24 件的占格、朝向、层级与内容表一致', 
   }
 });
 
+test('D-A-007 七件改口径家具：2×2 且 pivotLocal [88,176]', () => {
+  const changed = ['FU-02', 'FU-03', 'FU-07', 'FU-11', 'FU-13', 'FU-16', 'FU-19'];
+  for (const id of changed) {
+    const def = FURNITURE_CATALOG.find((item) => item.id === id);
+    assert.ok(def, `内容表缺少 ${id}`);
+    assert.equal(def.footprint, 2, `${id} 占格应为 2×2`);
+    const art = FURNITURE_ART.find((item) => item.artId === def.artId);
+    assert.ok(art, `furnitureArt 缺少 ${id}`);
+    assert.equal(art.footprint, 2, `${id} manifest 占格`);
+    assert.deepEqual(art.pivotLocal, [88, 176], `${id} pivotLocal`);
+  }
+});
+
 test('A-12 前后景：4 件桌台 front，其余 20 件 back', () => {
   const front = FURNITURE_ART.filter((item) => item.layer === 1).map((item) => item.artId);
   assert.deepEqual(front.sort(), [

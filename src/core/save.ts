@@ -713,9 +713,11 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
     const items = acceptPlacements(input).placed.slice(0, YARD_PRESET_ITEM_LIMIT);
     presets.push({ name: item.name, items });
   }
-  // 旧档可能只记摆放没记拥有：摆着的家具视为已拥有
+  // 旧档可能只记摆放没记拥有：摆着的家具视为已拥有。
+  // 被 acceptPlacements 拦下的件（重叠／越界／已下架）不删除，退回 owned，
+  // 保证迁移前后总件数不减；合法件继续留在 placed。
   const owned = stringList(raw.owned);
-  for (const item of placed) {
+  for (const item of placedInput) {
     if (!owned.includes(item.furnitureId)) owned.push(item.furnitureId);
   }
   // 旧档 tags 是去重数组或缺失：一律从 placed 重算计数，不沿用旧结构

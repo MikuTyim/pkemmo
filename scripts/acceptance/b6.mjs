@@ -586,6 +586,12 @@ async function browserChecks(base, cdp) {
     await click('.yard-decor');
     await sleep(360);
 
+    const emptyPanel = await readTagPanel();
+    checkTagPanel(`${viewport.width} 空院`, emptyPanel);
+    if (emptyPanel && emptyPanel.tags.some((item) => item.level !== '0')) {
+      tagProblems.push(`${viewport.width} 空院: 有标签非未亮`);
+    }
+
     const geometry = await evaluate(`(()=>{
       const rect=(s)=>{const el=document.querySelector(s);if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,top:r.top};};
       const cells=[...document.querySelectorAll('.decor-cell')];
@@ -617,6 +623,17 @@ async function browserChecks(base, cdp) {
     await dragTo('[data-furniture="FU-06"]', 18);
     const total = await count();
     if (total !== 3) refreshProblems.push(`${viewport.width}: 拖入后 ${total} 件≠3`);
+
+    const placedPanel = await readTagPanel();
+    checkTagPanel(`${viewport.width} 摆三件`, placedPanel);
+    if (placedPanel) {
+      const levelOf = (tag) => placedPanel.tags.find((item) => item.tag === tag)?.level;
+      if (levelOf('flower') !== '1' || levelOf('warm') !== '1' || levelOf('sun') !== '0') {
+        tagProblems.push(
+          `${viewport.width} 摆三件: 花香=${levelOf('flower')} 温暖=${levelOf('warm')} 向阳=${levelOf('sun')}`
+        );
+      }
+    }
     await click('.decor-tools .btn-primary');
     await sleep(220);
     const saved = await evaluate(`(()=>{
@@ -703,6 +720,26 @@ async function browserChecks(base, cdp) {
       capacity === 36 &&
       capacityAfter === '36/36',
     detail: `补满 ${filled.placed} 件、第 37 件后 ${over.count}（提示「${over.toast}」）、落盘 ${capacity}、刷新 ${capacityAfter}`,
+  }));
+
+  // B6：三档亮度 ── 同款花香摆 3 件转明亮（P-11 ≥3）
+  await seed();
+  await click('.yard-decor');
+  await sleep(320);
+  await dragTo('[data-furniture="FU-10"]', 0);
+  await dragTo('[data-furniture="FU-10"]', 1);
+  await dragTo('[data-furniture="FU-10"]', 2);
+  const brightPanel = await readTagPanel();
+  checkTagPanel('摆三件花香', brightPanel);
+  if (brightPanel) {
+    const levelOf = (tag) => brightPanel.tags.find((item) => item.tag === tag)?.level;
+    if (levelOf('flower') !== '2') {
+      tagProblems.push(`摆三件花香: 花香=${levelOf('flower')}≠2（明亮）`);
+    }
+  }
+  await record('B6', 'TAG 气质面板：六标签 data-tag/data-level、候选 3 只、无数字/概率', () => ({
+    ok: tagProblems.length === 0,
+    detail: tagProblems.join('；') || '空院全未亮、1–2 微亮、3 件明亮、候选 3 只（名字·族名），无数字/概率',
   }));
 
   // B4：网络请求（全量事件）

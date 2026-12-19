@@ -237,12 +237,42 @@ async function main() {
     const empty = await count();
     check(`${viewport.width} 进入布置页且草稿为空`, empty === 0, `count=${empty}`);
 
+    const readPanel = () =>
+      evaluate(`(()=>{
+        const root=document.querySelector('.decor-tags');
+        if(!root)return null;
+        return {
+          text:root.textContent||'',
+          tags:[...root.querySelectorAll('.decor-tag')].map(el=>({tag:el.dataset.tag||'',level:el.dataset.level||''})),
+          candidates:[...root.querySelectorAll('.decor-candidate')].map(el=>el.textContent||'')
+        };
+      })()`);
+    const emptyPanel = await readPanel();
+    check(
+      `${viewport.width} 气质面板六标签未亮 + 候选 3 只`,
+      !!emptyPanel &&
+        emptyPanel.tags.length === 6 &&
+        emptyPanel.tags.every((item) => item.level === '0') &&
+        emptyPanel.candidates.length === 3 &&
+        emptyPanel.candidates.every((text) => text.includes('·')) &&
+        !/[0-9]/.test(emptyPanel.text),
+      JSON.stringify(emptyPanel)
+    );
+
     // 拖入 1×1、1×1、2×2 三件（分列左右，避开契兽）
     await dragTo('[data-furniture="FU-01"]', 0);
     await dragTo('[data-furniture="FU-10"]', 11);
     await dragTo('[data-furniture="FU-06"]', 18);
     const total = await count();
     check(`${viewport.width} 拖入三件`, total === 3, `count=${total}`);
+
+    const placedPanel = await readPanel();
+    const levelOf = (tag) => placedPanel?.tags.find((item) => item.tag === tag)?.level;
+    check(
+      `${viewport.width} 摆放后面板刷新（1–2 微亮）`,
+      levelOf('flower') === '1' && levelOf('warm') === '1' && levelOf('sun') === '0',
+      `花香=${levelOf('flower')} 温暖=${levelOf('warm')} 向阳=${levelOf('sun')}`
+    );
 
     // 同格冲突：把 FU-02 拖到已占用的 0,0
     await dragTo('[data-furniture="FU-02"]', 0);
@@ -316,6 +346,18 @@ async function main() {
       `occupied=${occupied} count=${reloadCount}`
     );
     await shot(`a1b4-decor-reload-${viewport.width}.png`);
+
+    // 三档亮度补证：已存 1 件 FU-10，再摆 2 件 → 花香 ≥3 明亮
+    await dragTo('[data-furniture="FU-10"]', 2);
+    await dragTo('[data-furniture="FU-10"]', 3);
+    const brightPanel = await readPanel();
+    const brightLevel = brightPanel?.tags.find((item) => item.tag === 'flower')?.level;
+    check(
+      `${viewport.width} 三件花香转明亮`,
+      brightLevel === '2' && !/[0-9]/.test(brightPanel?.text ?? ''),
+      `花香 level=${brightLevel}`
+    );
+    await shot(`a1b4-decor-bright-${viewport.width}.png`);
   }
 
   const state = await evaluate(`localStorage.getItem('qishou.save.v3')`);
