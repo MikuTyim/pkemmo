@@ -668,7 +668,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
   },
   {
     "id": "FU-17",
-    "name": "旧木信箱",
+    "name": "旧木门匣",
     "category": "decor",
     "tags": [
       "安静"
