@@ -1,24 +1,25 @@
 {
-  "generatedAt": "2026-12-20T04:50:00+08:00",
+  "generatedAt": "2026-12-20T05:20:00+08:00",
   "tier": "T0（零数字口径）",
   "fixture": false,
   "build": {
     "localPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
     "url": "http://127.0.0.1:5188/index.html",
-    "sha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
-    "bytes": 1959172,
+    "sha256": "20680204d9ecf7e735c585689efbf46899b8b39df7c93e0c9dd489abf9abae71",
+    "bytes": 1959533,
     "viewport": "360x640 CSS @ DPR3 = 1080x1920",
     "browser": "Google Chrome 157.0.8103.38 (headless)",
     "locale": "zh-CN",
-    "timezone": "Asia/Shanghai"
+    "timezone": "Asia/Shanghai",
+    "capturedAt": "2026-12-19T21:10:29.809Z"
   },
   "assets": [
     {
       "asset": "v31-launch-yard-1080x1920.png",
       "scene": "小院",
       "type": "image/png",
-      "bytes": 395333,
-      "sha256": "f0d48fdb652d9db0134961183e5a03d57d5ebd04d51e62fdf6c974f0189a2a6e",
+      "bytes": 396846,
+      "sha256": "26196a2ff619a8baa760c7a4a6602a972a40a34e737c12a3bebb779bf29ea812",
       "dimensions": [
         1080,
         1920
@@ -30,12 +31,12 @@
         "badge": "档位 T0｜零数字口径"
       },
       "source": {
-        "frame": "/tmp/shot/frames2/yard.png",
-        "frameSha256": "f9949cec622bae89fe10d25bb9bd816c337a79e07d65a6a24848039d6415aed6",
-        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
-        "buildBytes": 1959172,
+        "frame": "/tmp/v31b/frames/yard.png",
+        "frameSha256": "d844f85db8fa5c510eb1200faf344cb436633f7238de3eb7b529b0e7b85649e5",
+        "buildSha256": "20680204d9ecf7e735c585689efbf46899b8b39df7c93e0c9dd489abf9abae71",
+        "buildBytes": 1959533,
         "buildPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
-        "capturedAt": "2026-12-19T20:41:56.652Z",
+        "capturedAt": "2026-12-19T21:10:24.520Z",
         "viewport": "360x640 CSS @ DPR3 = 1080x1920",
         "browser": "Google Chrome 157.0.8103.38 (headless)"
       },
@@ -56,8 +57,8 @@
       "asset": "v31-launch-craft-1080x1920.png",
       "scene": "手作",
       "type": "image/png",
-      "bytes": 358701,
-      "sha256": "b7ff0519486d7f3b96339b894c808035d798e75624d88c77292b59df8b40ebd8",
+      "bytes": 394727,
+      "sha256": "a5cb4bece084afa21318410a6a85cfd20213015a7789c33c519c1aa3e644cae3",
       "dimensions": [
         1080,
         1920
@@ -69,12 +70,12 @@
         "badge": "档位 T0｜零数字口径"
       },
       "source": {
-        "frame": "/tmp/shot/frames2/craft.png",
-        "frameSha256": "dd368342742dc7a740bfdad88014bd71dc1c8267feb6efa017e17707f5aef932",
-        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
-        "buildBytes": 1959172,
+        "frame": "/tmp/v31b/frames/craft.png",
+        "frameSha256": "d9b9d6180fc6390696e6fc9548f78ef943f50cd594fb13e2b57185fb616120ff",
+        "buildSha256": "20680204d9ecf7e735c585689efbf46899b8b39df7c93e0c9dd489abf9abae71",
+        "buildBytes": 1959533,
         "buildPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
-        "capturedAt": "2026-12-19T20:41:59.772Z",
+        "capturedAt": "2026-12-19T21:10:27.798Z",
         "viewport": "360x640 CSS @ DPR3 = 1080x1920",
         "browser": "Google Chrome 157.0.8103.38 (headless)"
       },
@@ -95,8 +96,8 @@
       "asset": "v31-launch-order-1080x1920.png",
       "scene": "委托",
       "type": "image/png",
-      "bytes": 268582,
-      "sha256": "bcacf369202d1caba8183c210de7d325907fd83353394dc3afe00be89318ac1c",
+      "bytes": 269201,
+      "sha256": "d899beac100b1c6f93f866edeb5e59003d9dd6987ab2ea80e46dcf348579f7b5",
       "dimensions": [
         1080,
         1920
@@ -108,19 +109,18 @@
         "badge": "档位 T0｜零数字口径"
       },
       "source": {
-        "frame": "/tmp/shot/frames2/order.png",
-        "frameSha256": "c08ea020f4de146611d9e9aa43ad6b69956aea13ae94349f666ad8e4783f7c46",
-        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
-        "buildBytes": 1959172,
+        "frame": "/tmp/v31b/frames/order.png",
+        "frameSha256": "d2e716856892e28950c2c80073744c7b3736c62c84c655c2c45da0634452f2e5",
+        "buildSha256": "20680204d9ecf7e735c585689efbf46899b8b39df7c93e0c9dd489abf9abae71",
+        "buildBytes": 1959533,
         "buildPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
-        "capturedAt": "2026-12-19T20:42:05.681Z",
+        "capturedAt": "2026-12-19T21:11:06.993Z",
         "viewport": "360x640 CSS @ DPR3 = 1080x1920",
         "browser": "Google Chrome 157.0.8103.38 (headless)"
       },
       "state": {
         "placed": [
-          "FU-01",
-          "FU-03"
+          "FU-01"
         ],
         "owned": [
           "FU-01",
@@ -134,8 +134,8 @@
       "asset": "v31-launch-15s-silent-1080x1920.mp4",
       "scene": "小院 / 手作 / 委托",
       "type": "video/mp4",
-      "bytes": 4010432,
-      "sha256": "b8b31614e95d49a749eafbce26d0ecd3c7fb6c900e8e9016d8df11526fad08cd",
+      "bytes": 4171338,
+      "sha256": "da3871c74d6fd3348dc2eed25c226fab75bdd014ffb70c16d548c0bc7af411c0",
       "durationSec": 15.0,
       "dimensions": [
         1080,
@@ -156,20 +156,20 @@
       "source": {
         "frames": [
           {
-            "frame": "/tmp/shot/frames2/yard.png",
-            "sha256": "f9949cec622bae89fe10d25bb9bd816c337a79e07d65a6a24848039d6415aed6"
+            "frame": "/tmp/v31b/frames/yard.png",
+            "sha256": "d844f85db8fa5c510eb1200faf344cb436633f7238de3eb7b529b0e7b85649e5"
           },
           {
-            "frame": "/tmp/shot/frames2/craft.png",
-            "sha256": "dd368342742dc7a740bfdad88014bd71dc1c8267feb6efa017e17707f5aef932"
+            "frame": "/tmp/v31b/frames/craft.png",
+            "sha256": "d9b9d6180fc6390696e6fc9548f78ef943f50cd594fb13e2b57185fb616120ff"
           },
           {
-            "frame": "/tmp/shot/frames2/order.png",
-            "sha256": "c08ea020f4de146611d9e9aa43ad6b69956aea13ae94349f666ad8e4783f7c46"
+            "frame": "/tmp/v31b/frames/order.png",
+            "sha256": "d2e716856892e28950c2c80073744c7b3736c62c84c655c2c45da0634452f2e5"
           }
         ],
-        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
-        "capturedAt": "2026-12-19T20:41:56.652Z"
+        "buildSha256": "20680204d9ecf7e735c585689efbf46899b8b39df7c93e0c9dd489abf9abae71",
+        "capturedAt": "2026-12-19T21:10:24.520Z"
       },
       "composite": "三张同版本实机截图 + 缓推镜头 + 交叉叠化；无人声、无音轨"
     }
