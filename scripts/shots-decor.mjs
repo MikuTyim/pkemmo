@@ -366,7 +366,7 @@ async function main() {
   ws.close();
   chrome.kill('SIGTERM');
   if (failures.length > 0) throw new Error(`失败 ${failures.length} 项：${failures.join('、')}`);
-  console.log(`shots: ${VIEWPORTS.length * 2} 张；交互与刷新存档验证通过`);
+  console.log(`shots: ${VIEWPORTS.length * 3} 张；交互与刷新存档验证通过`);
 }
 
 main().catch((error) => {

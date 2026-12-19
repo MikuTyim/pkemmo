@@ -240,7 +240,12 @@ async function checkYardTags() {
   const tags = store.data.homestead.tags;
   const expected = { flower: 3, damp: 1, sun: 1, shade: 1 };
   const result = recomputeYardTags(store.data.homestead.placed, FURNITURE_CATALOG);
-  const tagsOk = JSON.stringify(tags) === JSON.stringify(expected);
+  const normalize = (value) =>
+    Object.keys(value)
+      .sort()
+      .map((key) => `${key}:${value[key]}`)
+      .join(',');
+  const tagsOk = normalize(tags) === normalize(expected);
   const levelsOk = result.levels.flower === 2 && result.levels.damp === 1 && result.levels.warm === 0;
   const keysOk = Object.keys(tags).sort().join(',') === 'damp,flower,shade,sun';
   return {
@@ -290,6 +295,35 @@ async function checkFootprint12() {
   return {
     ok,
     detail: `2×2 content ${contentTwo.length}／图纸 ${gridTwo.length}／art ${artTwo.length}；9 件覆盖 ${covered.size} 格；第 10 件 ${rejected ? `${rejected.id}:${rejected.reason}` : '未拦截'}`,
+  };
+}
+
+/** A1-MIG-07：旧档重叠/已下架件退回 owned，迁移前后总件数不减 */
+async function checkMigrationOwned() {
+  const raw = JSON.parse(JSON.stringify(baseSave()));
+  raw.homestead = {
+    ver: 1,
+    owned: [],
+    placed: [
+      { id: 'A', furnitureId: 'FU-01', x: 0.1, y: 0.1, cx: 0, cy: 0 },
+      { id: 'B', furnitureId: 'FU-03', x: 0.2, y: 0.2, cx: 1, cy: 1 },
+      { id: 'C', furnitureId: 'FU-02', x: 0.3, y: 0.3, cx: 2, cy: 2 },
+      { id: 'D', furnitureId: 'FU-11', x: 0.2, y: 0.2, cx: 1, cy: 1 },
+      { id: 'E', furnitureId: 'FU-99', x: 0.5, y: 0.5, cx: 5, cy: 5 },
+    ],
+  };
+  const before = raw.homestead.placed.length;
+  const data = parseFixture(raw);
+  const placed = data.homestead.placed.map((item) => item.furnitureId);
+  const owned = data.homestead.owned.slice().sort();
+  const expected = ['FU-01', 'FU-02', 'FU-03', 'FU-11', 'FU-99'];
+  const ok =
+    placed.join(',') === 'FU-01,FU-03' &&
+    owned.join(',') === expected.join(',') &&
+    data.homestead.owned.length === before;
+  return {
+    ok,
+    detail: `迁移前 placed ${before} 件 → 迁移后 placed ${placed.length} 件（${placed.join('/')}）、owned ${owned.length} 件（${owned.join('/')}），总件数 ${before}→${data.homestead.owned.length}`,
   };
 }
 
@@ -782,6 +816,7 @@ async function main() {
   await record('A4', 'TAG 气质计数与三档（P-11 阈值）', checkYardTags);
   await record('A5', '旧档三档迁移（无 ver / ver=1 / ver=2）', checkMigrations);
   await record('A6', 'CNT 12 件 2×2；9 件填满 36 格、第 10 件被拒', checkFootprint12);
+  await record('A7', 'A1-MIG-07 重叠/已下架件退回 owned，总件数不减', checkMigrationOwned);
 
   let preview = null;
   let chrome = null;
