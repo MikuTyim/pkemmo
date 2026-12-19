@@ -112,7 +112,7 @@ test('旧档 tags 数组迁移：从 placed 重算为 Record<TagId, number>', ()
   assert.deepEqual(Object.keys(data.homestead.tags).sort(), ['damp', 'flower']);
 });
 
-test('A1-MIG-07 旧档重叠/已下架件：非法件退回 owned，合法件保留 placed，总件数不减', () => {
+test('A1-MIG-07 旧档重叠件退回 owned，已下架 id 被白名单丢弃，合法件保留', () => {
   const raw = rawSave();
   raw.homestead = {
     ver: 1,
@@ -135,12 +135,13 @@ test('A1-MIG-07 旧档重叠/已下架件：非法件退回 owned，合法件保
     data.homestead.placed.map((item) => item.furnitureId),
     ['FU-01', 'FU-03']
   );
-  // 非法件不丢：全部退回 owned，迁移前后件数 5 → 5
+  // 重叠件不丢：退回 owned；已下架的 FU-99 不在 24 件表内，按 owned 白名单丢弃
   assert.deepEqual(
     data.homestead.owned.slice().sort(),
-    ['FU-01', 'FU-02', 'FU-03', 'FU-11', 'FU-99']
+    ['FU-01', 'FU-02', 'FU-03', 'FU-11']
   );
-  assert.equal(data.homestead.owned.length, 5);
+  assert.equal(data.homestead.owned.includes('FU-99'), false);
+  assert.equal(data.homestead.owned.length, 4);
   // 气质只按保留在院里的件重算
   assert.deepEqual(data.homestead.tags, { sun: 1, warm: 1 });
 });
@@ -211,4 +212,56 @@ test('相册迁移：旧 8 槽转条目，超出 30 条截断（新在前）', (
   assert.equal(trimmed.album.entries.length, 30);
   assert.equal(trimmed.album.entries[0]?.id, 'P-39');
   assert.equal(trimmed.album.entries[29]?.id, 'P-10');
+});
+
+function pendingFixture(metVisitors: number): Record<string, unknown> {
+  const raw = rawSave();
+  raw.homestead = { ver: 2, owned: [], placed: [] };
+  raw.visitors = {
+    ...(raw.visitors as Record<string, unknown>),
+    pendingGift: ['FU-09', 'FU-10', 'FU-15', 'FU-16', 'FU-20', 'RC-04', 'RC-06', 'RC-07'].map(
+      (id) => ({ id, from: id.startsWith('FU') ? 'VS-01' : 'VS-02', dayKey: '2026-12-18' })
+    ),
+  };
+  raw.codex = {
+    ...(raw.codex as Record<string, unknown>),
+    visitors: ['VS-01', 'VS-02', 'VS-03', 'VS-04', 'VS-05'].slice(0, metVisitors),
+  };
+  return raw;
+}
+
+test('pendingGift 补发：5 件家具幂等移入 owned，3 食谱保留，读两次不增长', () => {
+  const raw = pendingFixture(4);
+  const first = parse(raw);
+  assert.deepEqual(first.homestead.owned.slice().sort(), [
+    'FU-09',
+    'FU-10',
+    'FU-15',
+    'FU-16',
+    'FU-18',
+    'FU-20',
+  ]);
+  assert.deepEqual(
+    first.visitors.pendingGift.map((gift) => gift.id).sort(),
+    ['RC-04', 'RC-06', 'RC-07']
+  );
+
+  const second = parse(raw);
+  assert.deepEqual(second.homestead.owned, first.homestead.owned);
+  assert.deepEqual(second.visitors.pendingGift, first.visitors.pendingGift);
+});
+
+test('FU-18 条件发放：访客 <4 不发，达到 4 后幂等补发', () => {
+  const raw = pendingFixture(3);
+  const before = parse(raw);
+  assert.equal(before.homestead.owned.includes('FU-18'), false);
+  assert.equal(before.homestead.owned.length, 5);
+
+  (raw.codex as Record<string, unknown>).visitors = ['VS-01', 'VS-02', 'VS-03', 'VS-04'];
+  const after = parse(raw);
+  assert.equal(after.homestead.owned.includes('FU-18'), true);
+  assert.equal(after.homestead.owned.length, 6);
+
+  const again = parse(raw);
+  assert.deepEqual(again.homestead.owned, after.homestead.owned);
 });

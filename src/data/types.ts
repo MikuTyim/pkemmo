@@ -90,6 +90,8 @@ export interface FurnitureDef {
   rot: 2 | 4;
   /** 层级：0=地面，1=桌面/挂件 */
   layer: 0 | 1;
+  /** 座面高度（占 footprint 高度的 0–1 比例）；仅 4 件座具有，缺省退化为站立 */
+  seatY?: number;
 }
 
 export type VisitorPeriod = 'morning' | 'day' | 'dusk' | 'night';

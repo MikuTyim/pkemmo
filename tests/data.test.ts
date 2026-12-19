@@ -268,9 +268,10 @@ test('P-08 修订稿：30 组外观两两不同，来源 3／6／6／6／3／3�
     roster.filter((entry) => entry.unlock.kind === 'beast').map((entry) => entry.id),
     ['CH-04', 'CH-14', 'CH-18']
   );
+  // V31-D-006：CH-28 图鉴门槛 24 → 20（家具不写 codex.furniture，分子须可达）
   assert.deepEqual(
     roster.filter((entry) => entry.unlock.kind === 'codex').map((entry) => entry.unlock.value),
-    [8, 16, 24]
+    [8, 16, 20]
   );
   const shop = roster.filter((entry) => entry.unlock.kind === 'shop');
   assert.deepEqual(
