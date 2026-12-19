@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V3 最终全量验收报告 · 契兽·共鸣</title>
+<style>
+  :root{--ink:#26251f;--muted:#6f6c62;--line:#ddd6c7;--paper:#f7f2e8;--accent:#5d7f63;--red:#b6453c;--amber:#a87a2a;--green:#4f7d55;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#efe9dd;color:var(--ink);font:15px/1.75 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 28px 80px;background:var(--paper);min-height:100vh;}
+  h1{font-size:29px;margin:0 0 6px;letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  h2{font-size:20px;margin:36px 0 12px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+  h3{font-size:16px;margin:22px 0 8px}
+  p{margin:8px 0}
+  .verdict{border:2px solid var(--green);background:#f2f8f0;border-radius:12px;padding:18px 20px;margin:18px 0 24px}
+  .verdict b{color:var(--green);font-size:22px;letter-spacing:1px}
+  .meta{display:grid;grid-template-columns:110px 1fr;gap:2px 14px;font-size:13px;color:var(--muted);margin:12px 0 20px}
+  .meta div:nth-child(odd){color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 20px;background:#fffdf8}
+  th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+  th{background:#ece5d7;font-weight:700}
+  .tag{display:inline-block;min-width:36px;text-align:center;border-radius:4px;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;margin-right:6px}
+  .tag.p0{background:var(--red)}.tag.p1{background:#c47b2c}.tag.p2{background:#8a8678}
+  .shot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0 22px}
+  .shot figure{margin:0;background:#fffdf8;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .shot img{width:100%;display:block}
+  .shot figcaption{font-size:12px;color:var(--muted);padding:8px 10px;line-height:1.5}
+  .finding{border-left:4px solid var(--line);padding:2px 0 2px 16px;margin:20px 0}
+  .finding.p1{border-left-color:#c47b2c}.finding.p2{border-left-color:#8a8678}.finding.ok{border-left-color:var(--green)}
+  .finding h3{margin-top:0}
+  code{background:#ece5d7;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .note{background:#f0ece1;border:1px dashed #cfc6b4;border-radius:8px;padding:10px 14px;font-size:13px;color:#55524a}
+  .pass{color:var(--green);font-weight:700}.fail{color:var(--red);font-weight:700}.part{color:var(--amber);font-weight:700}
+  ul,ol{margin:6px 0 6px 20px;padding:0}
+  li{margin:3px 0}
+  .kpi{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 6px}
+  .kpi span{background:#fffdf8;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>V3 最终全量验收报告</h1>
+<div class="sub">契兽·共鸣 · v3-build/index.html 单文件 · 访客闭环 / 成就与印记 / 设置 / 三段引导 / 回归提示 / 导航收口</div>
+
+<div class="meta">
+  <div>被测文件</div><div>v3-build/index.html（1,398,965 字节，SHA-256 <code>569a91ca…3803</code>，已校验一致）</div>
+  <div>测试环境</div><div>Chrome 157 · 390×844 · DPR 2 · 触屏模拟 · file:// 直开（无外部请求）</div>
+  <div>测试存档</div><div>新建档：绒芽族 / 苔团 / 苔青 / #10 → Lv1 起步；后续为验四档远行与图鉴解锁，将等级置为 Lv8、羁绊 42（数据注入，已在对应条目标注）</div>
+  <div>本轮口径</div><div>无音频、不做真机适配不计缺陷；结论均来自实际点击/触摸与存档读取</div>
+</div>
+
+<div class="verdict">
+  <b>结论：GO（有条件）</b>
+  <p><b>主流程、付费流程、访客闭环、成就、设置、存档兼容全部通过</b>，上一轮 P0（热区）与 P1（图鉴筛选 2px）均未回归。核心闭环「互动 → 共鸣 → 绒币 → 买装扮 → 换装」以及新加的「访客到访 → 互动 → 成友 → 收包裹」都能由普通玩家走通。</p>
+  <p>但有 <b>1 个 P1</b> 必须处理：<b>引导条的 CTA 按钮（摸摸它 / 去日常 / 去商城 / 跳过）全部不可点击</b>——<code>.guide-bar</code> 带 <code>pointer-events:none</code>，点击直接穿透到下层互动条，实测点「摸摸它」会弹出「进食」面板，点「去日常」同样弹进食，且「跳过」也点不了。引导本身还能靠自然操作推进（摸头 → 日常 → 商城），所以不阻断游戏，但这是新玩家第一眼看到的按钮，建议发布前一行 CSS 热修；若按当前状态发布，需把引导条按钮标为已知问题。</p>
+  <p style="margin-bottom:0">另有 1 个 P2 级引导分支问题（第 4 步「去穿上」在默认 80 绒币经济下不可达）与 4 个 P2 文案/口径问题，见第四节。</p>
+</div>
+
+<div class="kpi">
+  <span>访客：判定/保底/20 分钟/2 次/3 访成友/包裹/06:00 清场 <b>通过</b></span>
+  <span>成就：12 条 / 进度 / 发奖幂等 / 印记 <b>通过</b></span>
+  <span>设置：动效 / 导出导入 / 清档两步 <b>通过</b></span>
+  <span>回归：热区 / 点触 / 商城 / 冒险 / 图鉴 / 存档 <b>通过</b></span>
+</div>
+
+<h2>一、逐项验收结论</h2>
+<table>
+  <tr><th style="width:24%">验收点</th><th style="width:9%">结论</th><th>实测</th></tr>
+  <tr><td colspan="3" style="background:#f3eee2"><b>1. 访客闭环</b></td></tr>
+  <tr><td>每日一次判定</td><td class="pass">通过</td><td>首日不判定（<code>Gt(createdAt,now)&lt;=1</code> 直接返回）；次日 <code>judgeDay</code> 置为当天，跨日后重置，一天只判一次</td></tr>
+  <tr><td>4 天保底</td><td class="pass">通过</td><td><code>missStreak&gt;=3</code> 时跳过时段/概率判定强制到访；连续 4 天未中即保底</td></tr>
+  <tr><td>20 分钟停留</td><td class="pass">通过</td><td>强制来访 VS-03：<code>leaveAt = arrivedAt + 20×60×1000</code>（1,200,000ms），到点自动离开</td></tr>
+  <tr><td>每客每日 2 次互动</td><td class="pass">通过</td><td>第 1 次 0→1，羁绊 +3；第 2 次 1→2 不给羁绊；第 3 次不计数，提示「它朝你点了点头，往门口挪了挪。」</td></tr>
+  <tr><td>3 访成友</td><td class="pass">通过</td><td>好感 1→2→3；第 3 次 <code>friends=[VS-03]</code>，+10 绒币、好友礼 <code>FU-10</code>、手帐写 friendLine、成就 AC-04 同步达成</td></tr>
+  <tr><td>离开留包裹可领</td><td class="pass">通过</td><td>离开后小院出现「门口有个包裹」，点击 → <code>doorGift</code> 清空、背包 木 1→2、toast「包裹收进背包了：木 ×1」</td></tr>
+  <tr><td>跨 06:00 清场</td><td class="pass">通过</td><td>注入 2026-12-20 05:50 到访（leaveAt 06:10），时钟推到 06:05：访客仍被清走（<code>rolloverIfNeeded</code> 跨日即 <code>departVisitor</code>），包裹按到访日 12-19 记账</td></tr>
+  <tr><td>图鉴访客计数</td><td class="pass">通过</td><td>访客页签「访客 1/8」「3/8」，到访自动写入 <code>codex.visitors</code>，未解锁为剪影 + 「把院子收拾好，它们会自己找来」</td></tr>
+  <tr><td>手帐写入</td><td class="pass">通过</td><td>每次到访写 1 条，成友写 friendLine；手帐「今天 · 已记 3 条」</td></tr>
+  <tr><td><code>?debug=1</code> 接口</td><td class="pass">通过</td><td><code>window.__pkemmo</code> = state / forceVisitor / leaveVisitor / resetVisitor / claimGift / toast；无参时 <code>typeof __pkemmo === "undefined"</code>，玩家侧无调试入口</td></tr>
+
+  <tr><td colspan="3" style="background:#f3eee2"><b>2. 成就与印记</b></td></tr>
+  <tr><td>12 条可读</td><td class="pass">通过</td><td>AC-01…AC-12 全渲染：名称 + 条件 + 进度 x/y + 「奖励 20 绒币」+ 成/章 印</td></tr>
+  <tr><td>条件与进度</td><td class="pass">通过</td><td>实测 3/12 时：初次契约 1/1、第一位访客 1/1、第一位朋友 1/1、第一件衣裳 0/1、三样照看 0/3、七日手帐 1/7、换一身 0/1、三样花纹 2/3、亲近 26/40、半本图鉴 4/20、十日小事 0/10、六件衣裳 1/6</td></tr>
+  <tr><td>领取与幂等</td><td class="pass">通过</td><td>达标即自动发 20 绒币并入 <code>achievements.claimed</code>；穿上芽冠发卡触发 AC-02（80→100）；连续两次刷新 coins/earned/claimed 三个值完全不变</td></tr>
+  <tr><td>印记</td><td class="pass">通过</td><td>详情四枚：初见（亮）、同行（未亮）、知味（灰位 <code>is-later</code>，title「驻院切换版本开放」）、同框（灰位）；解锁访客族契兽「芽芽」后 同行 点亮（两点全亮），知味/同框仍灰</td></tr>
+
+  <tr><td colspan="3" style="background:#f3eee2"><b>3. 设置与引导</b></td></tr>
+  <tr><td>动效开关落档</td><td class="pass">通过</td><td>点「开」→ 文案变「关」、<code>ui.motion=false</code>、根节点挂 <code>.no-motion</code>；刷新后仍为「关」</td></tr>
+  <tr><td>导出</td><td class="pass">通过</td><td>弹「导出存档」面板：只读文本域 2,925 字符 + 「复制」「下载文件」</td></tr>
+  <tr><td>导入</td><td class="pass">通过</td><td>改 名字/绒币/等级 后导入：<code>name=青苔B, coins=777, level=4</code> 立即生效且界面刷新；非法文本 → 「导入失败：这段存档文本读不出来」，原档不动</td></tr>
+  <tr><td>清档两步确认</td><td class="pass">通过</td><td>①「真的要清空吗？」继续/取消 ②「请输入『清档』以确认」；空输入点确认 → 「输入不匹配，无法清空」；输入「清档」→ 存档与 3 天备份一并清空，回到选族页</td></tr>
+  <tr><td>G1→G2→G3</td><td class="pass">通过</td><td>摸头 → G2「今天的约定在『日常』」；进日常 → G3「给它买一件小东西」；商城买下 → 引导收尾（见 P2-02）</td></tr>
+  <tr><td>降级分支</td><td class="pass">通过</td><td>余额 20 &lt; 60：G3 变「打开商城看一件商品 / 绒币不够也没关系」；在商城点开任一商品后引导自动结束</td></tr>
+  <tr><td>引导 CTA 可点</td><td class="fail">不通过</td><td><b>P1-01</b>：<code>.guide-bar</code> 及按钮 <code>pointer-events:none</code>，四个 CTA 与「跳过」全部点不到</td></tr>
+  <tr><td>重看引导</td><td class="pass">通过</td><td>设置 →「重看引导」：<code>guide={step:1,done:false}</code>，路由回小院，G1 重新出现</td></tr>
+  <tr><td>回归提示上限 3 条</td><td class="pass">通过</td><td>创建日 +3 天、连续进 4 次：<code>tips</code> 依次 TIP-1 → TIP-1,2 → TIP-1,2,3 → 保持 3 条不再增加</td></tr>
+  <tr><td>不打断小游戏</td><td class="pass">通过</td><td>提示走 toast（非模态、无遮罩），且 <code>maybeShowReturnTip</code> 在 <code>scene.game</code>/弹窗/忙碌时直接返回；学习小游戏正常开局、计时、提前结束</td></tr>
+
+  <tr><td colspan="3" style="background:#f3eee2"><b>4. 回归项</b></td></tr>
+  <tr><td>热区</td><td class="pass">通过</td><td>zone-head/body/tail/mouth/back 五分区命中宠物本体：点额头 摸头 0→1、点尾部 逗玩、点嘴 开进食、背部按住拖动 梳毛</td></tr>
+  <tr><td>点触次数与防刷</td><td class="pass">通过</td><td>日上限 摸头 3 / 逗玩 2 / 梳毛 2 / 喂食 3；冷却 6s/20s/30s（冷却中提示「还在冷却」）；单会话 16 连点 → <code>antiSpamUntil = now+5s</code>，期间点触提示「它把爪子搭在你手上，示意先停一下。（让它歇一会儿）」且数值不涨</td></tr>
+  <tr><td>商城购买与刷新保留</td><td class="pass">通过</td><td>80 绒币买芽冠发卡（60）→ 余额 20、已拥有 1/24、可穿；刷新后 <code>owned=[DR-01]</code>、<code>slots.head=DR-01</code>、余额不变</td></tr>
+  <tr><td>冒险四档</td><td class="pass">通过</td><td>近郊 15 分/共鸣 8、林间 1 小时/18、远山 4 小时/32、雾谷 8 小时/45；展示「材料 1–2 · 食材 0–1」等区间</td></tr>
+  <tr><td>派遣与禁用</td><td class="pass">通过</td><td>出发扣 1 份路粮（苔露团 2→1、潮泡冻 2→1）；远行中日常三卡全部禁用并写「它还在远行」，点触提示「远行中 mm:ss」，<code>touch</code> 不计数</td></tr>
+  <tr><td>归来结算</td><td class="pass">通过</td><td>近郊：纤维 ×1、露 ×1、蜜栗 ×1、共鸣 +8、途中事件 1 条；收下后 <code>exp 1→9</code>、材料入包、手帐记一条</td></tr>
+  <tr><td>召回</td><td class="pass">通过</td><td>「现在接它回来，只能按已走时长折算保底，共鸣最低 1 点」→ 实际 木 ×1 / 共鸣 +1，与文案一致</td></tr>
+  <tr><td>离线单次结算</td><td class="pass">通过</td><td>归来结果进 <code>pendingResult</code>，收下后清空；连续两次刷新 inventory/exp/totalCompleted 完全不变，无重复发放</td></tr>
+  <tr><td>图鉴 30 只与筛选</td><td class="pass">通过</td><td>契兽 30 张；分类条 <code>clientHeight=48</code> 可点（上一轮 2px 未回归）；访客 8、纪念 12 各自独立</td></tr>
+  <tr><td>存档信封未变</td><td class="pass">通过</td><td>仍为 <code>qishou.save.v3</code>（<code>version:3</code>）+ <code>qishou.save.v3.backups</code>；顶层 30 个键；删掉 visitors/achievements/ui.guide/tips/motion 的旧档可直接加载，自动补默认值并重跑判定（无「出了点问题」）</td></tr>
+  <tr><td>首屏观感</td><td class="pass">通过</td><td>无调试入口（<code>?debug=1</code> 才有 <code>__pkemmo</code>）；底部 5 页签各 54px 高、可点；无横向溢出、无按钮被裁切</td></tr>
+</table>
+
+<h2>二、三档形态截图</h2>
+<div class="shot">
+  <figure><img src="qa-shots4/f05-form1.png" alt="幼体"><figcaption>幼体 · s1（跟随等级 = s1）</figcaption></figure>
+  <figure><img src="qa-shots4/f06-form2.png" alt="成长体"><figcaption>成长体 · s2，立绘与 s1 明显不同</figcaption></figure>
+  <figure><img src="qa-shots4/f07-form3.png" alt="成熟体"><figcaption>成熟体 · s3，长袍造型；「切阶段只改预览，不变形态」</figcaption></figure>
+</div>
+
+<h2>三、关键证据截图</h2>
+<div class="shot">
+  <figure><img src="qa-shots4/f01-yard.png" alt="小院"><figcaption>小院：访客「苔苔」在院中 + 底部 5 页签；点触 chip 显示 3/3、2/2、2/3、0/2</figcaption></figure>
+  <figure><img src="qa-shots4/f09-visitor-tap.png" alt="访客互动"><figcaption>点访客：气泡「铃兰站在花丛边…（羁绊 +3）」，headCount 0→1</figcaption></figure>
+  <figure><img src="qa-shots4/f10-parcel.png" alt="门口包裹"><figcaption>访客离开后「门口有个包裹」，点击可领</figcaption></figure>
+</div>
+<div class="shot">
+  <figure><img src="qa-shots4/f02-codex.png" alt="图鉴"><figcaption>图鉴：契兽 3/30，分类条 48px，剪影 + 来源提示</figcaption></figure>
+  <figure><img src="qa-shots4/f11-codex-visitor.png" alt="访客图鉴"><figcaption>访客 1/8：铃兰已记录，其余剪影</figcaption></figure>
+  <figure><img src="qa-shots4/f12-codex-stamps.png" alt="印记"><figcaption>印记：初见亮 / 同行未亮 / 知味·同框 灰位</figcaption></figure>
+</div>
+<div class="shot">
+  <figure><img src="qa-shots4/f03-ach.png" alt="成就"><figcaption>成就 3/12：条件、进度、奖励、成/章 状态齐全</figcaption></figure>
+  <figure><img src="qa-shots4/f04-settings.png" alt="设置"><figcaption>设置：动效、重看引导、导出/导入、版本、危险区</figcaption></figure>
+  <figure><img src="qa-shots4/f16-clear.png" alt="清档确认"><figcaption>清档第二步：需输入「清档」</figcaption></figure>
+</div>
+<div class="shot">
+  <figure><img src="qa-shots4/f13-adventure.png" alt="远行四档"><figcaption>远行四档：15 分 / 1 小时 / 4 小时 / 8 小时</figcaption></figure>
+  <figure><img src="qa-shots4/f14-t4-locked.png" alt="雾谷门槛"><figcaption>羁绊 30 时雾谷写「羁绊 40 解锁」，门槛已可见</figcaption></figure>
+  <figure><img src="qa-shots4/f17-return.png" alt="归来结算"><figcaption>归来：材料 纤维 ×1、露 ×1 / 食材 蜜栗 ×1 / 共鸣 +8 + 途中事件</figcaption></figure>
+</div>
+<div class="shot">
+  <figure><img src="qa-shots4/f15-journal.png" alt="手帐"><figcaption>手帐 3 条，均为访客条目</figcaption></figure>
+  <figure><img src="qa-shots4/f18-game.png" alt="小游戏"><figcaption>学习·记忆配对可正常开局</figcaption></figure>
+  <figure><img src="qa-shots4/f19-game-0.png" alt="0 对结算"><figcaption>0 对提前结束：共鸣 +0、心情 +5</figcaption></figure>
+</div>
+<div class="shot">
+  <figure><img src="qa-shots4/f08-guide.png" alt="引导条"><figcaption>引导条压在互动条上：G2 的「去日常」正好盖住「喂食」chip（P1 根因）</figcaption></figure>
+</div>
+
+<h2>四、缺陷清单</h2>
+
+<div class="finding p1">
+<h3><span class="tag p1">P1</span>P1-01 引导条的 CTA 与「跳过」全部不可点击，点击穿透到下层互动条</h3>
+<p><b>复现步骤</b></p>
+<ol>
+  <li>新建档进入小院，等首屏引导条出现「先摸摸它的头 / 摸摸它 / 跳过」。</li>
+  <li>点「摸摸它」按钮正中（CSS 坐标 189–283 × 739–775，中心 236,757）。</li>
+  <li>预期：完成摸头并进入 G2。实际：弹出「进食」面板，引导仍停在 G1。</li>
+  <li>推进到 G2「今天的约定在『日常』」，点「去日常」（同坐标）→ 仍是「进食」面板；点「跳过」也无效。</li>
+</ol>
+<p><b>实测</b>：<code>.guide-bar{pointer-events:none}</code>，按钮继承 <code>pointer-events:none</code>；<code>document.elementFromPoint(236,757)</code> 返回 <code>BUTTON.touch-chip</code>（文字「喂食 0/3」）。因为「摸摸它」位于 y739–775，正好压在 y721–782 的互动 chip 行上。</p>
+<p><b>影响</b>：新玩家第一个引导按钮点了会误开进食，且无法跳过引导。引导仍可靠「点宠物头 → 进日常 → 逛商城」自然推进，故不阻断。</p>
+<p><b>建议</b>：给 <code>.guide-bar</code> 的按钮加 <code>pointer-events:auto</code>（或整条改 auto 并只在 spotlight 区域放开穿透），或把引导条移到互动条之上并加半透明底。</p>
+<p><b>证据</b>：<a href="qa-shots4/f08-guide.png">f08-guide.png</a></p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-01 引导第 4 步「去穿上」在默认经济下不可达</h3>
+<p>引导实为 4 步（摸头 → 日常 → 商城 → 穿上）。<code>advanceGuide</code> 在 step 3 先判 <code>canBuyForGuide()</code>（要求余额 ≥60），再判「购买数是否增加」。默认开局 80 绒币买 60 绒币的芽冠发卡后余额 20，第一步判定失败且 <code>viewed=true</code>，引导直接 <code>done</code>，第 4 步永不出现。</p>
+<p><b>复现</b>：80 绒币 → 引导走到 G3 → 商城买芽冠发卡 → 看存档 <code>ui.guide={step:3,done:true,bought:false,viewed:true}</code>。</p>
+<p><b>说明</b>：若产品口径是「三段引导」，当前收尾即符合预期；若第 4 步「买到的装扮去穿上」要保留，需把购买判定提到余额判定之前。与验收口径「三段」不一致，故记为 P2 待确认。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-02 手帐访客条目统一盖「初见」，好友留言也是「初见」</h3>
+<p>手帐条目标签只看 <code>visitorIds.length&gt;0</code> 就给 <code>stampFirst</code>（初见）；第三次到访写的是 friendLine「它把一小束铃兰放在门槛上，转身就走了。」，标签仍是「初见」，与图鉴里已点亮的「同行」印记不一致。</p>
+<p><b>复现</b>：同一访客到访 3 次成友 → 手帐第三条 → 标签「初见」。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-03 冒险档位「风险」显示值比档位数据高 10 个百分点</h3>
+<p>档位数据 <code>risk</code> 为 0 / 5% / 10% / 15%，界面与确认弹窗显示 10% / 15% / 20% / 25%，<code>active.riskSnapshot</code> 也记为 0.1（近郊）。引擎与 UI 自洽，但与档位表口径不一致，近郊「风险 0」被显示成 10%，玩家会以为 15 分钟也有失败率。</p>
+<p><b>证据</b>：<a href="qa-shots4/f13-adventure.png">f13-adventure.png</a></p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-04 引导条遮挡互动条三格（即使修好点击也仍挡视线）</h3>
+<p>引导条固定在 y739–775，互动 chip 行在 y721–782：G1/G2/G3 时「梳毛 / 喂食 / 远行」被压在下面（截图可见只露出半个圆）。修 P1-01 后按钮能点，但被盖住的三格仍看不到。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-05 旧档迁移会把引导重置为 G1，且引导在非小院页面照常显示</h3>
+<p>删掉 <code>ui.guide</code> 的旧档加载后 <code>guide={step:1,done:false}</code>，老玩家会突然被从头引导；另外在「装扮 / 图鉴」页时引导条仍显示「先摸摸它的头」，与当前页面不匹配（截图 f07 中装扮页底部即为此条）。</p>
+</div>
+
+<div class="finding p2">
+<h3><span class="tag p2">P2</span>P2-06 同一访客两次到访会写重复文案</h3>
+<p>手帐出现两条完全相同的「它低头闻了闻苔球盆栽。」，arrivalLine 按种子固定选择，同一天多次到访不做去重。</p>
+</div>
+
+<h2>五、结论与建议</h2>
+<div class="note">
+<p style="margin-top:0"><b>Go / No-Go：GO（有条件）</b></p>
+<ul>
+  <li><b>放行依据</b>：访客闭环、成就 12 条与印记、设置三项、三段引导的正常与降级分支、回归提示上限、以及热区/点触/商城/冒险/图鉴/存档六项回归全部实测通过；离线与归来均为单次结算，连续刷新无重复发奖。</li>
+  <li><b>发布前建议热修</b>：P1-01 引导条 <code>pointer-events</code>（一行 CSS），顺带把引导条上移或加底，避免遮挡互动条（P2-04）。</li>
+  <li><b>可放到下个版本</b>：P2-01 引导第 4 步分支、P2-02 手帐标签、P2-03 风险口径、P2-05/P2-06 文案与迁移细节。</li>
+  <li><b>不阻塞的既定口径</b>：无音频、未做真机适配，不计缺陷。</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>
