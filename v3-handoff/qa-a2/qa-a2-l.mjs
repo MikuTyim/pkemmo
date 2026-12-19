@@ -63,18 +63,19 @@ const oneByOne = (tag) => CAT.filter((r) => r.footprint === 1 && r.tags.includes
 const FLOWER1 = oneByOne('flower');
 const DAMP1 = oneByOne('damp');
 
-// 重复来访台词 la[]（按 visits 轮换）与归因句 wo{}
+// 重复来访台词[]（按 visits 轮换）与归因句{}：按内容定位，避免压缩改名导致空表
 const LINES = (() => {
-  const m = HTML.match(/la=\[((?:"[^"]*",?)+)\]/);
-  return m ? [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]) : [];
+  const i = HTML.indexOf('它在你脚边转了一圈');
+  if (i < 0) return [];
+  const s = HTML.lastIndexOf('[', i);
+  const e = HTML.indexOf(']', i);
+  return [...HTML.slice(s, e + 1).matchAll(/"([^"]*)"/g)].map((x) => x[1]);
 })();
 const REASON = (() => {
-  const m = HTML.match(/wo=\{([^}]*)\}/);
-  if (!m) return {};
-  const out = {};
-  for (const x of m[1].matchAll(/(\w+):"([^"]*)"/g)) out[x[1]] = x[2];
-  return out;
+  const m = HTML.match(/\{flower:"([^"]*。)",warm:"([^"]*。)",quiet:"([^"]*。)",sun:"([^"]*。)",shade:"([^"]*。)",damp:"([^"]*。)"\}/);
+  return m ? { flower: m[1], warm: m[2], quiet: m[3], sun: m[4], shade: m[5], damp: m[6] } : {};
 })();
+if (!LINES.length || !REASON.flower) console.warn('[WARN] 台词/归因句解析为空，L-11／L-13 将按实测输出判读');
 
 /* ---------------- 时间与存档夹具 ---------------- */
 const DAY_MS = 86400000;
@@ -155,11 +156,11 @@ class Cdp {
 }
 
 let SESSION_SEQ = 0;
-async function openSession({ tz = 'Asia/Shanghai', clock = 0 } = {}) {
+async function openSession({ tz = 'Asia/Shanghai', clock = 0, profile = '' } = {}) {
   const seq = SESSION_SEQ++;
   const cport = 9500 + seq;
   const child = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
-    `--remote-debugging-port=${cport}`, `--user-data-dir=/tmp/qa-a2-l-${cport}`, 'about:blank'],
+    `--remote-debugging-port=${cport}`, `--user-data-dir=${profile || `/tmp/qa-a2-l-${cport}`}`, 'about:blank'],
   { stdio: 'ignore', env: { ...process.env, TZ: tz } });
   let wsUrl = '';
   for (let i = 0; i < 100 && !wsUrl; i += 1) {
@@ -484,39 +485,42 @@ const T0 = cst(2026, 12, 19, 10, 0);
     beast: { lastJudgeDayKey: '2026-12-19', missStreak: 2, visits: {}, lastVisitDay: {}, current: null },
   }));
   const base = await s.beastState();
-  const baseSeen = base?.lastSeenAt;
-  // 运行时回拨 1 天（不重载，避免夹具在 unload 时把 lastSeenAt 覆写成本次时钟）
-  await s.setClock(clock - DAY_MS);
-  const trace = [];
-  for (let i = 0; i < 8; i += 1) {
-    trace.push(await s.ev(`JSON.stringify({b:document.querySelector('.clock-banner')?.className, d:window.__pkemmo.state().beast.lastJudgeDayKey, m:window.__pkemmo.state().beast.missStreak, ls:window.__pkemmo.state().lastSeenAt, now:Date.now()})`));
-    await sleep(150);
-  }
-  const banner1 = await s.ev(`document.querySelector('.clock-banner')?.className`);
-  const l1 = await s.beastState();
-  await sleep(500);
-  const l2 = await s.beastState();
-  const locked = /is-visible/.test(banner1 ?? '')
-    && l1?.lastJudgeDayKey === base?.lastJudgeDayKey && l2?.lastJudgeDayKey === base?.lastJudgeDayKey
-    && l2?.missStreak === base?.missStreak
-    && JSON.stringify(l2?.visits ?? {}) === JSON.stringify(base?.visits ?? {})
-    && (await s.tick()) === false;
-  // 恢复正常时间（同一 dayKey）→ 不重判
-  await s.setClock(clock);
-  const u1 = await s.beastState();
-  const banner2 = await s.ev(`document.querySelector('.clock-banner')?.className`);
-  const unlocked = !/is-visible/.test(banner2 ?? '')
-    && u1?.lastJudgeDayKey === base?.lastJudgeDayKey
-    && u1?.missStreak === base?.missStreak
-    && JSON.stringify(u1?.visits ?? {}) === JSON.stringify(base?.visits ?? {});
-  locked && unlocked
-    ? pass('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
-        `回拨 1 天：横幅 is-visible，judgeDay 仍 ${l1?.lastJudgeDayKey}、missStreak 仍 ${l2?.missStreak}；恢复后横幅收起、不重判（visits 仍 ${JSON.stringify(u1?.visits)}）`,
-        { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak }, lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, visits: u1?.visits, banner: banner2 } })
-    : fail('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
-        `锁定横幅=${banner1}；锁定期 day=${l1?.lastJudgeDayKey} miss=${l2?.missStreak}；恢复后 day=${u1?.lastJudgeDayKey} miss=${u1?.missStreak} 横幅=${banner2}`,
-        { lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, banner: banner2 }, baseSeen, trace });
+  const baseSeen = (await s.state())?.lastSeenAt;
+  const same = (x) => JSON.stringify(x ?? {}) === JSON.stringify(base?.visits ?? {});
+
+  // ① 冷启动回拨 1 天（改系统时间后重进）
+  await s.setClock(clock - DAY_MS, { reload: true });
+  const bootBanner = await s.ev(`document.querySelector('.clock-banner')?.className`);
+  const boot = await s.beastState();
+  const bootSeen = (await s.state())?.lastSeenAt;
+
+  // ② 恢复正常时间再进（同一 dayKey）→ 不重判
+  await s.setClock(clock, { reload: true });
+  const backBanner = await s.ev(`document.querySelector('.clock-banner')?.className`);
+  const back = await s.beastState();
+
+  // ③ 运行中回拨（改表后不重进，真机常见路径）
+  await s.ev(`Date.now = () => ${clock - DAY_MS};`);
+  await sleep(1500);
+  const rtBanner = await s.ev(`document.querySelector('.clock-banner')?.className`);
+  const rt = await s.beastState();
+  await s.ev(`Date.now = () => ${clock};`);
+  await sleep(300);
   await s.close();
+
+  const bootLocked = /is-visible/.test(bootBanner ?? '') && boot?.lastJudgeDayKey === base?.lastJudgeDayKey
+    && boot?.missStreak === base?.missStreak && bootSeen === baseSeen && same(boot?.visits);
+  const backOk = !/is-visible/.test(backBanner ?? '') && back?.lastJudgeDayKey === base?.lastJudgeDayKey
+    && back?.missStreak === base?.missStreak && same(back?.visits);
+  const rtLocked = /is-visible/.test(rtBanner ?? '') && rt?.lastJudgeDayKey === base?.lastJudgeDayKey
+    && rt?.missStreak === base?.missStreak;
+  bootLocked && backOk && rtLocked
+    ? pass('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
+        `冷启动回拨：横幅 is-visible、judgeDay 仍 ${boot?.lastJudgeDayKey}、missStreak 仍 ${boot?.missStreak}；恢复后横幅收起且不重判；运行中回拨同样进锁`,
+        { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak, lastSeenAt: baseSeen }, boot: { day: boot?.lastJudgeDayKey, miss: boot?.missStreak, banner: bootBanner, lastSeenAt: bootSeen }, back: { day: back?.lastJudgeDayKey, miss: back?.missStreak, banner: backBanner }, runtime: { day: rt?.lastJudgeDayKey, miss: rt?.missStreak, banner: rtBanner } })
+    : fail('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
+        `冷启动回拨=${bootLocked ? 'PASS' : `FAIL（横幅=${bootBanner} day=${boot?.lastJudgeDayKey} miss=${boot?.missStreak}）`}；恢复=${backOk ? 'PASS' : `FAIL（day=${back?.lastJudgeDayKey} miss=${back?.missStreak} 横幅=${backBanner}）`}；运行中回拨=${rtLocked ? 'PASS' : `FAIL（横幅=${rtBanner} day=${rt?.lastJudgeDayKey} miss=${rt?.missStreak}）`}`,
+        { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak, lastSeenAt: baseSeen }, boot: { day: boot?.lastJudgeDayKey, miss: boot?.missStreak, banner: bootBanner, lastSeenAt: bootSeen }, back: { day: back?.lastJudgeDayKey, miss: back?.missStreak, banner: backBanner }, runtime: { day: rt?.lastJudgeDayKey, miss: rt?.missStreak, banner: rtBanner } });
 }
 
 /* ================= L-09 人客与兽客同日互不遮挡（三档） ================= */

@@ -1,0 +1,383 @@
+{
+  "at": "2026-12-19T08:04:17.134Z",
+  "dev": "/trae/shared/agv2_2c0f9d043c5bd9dab3eed7fd1d945351dfdd94e4/v3-handoff/a2-b9-dev/index.html",
+  "bytes": 1933449,
+  "catalog": 24,
+  "flowers": [
+    "FU-10",
+    "FU-21",
+    "FU-22",
+    "FU-23"
+  ],
+  "damp": [
+    "FU-09",
+    "FU-10",
+    "FU-23"
+  ],
+  "status": {
+    "PASS": 13,
+    "FAIL": 1
+  },
+  "results": [
+    {
+      "id": "A2-L-01",
+      "title": "停留到次日 06:00 或首次互动，无 30 分钟倒计时",
+      "status": "PASS",
+      "reason": "到院 CH-01；+5 分钟仍在院（CH-01）；06:01 换天=2026-12-20，旧客已离院，无倒计时文案",
+      "detail": {
+        "atArrive": {
+          "id": "CH-01",
+          "arrivedAt": 1797645600000,
+          "interacted": false
+        },
+        "after5min": {
+          "id": "CH-01",
+          "arrivedAt": 1797645600000,
+          "interacted": false
+        },
+        "after0601": {
+          "day": "2026-12-20",
+          "current": null
+        }
+      }
+    },
+    {
+      "id": "A2-L-02",
+      "title": "来院前后绒币变化 ==0",
+      "status": "PASS",
+      "reason": "coins 全程 80 → 80 → 80 → 80；互动结果 ok",
+      "detail": {}
+    },
+    {
+      "id": "A2-L-03",
+      "title": "材料 ∈{1,2}、种类按最高命中标签",
+      "status": "PASS",
+      "reason": "摆放 5 件 → tags={\"flower\":4,\"damp\":3,\"shade\":2,\"sun\":1}；CH-04 命中 flower(4)>damp(3) → fiber×2，入账 2",
+      "detail": {
+        "tags": {
+          "flower": 4,
+          "damp": 3,
+          "shade": 2,
+          "sun": 1
+        },
+        "before": {
+          "moss": 2,
+          "candy": 2,
+          "jelly": 2
+        },
+        "after": {
+          "moss": 2,
+          "candy": 2,
+          "jelly": 2,
+          "fiber": 2
+        },
+        "material": {
+          "itemId": "fiber",
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "A2-L-04",
+      "title": "羁绊：到院 0、首次 +1、第二次 0、不破上限",
+      "status": "PASS",
+      "reason": "到院 20→20；首次 +1（21）；二次 null（已离院），羁绊仍 21；100 上限 +0",
+      "detail": {
+        "bond0": 20,
+        "bond1": 20,
+        "bond2": 21,
+        "bond3": 21,
+        "r1": {
+          "ok": true,
+          "exhausted": false,
+          "bond": 1,
+          "material": {
+            "itemId": "fiber",
+            "count": 1
+          },
+          "line": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "reasonLine": "它循着绒芽族的气息来了。",
+          "visits": 1
+        },
+        "r2": null,
+        "capped": true
+      }
+    },
+    {
+      "id": "A2-L-05",
+      "title": "首次互动结算后离开；合影不结束停留",
+      "status": "PASS",
+      "reason": "互动 它在你脚边转了一圈，尾巴轻轻扫过地面。；再点=null；合影按钮存在",
+      "detail": {}
+    },
+    {
+      "id": "A2-L-06",
+      "title": "跨 06:00 恰判 1 次，不重复加 visits",
+      "status": "PASS",
+      "reason": "23:59 current=CH-14；06:01 判 1 次=2026-12-20，visits 1→2；重进 2 次仍 2",
+      "detail": {
+        "before": {
+          "day": "2026-12-19",
+          "visits": {
+            "CH-14": 1
+          }
+        },
+        "a1": {
+          "day": "2026-12-20",
+          "visits": {
+            "CH-14": 1,
+            "CH-04": 1
+          },
+          "current": {
+            "id": "CH-04",
+            "arrivedAt": 1797717660000,
+            "interacted": false
+          }
+        },
+        "a2": {
+          "CH-14": 1,
+          "CH-04": 1
+        },
+        "a3": {
+          "CH-14": 1,
+          "CH-04": 1
+        }
+      }
+    },
+    {
+      "id": "A2-L-07",
+      "title": "离线 3 天只判当日 1 次，missStreak 最多 +1",
+      "status": "PASS",
+      "reason": "lastJudgeDayKey 2026-12-16→2026-12-19；visits=0，missStreak=1；重进不变",
+      "detail": {
+        "a1": {
+          "day": "2026-12-19",
+          "visits": {},
+          "missStreak": 1
+        },
+        "a2": {}
+      }
+    },
+    {
+      "id": "A2-L-08",
+      "title": "回拨锁定期间不判，解除后同一天不重判",
+      "status": "FAIL",
+      "reason": "冷启动回拨=FAIL（横幅=clock-banner day=2026-12-18 miss=0）；恢复=PASS；运行中回拨=PASS",
+      "detail": {
+        "base": {
+          "day": "2026-12-19",
+          "miss": 2,
+          "lastSeenAt": 1797652800000
+        },
+        "boot": {
+          "day": "2026-12-18",
+          "miss": 0,
+          "banner": "clock-banner",
+          "lastSeenAt": 1797566400000
+        },
+        "back": {
+          "day": "2026-12-19",
+          "miss": 2,
+          "banner": "clock-banner"
+        },
+        "runtime": {
+          "day": "2026-12-19",
+          "miss": 2,
+          "banner": "clock-banner is-visible"
+        }
+      }
+    },
+    {
+      "id": "A2-L-09",
+      "title": "人客与兽客同日互不遮挡（三档）",
+      "status": "PASS",
+      "reason": "360: 人 16-128 / 兽 232-344；390: 人 16-144 / 兽 246-374；430: 人 16-144 / 兽 286-414",
+      "detail": [
+        {
+          "w": 360,
+          "human": [
+            16,
+            128
+          ],
+          "beast": [
+            232,
+            344
+          ],
+          "overlap": false,
+          "cardOverlap": false
+        },
+        {
+          "w": 390,
+          "human": [
+            16,
+            144
+          ],
+          "beast": [
+            246,
+            374
+          ],
+          "overlap": false,
+          "cardOverlap": false
+        },
+        {
+          "w": 430,
+          "human": [
+            16,
+            144
+          ],
+          "beast": [
+            286,
+            414
+          ],
+          "overlap": false,
+          "cardOverlap": false
+        }
+      ]
+    },
+    {
+      "id": "A2-L-10",
+      "title": "兽客不留门口包裹、材料互动时直接入账",
+      "status": "PASS",
+      "reason": "doorQueue [{\"from\":\"VS-01\",\"itemId\":\"fiber\",\"dayKey\":\"2026-12-18\"}] 不变；材料 dew×1 直接入账",
+      "detail": {
+        "before": [
+          {
+            "from": "VS-01",
+            "itemId": "fiber",
+            "dayKey": "2026-12-18"
+          }
+        ],
+        "after": [
+          {
+            "from": "VS-01",
+            "itemId": "fiber",
+            "dayKey": "2026-12-18"
+          }
+        ],
+        "material": {
+          "itemId": "dew",
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "A2-L-11",
+      "title": "重复来访换台词＋照发材料；第 4 次回第 1 条",
+      "status": "PASS",
+      "reason": "第1次「它在你脚边转了一圈，尾巴轻轻扫过地面。」dew×2；第2次「它凑近闻了闻你的手心，又退回去坐好。」dew×2；第3次「它把下巴搁在爪子上，安静地看着你。」dew×2；第4次「它在你脚边转了一圈，尾巴轻轻扫过地面。」dew×2",
+      "detail": [
+        {
+          "k": 1,
+          "want": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "line": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "matLine": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "mat": {
+            "itemId": "dew",
+            "count": 2
+          },
+          "visits": 1
+        },
+        {
+          "k": 2,
+          "want": "它凑近闻了闻你的手心，又退回去坐好。",
+          "line": "它凑近闻了闻你的手心，又退回去坐好。",
+          "matLine": "它凑近闻了闻你的手心，又退回去坐好。",
+          "mat": {
+            "itemId": "dew",
+            "count": 2
+          },
+          "visits": 2
+        },
+        {
+          "k": 3,
+          "want": "它把下巴搁在爪子上，安静地看着你。",
+          "line": "它把下巴搁在爪子上，安静地看着你。",
+          "matLine": "它把下巴搁在爪子上，安静地看着你。",
+          "mat": {
+            "itemId": "dew",
+            "count": 2
+          },
+          "visits": 3
+        },
+        {
+          "k": 4,
+          "want": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "line": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "matLine": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "mat": {
+            "itemId": "dew",
+            "count": 2
+          },
+          "visits": 4
+        }
+      ]
+    },
+    {
+      "id": "A2-L-12",
+      "title": "来院卡三段：族名＋本名＋一句特征",
+      "status": "PASS",
+      "reason": "绒芽族｜露团｜喜欢湿润和花香的角落。",
+      "detail": {
+        "card": {
+          "id": "CH-04",
+          "family": "bud",
+          "familyLabel": "绒芽族",
+          "name": "露团",
+          "feature": "喜欢湿润和花香的角落。",
+          "reasonLine": "它循着绒芽族的气息来了。",
+          "line": "它在你脚边转了一圈，尾巴轻轻扫过地面。",
+          "visits": 1
+        },
+        "dom": {
+          "family": {
+            "x": 574,
+            "y": 181,
+            "w": 33,
+            "h": 15,
+            "right": 607,
+            "bottom": 196,
+            "display": "block",
+            "text": "绒芽族"
+          },
+          "name": {
+            "x": 577,
+            "y": 197,
+            "w": 26,
+            "h": 17,
+            "right": 603,
+            "bottom": 214,
+            "display": "block",
+            "text": "露团"
+          },
+          "feature": {
+            "x": 535,
+            "y": 215,
+            "w": 110,
+            "h": 13,
+            "right": 645,
+            "bottom": 228,
+            "display": "block",
+            "text": "喜欢湿润和花香的角落。"
+          }
+        }
+      }
+    },
+    {
+      "id": "A2-L-13",
+      "title": "归因文案恰 1 句且与命中标签对应",
+      "status": "PASS",
+      "reason": "命中：它闻到了院里的花香，慢慢走了进来。；无命中：它循着绒芽族的气息来了。",
+      "detail": {
+        "hit": "它闻到了院里的花香，慢慢走了进来。",
+        "fallback": "它循着绒芽族的气息来了。"
+      }
+    },
+    {
+      "id": "A2-L-14",
+      "title": "类型层无 caught；文案无禁用词",
+      "status": "PASS",
+      "reason": "caught=0；禁用词 0 命中（错过/来不及/失败/没了/捕捉/稀有/概率）",
+      "detail": {}
+    }
+  ]
+}
