@@ -16,20 +16,24 @@ const ts = read('src/ui/kit.ts');
 const r = report();
 
 const BANNER = 'V3.1 S1b 原语';
+const NEXT_BANNER = 'V3.1 S1c 三页接管';
 const bannerAt = css.indexOf(BANNER);
+const nextAt = bannerAt < 0 ? -1 : css.indexOf(NEXT_BANNER, bannerAt);
 const start = bannerAt < 0 ? -1 : css.indexOf('*/', bannerAt) + 2;
-const section = start <= 0 ? '' : css.slice(start);
+const end = nextAt < 0 ? css.length : css.lastIndexOf('/*', nextAt);
+const section = start <= 0 ? '' : css.slice(start, end);
 
 r.check('S1b-00', 'style.css 含 S1b 原语段', start >= 0, start < 0 ? '缺少段注释' : `${section.length} B`);
 
 /* ---------- 1. kit.ts 5 构造 ---------- */
 const exportsList = [...ts.matchAll(/export function ([a-zA-Z]+)\(/g)].map((m) => m[1]);
 const wantExports = ['button', 'panel', 'chip', 'modal', 'meter'];
+const extraExports = exportsList.filter((name) => !wantExports.includes(name));
 r.check(
   'S1b-01',
-  'kit.ts 恰好 5 构造',
-  exportsList.length === wantExports.length && wantExports.every((name) => exportsList.includes(name)),
-  `导出：${exportsList.join('、') || '无'}`
+  'kit.ts 含 5 构造（S1c 追加载荷单列）',
+  wantExports.every((name) => exportsList.includes(name)),
+  `5 构造：${wantExports.join('、')}${extraExports.length ? `；S1c 追加：${extraExports.join('、')}` : ''}`
 );
 
 /* ---------- 解析 S1b 规则 ---------- */

@@ -1127,27 +1127,6 @@ body {
   color: var(--text-muted);
 }
 
-.clock-banner {
-  display: none;
-  position: absolute;
-  left: 28px;
-  right: 28px;
-  top: 360px;
-  z-index: 6;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: #c03e4c;
-  color: #fbf7ee;
-  font-size: 14px;
-  letter-spacing: 1px;
-  text-align: center;
-  box-shadow: 0 4px 0 rgba(43,42,40,.2);
-}
-
-.clock-banner.is-visible {
-  display: block;
-}
-
 .actions {
   flex: none;
   display: grid;
@@ -2432,575 +2411,6 @@ body {
   opacity: 0.5;
 }
 
-/* ---------- 小院 ---------- */
-
-.page-yard {
-  padding: calc(6px + 0px) 16px 8px;
-  pointer-events: none;
-}
-
-.yard-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  pointer-events: auto;
-}
-
-.yard-crest {
-  width: 56px;
-  height: 56px;
-  border-width: 2px;
-}
-
-.yard-crest::before {
-  inset: 6px;
-}
-
-.yard-crest .crest-lv {
-  font-size: 8px;
-  letter-spacing: 1px;
-}
-
-.yard-crest .crest-num {
-  font-size: 20px;
-}
-
-.yard-id {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.yard-name {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.yard-exp {
-  position: relative;
-  height: 12px;
-  border: 1px solid rgba(43,42,40,.4);
-  border-radius: 999px;
-  background: rgba(251,247,238,.72);
-  overflow: hidden;
-}
-
-.yard-exp-fill {
-  height: 100%;
-  width: 0;
-  background: var(--accent);
-  border-radius: 999px;
-  transition: width 0.35s ease;
-}
-
-.yard-exp-text {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--ink);
-  mix-blend-mode: multiply;
-}
-
-.yard-hint {
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-}
-
-.yard-tap {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 10px;
-  pointer-events: none;
-}
-
-.yard-tap-hint {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(251,247,238,.72);
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-}
-
-/* 两槽同时在场时收起拖拽提示，避免与门牌文案重叠 */
-.yard-tap-hint.is-hidden {
-  display: none;
-}
-
-.need-row {
-  display: flex;
-  gap: 8px;
-  pointer-events: auto;
-}
-
-.need-pill {
-  flex: 1;
-  min-height: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border: 1.5px solid rgba(43,42,40,.2);
-  border-radius: 10px;
-  background: rgba(251,247,238,.9);
-  color: var(--ink);
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.need-label {
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-}
-
-.need-value {
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.need-pill.is-low {
-  border-color: rgba(242,198,180,.5);
-  background: rgba(242,198,180,.5);
-}
-
-.yard-goal-bubble {
-  margin: 8px auto 6px;
-  min-height: 38px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(43,42,40,.2);
-  background: rgba(244,223,168,.8);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 12px;
-  letter-spacing: 1px;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.yard-goal-bubble.is-hidden {
-  display: none;
-}
-
-.page-yard .clock-banner {
-  top: 76px;
-  left: 16px;
-  right: 16px;
-}
-
-/* ---------- 日常 ---------- */
-
-.page-daily {
-  padding: 4px 16px 16px;
-  gap: 12px;
-  overflow-y: auto;
-  background: linear-gradient(180deg, rgba(251,247,238,.9), #fbf7ee 28%);
-}
-
-.goal-card {
-  flex: none;
-  padding: 14px;
-  border: 1.5px solid rgba(43,42,40,.2);
-  border-radius: 10px;
-  background: rgba(251,247,238,.9);
-  box-shadow: 0 8px 24px rgba(43,42,40,.06);
-}
-
-.goal-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-
-.goal-label {
-  font-weight: 700;
-}
-
-.goal-value {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-
-.goal-track {
-  height: 10px;
-  margin: 8px 0 8px;
-  border-radius: 999px;
-  background: rgba(43,42,40,.06);
-  overflow: hidden;
-}
-
-.goal-track-fill {
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  transition: width 0.35s ease;
-}
-
-.goal-note {
-  margin: 0 0 10px;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.goal-claim {
-  width: 100%;
-  min-height: 44px;
-  font-size: 15px;
-  letter-spacing: 2px;
-}
-
-.goal-claim.is-hidden {
-  display: none;
-}
-
-.section-title {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: var(--text-muted);
-}
-
-.activity-title {
-  margin-top: 2px;
-}
-
-.activity-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.activity-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 76px;
-  padding: 12px 14px;
-  border: 1.5px solid rgba(43,42,40,.2);
-  border-radius: 10px;
-  background: rgba(251,247,238,.9);
-  color: var(--ink);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.activity-card:active {
-  transform: translateY(1px);
-}
-
-.activity-card.is-off {
-  opacity: 0.48;
-}
-
-.activity-card .act-glyph {
-  width: 44px;
-  height: 44px;
-  flex: none;
-}
-
-.activity-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.activity-name {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.activity-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.activity-meta {
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-}
-
-.activity-badge {
-  display: none;
-  flex: none;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(244,223,168,.8);
-  font-size: 10px;
-  letter-spacing: 0.5px;
-}
-
-.activity-badge.is-visible {
-  display: inline-block;
-}
-
-.activity-badge.is-alert {
-  background: rgba(242,198,180,.5);
-}
-
-.daily-foot {
-  margin-top: auto;
-  padding-top: 6px;
-  display: flex;
-  justify-content: flex-end;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-/* ---------- 图鉴 ---------- */
-
-.page-codex {
-  padding: 4px 16px 16px;
-  gap: 10px;
-  overflow-y: auto;
-}
-
-.page-codex > * {
-  flex: none;
-}
-
-.codex-tabs {
-  flex: none;
-  min-height: 48px;
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-
-.codex-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.codex-chip {
-  flex: none;
-  min-height: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 4px 12px;
-  border: 1.5px solid rgba(43,42,40,.14);
-  border-radius: 10px;
-  background: rgba(251,247,238,.72);
-  color: var(--ink);
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.codex-chip.is-current {
-  background: rgba(127,160,122,.18);
-  border-color: rgba(58,82,54,.42);
-}
-
-.codex-chip-name {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.codex-chip-count {
-  font-size: 9px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.codex-progress {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.codex-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.codex-card {
-  min-height: 96px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 1.5px solid rgba(43,42,40,.14);
-  border-radius: 10px;
-  background: rgba(251,247,238,.72);
-  padding: 8px;
-  text-align: center;
-}
-
-.codex-card.is-owned {
-  background: rgba(127,160,122,.18);
-  border-color: rgba(58,82,54,.42);
-}
-
-.creature-card {
-  min-height: 0;
-  justify-content: flex-start;
-  gap: 2px;
-  padding: 6px 4px 8px;
-  cursor: pointer;
-}
-
-.codex-card-art {
-  display: block;
-  width: 72px;
-  height: 88px;
-  margin: 0 auto;
-}
-
-.codex-card-sub {
-  font-size: 9px;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-}
-
-.codex-detail {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(43,42,40,.4);
-}
-
-.codex-detail-card {
-  position: relative;
-  width: min(100%, 360px);
-  max-height: 86vh;
-  overflow-y: auto;
-  padding: 18px 16px 16px;
-  border: 1.5px solid rgba(43,42,40,.2);
-  border-radius: 10px;
-  background: #fbf7ee;
-  box-shadow: 0 18px 48px rgba(43,42,40,.2);
-}
-
-.codex-detail-close {
-  position: absolute;
-  right: 12px;
-  top: 10px;
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid rgba(43,42,40,.2);
-  border-radius: 999px;
-  background: rgba(251,247,238,.9);
-  font-family: inherit;
-  font-size: 10px;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.codex-detail-title {
-  margin: 0 24px 2px 0;
-  font-size: 20px;
-  letter-spacing: 1px;
-}
-
-.codex-detail-sub {
-  margin: 0 0 8px;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-}
-
-.codex-detail-unlock {
-  margin: 0 0 12px;
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--text-muted);
-}
-
-.codex-stages {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.codex-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 6px 4px 8px;
-  border: 1px solid rgba(43,42,40,.14);
-  border-radius: 10px;
-  background: rgba(251,247,238,.9);
-}
-
-.codex-stage-art {
-  display: block;
-  width: 92px;
-  height: 120px;
-}
-
-.codex-stage-name {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.codex-stage-note {
-  margin: 0;
-  font-size: 8px;
-  line-height: 1.5;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.codex-card-mark {
-  font-size: 16px;
-  color: var(--accent);
-}
-
-.codex-card-name {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.codex-card-q {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--text-muted);
-}
-
-.codex-card-lock {
-  font-size: 9px;
-  color: var(--text-muted);
-}
-
 /* ---------- 装扮 ---------- */
 
 .page-dress {
@@ -3874,32 +3284,6 @@ body {
 
 /* ---------------- P-07 点触与远行 ---------------- */
 
-.touch-chips {
-  flex: none;
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  pointer-events: auto;
-}
-
-.touch-chip {
-  flex: 1;
-  min-height: 34px;
-  padding: 0 6px;
-  border: 1.5px solid rgba(43,42,40,.2);
-  border-radius: 999px;
-  background: rgba(251,247,238,.9);
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 11px;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.touch-chip:active {
-  transform: translateY(1px);
-}
 
 .yard-touch {
   position: absolute;
@@ -4534,445 +3918,9 @@ body {
   position: relative;
 }
 
-/* ---------------- 小院分区 ---------------- */
-
-.page-yard {
-  padding: 4px 16px 8px;
-}
-
-.need-row {
-  margin-top: 10px;
-  gap: 8px;
-}
-
-.need-pill {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-height: 48px;
-  padding: 6px 8px;
-}
-
-.need-icon {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  opacity: 0.55;
-}
-
-.need-pill[data-need="mood"] .need-icon {
-  border-radius: 50%;
-}
-
-.need-pill[data-need="fullness"] .need-icon {
-  border-radius: 50%;
-}
-
-.need-label {
-  font-size: var(--fs-aux);
-}
-
-.need-pill .need-value {
-  margin-left: auto;
-  font-size: var(--fs-body);
-}
-
-.need-reason {
-  flex-basis: 100%;
-  font-size: var(--fs-aux);
-  color: #a4625a;
-}
-
-.need-reason.is-hidden {
-  display: none;
-}
-
-.yard-tap {
-  min-height: 0;
-}
-
-.yard-tap-hint {
-  font-size: var(--fs-aux);
-}
-
-.yard-event {
-  flex: none;
-  margin: 0 0 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(127,160,122,.55);
-  background: rgba(127,160,122,.18);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--fs-body);
-  letter-spacing: 0.5px;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.yard-event.is-hidden {
-  display: none;
-}
-
-.yard-actions {
-  flex: none;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  pointer-events: auto;
-}
-
-.yard-actions .touch-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: 4px 2px;
-  border-radius: 10px;
-  font-size: var(--fs-aux);
-  letter-spacing: 0;
-}
-
-.chip-icon {
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  opacity: 0.6;
-}
-
-.chip-icon-travel {
-  border-radius: 50%;
-}
-
-.chip-count {
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-
-.chip-count.is-hidden {
-  display: none;
-}
-
-/* 门口双客：gate（人客）与 yardBeast（兽客）两槽分开挂，同日同屏不遮挡 */
-.page-yard {
-  --guest-sign: 128px;
-}
-
-@media (max-width: 379px) {
-  .page-yard {
-    --guest-sign: 112px;
-  }
-}
-
-.yard-tap {
-  position: relative;
-}
-
-.yard-visitor,
-.yard-beast {
-  position: absolute;
-  bottom: 4px;
-  z-index: 2;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: var(--guest-sign);
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--ink);
-  font-family: inherit;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.yard-visitor {
-  left: 0;
-}
-
-.yard-beast {
-  right: 0;
-}
-
-.yard-visitor.is-visible,
-.yard-beast.is-visible {
-  display: flex;
-}
-
-.yard-visitor-art,
-.yard-beast-art {
-  width: var(--guest-sign);
-  height: var(--guest-sign);
-  /* 线性采样；不建 mipmap（64 逻辑 px 下会糊掉 2px 描边） */
-  image-rendering: auto;
-}
-
-.yard-visitor-name {
-  font-size: 11px;
-  letter-spacing: 1px;
-}
-
-.yard-visitor-tip {
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
-.yard-beast-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  width: 100%;
-  padding: 2px 4px;
-  border-radius: 10px;
-  background: rgba(251,247,238,.72);
-}
-
-.yard-beast-family {
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-}
-
-.yard-beast-name {
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-
-.yard-beast-feature {
-  font-size: 10px;
-  line-height: 1.3;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.yard-beast-reason {
-  width: 100%;
-  font-size: 10px;
-  line-height: 1.35;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.yard-beast-tip {
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
-.chip-count.is-ready {
-  color: #a4625a;
-  font-weight: 700;
-}
-
-.touch-chip.is-off {
-  opacity: 0.45;
-}
-
-.yard-travel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 4px 2px;
-  min-height: 52px;
-  border-radius: 10px;
-  font-size: var(--fs-aux);
-  letter-spacing: 0;
-  white-space: normal;
-}
-
-/* 旧顶部 chip 行不再使用 */
-.touch-chips {
-  display: none;
-}
-
-/* ---------------- 日常页 ---------------- */
-
-.activity-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.daily-travel {
-  min-height: 44px;
-  min-width: 76px;
-  font-size: var(--fs-body);
-}
-
-.daily-travel.is-locked {
-  opacity: 0.55;
-}
-
-.goal-reward {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 2px 0 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(244,223,168,.28);
-}
-
-.goal-reward-seal {
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid rgba(43,42,40,.5);
-  border-radius: 50%;
-  background: rgba(244,223,168,.8);
-}
-
-.goal-reward-text {
-  font-size: var(--fs-aux);
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-}
-
-.goal-is-claimed .goal-card {
-  filter: saturate(0.55);
-  opacity: 0.82;
-}
-
-.activity-card {
-  position: relative;
-  min-height: 84px;
-}
-
-.activity-meta {
-  font-size: var(--fs-aux);
-}
-
-.activity-off {
-  display: none;
-  margin-top: 2px;
-  font-size: var(--fs-aux);
-  color: #a4625a;
-}
-
-.activity-off.is-visible {
-  display: block;
-}
-
-.activity-badge {
-  top: 10px;
-  right: 12px;
-}
-
-.daily-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 2px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(251,247,238,.72);
-  border: 1px solid rgba(43,42,40,.14);
-}
-
-.daily-stat {
-  font-size: var(--fs-aux);
-  color: var(--text-muted);
-}
-
-.daily-stat + .daily-stat::before {
-  content: "·";
-  margin-right: 8px;
-  color: var(--text-muted);
-}
-
-/* ---------------- 图鉴 ---------------- */
-
-.codex-tabs {
-  flex: none;
-  min-height: 48px;
-}
-
-.codex-chip {
-  min-height: 40px;
-}
-
-.codex-chip.is-closed .codex-chip-count {
-  color: var(--text-muted);
-}
-
-.codex-progress {
-  display: block;
-  flex: none;
-  padding: 2px 0 10px;
-  font-size: var(--fs-body);
-  color: var(--ink);
-}
-
 .page-shop {
   background: #fbf7ee;
 }
-
-.codex-progress-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: var(--fs-body);
-}
-
-.codex-progress-value {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-
-.codex-progress-track {
-  height: 8px;
-  margin-top: 6px;
-  border-radius: 999px;
-  background: rgba(43,42,40,.06);
-  overflow: hidden;
-}
-
-.codex-progress-fill {
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  transition: width 0.3s ease;
-}
-
-.codex-card-sub {
-  font-size: var(--fs-aux);
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-
-.codex-detail-source {
-  margin: 2px 0 0;
-  font-size: var(--fs-body);
-  color: var(--text-muted);
-}
-
-.codex-stage-note {
-  font-size: var(--fs-aux);
-  line-height: 1.5;
-}
-
-.codex-detail-close {
-  min-width: 44px;
-  min-height: 44px;
-}
-
-.codex-detail-remaining {
-  margin: 10px 0 0;
-  font-size: var(--fs-body);
-  color: var(--text-muted);
-}
-
 /* ---------------- 手帐 ---------------- */
 
 .journal-today {
@@ -5055,7 +4003,7 @@ body {
   }
 
   .start-cover,
-  .codex-progress-fill {
+  .kit-meter__fill {
     transition: none;
   }
 }
@@ -5185,134 +4133,9 @@ body {
   margin: 8px 0 4px;
 }
 
-.codex-stamp {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-}
-
-.codex-stamp .stamp-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(43,42,40,.28);
-}
-
-.codex-stamp.is-on {
-  color: var(--ink);
-}
-
-.codex-stamp.is-on .stamp-mark {
-  border-style: solid;
-  border-color: var(--accent);
-  background: rgba(127,160,122,.18);
-}
-
-.codex-stamp.is-later {
-  opacity: 0.5;
-}
-
 .codex-grid.is-achievements {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-}
-
-.achievement-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1.5px solid rgba(43,42,40,.14);
-  border-radius: 10px;
-  background: rgba(251,247,238,.72);
-  text-align: left;
-}
-
-.achievement-card.is-done {
-  background: rgba(127,160,122,.18);
-  border-color: rgba(58,82,54,.42);
-}
-
-.achievement-seal {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid rgba(43,42,40,.2);
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.achievement-card.is-done .achievement-seal {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--accent-ink);
-}
-
-.achievement-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.achievement-name {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.achievement-cond {
-  margin: 2px 0 6px;
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-
-.achievement-track {
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(43,42,40,.14);
-  overflow: hidden;
-}
-
-.achievement-fill {
-  height: 100%;
-  width: 0;
-  background: var(--accent);
-  border-radius: 999px;
-}
-
-.achievement-meta {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  font-size: 10px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.achievement-state {
-  flex: none;
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(43,42,40,.2);
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
-.achievement-state.is-done {
-  border-color: transparent;
-  background: rgba(58,82,54,.7);
-  color: #fbf7ee;
 }
 
 .journal-entry-head {
@@ -5416,26 +4239,6 @@ body {
 }
 
 /* ---------------- A-1 批次 4：独立布置页 ---------------- */
-
-.yard-decor {
-  margin-left: auto;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid rgba(43,42,40,.14);
-  border-radius: 10px;
-  background: rgba(251,247,238,.9);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  pointer-events: auto;
-}
-
-.yard-decor:active {
-  transform: scale(0.96);
-}
 
 .page-decor {
   padding: 10px 12px 4px;
@@ -5799,29 +4602,6 @@ body {
 
 .page-journal .page-head {
   position: relative;
-}
-
-.yard-photo {
-  position: absolute;
-  right: 16px;
-  bottom: 118px;
-  z-index: 5;
-  min-width: 72px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1.5px solid rgba(43,42,40,.2);
-  border-radius: 999px;
-  background: rgba(251,247,238,.9);
-  font-family: inherit;
-  font-size: var(--fs-aux);
-  letter-spacing: 1px;
-  color: var(--text-muted);
-  box-shadow: 0 6px 16px rgba(43,42,40,.14);
-  cursor: pointer;
-}
-
-.yard-photo.is-hidden {
-  display: none;
 }
 
 .page-album {
@@ -6417,4 +5197,1049 @@ body {
 
 .kit-meter.is-error .kit-meter__fill {
   background: var(--warn);
+}
+
+/* ================= V3.1 S1c 三页接管：小院 / 日常 / 图鉴 + U2 ================= */
+/* 规则同 S1b：可点 = 2px 墨线 + 0 2px 0 硬影；容器 = 1.5px 墨线 + 软影 + 内高光；数据 = 1px 线、无影。 */
+
+/* --- U2 图标：24 主源，20/16 同源缩放（美术 §4.1） --- */
+.kit-icon {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.kit-icon--16 {
+  width: 16px;
+  height: 16px;
+}
+
+.kit-btn__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dock-glyph {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.dock-glyph .kit-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.dock-btn.is-current .dock-glyph {
+  color: var(--text);
+}
+
+.top-settings {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+
+/* --- 2 组动效：获得弹 + 卡片入（C4：只用 CSS，不引素材） --- */
+@keyframes kitRewardPop {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+  60% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes kitCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kit-award.is-pop,
+.goal-is-ready .goal-award {
+  animation: kitRewardPop var(--motion-2) both;
+}
+
+.page-codex .codex-card {
+  animation: kitCardIn var(--motion-2) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-award.is-pop,
+  .goal-is-ready .goal-award,
+  .page-codex .codex-card {
+    animation: none;
+  }
+}
+
+/* --- 小院 --- */
+.page-yard {
+  --guest-sign: 128px;
+  position: relative;
+  padding: 4px 16px 8px;
+  pointer-events: none;
+}
+
+@media (max-width: 379px) {
+  .page-yard {
+    --guest-sign: 112px;
+  }
+}
+
+.yard-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.kit-avatar.yard-crest {
+  width: 56px;
+  height: 56px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  border-width: 2px;
+  background: var(--surface-raised);
+}
+
+.yard-crest .crest-lv {
+  min-height: 0;
+  padding: 0 4px;
+  border-width: 1px;
+  border-radius: var(--r-sm);
+  box-shadow: none;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.crest-num {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.yard-id {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.yard-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kit-meter.yard-exp {
+  gap: 2px;
+}
+
+.yard-exp .kit-meter__head {
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+.yard-exp .kit-meter__track {
+  height: 10px;
+  background: var(--surface-raised);
+}
+
+.yard-exp .kit-meter__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.yard-hint {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kit-btn.yard-decor {
+  flex: none;
+  min-height: 44px;
+  padding: 0 7px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.need-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  pointer-events: auto;
+}
+
+.kit-chip.need-pill {
+  flex: 1;
+  min-width: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px 6px;
+  border-radius: var(--r-md);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.need-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-circle);
+  opacity: 0.55;
+}
+
+.need-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.need-pill .need-value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.need-reason {
+  flex-basis: 100%;
+  font-size: 10px;
+  text-align: center;
+  color: var(--warn);
+}
+
+.need-reason.is-hidden {
+  display: none;
+}
+
+.need-pill.is-low {
+  border-color: var(--warn);
+  background: var(--surface-sunken);
+}
+
+.yard-tap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  pointer-events: none;
+}
+
+.kit-bubble.yard-tap-hint {
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.kit-card.yard-visitor,
+.kit-card.yard-beast {
+  position: absolute;
+  bottom: 4px;
+  z-index: 2;
+  display: none;
+  width: var(--guest-sign);
+  padding: 2px;
+}
+
+.yard-visitor {
+  left: 0;
+}
+
+.yard-beast {
+  right: 0;
+}
+
+.kit-card.yard-visitor.is-visible,
+.kit-card.yard-beast.is-visible {
+  display: flex;
+}
+
+.kit-card.yard-visitor .kit-card__body,
+.kit-card.yard-beast .kit-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  font-size: 10px;
+}
+
+.yard-visitor-art,
+.yard-beast-art {
+  display: block;
+  width: 100%;
+  height: var(--guest-sign);
+  image-rendering: auto;
+}
+
+.yard-visitor-name {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+.yard-visitor-tip,
+.yard-beast-tip {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.yard-beast-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  padding: 2px 4px;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+}
+
+.yard-beast-family {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.yard-beast-name {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+.yard-beast-feature,
+.yard-beast-reason {
+  width: 100%;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.kit-btn.yard-event {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  justify-content: center;
+  border-color: var(--positive-ink);
+  background: var(--surface-raised);
+  color: var(--positive-ink);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.kit-btn.yard-event.is-hidden {
+  display: none;
+}
+
+.kit-btn.yard-photo {
+  position: absolute;
+  right: 16px;
+  bottom: 118px;
+  z-index: 5;
+  min-width: 72px;
+  min-height: 44px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.yard-photo.is-hidden {
+  display: none;
+}
+
+.yard-actions {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.yard-touch {
+  z-index: 1;
+}
+
+.kit-chip.touch-chip {
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 2px;
+  border-radius: var(--r-md);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.chip-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-circle);
+  opacity: 0.6;
+}
+
+.chip-label {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.chip-count {
+  font-size: 9px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-count.is-hidden {
+  display: none;
+}
+
+.touch-chip.is-off {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.chip-count.is-ready {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.kit-chip.yard-travel {
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 2px;
+  border-radius: var(--r-md);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+.yard-travel.is-locked {
+  opacity: 0.55;
+}
+
+.yard-travel.is-ready {
+  border-color: var(--warn);
+}
+
+.kit-toast.clock-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 76px;
+  z-index: 6;
+  display: none;
+  justify-content: center;
+  border-color: var(--warn);
+  background: var(--warn);
+  color: var(--surface-raised);
+  text-align: center;
+}
+
+.clock-banner.is-visible {
+  display: flex;
+}
+
+/* --- 日常 --- */
+.page-daily {
+  gap: 12px;
+  padding: 4px 16px calc(16px + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+
+.daily-head {
+  flex: none;
+}
+
+.kit-card.goal-card {
+  flex: none;
+  gap: 8px;
+  padding: 14px;
+}
+
+.goal-card .kit-card__body {
+  gap: 8px;
+  color: var(--text);
+}
+
+.kit-meter.goal-meter .kit-meter__track {
+  height: 10px;
+}
+
+.kit-award.goal-award {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface-sunken);
+}
+
+.goal-award .kit-icon {
+  color: var(--text);
+}
+
+.goal-award .kit-award__name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.goal-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.kit-btn.goal-claim {
+  width: 100%;
+}
+
+.goal-claim.is-hidden {
+  display: none;
+}
+
+.goal-claim.is-off {
+  opacity: 0.55;
+}
+
+.goal-is-claimed .goal-card {
+  opacity: 0.82;
+}
+
+.activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.activity-title {
+  margin-top: 2px;
+}
+
+.kit-btn.daily-travel {
+  min-width: 76px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.daily-travel.is-locked {
+  opacity: 0.55;
+}
+
+.daily-travel.is-ready {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kit-card.activity-card {
+  min-height: 84px;
+  padding: 12px 14px;
+}
+
+.activity-card .kit-card__body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  color: var(--text);
+}
+
+.activity-card.is-off {
+  opacity: 0.48;
+}
+
+.act-glyph {
+  width: 44px;
+  height: 44px;
+}
+
+.activity-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.activity-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.activity-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.activity-meta {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.activity-off {
+  display: none;
+  font-size: 10px;
+  color: var(--warn);
+}
+
+.activity-off.is-visible {
+  display: block;
+}
+
+.kit-badge.activity-badge {
+  display: none;
+  flex: none;
+}
+
+.activity-badge.is-visible {
+  display: inline-flex;
+}
+
+.activity-badge.is-alert {
+  background: var(--warn);
+  color: var(--surface-raised);
+}
+
+.kit-card.daily-foot {
+  margin-top: auto;
+  padding: 8px 10px;
+}
+
+.daily-foot .kit-card__body {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.daily-stat {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.daily-stat + .daily-stat::before {
+  content: "·";
+  margin-right: 8px;
+}
+
+/* --- 图鉴 --- */
+.page-codex {
+  gap: 10px;
+  padding: 4px 16px calc(16px + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-raised);
+}
+
+.page-codex > * {
+  flex: none;
+}
+
+.kit-segmented.codex-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.codex-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.kit-segmented__item.codex-chip {
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: var(--r-md);
+  font-size: 12px;
+}
+
+.codex-chip-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.codex-chip-count {
+  font-size: 9px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.codex-chip.is-current {
+  border-color: var(--positive-ink);
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.kit-meter.codex-progress {
+  gap: 4px;
+}
+
+.codex-progress .kit-meter__track {
+  height: 8px;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.codex-grid.is-achievements {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.kit-card.codex-card {
+  min-height: 96px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  text-align: center;
+}
+
+.codex-card .kit-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.kit-card.creature-card {
+  position: relative;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 6px 4px 8px;
+}
+
+.creature-card .kit-card__body {
+  gap: 2px;
+}
+
+.codex-card-art {
+  display: block;
+  width: 72px;
+  height: 88px;
+  margin: 0 auto;
+}
+
+.codex-card-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.codex-card-sub {
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.codex-card-mark {
+  font-size: 16px;
+  color: var(--positive-ink);
+}
+
+.codex-card-q {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.codex-card.is-owned {
+  border-color: var(--positive-ink);
+  background: var(--surface-sunken);
+}
+
+.codex-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.codex-detail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  opacity: 0.4;
+}
+
+.kit-sheet.codex-detail-card {
+  position: relative;
+  width: min(100%, 360px);
+  max-height: 86vh;
+  margin: 0;
+  overflow-y: auto;
+  padding: 18px 16px 16px;
+}
+
+.kit-btn.codex-detail-close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  min-height: 44px;
+}
+
+.codex-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.codex-detail-emblem {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+
+.codex-detail-title {
+  margin: 0 24px 2px 0;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.codex-detail-sub {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.codex-detail-source {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.codex-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.codex-stamps .kit-step {
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.codex-stamps .kit-step.is-done {
+  color: var(--positive-ink);
+}
+
+.codex-stamps .kit-step.is-later {
+  opacity: 0.5;
+}
+
+.codex-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kit-card.codex-stage {
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px 8px;
+}
+
+.codex-stage .kit-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+}
+
+.codex-stage-art {
+  display: block;
+  width: 92px;
+  height: 120px;
+}
+
+.codex-stage-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.codex-stage-note {
+  margin: 0;
+  font-size: 8px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.codex-detail-remaining {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 成就：图鉴第 6 分类 */
+.kit-card.achievement-card {
+  gap: 10px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.achievement-card .kit-card__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: var(--text);
+}
+
+.kit-badge.achievement-seal {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.achievement-card.is-done {
+  border-color: var(--positive-ink);
+  background: var(--surface-sunken);
+}
+
+.achievement-card.is-done .achievement-seal {
+  border-color: var(--positive-ink);
+  background: var(--positive);
+  color: var(--surface-raised);
+}
+
+.achievement-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.achievement-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.achievement-cond {
+  margin: 2px 0 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.kit-meter.achievement-meter .kit-meter__track {
+  height: 5px;
+}
+
+.achievement-meter .kit-meter__fill {
+  background: var(--positive);
+}
+
+.achievement-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.achievement-state {
+  flex: none;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid var(--line-muted);
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.achievement-state.is-done {
+  border-color: transparent;
+  background: var(--positive-ink);
+  color: var(--surface-raised);
 }
