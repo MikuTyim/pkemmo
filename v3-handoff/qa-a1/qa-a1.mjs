@@ -710,7 +710,7 @@ async function caseDecor(session) {
     ? pass('A1-DEC-09b', '负值/非整数坐标载入即丢弃', `保留 ${kept}`)
     : fail('A1-DEC-09b', '负值/非整数坐标载入即丢弃', `保留 ${kept} 条非法坐标`);
 
-  skip('A1-DEC-10', '离页丢弃草稿', '本版为点击「保存」落盘，未做离页草稿丢弃；按即时保存语义记录不适用');
+  skip('A1-DEC-10', '离页丢弃草稿（已作废，T-A-009）', 'PM 书面作废：本版为点击「保存」落盘，无离页草稿语义；保留 SKIP 留痕，不计通过');
 
   // DEC-11：命中区
   await session.load(() => {});
@@ -1387,7 +1387,6 @@ async function caseContent() {
     : fail('A1-CNT-04', '文案门禁：禁用词 0 命中、无「24 件全部可摆」',
         `命中词：${hits.join('、') || '无'}；旧口径措辞=${oldClaim}${mailbox ? '（另有家具名「旧木信箱」，单列不计）' : ''}`);
 
-  skip('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05', '需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过');
 }
 
 async function casePlaceAll(session) {
@@ -1478,6 +1477,39 @@ async function caseCodex(session) {
     ? pass('A1-CNT-02', '家具页签 24 计数、不进 50 分母', '页面同时出现 24 与 50')
     : fail('A1-CNT-02', '家具页签 24 计数、不进 50 分母', `出现 24=${has24}，出现 50=${has50}`);
   await session.shot('a1-codex-390.png');
+
+  // CNT-03：debugPlace 注入 10 件，验证 codex.furniture 解锁与 CL-05
+  const hook = await session.eval(`typeof window.debugPlace === 'function'`);
+  if (!hook) {
+    unimpl('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05（debugPlace 补测）',
+      '当前产物无 window.debugPlace（P-11 §13：仅 dev、prod tree-shake）；需对 dev 地址执行，本轮未测、不计通过');
+    return;
+  }
+  const ids = ['FU-01', 'FU-04', 'FU-05', 'FU-09', 'FU-10', 'FU-14', 'FU-15', 'FU-17', 'FU-20', 'FU-21'];
+  const cells = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [0, 2], [2, 2], [4, 2], [0, 4]];
+  const injected = await session.eval(`(() => {
+    const ids = ${JSON.stringify(ids)};
+    const cells = ${JSON.stringify(cells)};
+    let n = 0;
+    for (let i = 0; i < ids.length; i += 1) {
+      try { window.debugPlace(ids[i], cells[i][0], cells[i][1], 0); n += 1; } catch (e) { /* 跳过失败项 */ }
+    }
+    return n;
+  })()`);
+  await sleep(400);
+  await session.eval(`(() => {
+    const btn = [...document.querySelectorAll('button')].find((b) => (b.textContent || '').includes('图鉴'));
+    if (btn) btn.click();
+  })()`);
+  await sleep(400);
+  const codexText = await session.eval(`(document.body.textContent || '').replace(/\s+/g, ' ')`);
+  const cnt = codexText.match(/(\d+)\s*\/\s*50/);
+  const unlocked = cnt ? Number(cnt[1]) : -1;
+  await session.shot('a1-cnt03-codex-390.png');
+  injected >= 10 && unlocked >= 10
+    ? pass('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05（debugPlace 补测）', `注入 ${injected}/10，家具解锁 ${unlocked}`)
+    : fail('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05（debugPlace 补测）',
+        `注入 ${injected}/10，家具解锁 ${unlocked}（期望 ≥10）；钩子存在但计数未达`);
 }
 
 async function caseSize(singlePath) {

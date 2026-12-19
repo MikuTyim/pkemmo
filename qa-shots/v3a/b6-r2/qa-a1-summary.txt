@@ -1,6 +1,6 @@
-QA-A1 执行汇总 2026-12-19T05:58:08.581Z
+QA-A1 执行汇总 2026-12-19T06:09:23.173Z
 目标：http://127.0.0.1:5188/
-结果：PASS 65 / FAIL 1 / UNIMPL 0 / SKIP 2
+结果：PASS 65 / FAIL 1 / UNIMPL 1 / SKIP 1
 
 PASS	ENV-01	页面可打开、脚本可注入	title="契兽·共鸣"
 PASS	ENV-02	存档可导出（qishou.save.v3）	1954 字节
@@ -18,7 +18,7 @@ PASS	A1-DEC-07	非法角度回落、rot:2 折 0/180	rot=[90,0]
 PASS	A1-DEC-08	撤销回退到空布置	2/36 → 0/36
 PASS	A1-DEC-09	2×2 右下越界不落盘	计数 0/36
 PASS	A1-DEC-09b	负值/非整数坐标载入即丢弃	保留 0
-SKIP	A1-DEC-10	离页丢弃草稿	本版为点击「保存」落盘，未做离页草稿丢弃；按即时保存语义记录不适用
+SKIP	A1-DEC-10	离页丢弃草稿（已作废，T-A-009）	PM 书面作废：本版为点击「保存」落盘，无离页草稿语义；保留 SKIP 留痕，不计通过
 PASS	A1-DEC-11	卡片/工具命中区 ≥44×44	card=56 tool=48
 PASS	A1-CAP-01	36 格满后第 37 件被拒	计数 36/36，提示「拖动家具到格子里，点选后可旋转」，落盘 36
 PASS	A1-CAP-02	2×2 按 4 格计（32×1×1 + 1×2×2 = 36 格/33 件）	占用 36，件 33
@@ -58,15 +58,15 @@ PASS	A1-ART-01	FU-06 四向旋转留证	rot 序列 [0,90,180,270]，截图 a1-fu
 PASS	A1-ART-02	FU-02 rot:2 只落 0/180	0 → 180，截图 a1-fu02-rot2-0/after.png
 PASS	A1-ART-03	FU-11 cy=0 三档留证	占用 [[360,4],[390,4],[430,4]]（2×2 计 4 格），截图 a1-fu11-cy0-360/390/430.png（溢出按裁定允许）
 FAIL	A1-CNT-04	文案门禁：禁用词 0 命中、无「24 件全部可摆」	命中词：失败、稀有、明信片；旧口径措辞=false（另有家具名「旧木信箱」，单列不计）
-SKIP	A1-CNT-03	codex.furniture ≥10 触发 CL-05	需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过
 PASS	A1-CNT-01	24 件逐件可摆（24/24）与占格/旋转表一致	2×2=12 件，1×1=12 件，逐件落格 24/24
 PASS	A1-CNT-05	混摆上限 18 件（36 格），不要求同时摆满	占用 36，件 18→18
 PASS	A1-CNT-02	家具页签 24 计数、不进 50 分母	页面同时出现 24 与 50
+UNIMPL	A1-CNT-03	codex.furniture ≥10 触发 CL-05（debugPlace 补测）	当前产物无 window.debugPlace（P-11 §13：仅 dev、prod tree-shake）；需对 dev 地址执行，本轮未测、不计通过
 PASS	A1-SIZE-01	单文件 ≤1.8 MB	1.76 MB / 上限 1.80 MB
 PASS	A1-SIZE-02	单文件自包含（无外链 JS/CSS）	内联图片 385 处
 PASS	A1-NET-01	发布形态 0 个非文档请求	总请求 58（含 document）
 PASS	A1-NET-02	无第三方域请求	全部落在本地 origin
 PASS	A1-NET-03	无音视频与真实付费入口	未命中 <audio>/<video>/支付字样
-PASS	A1-PERF-01	满格 36 格／18 件混摆帧率（软阈值 ≥50）	60.4 fps
+PASS	A1-PERF-01	满格 36 格／18 件混摆帧率（软阈值 ≥50）	60.3 fps
 PASS	A1-PERF-02	家具走 canvas/格层，无每件 DOM	DOM 节点 917，布置卡片 24
 PASS	ENV-03	运行期控制台 0 error	未捕获 console.error/exception

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-19T05:58:08.581Z",
+  "at": "2026-12-19T06:09:23.173Z",
   "base": "http://127.0.0.1:5188/",
   "results": [
     {
@@ -116,9 +116,9 @@
     },
     {
       "id": "A1-DEC-10",
-      "title": "离页丢弃草稿",
+      "title": "离页丢弃草稿（已作废，T-A-009）",
       "status": "SKIP",
-      "reason": "本版为点击「保存」落盘，未做离页草稿丢弃；按即时保存语义记录不适用",
+      "reason": "PM 书面作废：本版为点击「保存」落盘，无离页草稿语义；保留 SKIP 留痕，不计通过",
       "evidence": ""
     },
     {
@@ -395,13 +395,6 @@
       "evidence": ""
     },
     {
-      "id": "A1-CNT-03",
-      "title": "codex.furniture ≥10 触发 CL-05",
-      "status": "SKIP",
-      "reason": "需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过",
-      "evidence": ""
-    },
-    {
       "id": "A1-CNT-01",
       "title": "24 件逐件可摆（24/24）与占格/旋转表一致",
       "status": "PASS",
@@ -420,6 +413,13 @@
       "title": "家具页签 24 计数、不进 50 分母",
       "status": "PASS",
       "reason": "页面同时出现 24 与 50",
+      "evidence": ""
+    },
+    {
+      "id": "A1-CNT-03",
+      "title": "codex.furniture ≥10 触发 CL-05（debugPlace 补测）",
+      "status": "UNIMPL",
+      "reason": "当前产物无 window.debugPlace（P-11 §13：仅 dev、prod tree-shake）；需对 dev 地址执行，本轮未测、不计通过",
       "evidence": ""
     },
     {
@@ -461,7 +461,7 @@
       "id": "A1-PERF-01",
       "title": "满格 36 格／18 件混摆帧率（软阈值 ≥50）",
       "status": "PASS",
-      "reason": "60.4 fps",
+      "reason": "60.3 fps",
       "evidence": ""
     },
     {
