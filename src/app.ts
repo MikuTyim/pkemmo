@@ -216,7 +216,10 @@ export class App {
         this.store?.debugPlace(id, cx, cy, rot ?? 0) ?? false,
       forceBeast: (id: string | null) => this.store?.debugForceBeast(id) ?? null,
       setDay: (key: string | null) => this.store?.debugSetDay(key) ?? null,
-      pickBeast: () => this.store?.debugPickBeast() ?? null,
+      pickBeast: (options?: Parameters<Store['debugPickBeast']>[1]) =>
+        this.store?.debugPickBeast(Date.now(), options) ?? null,
+      pool: (options?: Parameters<Store['debugPool']>[1]) =>
+        this.store?.debugPool(Date.now(), options) ?? null,
       claimGift: () => this.store?.claimDoorGift() ?? null,
       toast: (text: string) => this.overlays.toast(text),
     };
@@ -228,7 +231,10 @@ export class App {
     globals.debugForceBeast = (id: string | null) =>
       this.store?.debugForceBeast(id) ?? null;
     globals.debugSetDay = (key: string | null) => this.store?.debugSetDay(key) ?? null;
-    globals.debugPickBeast = () => this.store?.debugPickBeast() ?? null;
+    globals.debugPickBeast = (options?: Parameters<Store['debugPickBeast']>[1]) =>
+      this.store?.debugPickBeast(Date.now(), options) ?? null;
+    globals.debugPool = (options?: Parameters<Store['debugPool']>[1]) =>
+      this.store?.debugPool(Date.now(), options) ?? null;
   }
 
   private defaultStorage(): StorageLike | null {

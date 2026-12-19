@@ -8,6 +8,7 @@
 | 结论 | **交付完成，门禁 A2-G1 全绿**；批次 8 可开工 |
 | 依赖 | A1-G5 已过；P-11 V1.0；`recomputeYardTags`（批次 2） |
 | 关联 | `A-12-CO-001-CLIENT-SIGNOFF.md`（同批会签页）、`A1-S2-CLOSURE.md` |
+| 复审修订 | 2026-12-19 r2：补 `debugPool()` 观测接口与 `debugPickBeast(options)` 抽样入参；给出 720 次四时段分布证据；确认新档池=6、pity 优先顺序不变（见 §2.1、§3.4–§3.6） |
 
 ---
 
@@ -56,9 +57,18 @@ pickBeast(
 | ⑧ 空院 `tags={}` 不报错走 `pool` | `A2-G1-09` | PASS |
 | ⑨ 全解锁池 == 30 | `A2-G1-10` | PASS |
 | ⑩ 非法时段／未知 ID／空池 | `A2-G1-11` | PASS：抛 `TypeError`、过滤未知、返回 `none` |
+| ⑪ 新档池 6 只且四时段常规分支可出来院专属 | `A2-G1-12` | PASS：`pool=6`；dawn 出 CH-04、dusk 出 CH-14/18、night 出 CH-14/18，均为 `tag2`（见 §3.4） |
+| ⑫ 观测接口：池／排序键／权重／保底顺位 | `A2-G1-13` | PASS：`beastPoolReport` 与抽取同源，未知 ID 过滤、去重、回退、pity 顺位均有断言 |
+| ⑬ `missStreak`／pity 优先顺序 | `A2-G1-14` | PASS：`missStreak=3` 必出且 `reason=pity`；`=2` 仍走常规分级 |
 
-- 全量单测：**165/165 PASS**（原 155 + 本批 10 条）；
+- 全量单测：**168/168 PASS**（原 155 + 本批 13 条）；
 - `pnpm gates`：**5/5 关闭**，其中 G4 由红转绿（`pickBeast` 独立模块、六入参、五值 reason、三注入、`?debug=1` 门控均 PASS）。
+
+### 2.1 关于「新档候选池只有 3 只」的结论
+
+- 池构造**没有**把未解锁 `beast` 排除：`newSaveBeastPool()` = `arrivalPool(INITIAL_ROSTER, ROSTER)` = `{CH-01,CH-06,CH-11} ∪ {CH-04,CH-14,CH-18}` = **6**，`A2-G1-03` 与 `debugPool().pool` 均可见；
+- QA 采样只出 3 只的原因：旧 `debugPickBeast()` 无入参，时段恒取**调用时刻**（复审时段为 `day`），而新档 `day` 的时段候选只有 CH-01/06/11（P-11 的 3/3/3/3 分布），来院专属不在该时段，属时段过滤而非池过滤；
+- 修复：`debugPickBeast(options)` 可指定 `period/dayKey/seed/tags/missStreak/pool`，`debugPool(options)` 给出池、时段候选、三级回退与权重；四时段抽样见 §3.4。
 
 ---
 
@@ -69,8 +79,8 @@ pickBeast(
 | 形态 | 地址／路径 | 说明 |
 | --- | --- | --- |
 | dev 服务 | `pnpm dev` → `http://127.0.0.1:5173/?debug=1` | 本机已启动，改代码热更新 |
-| dev 构建文件 | 共享盘 `v3-handoff/a2-b7-dev/index.html`（1,845,846 B） | 单文件、自带全部图；**必须带 `?debug=1`** |
-| 正式单文件 | `v3-build/index.html`（1,844,641 B） | **不挂载**任何 debug 入口（P-11 §13） |
+| dev 构建文件 | 共享盘 `v3-handoff/a2-b7-dev/index.html`（1,847,356 B） | 单文件、自带全部图；**必须带 `?debug=1`** |
+| 正式单文件 | `v3-build/index.html`（1,845,954 B） | **不挂载**任何 debug 入口（P-11 §13） |
 
 > 正式构建里 `import.meta.env.MODE === 'production'`，即使手工加 `?debug=1` 也不会挂 `window.__pkemmo` 或 `window.debugPlace`。
 
@@ -83,25 +93,96 @@ pickBeast(
 | `debugPlace(furnitureId, cx, cy, rot?)` | `furnitureId`：`FU-01`…`FU-24`；`cx`／`cy`：格坐标 `0..5`；`rot`：`0/90/180/270`，缺省 `0` | `true` 成功／`false` 被拒（未知家具、越界、同格冲突、超 36 件） | 直接摆放 1 件，重算 `homestead.tags` 并刷新面板；**不写存档** |
 | `debugForceBeast(id)` | 名册 ID（如 `CH-04`），传 `null` 清除 | 生效的 ID／`null` | 下一次 `debugPickBeast()` 强制返回该 ID，优先于保底 |
 | `debugSetDay(key)` | `YYYY-MM-DD`，传 `null` 恢复 | 生效的 key／`null` | 只覆盖判定入参，不改 `visitors.judgeDay` |
-| `debugPickBeast()` | — | `{ id, reason }` | 用当前气质、`missStreak`、当日时段跑一次判定（不落档） |
+| `debugPickBeast(options?)` | `options.period`：`dawn/day/dusk/night`；`options.dayKey`：`YYYY-MM-DD`；`options.seed`：整数；`options.tags`：六标签计数；`options.missStreak`：整数；`options.pool`：候选池 | `{ id, reason }` | 用指定入参跑一次判定（不落档）；不传时用当前时刻／存档 |
+| `debugPool(options?)` | 同 `debugPickBeast` 的 `options` | 见 §3.4 字段 | 返回候选池、未知 ID、时段候选、`rows`（hit/score/visits/unlockKind）、`tag2/tag1/poolTier`、`p`、`pityActive`、`pity` |
 
-等价的旧入口保留：`window.__pkemmo.place(...)`、`.forceBeast(...)`、`.setDay(...)`、`.pickBeast(...)`、`.state()`。
+等价的旧入口保留：`window.__pkemmo.place(...)`、`.forceBeast(...)`、`.setDay(...)`、`.pickBeast(options)`、`.pool(options)`、`.state()`。
 
 ### 3.3 实测（headless Chrome，dev 构建文件 + `?debug=1`）
 
 ```text
 hasDebugPlace: "function"
+hasDebugPool: "function"
 placed before: 0
 debugPlace('FU-11', 2, 2, 0) → true
 placed after: 1
 homestead.tags: {"sun":1,"quiet":1}
-debugPickBeast() → {"id":"CH-06","reason":"tag2"}
+debugPool({period:'day'}).pool → ["CH-01","CH-06","CH-11","CH-04","CH-14","CH-18"]
+debugPool({period:'day'}).inPeriod → ["CH-01","CH-06","CH-11"]
+debugPool({period:'dusk',tags:全亮}).inPeriod → ["CH-04","CH-14","CH-18"]
+debugPickBeast({period:'dusk',seed:2,tags:全亮,missStreak:0}) → {"id":"CH-14","reason":"tag2"}
+debugPickBeast({period:'day',seed:2,tags:{},missStreak:3}) → {"id":"CH-04","reason":"pity"}
 debugForceBeast('CH-04') → "CH-04"
 debugPickBeast() → {"id":"CH-04","reason":"pity"}
 ```
 
 - dev 服务同一套代码同样返回上述结果；
 - `debugPlace` 只改内存 `placed` 与 `tags`，不触发 `persist`，调用后存档字节不变。
+
+### 3.4 四时段分布抽样（720 次／组）
+
+`pool = newSaveBeastPool()`（6 只），`context.unlocked = INITIAL_ROSTER`，`missStreak = 0`，每个时段 180 个 seed。
+
+**A. `tags` 全亮（六标签各 3）→ 常规 `tag2` 分支**
+
+| period | inPeriod | p | 样本 | 成功 | tag2 | tag1 | pool | none | id 分布 | 来院专属（常规） | 来院专属（pity） |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| dawn | CH-01/CH-11/CH-04 | 0.55 | 180 | 110 | 110 | 0 | 0 | 70 | CH-11:42 CH-04:39 CH-01:29 | **39** | 180 |
+| day | CH-01/CH-06/CH-11 | 0.55 | 180 | 110 | 110 | 0 | 0 | 70 | CH-11:42 CH-06:39 CH-01:29 | 0 | 180 |
+| dusk | CH-04/CH-14/CH-18 | 0.55 | 180 | 110 | 110 | 0 | 0 | 70 | CH-18:42 CH-14:39 CH-04:29 | **110** | 180 |
+| night | CH-06/CH-14/CH-18 | 0.55 | 180 | 110 | 110 | 0 | 0 | 70 | CH-18:42 CH-14:39 CH-06:29 | **81** | 180 |
+
+**B. `tags = {}` → 常规 `pool` 分支**
+
+| period | inPeriod | p | 样本 | 成功 | tag2 | tag1 | pool | none | id 分布 | 来院专属（常规） | 来院专属（pity） |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| dawn | CH-01/CH-11/CH-04 | 0.30 | 180 | 54 | 0 | 0 | 54 | 126 | CH-11:22 CH-04:18 CH-01:14 | **18** | 180 |
+| day | CH-01/CH-06/CH-11 | 0.30 | 180 | 54 | 0 | 0 | 54 | 126 | CH-11:22 CH-06:18 CH-01:14 | 0 | 180 |
+| dusk | CH-04/CH-14/CH-18 | 0.30 | 180 | 54 | 0 | 0 | 54 | 126 | CH-18:22 CH-14:18 CH-04:14 | **54** | 180 |
+| night | CH-06/CH-14/CH-18 | 0.30 | 180 | 54 | 0 | 0 | 54 | 126 | CH-18:22 CH-14:18 CH-06:14 | **40** | 180 |
+
+结论：
+
+- 池恒为 6 只，四时段 `inPeriod` 各 3 只，分布随时段明显变化；
+- 来院专属在 **dawn／dusk／night 的常规分支**即可命中（上表加粗列），无需靠 pity；
+- `day` 的时段候选只有三只 starter，故来院专属为 0——这是 P-11「新档四时段各 3」的分布结果，不是池被裁成 3（见 §7 待确认项）。
+
+### 3.5 `debugPool()` 字段与脏数据处理
+
+| 字段 | 含义 |
+| --- | --- |
+| `pool` | 过滤未知 ID、按入参顺序去重后的候选池（新档 6） |
+| `dropped` | 未知 ID 列表（按首次出现顺序，去重），不参与抽取 |
+| `inPeriod` | 当前时段候选；为空时回退 `pool` |
+| `fallback` | 是否触发 §11-6「时段为空 → 全池」 |
+| `rows` | 按 §8 排序键排好的 `{ id, hit, score, visits, lastVisitDay, unlockKind }` |
+| `tag2`／`tag1`／`poolTier` | 三级回退候选集（已按 §8 排序） |
+| `p` | 常规阈值：有 tag2／tag1 候选 0.55，否则 0.30 |
+| `pityActive` | `missStreak >= 3` |
+| `pity` | `{ tier: 'beast'｜'fresh'｜'pool', ids }` 保底顺位与候选 |
+
+实测（`debugPool({period:'night'})`，脏池）：
+
+```text
+入参 pool: ['CH-03','CH-99','CH-01','CH-03']
+pool: ['CH-03','CH-01']；dropped: ['CH-99']；inPeriod: ['CH-03','CH-01']；fallback: true；p: 0.3
+poolTier: ['CH-01','CH-03']（hit 0、score 1、id 升序）
+pity（missStreak=3）: { tier:'beast', ids:['CH-14','CH-18'] }
+```
+
+- 空池：`pickBeast` 返回 `{id:null, reason:'none'}`，生产不崩；dev 由 validate 在启动期拦截脏数据；
+- 未知 ID：过滤并记录，不渲染空图；
+- 同一 ID 重复：只保留第一次出现，避免权重被重复计算。
+
+### 3.6 `missStreak` 与 pity 优先顺序（修复后仍成立）
+
+| 条件 | 行为 | 实测 |
+| --- | --- | --- |
+| `missStreak >= 3` | 跳过掷点，`P=1.00`，`reason='pity'` | `miss3.pityActive=true`，`debugPickBeast({missStreak:3}) → CH-04/pity` |
+| `missStreak = 2` | 走常规三级回退 | `miss2.pityActive=false`，`A2-G1-14` PASS |
+| 保底顺位 | 未入册 `beast` → `visits==0` → 全池 | `pity.tier='beast'`，`ids=['CH-14','CH-18']`（day 时为 CH-04/14/18） |
+| 保底时段 | 顺位 1／2 在当前时段为空时放宽全时段 | `pity` 仍能覆盖 CH-04/14/18 |
+| debug 强制 ID | 优先于 pity，`reason` 仍属五值联合 | `debugForceBeast('CH-04')` 后 `debugPickBeast()` → `CH-04/pity`（仅 dev） |
 
 ---
 
@@ -124,10 +205,11 @@ debugPickBeast() → {"id":"CH-04","reason":"pity"}
 
 | 项 | 结果 |
 | --- | --- |
-| `pnpm check` | **165/165 PASS**；`copy-scan: 0 命中` |
+| `pnpm check` | **168/168 PASS**；`copy-scan: 0 命中` |
 | `pnpm accept:b6` | **13 PASS / 0 FAIL** |
 | `pnpm gates` | **5/5 关闭**（G1–G5） |
-| 单文件 | `v3-build/index.html` **1,844,641 B**，SHA-256 `ef4428ff9ff85f81480ca20979a26761b93fbe76a9eb9e45402497477866b3a3` |
+| 单文件 | `v3-build/index.html` **1,845,954 B**，SHA-256 `6ed808ad6a46b882be766a10e95d28e5667ce270cbd4bcb61aac1ff2f01300d6` |
+| dev 构建 | `v3-handoff/a2-b7-dev/index.html` **1,847,356 B**，SHA-256 `24c0cdd3fc91974e617cff71b9f7540cd3451f3507c2d03bcd0bf5b23033fbe5` |
 | 迁移（A1-MIG-07） | 迁移前 placed 5 → 迁移后 placed 2（FU-01/FU-03）、owned 5（FU-01/02/03/11/99），总件数 5→5 |
 | 占格（G5-⑦） | content 12／图纸 12／furnitureArt 12，FU-11=2×2 |
 | 7 件 `pivotLocal` | FU-02／03／07／11／13／16／19 全部 `[88,176]`；`pivot` 逐件不同（FU-11 `60.5,183.2`） |
@@ -147,3 +229,18 @@ debugPickBeast() → {"id":"CH-04","reason":"pity"}
    - 门口位 `gate` 与兽客位 `yardBeast` **分开挂载**，保证同日同屏不遮挡；
    - 图集 `atlas-guests-a2@2x.png` 1024×256，牌徽同心留 2px 缝，族徽按 `emblemRect [64,52,128,128]` 叠入，不另出组合图。
    - 批次 8 接入时按以上五条执行，不在批次 7 预置资源。
+
+---
+
+## 7. 待确认项（不阻塞批次 7）
+
+P-11 文本内部对 CH-04 时段有冲突：
+
+| 出处 | CH-04 `periods` | 推得的四时段候选数（dawn/day/dusk/night） |
+| --- | --- | --- |
+| P-11 §4 明细行 | dawn、day | 3／4／2／3 |
+| P-11 §4 汇总「新档各时段 3」＋ A2-G1-04 | dawn、dusk（当前实现） | 3／3／3／3 |
+
+- 客户端按**汇总行与门禁 A2-G1-04** 落地，保持 3/3/3/3；
+- 若策划确认以明细行为准（CH-04 改为 dawn/day），则 `day` 变 4、`dusk` 变 2，`A2-G1-04` 需同步改口径，`debugPool` 无需改代码；
+- 请策划-系统在批次 8 开工前书面确认一处口径，客户端按确认结果改 `BEAST_TRAITS` 一行即可。

@@ -107,9 +107,9 @@ ok 5 - A-12 资源：24 件本体／影子／图标全部到位且命名符合�
 
 | 项 | 结果 |
 | --- | --- |
-| 单文件 | `dist-single/index.html` **1,844,641 B（1.76 MB）** |
-| SHA-256 | `ef4428ff9ff85f81480ca20979a26761b93fbe76a9eb9e45402497477866b3a3` |
-| `pnpm check` | **165/165 PASS**（含 `copy-scan: 0 命中`） |
+| 单文件 | `dist-single/index.html` **1,845,954 B（1.76 MB）** |
+| SHA-256 | `6ed808ad6a46b882be766a10e95d28e5667ce270cbd4bcb61aac1ff2f01300d6` |
+| `pnpm check` | **168/168 PASS**（含 `copy-scan: 0 命中`） |
 | `pnpm accept:b6` | **13 PASS / 0 FAIL** |
 | `pnpm gates` | **5/5 关闭**（G1–G5 全绿） |
 | `A1-CNT-04`（S3 清零） | **0 命中**（「失败／稀有／明信片」及同表 12 词均无；旧口径措辞无） |

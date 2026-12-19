@@ -87,8 +87,21 @@ function toRows(
 }
 
 /**
- * P-11 §8 加权抽取：排序键 hit DESC → score DESC → visits ASC → lastVisitDay ASC → id ASC。
- * 权重全为 0 时全部按 1 计，保证永远能抽出一只。
+ * P-11 §8 排序：hit DESC → score DESC → visits ASC → lastVisitDay ASC → id ASC。
+ * 抽取与观测共用同一排序，保证 `debugPool()` 看到的就是实际抽取顺序。
+ */
+function sortRows(rows: readonly BeastRow[]): BeastRow[] {
+  return rows.slice().sort((a, b) => {
+    if (b.hit !== a.hit) return b.hit - a.hit;
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.visits !== b.visits) return a.visits - b.visits;
+    if (a.lastVisitDay !== b.lastVisitDay) return a.lastVisitDay < b.lastVisitDay ? -1 : 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
+
+/**
+ * P-11 §8 加权抽取：权重全为 0 时全部按 1 计，保证永远能抽出一只。
  */
 function weightedPick(
   rows: readonly BeastRow[],
@@ -96,13 +109,7 @@ function weightedPick(
   seed: number,
   tier: BeastReason
 ): string {
-  const sorted = rows.slice().sort((a, b) => {
-    if (b.hit !== a.hit) return b.hit - a.hit;
-    if (b.score !== a.score) return b.score - a.score;
-    if (a.visits !== b.visits) return a.visits - b.visits;
-    if (a.lastVisitDay !== b.lastVisitDay) return a.lastVisitDay < b.lastVisitDay ? -1 : 1;
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  });
+  const sorted = sortRows(rows);
   const weights = sorted.map((row) => Math.max(0, row.score));
   const total = weights.reduce((sum, value) => sum + value, 0);
   if (total <= 0) {
@@ -123,11 +130,39 @@ function narrow(rows: readonly BeastRow[], inPeriod: ReadonlySet<string>): Beast
   return within.length > 0 ? within : rows.slice();
 }
 
+/** 保底顺位：1=未入册来院专属，2=从未来访，3=全池 */
+export type BeastPityTier = 'beast' | 'fresh' | 'pool';
+
 /**
- * P-11 §10 保底抽取：
+ * P-11 §10 保底候选集：
  *  1. 池内 `unlock.kind == 'beast'` 且未解锁；
  *  2. 池内 `visits == 0`；
  *  3. 全池。
+ * 优先级 1／2 在当前时段为空时放宽到全时段；仍按 §8 排序。
+ */
+function pitySelection(
+  pool: readonly string[],
+  inPeriod: readonly string[],
+  tags: Partial<Record<TagId, number>>,
+  context: BeastPickContext
+): { tier: BeastPityTier; rows: BeastRow[] } {
+  const rows = sortRows(toRows(pool, tags, context));
+  const unlocked = new Set(context.unlocked ?? []);
+  const inPeriodSet = new Set(inPeriod);
+  const beastLocked = rows.filter(
+    (row) => UNLOCK_KIND.get(row.id) === 'beast' && !unlocked.has(row.id)
+  );
+  const fresh = rows.filter((row) => row.visits === 0);
+
+  const tier1 = narrow(beastLocked, inPeriodSet);
+  if (tier1.length > 0) return { tier: 'beast', rows: tier1 };
+  const tier2 = narrow(fresh, inPeriodSet);
+  if (tier2.length > 0) return { tier: 'fresh', rows: tier2 };
+  return { tier: 'pool', rows: narrow(rows, inPeriodSet) };
+}
+
+/**
+ * P-11 §10 保底抽取。
  * 只保证有客，不保证新客；仍按 §8 排序，不清昨日权重。
  */
 function pityPick(
@@ -138,19 +173,106 @@ function pityPick(
   tags: Partial<Record<TagId, number>>,
   context: BeastPickContext
 ): string {
-  const rows = toRows(pool, tags, context);
-  const unlocked = new Set(context.unlocked ?? []);
-  const inPeriodSet = new Set(inPeriod);
-  const beastLocked = rows.filter(
-    (row) => UNLOCK_KIND.get(row.id) === 'beast' && !unlocked.has(row.id)
-  );
-  const fresh = rows.filter((row) => row.visits === 0);
+  return weightedPick(pitySelection(pool, inPeriod, tags, context).rows, dayKey, seed, 'pity');
+}
 
-  const tier1 = narrow(beastLocked, inPeriodSet);
-  if (tier1.length > 0) return weightedPick(tier1, dayKey, seed, 'pity');
-  const tier2 = narrow(fresh, inPeriodSet);
-  if (tier2.length > 0) return weightedPick(tier2, dayKey, seed, 'pity');
-  return weightedPick(narrow(rows, inPeriodSet), dayKey, seed, 'pity');
+/** 观测用：一只候选的全部排序键与权重 */
+export interface BeastPoolRow {
+  id: string;
+  /** 命中标签数 0／1／2 */
+  hit: number;
+  /** §8 最终权重 base × freshness × yesterday */
+  score: number;
+  visits: number;
+  lastVisitDay: string;
+  /** 名册解锁方式；来院专属为 'beast' */
+  unlockKind: string | null;
+}
+
+/** 观测用：`debugPool()` 的返回值，J-02／03／04／12／13／14 直接读这些字段 */
+export interface BeastPoolReport {
+  period: ArrivalPeriod;
+  /** 过滤未知 ID 后的候选池（新档应为 6） */
+  pool: string[];
+  /** 被过滤掉的未知 ID，按首次出现顺序 */
+  dropped: string[];
+  /** 当前时段候选；为空时按 §11-6 回退全池 */
+  inPeriod: string[];
+  /** 是否触发了「当前时段为空 → 全池」回退 */
+  fallback: boolean;
+  /** 常规分支的判定阈值：有 tag2／tag1 候选 0.55，否则 0.30 */
+  p: number;
+  /** `missStreak >= 3` 时为 true，下一次判定必出 */
+  pityActive: boolean;
+  missStreak: number;
+  /** 按 §8 排序键排好的候选（与抽取顺序一致） */
+  rows: BeastPoolRow[];
+  /** 常规三级回退的候选集，已按 §8 排序 */
+  tag2: string[];
+  tag1: string[];
+  poolTier: string[];
+  /** 保底顺位与候选集 */
+  pity: { tier: BeastPityTier; ids: string[] };
+}
+
+/**
+ * 观测纯函数：给出候选池、时段过滤、三级回退、排序键与权重、保底顺位。
+ * 与 `pickBeast` 共用同一套排序／权重／过滤，不另写规则。
+ */
+export function beastPoolReport(
+  period: ArrivalPeriod,
+  tags: Partial<Record<TagId, number>>,
+  pool: readonly string[],
+  missStreak: number,
+  context: BeastPickContext = {}
+): BeastPoolReport {
+  if (!ARRIVAL_PERIODS.includes(period)) {
+    throw new TypeError(`未知时段：${String(period)}`);
+  }
+  const known: string[] = [];
+  const dropped: string[] = [];
+  const seen = new Set<string>();
+  for (const id of pool) {
+    if (beastTraits(id) === null) {
+      if (!dropped.includes(id)) dropped.push(id);
+      continue;
+    }
+    if (seen.has(id)) continue;
+    seen.add(id);
+    known.push(id);
+  }
+
+  const periodOnly = periodPool(known, period);
+  const fallback = periodOnly.length === 0;
+  const inPeriod = fallback ? known.slice() : periodOnly;
+  const rows = sortRows(toRows(inPeriod, tags, context));
+  const tag2 = rows.filter((row) => row.hit === 2).map((row) => row.id);
+  const tag1 = rows.filter((row) => row.hit === 1).map((row) => row.id);
+  const poolTier = rows.map((row) => row.id);
+  const pity = pitySelection(known, inPeriod, tags, context);
+
+  return {
+    period,
+    pool: known,
+    dropped,
+    inPeriod,
+    fallback,
+    p: tag2.length > 0 || tag1.length > 0 ? ARRIVAL.tagP : ARRIVAL.baseP,
+    pityActive: Math.max(0, Math.floor(missStreak)) >= ARRIVAL.pityThreshold,
+    missStreak: Math.max(0, Math.floor(missStreak)),
+    rows: rows.map((row) => ({
+      id: row.id,
+      hit: row.hit,
+      score: row.score,
+      visits: row.visits,
+      lastVisitDay: row.lastVisitDay,
+      unlockKind: UNLOCK_KIND.get(row.id) ?? null,
+    })),
+    tag2,
+    tag1,
+    poolTier,
+    pity: { tier: pity.tier, ids: pity.rows.map((row) => row.id) },
+  };
 }
 
 /**

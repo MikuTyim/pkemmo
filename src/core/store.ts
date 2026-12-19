@@ -87,8 +87,8 @@ import {
 } from './visitors.ts';
 import type { VisitorDef } from '../data/types.ts';
 import { INITIAL_ROSTER, ROSTER, type RosterEntry } from '../data/roster.ts';
-import { arrivalPeriodOf, arrivalPool, beastTraits } from '../data/arrival.ts';
-import { pickBeast, type BeastPick, type BeastReason } from './beast.ts';
+import { arrivalPeriodOf, beastTraits, type ArrivalPeriod, type TagId } from '../data/arrival.ts';
+import { beastPoolReport, newSaveBeastPool, pickBeast, type BeastPick, type BeastPoolReport, type BeastReason } from './beast.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
 import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
 
@@ -160,6 +160,16 @@ export interface VisitorInteract {
 export interface DoorGiftClaim {
   itemId: string;
   from: string;
+}
+
+/** P-11 §13 观测入参覆盖（只影响 debug 调用，不写存档） */
+export interface DebugBeastOptions {
+  period?: ArrivalPeriod;
+  dayKey?: string;
+  seed?: number;
+  tags?: Partial<Record<TagId, number>>;
+  missStreak?: number;
+  pool?: readonly string[];
 }
 
 export class Store {
@@ -951,21 +961,55 @@ export class Store {
     return key;
   }
 
-  /** 按当前气质与 missStreak 跑一次判定，供 QA 读 id／reason */
-  debugPickBeast(now = Date.now()): BeastPick {
+  /** 观测/抽样入参覆盖：QA 不传时按当前存档与当前时刻 */
+  debugPickBeast(now = Date.now(), options: DebugBeastOptions = {}): BeastPick {
     const forced = this.debugOverride.forcedId;
-    // 强制通道按保底口径返回（必出），不扩展 reason 联合
+    // 强制通道按保底口径返回（必出），不扩展 reason 联合；优先于 pity
     if (forced) return { id: forced, reason: 'pity' as BeastReason };
-    const pool = arrivalPool(INITIAL_ROSTER, ROSTER);
+    const input = this.debugBeastInput(now, options);
     return pickBeast(
-      this.debugOverride.dayKey ?? dayKey(now),
-      this.data.appearance.seed,
-      arrivalPeriodOf(now),
-      this.data.homestead.tags,
-      pool,
-      this.data.visitors.missStreak,
+      input.dayKey,
+      input.seed,
+      input.period,
+      input.tags,
+      input.pool,
+      input.missStreak,
       { lastBeastId: this.data.visitors.current?.id ?? null, unlocked: INITIAL_ROSTER }
     );
+  }
+
+  /**
+   * 观测候选池与排序键／权重（P-11 §8／§10）：
+   * 返回过滤后的 pool、被丢掉的未知 ID、时段候选、三级回退与保底顺位。
+   */
+  debugPool(now = Date.now(), options: DebugBeastOptions = {}): BeastPoolReport {
+    const input = this.debugBeastInput(now, options);
+    return beastPoolReport(input.period, input.tags, input.pool, input.missStreak, {
+      lastBeastId: this.data.visitors.current?.id ?? null,
+      unlocked: INITIAL_ROSTER,
+    });
+  }
+
+  /** 默认：当前时刻时段、调试 dayKey、存档种子、院中气质、新档池、visitors.missStreak */
+  private debugBeastInput(
+    now: number,
+    options: DebugBeastOptions
+  ): {
+    dayKey: string;
+    seed: number;
+    period: ArrivalPeriod;
+    tags: Partial<Record<TagId, number>>;
+    pool: readonly string[];
+    missStreak: number;
+  } {
+    return {
+      dayKey: options.dayKey ?? this.debugOverride.dayKey ?? dayKey(now),
+      seed: options.seed ?? this.data.appearance.seed,
+      period: options.period ?? arrivalPeriodOf(now),
+      tags: options.tags ?? this.data.homestead.tags,
+      pool: options.pool ?? newSaveBeastPool(),
+      missStreak: options.missStreak ?? this.data.visitors.missStreak,
+    };
   }
 
   currentVisitor(): VisitorDef | null {

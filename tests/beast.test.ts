@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ARRIVAL_PERIODS, newSaveBeastPool, pickBeast, rng01 } from '../src/core/beast.ts';
+import { ARRIVAL_PERIODS, beastPoolReport, newSaveBeastPool, pickBeast, rng01 } from '../src/core/beast.ts';
 import { arrivalPool, periodPool } from '../src/data/arrival.ts';
 import { INITIAL_ROSTER, ROSTER } from '../src/data/roster.ts';
 import { dayKey } from '../src/core/time.ts';
@@ -135,3 +135,65 @@ test('A2-G1-11 非法时段抛错，未知 ID 过滤，空池返回 none', () =>
   assert.deepEqual(pickBeast(DAY, 1, 'day', {}, ['CH-99'], 0), { id: null, reason: 'none' });
   assert.deepEqual(pickBeast(DAY, 1, 'day', {}, [], 0), { id: null, reason: 'none' });
 });
+
+test('A2-G1-12 新档池 6 只，四时段常规分支可出来院专属', () => {
+  const pool = newSaveBeastPool();
+  const tags = { flower: 3, warm: 3, quiet: 3, sun: 3, shade: 3, damp: 3 };
+  const context = { unlocked: INITIAL_ROSTER };
+  const seenByPeriod: Record<string, string[]> = {};
+
+  for (const period of ARRIVAL_PERIODS) {
+    const report = beastPoolReport(period, tags, pool, 0, context);
+    assert.equal(report.pool.length, 6, `${period} 候选池应为 6`);
+    assert.equal(report.fallback, false, `${period} 不应回退全池`);
+    assert.equal(report.rows.length, report.inPeriod.length);
+    assert.ok(report.rows.every((row) => row.hit === 2), `${period} 全标签下应全命中 2`);
+
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 400; seed += 1) {
+      const pick = pickBeast(DAY, seed, period, tags, pool, 0, context);
+      if (pick.id) seen.add(pick.id);
+    }
+    seenByPeriod[period] = [...seen].sort();
+  }
+
+  assert.deepEqual(seenByPeriod.day, ['CH-01', 'CH-06', 'CH-11']);
+  assert.ok(seenByPeriod.dawn.includes('CH-04'), `dawn 实际 ${seenByPeriod.dawn}`);
+  assert.ok(seenByPeriod.dusk.includes('CH-14'), `dusk 实际 ${seenByPeriod.dusk}`);
+  assert.ok(seenByPeriod.dusk.includes('CH-18'), `dusk 实际 ${seenByPeriod.dusk}`);
+  assert.ok(seenByPeriod.night.includes('CH-14'), `night 实际 ${seenByPeriod.night}`);
+  assert.ok(seenByPeriod.night.includes('CH-18'), `night 实际 ${seenByPeriod.night}`);
+});
+
+test('A2-G1-13 beastPoolReport：未知 ID 过滤、去重、时段空回退、保底顺位', () => {
+  const dirty = beastPoolReport('night', {}, ['CH-03', 'CH-99', 'CH-01', 'CH-03'], 0);
+  assert.deepEqual(dirty.pool, ['CH-03', 'CH-01']);
+  assert.deepEqual(dirty.dropped, ['CH-99']);
+  assert.deepEqual(dirty.inPeriod, ['CH-03', 'CH-01']);
+  assert.equal(dirty.fallback, true);
+  assert.equal(dirty.p, 0.3);
+  assert.deepEqual(dirty.poolTier, ['CH-01', 'CH-03']);
+
+  const pity = beastPoolReport('night', {}, newSaveBeastPool(), 3, {
+    unlocked: INITIAL_ROSTER,
+  });
+  assert.equal(pity.pityActive, true);
+  assert.equal(pity.pity.tier, 'beast');
+  assert.deepEqual(pity.pity.ids, ['CH-14', 'CH-18']);
+  assert.equal(beastPoolReport('night', {}, newSaveBeastPool(), 2).pityActive, false);
+});
+
+test('A2-G1-14 missStreak／pity 优先顺序：达到 3 即必出，未达到走常规分级', () => {
+  const tags = { flower: 3, damp: 3 };
+  const pool = newSaveBeastPool();
+  const pity = pickBeast(DAY, 1, 'day', tags, pool, 3, { unlocked: INITIAL_ROSTER });
+  assert.equal(pity.reason, 'pity');
+  assert.ok(pity.id);
+
+  const normal = pickBeast(DAY, seedWith(DAY, (roll) => roll < 0.55), 'day', tags, pool, 2, {
+    unlocked: INITIAL_ROSTER,
+  });
+  assert.notEqual(normal.reason, 'pity');
+  assert.ok(normal.id);
+});
+
