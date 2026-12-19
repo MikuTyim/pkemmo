@@ -154,8 +154,10 @@ class Cdp {
   }
 }
 
+let SESSION_SEQ = 0;
 async function openSession({ tz = 'Asia/Shanghai', clock = 0 } = {}) {
-  const cport = 9500 + Math.floor(Math.random() * 300);
+  const seq = SESSION_SEQ++;
+  const cport = 9500 + seq;
   const child = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
     `--remote-debugging-port=${cport}`, `--user-data-dir=/tmp/qa-a2-l-${cport}`, 'about:blank'],
   { stdio: 'ignore', env: { ...process.env, TZ: tz } });
@@ -195,7 +197,13 @@ async function openSession({ tz = 'Asia/Shanghai', clock = 0 } = {}) {
     cdp,
     clock,
     get scriptId() { return sess._injectId ?? ''; },
-    async close() { try { child.kill(); } catch { /* ignore */ } },
+    async close() {
+      try { child.kill(); } catch { /* ignore */ }
+      for (let i = 0; i < 40; i += 1) {
+        try { await fetch(`http://127.0.0.1:${cport}/json/version`); } catch { return; }
+        await sleep(100);
+      }
+    },
     async inject(save) {
       if (sess._injectId) {
         await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: sess._injectId });
@@ -476,6 +484,7 @@ const T0 = cst(2026, 12, 19, 10, 0);
     beast: { lastJudgeDayKey: '2026-12-19', missStreak: 2, visits: {}, lastVisitDay: {}, current: null },
   }));
   const base = await s.beastState();
+  const baseSeen = base?.lastSeenAt;
   // 运行时回拨 1 天（不重载，避免夹具在 unload 时把 lastSeenAt 覆写成本次时钟）
   await s.setClock(clock - DAY_MS);
   const trace = [];
@@ -506,7 +515,7 @@ const T0 = cst(2026, 12, 19, 10, 0);
         { base: { day: base?.lastJudgeDayKey, miss: base?.missStreak }, lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, visits: u1?.visits, banner: banner2 } })
     : fail('A2-L-08', '回拨锁定期间不判，解除后同一天不重判',
         `锁定横幅=${banner1}；锁定期 day=${l1?.lastJudgeDayKey} miss=${l2?.missStreak}；恢复后 day=${u1?.lastJudgeDayKey} miss=${u1?.missStreak} 横幅=${banner2}`,
-        { lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, banner: banner2 }, trace });
+        { lock: { day: l1?.lastJudgeDayKey, miss: l2?.missStreak, banner: banner1 }, restore: { day: u1?.lastJudgeDayKey, miss: u1?.missStreak, banner: banner2 }, baseSeen, trace });
   await s.close();
 }
 
