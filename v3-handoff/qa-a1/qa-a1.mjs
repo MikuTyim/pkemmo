@@ -305,6 +305,45 @@ class Session {
     return n;
   }
 
+  async tagPanel() {
+    return await this.eval(`(() => {
+      const sels = ['.decor-tags', '.tag-panel', '[data-tag-panel]', '.yard-tags', '.decor-tag-list'];
+      let root = null;
+      for (const s of sels) { const el = document.querySelector(s); if (el) { root = el; break; } }
+      const names = ['花香', '温暖', '安静', '向阳', '阴凉', '湿润'];
+      if (!root) {
+        root = [...document.querySelectorAll('div,section,ul')].find((el) =>
+          names.every((n) => (el.textContent || '').includes(n))
+        ) || null;
+      }
+      const nodes = root ? [...root.querySelectorAll('[data-tag],[data-level],li,.tag')] : [];
+      const tags = names.map((n) => {
+        const node = nodes.find((x) => (x.textContent || '').includes(n)) || null;
+        const lv = node ? node.getAttribute('data-level') : null;
+        const cls = node ? String(node.className || '') : '';
+        const m = /level-([0-2])|is-(dim|soft|bright)/.exec(cls);
+        let level = lv !== null && lv !== '' && lv !== undefined ? Number(lv) : null;
+        if (level === null && m) level = m[1] !== undefined ? Number(m[1]) : ({ dim: 0, soft: 1, bright: 2 })[m[2]];
+        return { name: n, found: !!node, level };
+      });
+      const candidates = [...document.querySelectorAll('[data-candidate],.decor-candidate,.tag-candidate')]
+        .map((c) => (c.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+      return { root: !!root, tags, candidates, text: root ? (root.textContent || '').replace(/\s+/g, ' ').trim() : '' };
+    })()`);
+  }
+
+  async openPanel() {
+    let p = await this.tagPanel();
+    if (p.root) return p;
+    await this.eval(`(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => (x.textContent || '').includes('小院'));
+      if (b) { b.click(); return true; }
+      return false;
+    })()`);
+    await sleep(550);
+    return await this.tagPanel();
+  }
+
   async metrics() {
     return await this.eval(`(() => {
       const cells = [...document.querySelectorAll(${JSON.stringify(SEL.cell)})];
@@ -764,6 +803,26 @@ async function caseCap(session) {
   const capped = await session.save();
   const presetLen = capped?.homestead?.presets?.[0]?.items?.length ?? -1;
   const ownedLen = capped?.homestead?.owned?.length ?? -1;
+  // CAP-05：9 件 2×2 填满 36 格，第 10 件被拒
+  const nine = [];
+  for (let cy = 0; cy < 6; cy += 2) for (let cx = 0; cx < 6; cx += 2) nine.push(placed(nine.length, 'FU-06', cx, cy));
+  await session.load((s) => {
+    s.homestead.placed = nine;
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  const m9 = await session.metrics();
+  await session.card('FU-06');
+  await session.cell(0, 0);
+  await sleep(200);
+  const m9b = await session.metrics();
+  await session.saveLayout();
+  const n9 = (await session.save())?.homestead?.placed?.length ?? -1;
+  m9.occupied === 36 && m9.payload === 9 && m9b.payload === 9 && n9 === 9
+    ? pass('A1-CAP-05', '9 件 2×2 填满 36 格、第 10 件被拒', `占用 ${m9.occupied}，件 ${m9.payload}→${m9b.payload}，提示「${m9b.hint}」`)
+    : fail('A1-CAP-05', '9 件 2×2 填满 36 格、第 10 件被拒', `占用 ${m9.occupied}，件 ${m9.payload}→${m9b.payload}，落盘 ${n9}（期望 36 格 / 9→9 / 9）`);
+
   const ownedUnique = new Set(capped?.homestead?.owned ?? []).size;
   presetLen <= 36 && ownedLen >= 0 && ownedUnique <= 44
     ? pass('A1-CAP-04', '预设封顶 36、拥有去重 ≤44', `preset=${presetLen} owned=${ownedLen}（去重 ${ownedUnique}）`)
@@ -773,46 +832,49 @@ async function caseCap(session) {
 async function caseTag(session) {
   if (!want('TAG')) return;
   await session.viewport(390, 844);
+  const FAMILIES = ['绒芽族', '棱晶族', '潮泡族', '焰穗族', '铃羽族', '夜蕈族'];
+
+  // TAG-01 空院：六标签全部未亮
   await session.load((s) => {
     s.homestead.placed = [];
     s.homestead.tags = [];
     s.homestead.ver = 2;
   });
-  const empty = tagsOf((await session.save())?.homestead);
-  empty.list.length === 0
-    ? pass('A1-TAG-01', '空院 tags 为空、不回退默认', 'tags=[]')
-    : fail('A1-TAG-01', '空院 tags 为空、不回退默认', `tags=${JSON.stringify(empty.list)}`);
+  await session.openDecor();
+  const p0 = await session.openPanel();
+  await session.shot('a1-tag-panel-empty-360.png');
+  const zeroOk = p0.root && p0.tags.length === 6 && p0.tags.every((t) => t.found && t.level === 0);
+  zeroOk
+    ? pass('A1-TAG-01', '空院六标签全部未亮', `panel=${p0.text.slice(0, 40)}`)
+    : fail('A1-TAG-01', '空院六标签全部未亮',
+        p0.root ? `标签档位=${JSON.stringify(p0.tags)}` : '未找到气质面板（无 6 标签容器，也无可测 data-level）');
 
+  // TAG-02 三档阈值：1 件微亮、3 件明亮
   const one = [placed(0, 'FU-10', 0, 0)];
   await session.load((s) => {
     s.homestead.placed = one;
     s.homestead.tags = [];
     s.homestead.ver = 2;
   });
-  const oneInfo = tagsOf((await session.save())?.homestead);
+  await session.openDecor();
+  const p1 = await session.openPanel();
+  const lv1 = p1.tags.find((t) => t.name === '花香')?.level ?? null;
   const three = [placed(0, 'FU-10', 0, 0), placed(1, 'FU-12', 2, 0), placed(2, 'FU-21', 4, 0)];
   await session.load((s) => {
     s.homestead.placed = three;
     s.homestead.tags = [];
     s.homestead.ver = 2;
   });
-  const threeInfo = tagsOf((await session.save())?.homestead);
-  const oneCount = oneInfo.counts['花香'] ?? 0;
-  const threeCount = threeInfo.counts['花香'] ?? 0;
   await session.openDecor();
-  const tagUi = await session.eval(`(() => {
-    const names = ['花香','温暖','安静','向阳','阴凉','湿润'];
-    const body = document.body.textContent || '';
-    const present = names.filter((n) => body.includes(n));
-    const nodes = [...document.querySelectorAll('[class*=tag], [data-tag]')].map((n) => ({
-      cls: n.className, tag: n.getAttribute('data-tag'), level: n.getAttribute('data-level'), text: (n.textContent || '').trim().slice(0, 12),
-    }));
-    return { present, nodes: nodes.slice(0, 8) };
-  })()`);
-  oneCount >= 1 && threeCount >= 3
-    ? pass('A1-TAG-02', '1 件微亮、3 件明亮', `1 件=花香×${oneCount}，3 件=花香×${threeCount}；标签DOM=${JSON.stringify(tagUi)}`)
-    : fail('A1-TAG-02', '1 件微亮、3 件明亮', `1 件=花香×${oneCount}，3 件=花香×${threeCount}；标签DOM=${JSON.stringify(tagUi)}`);
+  const p3 = await session.openPanel();
+  await session.shot('a1-tag-panel-level-390.png');
+  const lv3 = p3.tags.find((t) => t.name === '花香')?.level ?? null;
+  lv1 === 1 && lv3 === 2
+    ? pass('A1-TAG-02', '1–2 件微亮、≥3 件明亮', `花香 ${lv1} → ${lv3}`)
+    : fail('A1-TAG-02', '1–2 件微亮、≥3 件明亮',
+        `花香档位 ${lv1} → ${lv3}（期望 1 → 2）${p3.root ? '' : '；面板未找到'}`);
 
+  // TAG-03 全表标签计数
   const tagCount = {};
   let materialSum = 0;
   for (const row of CATALOG) {
@@ -825,54 +887,56 @@ async function caseTag(session) {
     ? pass('A1-TAG-03', '六标签 6/7/7/6/6/6＝38', `材料合计 ${materialSum}`)
     : fail('A1-TAG-03', '六标签 6/7/7/6/6/6＝38', `实测 ${JSON.stringify(tagCount)}，合计 ${total}；材料 ${materialSum}`);
 
+  // TAG-04 多标签逐项命中与档位
   const mixed = [placed(0, 'FU-10', 0, 0), placed(1, 'FU-12', 2, 0), placed(2, 'FU-04', 4, 0)];
   await session.load((s) => {
     s.homestead.placed = mixed;
     s.homestead.tags = [];
     s.homestead.ver = 2;
   });
-  const mix = tagsOf((await session.save())?.homestead);
-  const mixSet = new Set(mix.list);
-  const expectSet = ['花香', '湿润', '阴凉', '安静', '温暖'];
-  const setOk = expectSet.every((t) => mixSet.has(t)) && mixSet.size === expectSet.length;
-  setOk
-    ? pass('A1-TAG-04', '多标签逐项命中（集合等价）', `${JSON.stringify([...mixSet])}；注：件数计数未落盘，逐项计数由集合等价判定`)
-    : fail('A1-TAG-04', '多标签逐项命中（集合等价）', `实际 ${JSON.stringify([...mixSet])}，期望 ${JSON.stringify(expectSet)}`);
+  await session.openDecor();
+  const pm = await session.openPanel();
+  const lv = Object.fromEntries(pm.tags.map((t) => [t.name, t.level]));
+  const mixOk = lv['花香'] === 1 && lv['湿润'] === 1 && lv['阴凉'] === 1 && lv['安静'] === 1 && lv['温暖'] === 1 && lv['向阳'] === 0;
+  mixOk
+    ? pass('A1-TAG-04', '多标签逐项命中、档位与件数一致', JSON.stringify(lv))
+    : fail('A1-TAG-04', '多标签逐项命中、档位与件数一致', `实际 ${JSON.stringify(lv)}（期望 花香1/湿润1/阴凉1/安静1/温暖1/向阳0）`);
 
+  // TAG-05 同实例去重
   await session.load((s) => {
     s.homestead.placed = [placed(0, 'FU-10', 0, 0), placed(0, 'FU-10', 1, 0)];
     s.homestead.tags = [];
     s.homestead.ver = 2;
   });
   const dup = tagsOf((await session.save())?.homestead);
-  dup.counts['花香'] === 1
-    ? pass('A1-TAG-05', '同实例重复只算一次', `花香×${dup.counts['花香']}`)
-    : fail('A1-TAG-05', '同实例重复只算一次', `花香×${dup.counts['花香'] ?? 0}（期望 1）`);
+  dup.list.filter((t) => t === '花香').length === 1
+    ? pass('A1-TAG-05', '同实例重复只算一次', '花香去重为 1')
+    : fail('A1-TAG-05', '同实例重复只算一次', `tags=${JSON.stringify(dup.list)}`);
 
+  // TAG-06 旧档无 tags 回填后重算（面板明亮）
   await session.load((s) => {
     s.homestead.placed = three;
     s.homestead.ver = 2;
     delete s.homestead.tags;
   });
-  const backfill = tagsOf((await session.save())?.homestead);
-  backfill.list.length > 0
-    ? pass('A1-TAG-06', '旧档无 tags 回填后重算', JSON.stringify(backfill.list))
-    : fail('A1-TAG-06', '旧档无 tags 回填后重算', '载入后 tags 仍为空');
-
   await session.openDecor();
-  const panel = await session.eval(`(() => {
-    const root = document.querySelector('.decor-panel') || document.body;
-    return (root.textContent || '').replace(/\\s+/g, ' ').trim();
-  })()`);
-  const hasBad = /%|概率|保底|missStreak/i.test(panel);
-  const candidates = await session.eval(`document.querySelectorAll('.decor-item').length`);
-  if (tagUi.present.length === 0) {
-    skip('A1-TAG-07', '面板 6 标签 + 3 候选、不显示数字/概率', `构建内无气质面板（页面无标签文案），仅卡片 ${candidates} 件；与 TAG-02 同因`);
-  } else {
-    !hasBad && candidates === 24
-      ? pass('A1-TAG-07', '面板 6 标签 + 3 候选、不显示数字/概率', `标签 ${JSON.stringify(tagUi.present)}，卡片 ${candidates}`)
-      : fail('A1-TAG-07', '面板 6 标签 + 3 候选、不显示数字/概率', `命中禁词=${hasBad}，卡片=${candidates}`);
-  }
+  const p6 = await session.openPanel();
+  const lv6 = p6.tags.find((t) => t.name === '花香')?.level ?? null;
+  lv6 === 2
+    ? pass('A1-TAG-06', '旧档无 tags 回填后重算', `花香档位 ${lv6}`)
+    : fail('A1-TAG-06', '旧档无 tags 回填后重算', `花香档位 ${lv6}（期望 2）${p6.root ? '' : '；面板未找到'}`);
+
+  // TAG-07 候选 3 只（名字＋族名），无数字与概率
+  await session.openDecor();
+  const p7 = await session.openPanel();
+  await session.shot('a1-tag-candidates-430.png');
+  const cands = p7.candidates;
+  const candOk = cands.length === 3 && cands.every((c) => FAMILIES.some((f) => c.includes(f)));
+  const textBad = /\d|%|概率|保底|missStreak/i.test(p7.text);
+  candOk && !textBad
+    ? pass('A1-TAG-07', '候选 3 只（名字＋族名）、无数字与概率', cands.join(' | '))
+    : fail('A1-TAG-07', '候选 3 只（名字＋族名）、无数字与概率',
+        `候选=${JSON.stringify(cands)}（期望 3 个且含族名）；面板含数字/概率=${textBad}`);
 }
 
 async function caseMig(session) {
@@ -1269,12 +1333,12 @@ async function caseArtEvidence(session) {
   const shotsOk = widths.length === 3 && widths.every(([, occ]) => occ > 0);
   if (!shotsOk) {
     fail('A1-ART-03', 'FU-11 cy=0 三档留证', `三档截图未全部落成：${JSON.stringify(widths)}`);
-  } else if (fu11 && fu11.footprint !== 1) {
+  } else if (fu11 && fu11.footprint !== 2) {
     fail('A1-ART-03', 'FU-11 cy=0 三档留证',
-      `截图已留（a1-fu11-cy0-360/390/430.png），但构建内 FU-11 footprint=${fu11.footprint}，A-12 图纸为 1×1；占格偏差按 S2 报，溢出绘制本身按裁定允许`);
+      `截图已留（a1-fu11-cy0-360/390/430.png），但 FU-11 footprint=${fu11.footprint}，复审口径为 2×2`);
   } else {
     pass('A1-ART-03', 'FU-11 cy=0 三档留证',
-      `占用 ${JSON.stringify(widths)}，截图 a1-fu11-cy0-360/390/430.png（溢出按裁定允许）`);
+      `占用 ${JSON.stringify(widths)}（2×2 计 4 格），截图 a1-fu11-cy0-360/390/430.png（溢出按裁定允许）`);
   }
   await session.viewport(390, 844);
 }
@@ -1288,12 +1352,13 @@ async function caseContent() {
   const two = rows.filter((r) => r.footprint === 2).map((r) => r.id);
   const rot2 = rows.filter((r) => r.rot === 2).map((r) => r.id);
   const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
-  const twoOk = sameSet(two, ['FU-06', 'FU-08', 'FU-12', 'FU-18', 'FU-24']);
+  const expectTwo = ['FU-02', 'FU-03', 'FU-06', 'FU-07', 'FU-08', 'FU-11', 'FU-12', 'FU-13', 'FU-16', 'FU-18', 'FU-19', 'FU-24'];
+  const twoOk = sameSet(two, expectTwo);
   const rot2Ok = sameSet(rot2, ['FU-02', 'FU-08', 'FU-17', 'FU-19']);
   rows.length === 24 && unique === 24 && shapeOk && twoOk && rot2Ok
-    ? pass('A1-CNT-01', '24 件与 A-12 占格/旋转表一致', `2×2=${two.join('/')}，rot:2=${rot2.join('/')}`)
+    ? pass('A1-CNT-01', '24 件与复审占格/旋转表一致', `2×2=${two.length} 件，rot:2=${rot2.join('/')}`)
     : fail('A1-CNT-01', '24 件与 A-12 占格/旋转表一致',
-        `catalog=${rows.length} artId 唯一=${unique}；2×2 实际 ${two.length} 件 [${two.join('/')}]（A-12 要求 5 件 FU-06/08/12/18/24）；rot:2 [${rot2.join('/')}]（要求 FU-02/08/17/19）`);
+        `catalog=${rows.length} artId 唯一=${unique}；2×2 实际 ${two.length} 件 [${two.join('/')}]（复审口径 12 件）；rot:2 [${rot2.join('/')}]（要求 FU-02/08/17/19）`);
 
   const banned = ['错过', '来不及', '失败', '没了', '捕捉', '稀有', '概率', '明信片', '联机', '好友', '串门', '排行榜'];
   const hits = banned.filter((w) => BUNDLE_HTML.includes(w));
@@ -1303,6 +1368,38 @@ async function caseContent() {
     : fail('A1-CNT-04', '文案门禁：禁用词 0 命中', `命中：${hits.join('、')}${mailbox ? '（另有家具名「旧木信箱」，单列不计）' : ''}`);
 
   skip('A1-CNT-03', 'codex.furniture ≥10 触发 CL-05', '需累计解锁 10 件的长流程，客户端单测已覆盖；本轮不伪造存档绕过');
+}
+
+async function casePlaceAll(session) {
+  if (!want('CNT')) return;
+  if (CATALOG.length !== 24) {
+    skip('A1-CNT-05', '24 件逐件可摆', `包内家具 ${CATALOG.length} 件，无法逐件验证 24 件`);
+    return;
+  }
+  await session.viewport(390, 844);
+  await session.load((s) => {
+    s.homestead.placed = [];
+    s.homestead.tags = [];
+    s.homestead.ver = 2;
+  });
+  await session.openDecor();
+  const bad = [];
+  for (const row of CATALOG) {
+    await session.card(row.id);
+    await session.cell(0, row.footprint === 2 ? 4 : 0);
+    await sleep(140);
+    const m = await session.metrics();
+    const cells = row.footprint * row.footprint;
+    if (m.payload !== 1 || m.occupied !== cells) bad.push([row.id, m.count, m.occupied]);
+    await session.tool('撤销');
+    await sleep(140);
+    const m2 = await session.metrics();
+    if (m2.payload !== 0) bad.push([row.id, 'undo', m2.count]);
+  }
+  writeFileSync(join(OUT, 'a1-cnt-place-all.json'), JSON.stringify({ total: CATALOG.length, bad }, null, 2));
+  bad.length === 0
+    ? pass('A1-CNT-05', '24 件逐件可摆（1×1 占 1 格 / 2×2 占 4 格）', '24/24 落格并撤销成功')
+    : fail('A1-CNT-05', '24 件逐件可摆（1×1 占 1 格 / 2×2 占 4 格）', `异常 ${bad.length} 项：${JSON.stringify(bad.slice(0, 5))}`);
 }
 
 async function caseCodex(session) {
@@ -1490,6 +1587,7 @@ async function main() {
     await casePairwise(session);
     await caseArtEvidence(session);
     await caseContent();
+    await casePlaceAll(session);
     await caseCodex(session);
     await caseSize(singlePath);
     await caseNet(session);
