@@ -106,7 +106,7 @@
 </ol>
 <p><b>预期</b>：五个分类 chip 高 44px 完整可见、可点击。</p>
 <p><b>实际</b>：<code>.codex-tabs</code> 计算高度 2px（<code>clientHeight=2 / scrollHeight=46</code>），五个子项各 44px 被 overflow 裁掉；命中测试 (74,158) 返回 <code>.codex-progress</code>。推断为 30 张卡使内容超高后，该 flex 行被压缩（缺 <code>flex:none</code>），仅契兽分类触发。</p>
-<p><b>证据</b>：<a href="qa-shots2/r2-18-dex-closed.png">r2-18-dex-closed.png</a>、<a href="docs/v3/acceptance-shots/r2-15-dex.png">r2-15-dex.png</a>（对比 <a href="qa-shots2/r2-20-dex-visitor.png">访客分类</a> 正常 44px）。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/r2-18-dex-closed.png">r2-18-dex-closed.png</a>、<a href="docs/v3/acceptance-shots/r2-15-dex.png">r2-15-dex.png</a>（对比 <a href="docs/v3/acceptance-shots/r2-20-dex-visitor.png">访客分类</a> 正常 44px）。</p>
 <p><b>影响</b>：图鉴筛选在主分类下不可用；不影响收集、详情与主线闭环。</p>
 </div>
 
@@ -119,12 +119,12 @@
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-01 配色可选项已可用，但染色幅度极弱、宠物本体不变色</h3>
 <p>装扮 → 配色槽展开「主色与辅色」，12 主色可选、6 辅色按 Lv3/图鉴/购买解锁，选择写入存档 <code>wardrobe.palette.primary</code>。实测把主色从陶橙改到石墨/雪白，已穿的芽冠发卡像素均值仅变化约 +15 RGB（约 18% 叠色），宠物皮毛与衣袍颜色不变；不穿装备时切换主色在画面上完全看不出变化。</p>
-<p>若「主色」定位是给装扮叠色而非宠物本体染色，建议在面板加一句说明；否则玩家会认为染色没生效。<b>证据</b>：<a href="qa-shots2/r2-23-dress-bottom.png">配色面板</a>、<a href="qa-shots2/r2-24-dress-orange.png">选陶橙</a>、<a href="qa-shots2/r2-70-pattern-yard.png">小院</a>。</p>
+<p>若「主色」定位是给装扮叠色而非宠物本体染色，建议在面板加一句说明；否则玩家会认为染色没生效。<b>证据</b>：<a href="docs/v3/acceptance-shots/r2-23-dress-bottom.png">配色面板</a>、<a href="docs/v3/acceptance-shots/r2-24-dress-orange.png">选陶橙</a>、<a href="docs/v3/acceptance-shots/r2-70-pattern-yard.png">小院</a>。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-02 日常活动卡描述重复</h3>
-<p>学习卡仍为「学习 / 记忆配对 / 记忆配对 · 聪慧」，玩闹卡为「玩闹 / 节奏接取 / 节奏接取 · 活力」，同一描述出现两次。<b>证据</b>：<a href="qa-shots2/r2-36-daily.png">r2-36-daily.png</a>。</p>
+<p>学习卡仍为「学习 / 记忆配对 / 记忆配对 · 聪慧」，玩闹卡为「玩闹 / 节奏接取 / 节奏接取 · 活力」，同一描述出现两次。<b>证据</b>：<a href="docs/v3/acceptance-shots/r2-36-daily.png">r2-36-daily.png</a>。</p>
 </div>
 
 <div class="finding p2">
@@ -134,12 +134,12 @@
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-04 商城底部露出内部说明文字</h3>
-<p>商城每个分类底部都显示「卡面来自美术交付的 thumbs（256×256）」，属交付备注，玩家可见。建议移除或改为仅开发环境显示。<b>证据</b>：<a href="qa-shots2/r2-64-shop-bottom.png">r2-64-shop-bottom.png</a>。</p>
+<p>商城每个分类底部都显示「卡面来自美术交付的 thumbs（256×256）」，属交付备注，玩家可见。建议移除或改为仅开发环境显示。<b>证据</b>：<a href="docs/v3/acceptance-shots/r2-64-shop-bottom.png">r2-64-shop-bottom.png</a>。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-05 花纹「涟漪」穿上后在小院与装扮预览几乎看不出纹样</h3>
-<p>花纹槽显示「涟漪」，商城状态为已解锁/已穿，但小院与装扮预览的宠物身上看不到环形纹样（对比商城卡面有明显同心圆）。可能是纹样只画在特定部位/图层被遮，需美术确认。<b>证据</b>：<a href="qa-shots2/r2-70-pattern-yard.png">小院</a>、<a href="qa-shots2/r2-71-dress-pattern.png">装扮</a>。</p>
+<p>花纹槽显示「涟漪」，商城状态为已解锁/已穿，但小院与装扮预览的宠物身上看不到环形纹样（对比商城卡面有明显同心圆）。可能是纹样只画在特定部位/图层被遮，需美术确认。<b>证据</b>：<a href="docs/v3/acceptance-shots/r2-70-pattern-yard.png">小院</a>、<a href="docs/v3/acceptance-shots/r2-71-dress-pattern.png">装扮</a>。</p>
 </div>
 
 <div class="finding p2">

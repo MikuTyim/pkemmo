@@ -97,7 +97,7 @@
 <p><b>复现</b>：小院 → 图鉴。契兽页显示「已收集 1/3」，仅绒芽族一张已解锁卡 + 两张「?」。点已解锁卡无任何反应。</p>
 <p><b>预期</b>（验收口径）：30 只都在；可筛选；点开有详情与幼体/成长体/成熟体三阶段；未解锁显示剪影。</p>
 <p><b>实际</b>：数据层只有 <code>bud / crystal / tide</code> 三族；卡片为无点击事件的 <code>div.codex-card</code>，没有详情页；未解锁卡显示「? + 尚未相遇」，不是剪影。访客/食谱/家具/纪念四个分类的筛选与 0/8、0/12、0/20、0/12 占位正常。</p>
-<p><b>证据</b>：<a href="qa-shots/16-dex.png">16-dex.png</a>、<a href="qa-shots/17-dex-visitor.png">17-dex-visitor.png</a>。若 V3 有意收敛为 3 族，请主策划书面确认并同步验收口径，否则按未达成处理。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/16-dex.png">16-dex.png</a>、<a href="docs/v3/acceptance-shots/17-dex-visitor.png">17-dex-visitor.png</a>。若 V3 有意收敛为 3 族，请主策划书面确认并同步验收口径，否则按未达成处理。</p>
 </div>
 
 <div class="finding p1">
@@ -105,7 +105,7 @@
 <p><b>复现</b>：装扮 → 点「配色 雾蓝」槽。没有任何选择面板出现，下方「主色与辅色」只读展示“雾蓝 / 空”，旁边只有「去商城」。升到 Lv3（解锁辅色）后依旧为空、无入口。</p>
 <p><b>预期</b>：点配色槽可切换主色/辅色或进入染色选择。</p>
 <p><b>实际</b>：点击仅让槽位获得焦点；面板不切换（此前打开头部面板时仍显示“头部 · 选择装扮”）。商城 24 件全部是 head/body/hand/foot/back/accessory 部位装扮，没有配色/花纹商品，花纹槽同样长期为空。</p>
-<p><b>证据</b>：<a href="qa-shots/20-dress-palette.png">20-dress-palette.png</a>、<a href="qa-shots/21-dress-bottom.png">21-dress-bottom.png</a>、<a href="qa-shots/22-shop.png">22-shop.png</a>。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/20-dress-palette.png">20-dress-palette.png</a>、<a href="docs/v3/acceptance-shots/21-dress-bottom.png">21-dress-bottom.png</a>、<a href="docs/v3/acceptance-shots/22-shop.png">22-shop.png</a>。</p>
 </div>
 
 <div class="finding p1">
@@ -113,47 +113,47 @@
 <p><b>复现</b>：日常 → 学习 → 开局立即点「提前结束」。结算固定给 +25 共鸣（首轮 +20），配对 0/4 也一样；重复 4 次约 1 分钟即从 Lv1 到 Lv4（实测 95 共鸣时到 Lv3，再喂食一次到 Lv4）。</p>
 <p><b>预期</b>：提前结束按完成度/0 结算，不应与完整游玩同酬。</p>
 <p><b>实际</b>：0 对也按基础值发满，且每日 180 共鸣上限前可无限重复，直接打穿成长曲线。</p>
-<p><b>证据</b>：<a href="qa-shots/31-study-quit.png">31-study-quit.png</a>；存档实测 dailyExp 20→45→70→95，level 1→2→3。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/31-study-quit.png">31-study-quit.png</a>；存档实测 dailyExp 20→45→70→95，level 1→2→3。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-01 选族立绘固定画在中间卡，和选中卡不一致</h3>
 <p><b>复现</b>：创建第 1 步选「绒芽族」（左卡）或「潮涌族」（右卡），彩色立绘都出现在中间「晶簇族」卡面上并压住卡面内容，选中框却在自己的卡上。</p>
 <p><b>预期</b>：预览跟随选中卡，或不遮挡其它卡。</p>
-<p><b>证据</b>：<a href="qa-shots/04-select3.png">04-select3.png</a>、<a href="qa-shots/05-select4.png">05-select4.png</a>。不影响流程推进，但会让玩家误以为选中的是中间那只。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/04-select3.png">04-select3.png</a>、<a href="docs/v3/acceptance-shots/05-select4.png">05-select4.png</a>。不影响流程推进，但会让玩家误以为选中的是中间那只。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-02 主色只改 UI 强调色，契兽本体不变色</h3>
 <p><b>复现</b>：创建第 3 步由苔青改选雾蓝，角色立绘保持绿色不变，只有「下一步」按钮/选中环变为蓝色；进入小院、装扮后主色显示雾蓝，宠物仍为绿色。</p>
 <p>若主色定位就是“世界/UI 基调”而非宠物染色，文案需明确；玩家普遍会理解为宠物主色。</p>
-<p><b>证据</b>：<a href="qa-shots/08-color.png">08-color.png</a>、<a href="qa-shots/09-color2.png">09-color2.png</a>。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/08-color.png">08-color.png</a>、<a href="docs/v3/acceptance-shots/09-color2.png">09-color2.png</a>。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-03 手帐在完成多项日常后仍为空</h3>
 <p><b>复现</b>：完成 4 次学习、3 次进食、1 次远行归来 + 召回、领取每日目标后进入手帐，仍显示「今天的手帐还没有写下 / 完成一件日常后，它会替你记下一句话」，计数 0 天。</p>
 <p><b>预期</b>：至少生成一条当日记录。</p>
-<p><b>证据</b>：<a href="qa-shots/37-journal.png">37-journal.png</a>。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/37-journal.png">37-journal.png</a>。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-04 装扮页文案「六槽位」与实际 8 槽位不一致</h3>
 <p>顶部说明为“点槽位换装，六槽位各穿一件”，下方实际是 头部/身体/手部/脚部/背部/饰品/花纹/配色 共 8 个槽位。</p>
-<p><b>证据</b>：<a href="qa-shots/18-dress.png">18-dress.png</a>。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/18-dress.png">18-dress.png</a>。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-05 日常活动卡文案重复</h3>
 <p>学习卡显示“学习 / 记忆配对 / 记忆配对 · 聪慧”，同一描述出现两次；玩闹卡同样重复“节奏接取”。属可读性瑕疵。</p>
-<p><b>证据</b>：<a href="qa-shots/28-daily.png">28-daily.png</a>。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/28-daily.png">28-daily.png</a>。</p>
 </div>
 
 <div class="finding p2">
 <h3><span class="tag p2">P2</span>P2-06 召回文案承诺“一半”，实际只给 1 共鸣</h3>
 <p><b>复现</b>：近郊小径（15 分钟）派出约 30 秒后点「召回」，确认文案“现在接它回来，只能拿到一半东西”，结算实际为 材料 木×1、食材 —、共鸣 +1（基础 8 的一半应为 4）。</p>
 <p>实际更像是按已走时长比例结算。请统一文案或结算规则。</p>
-<p><b>证据</b>：<a href="qa-shots/34-recall-result.png">34-recall-result.png</a>。</p>
+<p><b>证据</b>：<a href="docs/v3/acceptance-shots/34-recall-result.png">34-recall-result.png</a>。</p>
 </div>
 
 <div class="finding p2">
