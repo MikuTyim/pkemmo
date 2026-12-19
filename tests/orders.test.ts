@@ -16,8 +16,7 @@ import { DAILY_GOAL_CATALOG } from '../src/data/content.ts';
 import {
   ORDER_COINS,
   ORDER_DAILY_COIN_CAP,
-  ORDER_OPTION_COUNT,
-  orderDayGap,
+  orderDef,
   orderOptions,
   orderProgress,
   orderReachable,
@@ -57,28 +56,29 @@ function pushJournal(save: SaveData, tag: string): void {
 
 /** 按目标 metric 把当日进度补到 target，模拟玩家完成动作 */
 function satisfy(save: SaveData, option: OrderOption): void {
-  for (let i = 0; i < option.target; i++) {
-    switch (option.metric) {
+  const def = orderDef(option.id)!;
+  for (let i = 0; i < def.target; i++) {
+    switch (def.metric) {
       case 'adventure':
         save.adventure.dayKey = save.dayKey;
-        save.adventure.dailyCount = option.target;
+        save.adventure.dailyCount = def.target;
         break;
       case 'play':
       case 'study':
-        pushJournal(save, option.metric);
+        pushJournal(save, def.metric);
         break;
       case 'touch':
-        save.touch.counts.head = option.target;
+        save.touch.counts.head = def.target;
         break;
       case 'brush':
-        save.touch.counts.brush = option.target;
+        save.touch.counts.brush = def.target;
         break;
       case 'visitor_interact':
         save.visitors.current = {
           id: 'VS-01',
           arrivedAt: NOW,
           leaveAt: NOW + 3_600_000,
-          headCount: option.target,
+          headCount: def.target,
         };
         break;
       case 'placed':
@@ -139,18 +139,18 @@ test('S3b 委托池：8 行全部可达，cook/walk/groom 死单已清除', () =
 test('今日三选一：固定 3 条、当日确定、只从可达集抽', () => {
   const save = fresh();
   const options = orderOptions(save);
-  assert.equal(options.length, ORDER_OPTION_COUNT);
-  assert.equal(new Set(options.map((option) => option.id)).size, ORDER_OPTION_COUNT);
+  assert.equal(options.length, 3);
+  assert.equal(new Set(options.map((option) => option.id)).size, 3);
   assert.deepEqual(
     options.map((option) => option.id),
     orderOptions(save).map((option) => option.id)
   );
   // 新档无家具、无访客：placed / visitor_interact 不应入池
-  const metrics = options.map((option) => option.metric);
+  const metrics = options.map((option) => orderDef(option.id)!.metric);
   assert.equal(metrics.includes('placed'), false);
   assert.equal(metrics.includes('visitor_interact'), false);
-  for (const option of options) {
-    assert.ok(['adventure', 'play', 'study', 'touch', 'brush'].includes(option.metric));
+  for (const metric of metrics) {
+    assert.ok(['adventure', 'play', 'study', 'touch', 'brush'].includes(metric));
   }
 });
 
@@ -255,7 +255,6 @@ test('连击：连续完成 +1，断天归零，连击本身 0 币', () => {
   // 三单共 45 币，连击没有额外发币
   assert.equal(save.wallet.coins, start + 3 * ORDER_COINS);
   assert.equal(ORDER_COINS, 15);
-  assert.equal(orderDayGap('2026-12-18', '2026-12-21'), 3);
 });
 
 test('归一化：4 字段缺失/非法/合法 + round-trip 幂等', () => {

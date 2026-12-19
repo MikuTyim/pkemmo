@@ -665,18 +665,10 @@ export function defaultInventoryQuota(now: number): InventoryQuota {
 }
 
 /** 委托 4 字段默认值：旧档缺失时按“今日未抽、未完成、连击 0”兜底 */
-export function defaultOrderDay(): string {
-  return '';
-}
-export function defaultOrderPicked(): string | null {
-  return null;
-}
-export function defaultOrderDone(): boolean {
-  return false;
-}
-export function defaultOrderStreak(): number {
-  return 0;
-}
+export const defaultOrderDay = (): string => '';
+export const defaultOrderPicked = (): string | null => null;
+export const defaultOrderDone = (): boolean => false;
+export const defaultOrderStreak = (): number => 0;
 
 export function newSave(input: {
   name: string;

@@ -1,9 +1,5 @@
 /** 每日委托：池、可达过滤、进度与结算口径（服务端唯一来源） */
-import {
-  ADVENTURE_DAILY_LIMIT,
-  FOOD_IDS,
-  TOUCH_DAILY_LIMIT,
-} from './constants.ts';
+import { ADVENTURE_DAILY_LIMIT, FOOD_IDS } from './constants.ts';
 import { VISITOR_INTERACT_LIMIT } from './visitors.ts';
 import { DAILY_GOAL_CATALOG } from '../data/content.ts';
 import type { DailyGoalDef } from '../data/types.ts';
@@ -13,118 +9,69 @@ import { hashString, pickN } from './rng.ts';
 /** 单笔委托固定 15 绒币；legacy 保底 30 + 委托 15 = 日总 45 上限 */
 export const ORDER_COINS = 15;
 export const ORDER_DAILY_COIN_CAP = 45;
-/** 每日从可达集抽 3 条，选中 1 条后当日锁定 */
-export const ORDER_OPTION_COUNT = 3;
 
 export interface OrderOption {
   id: string;
-  text: string;
-  metric: string;
-  target: number;
   progress: number;
-  ready: boolean;
 }
 
 /** 委托定义按 id 查表；非 8 条池内的 id 一律视为非法 */
-export function orderDef(id: string): DailyGoalDef | null {
-  return DAILY_GOAL_CATALOG.find((row) => row.id === id) ?? null;
-}
-
-function foodTotal(data: SaveData): number {
-  return FOOD_IDS.reduce((sum, id) => sum + (data.inventory[id] ?? 0), 0);
+export function orderDef(id: string): DailyGoalDef | undefined {
+  return DAILY_GOAL_CATALOG.find((row) => row.id === id);
 }
 
 function journalToday(data: SaveData, tag: string): number {
-  const prefix = `JN-${tag}-`;
-  return data.journal.filter((entry) => entry.dayKey === data.dayKey && entry.id.startsWith(prefix))
-    .length;
+  return data.journal.filter(
+    (entry) => entry.dayKey === data.dayKey && entry.id.startsWith(`JN-${tag}-`)
+  ).length;
 }
+
+const placed = (data: SaveData): number => data.homestead.placed.length;
+
+const PROGRESS: Record<string, (data: SaveData) => number> = {
+  adventure: (d) => d.adventure.dailyCount,
+  play: (d) => journalToday(d, 'play'),
+  study: (d) => journalToday(d, 'study'),
+  touch: (d) => d.touch.counts.head,
+  placed,
+  brush: (d) => d.touch.counts.brush,
+  visitor_interact: (d) => d.visitors.current?.headCount ?? 0,
+  decorate_or_dress: placed,
+};
 
 /** 当日进度：全部来自现有存档字段，不新增计数器 */
 export function orderProgress(data: SaveData, metric: string): number {
-  switch (metric) {
-    case 'adventure':
-      return data.adventure.dayKey === data.dayKey ? data.adventure.dailyCount : 0;
-    case 'play':
-      return journalToday(data, 'play');
-    case 'study':
-      return journalToday(data, 'study');
-    case 'touch':
-      return data.touch.counts.head;
-    case 'placed':
-      return data.homestead.placed.length;
-    case 'brush':
-      return data.touch.counts.brush;
-    case 'visitor_interact':
-      return data.visitors.current?.headCount ?? 0;
-    case 'decorate_or_dress': {
-      const worn = Object.values(data.wardrobe.slots).filter((id) => id !== null).length;
-      return data.homestead.placed.length > 0 || worn > 0 || data.wardrobe.crown !== null ? 1 : 0;
-    }
-    default:
-      return 0;
-  }
+  return PROGRESS[metric]?.(data) ?? 0;
 }
 
-/** 今日可达：动作入口存在且未触顶，避免抽出做不了的死单 */
+/** 今日可达：已完成或动作入口存在，避免抽出做不了的死单 */
 export function orderReachable(data: SaveData, def: DailyGoalDef): boolean {
+  if (orderProgress(data, def.metric) >= def.target) return true;
   switch (def.metric) {
     case 'adventure':
-      return foodTotal(data) > 0 && data.adventure.dailyCount < ADVENTURE_DAILY_LIMIT;
-    case 'touch':
-      return data.touch.counts.head < TOUCH_DAILY_LIMIT.head;
-    case 'brush':
-      return data.touch.counts.brush < TOUCH_DAILY_LIMIT.brush;
+      return (
+        data.adventure.dailyCount < ADVENTURE_DAILY_LIMIT &&
+        !!FOOD_IDS.find((id) => data.inventory[id])
+      );
     case 'visitor_interact':
-      return !!data.visitors.current && data.visitors.current.headCount < VISITOR_INTERACT_LIMIT;
+      return (
+        (data.visitors.current?.headCount ?? VISITOR_INTERACT_LIMIT) < VISITOR_INTERACT_LIMIT
+      );
     case 'placed':
     case 'decorate_or_dress':
-      return data.homestead.owned.length > 0 || data.homestead.placed.length > 0;
-    case 'play':
-    case 'study':
-      return true;
+      return data.homestead.owned.length + data.homestead.placed.length > 0;
     default:
-      return false;
+      return true;
   }
 }
 
 /** 当日三选一：从可达集确定性抽取；可达不足 3 条时退回全池，保证选项数固定 */
-export function orderOptions(
-  data: SaveData,
-  day = data.dayKey,
-  seed = data.appearance.seed
-): OrderOption[] {
+export function orderOptions(data: SaveData): OrderOption[] {
   const reachable = DAILY_GOAL_CATALOG.filter((row) => orderReachable(data, row));
-  const pool = reachable.length >= ORDER_OPTION_COUNT ? reachable : DAILY_GOAL_CATALOG;
-  const ids = pickN(
+  const pool = reachable.length >= 3 ? reachable : DAILY_GOAL_CATALOG;
+  return pickN(
     pool.map((row) => row.id),
-    ORDER_OPTION_COUNT,
-    hashString(`${day}:${seed}:order`)
-  );
-  return ids.map((id) => {
-    const def = orderDef(id)!;
-    const progress = orderProgress(data, def.metric);
-    return {
-      id,
-      text: def.text,
-      metric: def.metric,
-      target: def.target,
-      progress,
-      ready: progress >= def.target,
-    };
-  });
-}
-
-/** 两个逻辑日键相差的自然日数；非法键返回 0，调用方按断层处理 */
-export function orderDayGap(prev: string, next: string): number {
-  const a = Date.parse(`${prev}T00:00:00Z`);
-  const b = Date.parse(`${next}T00:00:00Z`);
-  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
-  return Math.round((b - a) / 86_400_000);
-}
-
-/** 连续天数：昨日完成则 +1，断层或首次从 1 起；委托连击不发币 */
-export function nextOrderStreak(prev: number, continued: boolean): number {
-  if (!continued) return 1;
-  return Math.min(9999, Math.max(0, Math.round(prev)) + 1);
+    3,
+    hashString(data.dayKey + data.appearance.seed + ':order')
+  ).map((id) => ({ id, progress: orderProgress(data, orderDef(id)!.metric) }));
 }
