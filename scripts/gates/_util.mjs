@@ -40,12 +40,18 @@ export function furnitureRows() {
       material: m[1],
       amount: Number(m[2]),
     }));
+    const footprint = block.match(/"footprint": (\d)/);
+    const rot = block.match(/"rot": (\d)/);
+    const layer = block.match(/"layer": (\d)/);
     if (!id) continue;
     rows.push({
       id: id[1],
       name: name ? name[1] : '',
       artId: artId ? artId[1] : null,
       artKey: artKey ? artKey[1] : null,
+      footprint: footprint ? Number(footprint[1]) : null,
+      rot: rot ? Number(rot[1]) : null,
+      layer: layer ? Number(layer[1]) : null,
       tags,
       costs,
     });

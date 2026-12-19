@@ -69,7 +69,7 @@ import type {
   TouchKind,
 } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
-import { recomputeYardTags } from './homestead.ts';
+import { recomputeYardTags, yardTagLabels, type YardTagCounts } from './homestead.ts';
 import { acceptPlacements, type PlacementInput, type PlacementReject } from './placement.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
 import {
@@ -861,9 +861,14 @@ export class Store {
     this.data.homestead.tags = result.tags;
   }
 
-  /** 当前气质：只读派生结果，空院返回 [] */
-  yardTags(): string[] {
+  /** 当前气质计数：只读派生结果，空院返回 {} */
+  yardTagCounts(): YardTagCounts {
     return this.data.homestead.tags;
+  }
+
+  /** 当前气质：只读派生结果，返回已亮的六个中文标签，空院返回 [] */
+  yardTags(): string[] {
+    return yardTagLabels(this.data.homestead.tags);
   }
 
   /**

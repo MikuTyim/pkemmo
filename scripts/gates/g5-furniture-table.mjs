@@ -43,5 +43,29 @@ const rot2 = footprints.filter((item) => item.rot === 2).length;
 r.check('G5-⑤', 'rot:4 20 件、rot:2 4 件', footprints.length === 24 && rot4 === 20 && rot2 === 4, `共 ${footprints.length} 行，rot4=${rot4} rot2=${rot2}`);
 r.check('G5-⑥', 'footprint 仅 1×1 / 2×2 且不越界', footprints.length === 24 && footprints.every((item) => [1, 2].includes(item.w) && [1, 2].includes(item.h) && item.w + item.h <= 4));
 
+// D-A-007：2×2 正式口径 12 件，FU-11 为 2×2；content / 图纸 / furnitureArt 三方一致
+const EXPECTED_TWO = ['FU-02', 'FU-03', 'FU-06', 'FU-07', 'FU-08', 'FU-11', 'FU-12', 'FU-13', 'FU-16', 'FU-18', 'FU-19', 'FU-24'];
+const gridTwo = footprints.filter((item) => item.w === 2 && item.h === 2).map((item) => item.id).sort();
+const contentTwo = rows.filter((row) => row.footprint === 2).map((row) => row.id).sort();
+let artTwo = [];
+try {
+  const art = read('src/data/furnitureArt.ts');
+  artTwo = [...art.matchAll(/"fuId": "(\d+)"[\s\S]{0,400}?"footprint": (\d)/g)]
+    .filter((match) => Number(match[2]) === 2)
+    .map((match) => `FU-${match[1]}`)
+    .sort();
+} catch {
+  artTwo = [];
+}
+const expectedTwo = EXPECTED_TWO.slice().sort();
+const sameTwo = (list) => list.length === 12 && list.every((id, index) => id === expectedTwo[index]);
+const foot11 = footprints.find((item) => item.id === 'FU-11');
+r.check(
+  'G5-⑦',
+  '2×2 恰为 12 件（FU-11 含在内），content / 图纸 / furnitureArt 一致',
+  sameTwo(gridTwo) && sameTwo(contentTwo) && sameTwo(artTwo) && foot11?.w === 2 && foot11?.h === 2,
+  `图纸 ${gridTwo.length}、content ${contentTwo.length}、furnitureArt ${artTwo.length}；FU-11=${foot11?.w}×${foot11?.h}`
+);
+
 const failed = r.done('G5 依赖策划-数值的 P-14 24 件表（本批只冻结校验脚本）');
 process.exit(failed > 0 ? 1 : 0);

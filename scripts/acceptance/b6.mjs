@@ -26,8 +26,12 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { newSave, parseSave } from '../../src/core/save.ts';
+import { recomputeYardTags } from '../../src/core/homestead.ts';
+import { occupiedCells } from '../../src/core/placement.ts';
 import { Store } from '../../src/core/store.ts';
 import { FURNITURE_CATALOG } from '../../src/data/content.ts';
+import { FURNITURE_ART } from '../../src/data/furnitureArt.ts';
+import { FURNITURE_FOOTPRINTS } from '../../src/data/yardGrid.ts';
 import {
   FURNITURE_ART_LIMIT_KB,
   FURNITURE_MANIFEST,
@@ -226,12 +230,67 @@ async function checkCap36() {
 async function checkYardTags() {
   const store = new Store(baseSave(), NOW, () => undefined);
   store.saveYardLayout(
-    [placement('A', 'FU-10', 0, 0), placement('B', 'FU-21', 1, 1)],
+    [
+      placement('A', 'FU-10', 0, 0), // 花香 湿润
+      placement('B', 'FU-21', 1, 1), // 花香 向阳
+      placement('C', 'FU-12', 2, 0), // 花香 阴凉
+    ],
     NOW
   );
   const tags = store.data.homestead.tags;
-  const ok = JSON.stringify(tags) === JSON.stringify(['花香', '向阳', '湿润']);
-  return { ok, detail: `tags=${JSON.stringify(tags)}，期望 ["花香","向阳","湿润"]` };
+  const expected = { flower: 3, damp: 1, sun: 1, shade: 1 };
+  const result = recomputeYardTags(store.data.homestead.placed, FURNITURE_CATALOG);
+  const tagsOk = JSON.stringify(tags) === JSON.stringify(expected);
+  const levelsOk = result.levels.flower === 2 && result.levels.damp === 1 && result.levels.warm === 0;
+  const keysOk = Object.keys(tags).sort().join(',') === 'damp,flower,shade,sun';
+  return {
+    ok: tagsOk && levelsOk && keysOk,
+    detail: `tags=${JSON.stringify(tags)}，期望 ${JSON.stringify(
+      expected
+    )}；levels 花香=${result.levels.flower} 湿润=${result.levels.damp} 温暖=${result.levels.warm}`,
+  };
+}
+
+/** D-A-007 / A1-CNT-01：12 件 2×2，9 件填满 36 格、第 10 件被拒 */
+async function checkFootprint12() {
+  const expected = ['FU-02', 'FU-03', 'FU-06', 'FU-07', 'FU-08', 'FU-11', 'FU-12', 'FU-13', 'FU-16', 'FU-18', 'FU-19', 'FU-24'].sort();
+  const contentTwo = FURNITURE_CATALOG.filter((item) => item.footprint === 2).map((item) => item.id).sort();
+  const gridTwo = FURNITURE_FOOTPRINTS.filter((item) => item.w === 2 && item.h === 2)
+    .map((item) => item.furnitureId)
+    .sort();
+  const artTwo = FURNITURE_ART.filter((item) => item.footprint === 2)
+    .map((item) => `FU-${item.fuId}`)
+    .sort();
+  const same = (list) => list.length === 12 && list.every((id, index) => id === expected[index]);
+
+  const nine = [];
+  for (let row = 0; row < 3; row += 1) {
+    for (let col = 0; col < 3; col += 1) {
+      nine.push(placement(`N-${row}-${col}`, 'FU-02', col * 2, row * 2));
+    }
+  }
+  const covered = new Set();
+  for (const entry of nine) {
+    for (const key of occupiedCells(entry.cx, entry.cy, 2)) covered.add(key);
+  }
+  const store = new Store(baseSave(), NOW, () => undefined);
+  const saved = store.saveYardLayout(nine, NOW);
+  const tenth = store.saveYardLayout([...nine, placement('TENTH', 'FU-02', 0, 0)], NOW);
+  const rejected = tenth.rejected.at(-1);
+  const ok =
+    same(contentTwo) &&
+    same(gridTwo) &&
+    same(artTwo) &&
+    covered.size === 36 &&
+    saved.placed.length === 9 &&
+    saved.rejected.length === 0 &&
+    tenth.placed.length === 9 &&
+    rejected?.id === 'TENTH' &&
+    rejected?.reason === 'occupied';
+  return {
+    ok,
+    detail: `2×2 content ${contentTwo.length}／图纸 ${gridTwo.length}／art ${artTwo.length}；9 件覆盖 ${covered.size} 格；第 10 件 ${rejected ? `${rejected.id}:${rejected.reason}` : '未拦截'}`,
+  };
 }
 
 function parseFixture(raw) {
@@ -463,6 +522,31 @@ async function browserChecks(base, cdp) {
   const count = () =>
     evaluate(`Number((document.querySelector('.decor-count')?.textContent||'0/36').split('/')[0])`);
 
+  const readTagPanel = () =>
+    evaluate(`(()=>{
+      const root=document.querySelector('.decor-tags');
+      if(!root)return null;
+      return {
+        text: root.textContent || '',
+        tags: [...root.querySelectorAll('.decor-tag')].map(el=>({tag:el.dataset.tag||'',level:el.dataset.level||''})),
+        candidates: [...root.querySelectorAll('.decor-candidate')].map(el=>el.textContent||'')
+      };
+    })()`);
+
+  const checkTagPanel = (label, panel) => {
+    if (!panel) {
+      tagProblems.push(`${label}: 缺少 .decor-tags`);
+      return;
+    }
+    if (panel.tags.length !== 6) tagProblems.push(`${label}: 标签 ${panel.tags.length}≠6`);
+    if (panel.candidates.length !== 3) tagProblems.push(`${label}: 候选 ${panel.candidates.length}≠3`);
+    if (panel.candidates.some((text) => !text.includes('·'))) {
+      tagProblems.push(`${label}: 候选缺名字/族名`);
+    }
+    if (/[0-9]/.test(panel.text)) tagProblems.push(`${label}: 面板出现数字`);
+    if (/概率|保底|missStreak|%/.test(panel.text)) tagProblems.push(`${label}: 面板出现概率/保底`);
+  };
+
   let seedScript = null;
   const seed = async () => {
     if (seedScript) {
@@ -489,6 +573,7 @@ async function browserChecks(base, cdp) {
 
   const viewportProblems = [];
   const refreshProblems = [];
+  const tagProblems = [];
 
   for (const viewport of VIEWPORTS) {
     await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -657,8 +742,9 @@ async function main() {
     return { ok: out.ok, detail: out.first ? `${out.detail}；首个问题：${out.first}` : out.detail };
   });
   await record('A3', '36 格上限与第 37 件拦截', checkCap36);
-  await record('A4', '气质重算（P-11 阈值）', checkYardTags);
+  await record('A4', 'TAG 气质计数与三档（P-11 阈值）', checkYardTags);
   await record('A5', '旧档三档迁移（无 ver / ver=1 / ver=2）', checkMigrations);
+  await record('A6', 'CNT 12 件 2×2；9 件填满 36 格、第 10 件被拒', checkFootprint12);
 
   let preview = null;
   let chrome = null;

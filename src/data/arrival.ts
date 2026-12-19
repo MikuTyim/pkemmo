@@ -16,6 +16,12 @@ export type ArrivalPeriod = 'dawn' | 'day' | 'dusk' | 'night';
 /** 六标签内部键，与家具表中文标签一一对应 */
 export type BeastTagId = 'flower' | 'warm' | 'quiet' | 'sun' | 'shade' | 'damp';
 
+/** 存档与面板共用：`homestead.tags` 的键 */
+export type TagId = BeastTagId;
+
+/** 六标签固定展示顺序（与家具表白名单一致） */
+export const YARD_TAG_IDS: readonly TagId[] = ['flower', 'warm', 'quiet', 'sun', 'shade', 'damp'];
+
 /** 内部键 → 玩家可见中文（家具表仍用中文） */
 export const BEAST_TAG_LABEL: Record<BeastTagId, string> = {
   flower: '花香',
@@ -207,4 +213,40 @@ export function arrivalPool(
 /** 某时段的候选；为空时调用方回退全池（P-11 §11-6） */
 export function periodPool(pool: readonly string[], period: ArrivalPeriod): string[] {
   return pool.filter((id) => beastTraits(id)?.periods.includes(period) ?? false);
+}
+
+/** P-11 §1 时段边界：05:00 / 09:00 / 17:00 / 21:00 整点归入新时段 */
+export function arrivalPeriodOf(ts: number): ArrivalPeriod {
+  const hour = new Date(ts).getHours();
+  if (hour >= 5 && hour < 9) return 'dawn';
+  if (hour >= 9 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 21) return 'dusk';
+  return 'night';
+}
+
+/**
+ * 气质面板候选（P-11 §8）：当前时段 inPeriod，按 hit → score → id 取前 N。
+ * 只返回 id；名字与族名由 UI 查名册，不在此处暴露分数或概率。
+ */
+export function panelCandidateIds(
+  tags: Partial<Record<TagId, number>>,
+  period: ArrivalPeriod,
+  pool: readonly string[],
+  limit: number = ARRIVAL.panelCandidates
+): string[] {
+  const inPeriod = periodPool(pool, period);
+  // §11-6：当前时段为空时回退全池，保证面板仍有实有候选
+  const source = inPeriod.length > 0 ? inPeriod : pool.slice();
+  const candidateCount = source.length;
+  const rows = source.map((id) => ({
+    id,
+    hit: beastTagHits(tags, id),
+    score: beastScore({ tags, id, visits: 0, lastBeastId: null, candidateCount }),
+  }));
+  rows.sort((a, b) => {
+    if (b.hit !== a.hit) return b.hit - a.hit;
+    if (b.score !== a.score) return b.score - a.score;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+  return rows.slice(0, Math.max(0, Math.floor(limit))).map((row) => row.id);
 }

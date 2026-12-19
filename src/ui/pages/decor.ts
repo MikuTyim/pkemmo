@@ -11,9 +11,19 @@ import {
   normalizeRot,
   type PlacementInput,
 } from '../../core/placement.ts';
+import { recomputeYardTags } from '../../core/homestead.ts';
 import type { Store } from '../../core/store.ts';
 import { DECOR } from '../../core/strings.ts';
+import {
+  BEAST_TAG_LABEL,
+  YARD_TAG_IDS,
+  arrivalPeriodOf,
+  arrivalPool,
+  panelCandidateIds,
+  type TagId,
+} from '../../data/arrival.ts';
 import { FURNITURE_CATALOG } from '../../data/content.ts';
+import { ROSTER } from '../../data/roster.ts';
 import type { FurnitureDef } from '../../data/types.ts';
 import { YARD_GRID } from '../../data/yardGrid.ts';
 import { artUrl } from '../../render/sprite.ts';
@@ -39,6 +49,7 @@ export interface DecorCallbacks {
 type ToolId = 'undo' | 'rotate' | 'remove' | 'save';
 
 const GRID = YARD_GRID;
+const ROSTER_BY_ID = new Map(ROSTER.map((entry) => [entry.id, entry]));
 
 function conflictText(reason: string | null): string {
   if (reason === 'occupied') return DECOR.blockedOccupied;
@@ -67,6 +78,8 @@ export class DecorPage implements PageView {
   private readonly panel: HTMLDivElement;
   private readonly count: HTMLSpanElement;
   private readonly hint: HTMLParagraphElement;
+  private readonly tagNodes = new Map<TagId, HTMLSpanElement>();
+  private readonly candidateList: HTMLDivElement;
   private readonly tools: Record<ToolId, HTMLButtonElement> = {
     undo: h('button', 'btn btn-ghost decor-tool'),
     rotate: h('button', 'btn btn-ghost decor-tool'),
@@ -118,6 +131,27 @@ export class DecorPage implements PageView {
 
     this.hint = h('p', 'decor-hint', DECOR.hint);
     this.el.appendChild(this.hint);
+
+    // 气质三档面板：只出六标签亮度与候选名字，不显示件数/概率/保底
+    const tags = h('div', 'decor-tags');
+    tags.setAttribute('aria-label', DECOR.tagsLabel);
+    const tagRow = h('div', 'decor-tag-row');
+    for (const id of YARD_TAG_IDS) {
+      const chip = h('span', 'decor-tag', BEAST_TAG_LABEL[id]);
+      chip.dataset.tag = id;
+      chip.dataset.level = '0';
+      chip.setAttribute('title', DECOR.tagLevels[0]);
+      this.tagNodes.set(id, chip);
+      tagRow.appendChild(chip);
+    }
+    tags.appendChild(tagRow);
+    const candidates = h('div', 'decor-candidates');
+    candidates.appendChild(h('span', 'decor-candidates-label', DECOR.candidates));
+    this.candidateList = h('div', 'decor-candidate-list');
+    candidates.appendChild(this.candidateList);
+    tags.appendChild(candidates);
+    this.el.appendChild(tags);
+
     this.el.appendChild(h('div', 'decor-stage'));
 
     // 透明格层：只做命中与选中反馈，家具本体由画布烘焙
@@ -265,6 +299,31 @@ export class DecorPage implements PageView {
     if (this.draft.length === 0) this.hint.textContent = DECOR.empty;
     else if (selected) this.hint.textContent = `${this.nameOf(selected.furnitureId)} · ${DECOR.selected}`;
     else this.hint.textContent = DECOR.hint;
+    // 进入布置页与每次摆放/收起/撤销/保存都走 refresh，面板始终跟草稿一致
+    this.refreshTags();
+  }
+
+  /** 六标签三档 + 当前时段候选 3 只；候选只出名字与族名 */
+  private refreshTags(): void {
+    const result = recomputeYardTags(this.draft, FURNITURE_CATALOG);
+    for (const [id, node] of this.tagNodes) {
+      const level = result.levels[id] ?? 0;
+      node.dataset.level = String(level);
+      node.setAttribute('title', DECOR.tagLevels[level]);
+      node.setAttribute('aria-label', `${BEAST_TAG_LABEL[id]} ${DECOR.tagLevels[level]}`);
+    }
+
+    const pool = arrivalPool(this.store.data.codex.creatures, ROSTER);
+    const ids = panelCandidateIds(result.tags, arrivalPeriodOf(Date.now()), pool, 3);
+    const nodes = ids
+      .map((id) => ROSTER_BY_ID.get(id))
+      .filter((entry): entry is (typeof ROSTER)[number] => !!entry)
+      .map((entry) => h('span', 'decor-candidate', `${entry.name} · ${entry.familyLabel}`));
+    if (nodes.length === 0) {
+      this.candidateList.replaceChildren(h('span', 'decor-candidate is-empty', DECOR.candidatesEmpty));
+    } else {
+      this.candidateList.replaceChildren(...nodes);
+    }
   }
 
   private nameOf(furnitureId: string): string {

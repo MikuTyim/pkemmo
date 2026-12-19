@@ -14,8 +14,10 @@ import {
 import { mulberry32, type Appearance } from './rng.ts';
 import { dayKey } from './time.ts';
 import { acceptAlbumSlots, acceptPlacements, type PlacementInput } from './placement.ts';
+import { recomputeYardTags, type YardTagCounts } from './homestead.ts';
 import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
+import { FURNITURE_CATALOG } from '../data/content.ts';
 
 /** 合法族冠 id：旧档/手改档里的未知值在归一化时丢弃 */
 const CROWN_IDS = new Set(CROWN_ART.map((crown) => crown.artId));
@@ -102,7 +104,8 @@ export interface HomesteadState {
   placed: PlacedFurniture[];
   presets: LayoutPreset[];
   comfort: number;
-  tags: string[];
+  /** 六标签计数：只含 count>0 的键；由 placed 重算，不手写 */
+  tags: YardTagCounts;
 }
 
 /** 相册：固定 8 槽，存完整 8 项（空槽为 null） */
@@ -450,7 +453,8 @@ function defaultHomestead(): HomesteadState {
     placed: [],
     presets: [],
     comfort: 0,
-    tags: [],
+    // 空院按 P-11 输出 {}；运行期只含 count>0 的键
+    tags: {} as YardTagCounts,
   };
 }
 
@@ -714,6 +718,8 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
   for (const item of placed) {
     if (!owned.includes(item.furnitureId)) owned.push(item.furnitureId);
   }
+  // 旧档 tags 是去重数组或缺失：一律从 placed 重算计数，不沿用旧结构
+  const tags = recomputeYardTags(placed, FURNITURE_CATALOG).tags;
   return {
     // 迁移完成即写回 2：此后一律按格坐标存储，x/y 只作旧档只读兼容
     ver: 2,
@@ -722,7 +728,7 @@ function normalizeHomestead(p: Record<string, unknown>): HomesteadState {
     placed,
     presets,
     comfort: clamp(num(raw.comfort, 0), 0, 100),
-    tags: stringList(raw.tags),
+    tags,
   };
 }
 

@@ -96,6 +96,37 @@ test('迁移③ 已迁移档：ver=2 完整字段原样保留，非法坐标仍�
   );
 });
 
+test('旧档 tags 数组迁移：从 placed 重算为 Record<TagId, number>', () => {
+  const raw = rawSave();
+  raw.homestead = {
+    ver: 2,
+    tags: ['花香', '湿润'],
+    placed: [
+      { id: 'A', furnitureId: 'FU-10', x: 0.1, y: 0.1, cx: 0, cy: 0, rot: 0 },
+      { id: 'B', furnitureId: 'FU-10', x: 0.2, y: 0.1, cx: 1, cy: 0, rot: 0 },
+      { id: 'C', furnitureId: 'FU-10', x: 0.3, y: 0.1, cx: 2, cy: 0, rot: 0 },
+    ],
+  };
+  const data = parse(raw);
+  assert.deepEqual(data.homestead.tags, { flower: 3, damp: 3 });
+  assert.deepEqual(Object.keys(data.homestead.tags).sort(), ['damp', 'flower']);
+});
+
+test('旧档缺 tags：从 placed 重算，空院得到 {}', () => {
+  const raw = rawSave();
+  raw.homestead = { ver: 2, placed: [] };
+  const data = parse(raw);
+  assert.deepEqual(data.homestead.tags, {});
+
+  const furnished = rawSave();
+  furnished.homestead = {
+    ver: 2,
+    placed: [{ id: 'A', furnitureId: 'FU-01', x: 0.5, y: 0.5, cx: 2, cy: 2, rot: 0 }],
+  };
+  const parsed = parse(furnished);
+  assert.deepEqual(parsed.homestead.tags, { warm: 1 });
+});
+
 test('旧档门口包裹：doorGift 迁到 doorQueue 队首，与已有队列串行不覆盖', () => {
   const raw = rawSave();
   const visitors = raw.visitors as Record<string, unknown>;

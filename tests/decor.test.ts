@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  acceptPlacements,
   normalizeRot,
+  occupiedCells,
   placementCells,
   placementConflict,
   type PlacementInput,
@@ -152,7 +154,12 @@ test('保存→刷新：ver=2、cx/cy/rot 还原、气质重算、非法件被�
   assert.equal(saved.rejected.length, 1);
   assert.equal(saved.rejected[0].reason, 'bounds');
   assert.equal(store.data.homestead.ver, 2);
-  assert.deepEqual(store.data.homestead.tags, ['花香', '安静', '向阳', '湿润']);
+  assert.deepEqual(store.data.homestead.tags, {
+    flower: 1,
+    quiet: 1,
+    sun: 1,
+    damp: 1,
+  });
 
   // 模拟一次刷新：新建仓储从同一份 localStorage 读取
   const refreshed = new SaveRepository(storage).load(NOW);
@@ -172,7 +179,39 @@ test('保存→刷新：ver=2、cx/cy/rot 还原、气质重算、非法件被�
       ['B', table2.id, 2, 2, 180],
     ]
   );
-  assert.equal(refreshed.data.homestead.tags.join(','), '花香,安静,向阳,湿润');
+  assert.deepEqual(refreshed.data.homestead.tags, {
+    flower: 1,
+    quiet: 1,
+    sun: 1,
+    damp: 1,
+  });
+});
+
+test('9 件 2×2 填满 36 格，第 10 件被拒', () => {
+  const table2 = FURNITURE_CATALOG.find((def) => def.footprint === 2);
+  assert.ok(table2);
+  // 3×3 个 2×2 块，左上角落在 0/2/4，正好覆盖 6×6 全部 36 格
+  const nine: PlacementInput[] = [];
+  for (let row = 0; row < 3; row += 1) {
+    for (let col = 0; col < 3; col += 1) {
+      nine.push(item(`B-${row}-${col}`, table2.id, col * 2, row * 2));
+    }
+  }
+  const cells = new Set<string>();
+  for (const entry of nine) {
+    for (const key of occupiedCells(entry.cx, entry.cy, 2)) cells.add(key);
+  }
+  assert.equal(cells.size, 36);
+
+  const accepted = acceptPlacements(nine);
+  assert.equal(accepted.placed.length, 9);
+  assert.equal(accepted.rejected.length, 0);
+
+  const tenth = item('TENTH', table2.id, 0, 0);
+  const overflow = acceptPlacements([...nine, tenth]);
+  assert.equal(overflow.placed.length, 9);
+  assert.deepEqual(overflow.rejected, [{ id: 'TENTH', reason: 'occupied' }]);
+  assert.equal(placementConflict(nine, FURNITURE_CATALOG, tenth), 'occupied');
 });
 
 test('保存 36 件满格：全部落盘，第 37 件被上限拦截', () => {

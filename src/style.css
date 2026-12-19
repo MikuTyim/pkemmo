@@ -5398,6 +5398,81 @@ body {
   pointer-events: none;
 }
 
+.decor-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+  pointer-events: none;
+}
+
+.decor-tag-row {
+  display: flex;
+  gap: 4px;
+}
+
+.decor-tag {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 2px 0;
+  border: 1px solid rgba(43, 42, 40, 0.14);
+  border-radius: 8px;
+  background: rgba(251, 247, 238, 0.5);
+  color: rgba(43, 42, 40, 0.38);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.decor-tag[data-level="1"] {
+  border-color: rgba(111, 143, 106, 0.45);
+  background: rgba(111, 143, 106, 0.16);
+  color: rgba(43, 42, 40, 0.84);
+}
+
+.decor-tag[data-level="2"] {
+  border-color: #6f8f6a;
+  background: #6f8f6a;
+  color: #f7f3ea;
+  box-shadow: 0 1px 4px rgba(58, 53, 48, 0.18);
+}
+
+.decor-candidates {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 14px;
+  overflow: hidden;
+}
+
+.decor-candidates-label {
+  flex: 0 0 auto;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(43, 42, 40, 0.46);
+}
+
+.decor-candidate-list {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.decor-candidate {
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(43, 42, 40, 0.7);
+  white-space: nowrap;
+}
+
+.decor-candidate.is-empty {
+  color: rgba(43, 42, 40, 0.4);
+}
+
 .decor-stage {
   flex: 1;
   min-height: 0;

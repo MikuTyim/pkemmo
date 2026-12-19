@@ -115,7 +115,7 @@ test('存档校验：旧档越界/重复摆放读档时被丢弃，tags 由 stor
     { id: 'B', furnitureId: 'FU-06', x: 0.9, y: 0.9, cx: 5, cy: 5, rot: 0, layer: 0, color: 0 },
     { id: 'C', furnitureId: 'FU-10', x: 0.3, y: 0.3, cx: 2, cy: 2, rot: 90, layer: 0, color: 0 },
   ];
-  save.homestead.tags = [];
+  save.homestead.tags = {};
   save.album.slots = Array.from({ length: 8 }, () => null);
   const parsed = parseSave(save, NOW);
   assert.equal(parsed.ok, true);

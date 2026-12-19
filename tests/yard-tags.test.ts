@@ -2,16 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAME_DATA } from '../src/data/index.ts';
 import { FURNITURE_CATALOG } from '../src/data/content.ts';
-import { recomputeYardTags, tagLevel } from '../src/core/homestead.ts';
+import { recomputeYardTags, tagLevel, yardTagLabels } from '../src/core/homestead.ts';
 
 const catalog = GAME_DATA.furniture;
 
-test('G2 空院：气质返回 []，六标签全灰', () => {
+test('G2 空院：气质计数为 {}，六标签全未亮', () => {
   const result = recomputeYardTags([], catalog);
-  assert.deepEqual(result.tags, []);
+  assert.deepEqual(result.tags, {});
   assert.deepEqual(result.hits, []);
   assert.equal(result.total, 0);
   assert.deepEqual(Object.values(result.levels), [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(yardTagLabels(result.tags), []);
 });
 
 test('G2 满格：36 件 1×1 全部计入，三档亮度按件数判定', () => {
@@ -21,7 +22,8 @@ test('G2 满格：36 件 1×1 全部计入，三档亮度按件数判定', () =>
   }));
   const result = recomputeYardTags(placed, catalog);
   assert.equal(result.total, 36);
-  assert.deepEqual(result.tags, ['温暖']);
+  assert.deepEqual(result.tags, { warm: 36 });
+  assert.equal(result.hits[0].tag, 'warm');
   assert.equal(result.hits[0].count, 36);
   assert.equal(result.hits[0].level, 2);
   assert.equal(tagLevel(1), 1);
@@ -48,10 +50,12 @@ test('G2 重复放置：同一实例 id 只算一次，不同实例同款各算�
     catalog
   );
   assert.equal(different.total, 2);
-  assert.equal(different.hits[0].count, 2);
+  assert.deepEqual(different.tags, { flower: 2, damp: 2 });
+  assert.equal(different.levels.flower, 1);
+  assert.equal(different.levels.damp, 1);
 });
 
-test('G2 六标签全命中：按件数降序、同件数按白名单顺序', () => {
+test('G2 六标签全命中：按件数降序、同件数按 P-11 排序号', () => {
   const placed = [
     { id: 'A', furnitureId: 'FU-10' }, // 花香 湿润
     { id: 'B', furnitureId: 'FU-12' }, // 花香 阴凉
@@ -61,13 +65,53 @@ test('G2 六标签全命中：按件数降序、同件数按白名单顺序', ()
     { id: 'F', furnitureId: 'FU-02' }, // 安静 向阳
   ];
   const result = recomputeYardTags(placed, catalog);
-  assert.deepEqual(result.tags, ['花香', '温暖', '安静', '向阳', '阴凉', '湿润']);
+  // P-11 排序号：向阳 1、花香 2、安静 3、湿润 4、温暖 5、阴凉 6
+  assert.deepEqual(result.hits.map((hit) => hit.tag), [
+    'sun',
+    'flower',
+    'quiet',
+    'warm',
+    'shade',
+    'damp',
+  ]);
   assert.deepEqual(
     result.hits.map((hit) => hit.count),
     [2, 2, 2, 2, 2, 1]
   );
-  assert.equal(result.levels['湿润'], 1);
-  assert.equal(result.levels['花香'], 1);
+  assert.deepEqual(result.tags, {
+    sun: 2,
+    flower: 2,
+    quiet: 2,
+    warm: 2,
+    shade: 2,
+    damp: 1,
+  });
+  assert.equal(result.levels.damp, 1);
+  assert.equal(result.levels.flower, 1);
+});
+
+test('G2 三件同标签转明亮：1–2 微亮，≥3 明亮', () => {
+  const two = recomputeYardTags(
+    [
+      { id: 'A', furnitureId: 'FU-10' },
+      { id: 'B', furnitureId: 'FU-10' },
+    ],
+    catalog
+  );
+  assert.equal(two.levels.flower, 1);
+  assert.equal(two.levels.damp, 1);
+
+  const three = recomputeYardTags(
+    [
+      { id: 'A', furnitureId: 'FU-10' },
+      { id: 'B', furnitureId: 'FU-10' },
+      { id: 'C', furnitureId: 'FU-10' },
+    ],
+    catalog
+  );
+  assert.equal(three.levels.flower, 2);
+  assert.equal(three.levels.damp, 2);
+  assert.deepEqual(three.tags, { flower: 3, damp: 3 });
 });
 
 test('G2 确定性：同输入同输出，输入顺序不影响结果', () => {
@@ -93,7 +137,7 @@ test('G2 未知家具忽略，不进件数也不进标签', () => {
     catalog
   );
   assert.equal(result.total, 1);
-  assert.deepEqual(result.tags, ['温暖']);
+  assert.deepEqual(result.tags, { warm: 1 });
 });
 
 test('G2 内容表：24 件、artId 唯一、标签在六类白名单内', () => {

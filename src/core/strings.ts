@@ -527,6 +527,10 @@ export const DECOR = {
   blockedBounds: '这里放不下，换个位置',
   blockedLimit: '小院最多放 36 件',
   selected: '已选中',
+  tagsLabel: '小院气质',
+  candidates: '可能来院',
+  candidatesEmpty: '还没有合适的客人',
+  tagLevels: { 0: '未亮', 1: '微亮', 2: '明亮' },
 };
 
 export const VISITOR = {
