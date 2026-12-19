@@ -1,0 +1,181 @@
+{
+  "at": "2026-12-19T08:45:25.112Z",
+  "pack": ".",
+  "a1": ".",
+  "status": {
+    "PASS": 3,
+    "BLOCKED": 2
+  },
+  "results": [
+    {
+      "id": "A2-A-01",
+      "title": "32 张齐（8 新＋24 引用 A-1，redraw:false）",
+      "status": "PASS",
+      "reason": "8/8 新图在位，24/24 引用在位，artId 唯一 32",
+      "detail": {
+        "counts": {
+          "new": 8,
+          "reusedA1": 24,
+          "totalA2": 32,
+          "crown": 18,
+          "nameplate": 6,
+          "door": 2,
+          "emblem": 6
+        },
+        "newCount": 8,
+        "refCount": 24,
+        "uniqueIds": 32,
+        "miss": [],
+        "refMiss": []
+      }
+    },
+    {
+      "id": "A2-A-04",
+      "title": "族徽/双客/图集无重复、图集槽位不越界",
+      "status": "PASS",
+      "reason": "8 张哈希互异；atlas 1024×256，8 槽在框内",
+      "detail": {
+        "hashes": [
+          {
+            "id": "door-human",
+            "sha": "000b47809ad3"
+          },
+          {
+            "id": "door-beast",
+            "sha": "1e135b8f397b"
+          },
+          {
+            "id": "emblem-bud",
+            "sha": "3c9677efbec0"
+          },
+          {
+            "id": "emblem-crystal",
+            "sha": "d483c7370bf6"
+          },
+          {
+            "id": "emblem-tide",
+            "sha": "ff637a8d8cb2"
+          },
+          {
+            "id": "emblem-ember",
+            "sha": "ad5fc570a9a2"
+          },
+          {
+            "id": "emblem-chime",
+            "sha": "7faf9b64d061"
+          },
+          {
+            "id": "emblem-gloomcap",
+            "sha": "ce666669f7a2"
+          }
+        ],
+        "atlasInfo": {
+          "width": 1024,
+          "height": 256,
+          "bitDepth": 8,
+          "colorType": 6,
+          "alpha": true,
+          "bytes": 131354,
+          "hash": "c429da10bd1cbdd02e79b5de9c1d8651869ab74829cc3372d4221f8af8091dfc"
+        }
+      }
+    },
+    {
+      "id": "A2-A-05",
+      "title": "尺寸/体积/透明通道符合 manifest 与预算",
+      "status": "PASS",
+      "reason": "8/8 尺寸与字节一致，alpha 齐，WebP 均 ≤12KB，atlas ≤160KB",
+      "detail": {
+        "rows": [
+          {
+            "artId": "door-human",
+            "size": [
+              256,
+              256
+            ],
+            "bytes": 22551,
+            "webpBytes": 7412
+          },
+          {
+            "artId": "door-beast",
+            "size": [
+              256,
+              256
+            ],
+            "bytes": 23636,
+            "webpBytes": 7934
+          },
+          {
+            "artId": "emblem-bud",
+            "size": [
+              128,
+              128
+            ],
+            "bytes": 16380,
+            "webpBytes": 6320
+          },
+          {
+            "artId": "emblem-crystal",
+            "size": [
+              128,
+              128
+            ],
+            "bytes": 17625,
+            "webpBytes": 6522
+          },
+          {
+            "artId": "emblem-tide",
+            "size": [
+              128,
+              128
+            ],
+            "bytes": 17879,
+            "webpBytes": 6594
+          },
+          {
+            "artId": "emblem-ember",
+            "size": [
+              128,
+              128
+            ],
+            "bytes": 16097,
+            "webpBytes": 6432
+          },
+          {
+            "artId": "emblem-chime",
+            "size": [
+              128,
+              128
+            ],
+            "bytes": 16035,
+            "webpBytes": 6042
+          },
+          {
+            "artId": "emblem-gloomcap",
+            "size": [
+              128,
+              128
+            ],
+            "bytes": 17536,
+            "webpBytes": 6616
+          }
+        ]
+      }
+    },
+    {
+      "id": "A2-A-02",
+      "title": "6 族第一眼可指认（三档）",
+      "status": "BLOCKED",
+      "reason": "需批次 9 接入后按 360/390/430 截图人工判读",
+      "detail": {}
+    },
+    {
+      "id": "A2-A-03",
+      "title": "族冠/名牌不与五官、默认件打架",
+      "status": "BLOCKED",
+      "reason": "需批次 9 叠图渲染后人工判读",
+      "detail": {}
+    }
+  ],
+  "note": "美术侧对冻结包复跑 qa-a2-art.mjs 的结果；不替代 QA 在 12-20 构建上的运行期判读证据。"
+}
