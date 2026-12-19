@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档编号 | QA-A1-CASES |
-| 版本 | V1.6（CNT-03 debugPlace 补测 PASS、CNT-04 三词清零 PASS） |
+| 版本 | V1.7（T-A-012 体积阈值改为 1,992,294 B 硬限／1,966,080 B 预警） |
 | 日期 | 2026-12-19 |
 | 主责 | QA（测试） |
 | 上游 | `PM-A-FINAL.md` §4.2 批次 6／§6.1／§6.4；`P-11-arrival-rules.md` §2／§3／§11；`P-14-furniture-materials.md`；`P-08-roster-rev.md`；`PM-A-DECISION-LOG.md` D-A-001～003 |
@@ -173,7 +173,7 @@
 
 | 用例 ID | 判定标准 | 前置 | 操作步骤 | 预期结果 | 证据落点 | 方式 |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1-SIZE-01 | 单文件 ≤1.8 MB（硬上限 6 MB） | 有 `dist-single/index.html` | 读文件字节数 | ≤1,887,437 字节（1.8 MiB）；输出实际 MB 与图片内联数 | `a1-size.log` | 自动 |
+| A1-SIZE-01 | 单文件 ≤1,992,294 B（1.90 MiB，硬上限）；预警线 1,966,080 B（T-A-012） | 有 `dist-single/index.html` | 读文件字节数 | ≤1,992,294 B 判 PASS；1,966,081–1,992,294 B 记「预警区」仍 PASS（备注字节数）；>1,992,294 B 判 FAIL；输出实际字节/MB 与图片内联数 | `a1-size.log` | 自动 |
 | A1-SIZE-02 | 单文件自包含：CSS/JS/图片全内联 | 同上 | 解析 HTML | 无外链 `<script src>`／`<link href>`；图片走 `window.__ART_INLINE__` 或 data URI；288 张量级 | `a1-size-parse.log` | 自动 |
 | A1-SIZE-03 | 存档 ≤512 KB 且不含位图 | 典型档 | 导出并 grep | 字节数 ≤512 KB；`data:image` 命中 0 | `a1-save-size.log` | 自动 |
 | A1-NET-01 | 发布形态 0 个非文档请求（含无上报、无字体外链） | 单文件经本地 http 打开 | DevTools/CDP Network 全程记录首屏 + 进布置页 | 除 document 外请求 0（favicon 404 单独列示不算）；无 XHR/Fetch/WebSocket | `a1-net.log` | 自动 |
@@ -426,3 +426,4 @@
 | V1.4 | 2026-12-19 | 新构建复审：65 PASS／1 FAIL（CNT-04 S3）／2 SKIP；MIG-07 按 `owned=已拥有清单` 口径判 PASS；修正 tags 英文键→中文标签归一（TAG-05、PW-01 复跑转 PASS）；新增 §13.3 复审结论 |
 | V1.5 | 2026-12-19 | 过闸后收尾：新增 §13.4 T-A-009 条数台账（71→68→65）；A1-DEC-10 书面作废；A1-CNT-03 改 `debugPlace` 补测（dev 钩子，prod 无钩子记 UNIMPL 不计通过） |
 | V1.6 | 2026-12-19 | 新构建复跑：CNT-04 PASS（三词清零）、CNT-03 PASS（dev `debugPlace` 10/10＋codex 10）；新增 §13.5 |
+| V1.7 | 2026-12-19 | T-A-012：PM 裁定体积硬限 1.8 MiB→1,992,294 B（1.90 MiB），预警 1,966,080 B；A1-SIZE-01 判据与 `qa-a1.mjs` 同步，预警区记 PASS 并备注，批次 8 体积项不判 FAIL |

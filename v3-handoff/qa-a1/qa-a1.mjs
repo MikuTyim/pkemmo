@@ -1522,17 +1522,23 @@ async function caseCodex(session) {
         `注入 ${injected}/10，图鉴计数 ${unlocked}，codex.furniture ${codexLen}（期望 ≥10）`);
 }
 
+// T-A-012（2026-12-19 PM 裁定）：硬上限 1.90 MiB；旧 1.8 MiB（1,887,437 B）作废
+const SIZE_HARD = 1992294; // 1,992,294 B 硬上限
+const SIZE_WARN = 1966080; // 1,966,080 B 预警线（超过即备注，不判 FAIL）
+
 async function caseSize(singlePath) {
   if (!want('SIZE')) return;
+  const title = '单文件 ≤1,992,294 B（1.90 MiB，预警 1,966,080 B）';
   if (!singlePath || !existsSync(singlePath)) {
-    skip('A1-SIZE-01', '单文件 ≤1.8 MB', `未找到单文件 ${singlePath}`);
+    skip('A1-SIZE-01', title, `未找到单文件 ${singlePath}`);
     return;
   }
   const bytes = statSync(singlePath).size;
-  const limit = Math.round(1.8 * 1024 * 1024);
-  bytes <= limit
-    ? pass('A1-SIZE-01', '单文件 ≤1.8 MB', `${(bytes / 1048576).toFixed(2)} MB / 上限 ${(limit / 1048576).toFixed(2)} MB`)
-    : fail('A1-SIZE-01', '单文件 ≤1.8 MB', `${(bytes / 1048576).toFixed(2)} MB 超限`);
+  const detail = `${bytes} B（${(bytes / 1048576).toFixed(2)} MB）`
+    + (bytes > SIZE_HARD ? '，超硬限' : bytes > SIZE_WARN ? '，预警区（未超硬限）' : '，未超预警');
+  bytes > SIZE_HARD
+    ? fail('A1-SIZE-01', title, `${detail}，超出 ${bytes - SIZE_HARD} B`)
+    : pass('A1-SIZE-01', title, detail);
   const html = readFileSync(singlePath, 'utf8');
   const external = [...html.matchAll(/<(script|link)[^>]+(?:src|href)="([^"]+)"/g)]
     .map((m) => m[2])
