@@ -1,0 +1,177 @@
+{
+  "generatedAt": "2026-12-20T04:50:00+08:00",
+  "tier": "T0（零数字口径）",
+  "fixture": false,
+  "build": {
+    "localPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
+    "url": "http://127.0.0.1:5188/index.html",
+    "sha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
+    "bytes": 1959172,
+    "viewport": "360x640 CSS @ DPR3 = 1080x1920",
+    "browser": "Google Chrome 157.0.8103.38 (headless)",
+    "locale": "zh-CN",
+    "timezone": "Asia/Shanghai"
+  },
+  "assets": [
+    {
+      "asset": "v31-launch-yard-1080x1920.png",
+      "scene": "小院",
+      "type": "image/png",
+      "bytes": 395333,
+      "sha256": "f0d48fdb652d9db0134961183e5a03d57d5ebd04d51e62fdf6c974f0189a2a6e",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "tier": "T0",
+      "copy": {
+        "title": "它住在你的院子里",
+        "subtitle": "不用在线等，第二天开门它就在",
+        "badge": "档位 T0｜零数字口径"
+      },
+      "source": {
+        "frame": "/tmp/shot/frames2/yard.png",
+        "frameSha256": "f9949cec622bae89fe10d25bb9bd816c337a79e07d65a6a24848039d6415aed6",
+        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
+        "buildBytes": 1959172,
+        "buildPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
+        "capturedAt": "2026-12-19T20:41:56.652Z",
+        "viewport": "360x640 CSS @ DPR3 = 1080x1920",
+        "browser": "Google Chrome 157.0.8103.38 (headless)"
+      },
+      "state": {
+        "placed": [
+          "FU-01",
+          "FU-03"
+        ],
+        "owned": [
+          "FU-01",
+          "FU-03"
+        ],
+        "coins": 95
+      },
+      "composite": "单帧实机截图（整屏）+ 页脚文案与档位徽标；无第二画面、无新旧对照"
+    },
+    {
+      "asset": "v31-launch-craft-1080x1920.png",
+      "scene": "手作",
+      "type": "image/png",
+      "bytes": 358701,
+      "sha256": "b7ff0519486d7f3b96339b894c808035d798e75624d88c77292b59df8b40ebd8",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "tier": "T0",
+      "copy": {
+        "title": "家具是自己做的",
+        "subtitle": "捡回来的材料，慢慢攒，慢慢做",
+        "badge": "档位 T0｜零数字口径"
+      },
+      "source": {
+        "frame": "/tmp/shot/frames2/craft.png",
+        "frameSha256": "dd368342742dc7a740bfdad88014bd71dc1c8267feb6efa017e17707f5aef932",
+        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
+        "buildBytes": 1959172,
+        "buildPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
+        "capturedAt": "2026-12-19T20:41:59.772Z",
+        "viewport": "360x640 CSS @ DPR3 = 1080x1920",
+        "browser": "Google Chrome 157.0.8103.38 (headless)"
+      },
+      "state": {
+        "placed": [
+          "FU-01",
+          "FU-03"
+        ],
+        "owned": [
+          "FU-01",
+          "FU-03"
+        ],
+        "coins": 95
+      },
+      "composite": "单帧实机截图（整屏）+ 页脚文案与档位徽标；无第二画面、无新旧对照"
+    },
+    {
+      "asset": "v31-launch-order-1080x1920.png",
+      "scene": "委托",
+      "type": "image/png",
+      "bytes": 268582,
+      "sha256": "bcacf369202d1caba8183c210de7d325907fd83353394dc3afe00be89318ac1c",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "tier": "T0",
+      "copy": {
+        "title": "每天一件小事",
+        "subtitle": "挑一件能做的，做完它会记得",
+        "badge": "档位 T0｜零数字口径"
+      },
+      "source": {
+        "frame": "/tmp/shot/frames2/order.png",
+        "frameSha256": "c08ea020f4de146611d9e9aa43ad6b69956aea13ae94349f666ad8e4783f7c46",
+        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
+        "buildBytes": 1959172,
+        "buildPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
+        "capturedAt": "2026-12-19T20:42:05.681Z",
+        "viewport": "360x640 CSS @ DPR3 = 1080x1920",
+        "browser": "Google Chrome 157.0.8103.38 (headless)"
+      },
+      "state": {
+        "placed": [
+          "FU-01",
+          "FU-03"
+        ],
+        "owned": [
+          "FU-01",
+          "FU-03"
+        ],
+        "coins": 95
+      },
+      "composite": "单帧实机截图（整屏）+ 页脚文案与档位徽标；无第二画面、无新旧对照"
+    },
+    {
+      "asset": "v31-launch-15s-silent-1080x1920.mp4",
+      "scene": "小院 / 手作 / 委托",
+      "type": "video/mp4",
+      "bytes": 4010432,
+      "sha256": "b8b31614e95d49a749eafbce26d0ecd3c7fb6c900e8e9016d8df11526fad08cd",
+      "durationSec": 15.0,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "audio": null,
+      "tier": "T0",
+      "copy": {
+        "kicker": "契兽·共鸣 · 首发素材",
+        "badge": "档位 T0｜零数字口径",
+        "titles": [
+          "它住在你的院子里",
+          "家具是自己做的",
+          "每天一件小事"
+        ]
+      },
+      "source": {
+        "frames": [
+          {
+            "frame": "/tmp/shot/frames2/yard.png",
+            "sha256": "f9949cec622bae89fe10d25bb9bd816c337a79e07d65a6a24848039d6415aed6"
+          },
+          {
+            "frame": "/tmp/shot/frames2/craft.png",
+            "sha256": "dd368342742dc7a740bfdad88014bd71dc1c8267feb6efa017e17707f5aef932"
+          },
+          {
+            "frame": "/tmp/shot/frames2/order.png",
+            "sha256": "c08ea020f4de146611d9e9aa43ad6b69956aea13ae94349f666ad8e4783f7c46"
+          }
+        ],
+        "buildSha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
+        "capturedAt": "2026-12-19T20:41:56.652Z"
+      },
+      "composite": "三张同版本实机截图 + 缓推镜头 + 交叉叠化；无人声、无音轨"
+    }
+  ]
+}

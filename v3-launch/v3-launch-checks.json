@@ -1,0 +1,198 @@
+{
+  "generatedAt": "2026-12-20T04:50:00+08:00",
+  "checklist": "V3.1 素材检查表 10 条（运营自检，待 QA 双签）",
+  "result": "PASS",
+  "passed": 10,
+  "total": 10,
+  "fixture": false,
+  "tier": "T0（零数字口径）",
+  "items": [
+    {
+      "no": 1,
+      "item": "禁词 0 命中（copy-scan 词表 + PM §3.3 禁用清单 + 工坊）",
+      "pass_": true,
+      "detail": {
+        "hits": [],
+        "scanned": 40
+      }
+    },
+    {
+      "no": 2,
+      "item": "无水印与外部标识（URL/账号/二维码/平台水印）",
+      "pass_": true,
+      "detail": {
+        "hits": [],
+        "note": "画面像素 100% 来自构建截图；叠加层仅页脚文案与档位徽标"
+      }
+    },
+    {
+      "no": 3,
+      "item": "无真实支付／社交功能暗示",
+      "pass_": true,
+      "detail": {
+        "hits": []
+      }
+    },
+    {
+      "no": 4,
+      "item": "家具名仅来自「已拥有／已摆放／可手作配方」",
+      "pass_": true,
+      "detail": {
+        "owned": [
+          "FU-01",
+          "FU-03"
+        ],
+        "placed": [
+          "FU-01",
+          "FU-03"
+        ],
+        "visibleFurnitureNames": [
+          "原木长凳",
+          "木作茶台",
+          "石砌灶台",
+          "苔垫矮凳",
+          "苔石小几",
+          "蒲团",
+          "藤编摇椅",
+          "露台矮桌"
+        ],
+        "excluded": "构建内 FU-17 仍命名为「旧木信箱」，该行未进入任何画面"
+      }
+    },
+    {
+      "no": 5,
+      "item": "不并排新旧 UI、不混用版本截图",
+      "pass_": true,
+      "detail": {
+        "buildSha256": [
+          "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f"
+        ],
+        "framesPerAsset": 1,
+        "composite": "单帧实机截图 + 页脚文案，无第二画面、无新旧对照"
+      }
+    },
+    {
+      "no": 6,
+      "item": "画面标注档位（T0）",
+      "pass_": true,
+      "detail": {
+        "badge": "档位 T0｜零数字口径",
+        "images": [
+          "v31-launch-craft-1080x1920.png",
+          "v31-launch-order-1080x1920.png",
+          "v31-launch-yard-1080x1920.png"
+        ],
+        "video": true
+      }
+    },
+    {
+      "no": 7,
+      "item": "T0 零数字口径：文案零数字，画面无对外口径数字",
+      "pass_": true,
+      "detail": {
+        "copyDigits": {},
+        "claimNumberHits": [],
+        "uiStateNumerals": [
+          "0",
+          "1",
+          "100",
+          "12",
+          "2",
+          "25",
+          "3",
+          "30",
+          "36",
+          "4",
+          "5",
+          "6",
+          "70",
+          "8",
+          "9",
+          "90"
+        ],
+        "note": "画面内数字均为产品状态（等级/需求/材料/进度/绒币），非对外内容口径；文案与徽标除档位代号 T0 外无数字"
+      }
+    },
+    {
+      "no": 8,
+      "item": "fixture:false（无夹具画面）",
+      "pass_": true,
+      "detail": {
+        "source": {
+          "localPath": "/trae/shared/agv2_f87c17894b506502bb568c7b8d8dbe771f35bd2c/v31-integration/index.html",
+          "url": "http://127.0.0.1:5188/index.html",
+          "sha256": "dda9c8a805d8f824c28f908ac17351a7a03bb699bd781d81019c4a6e778dd73f",
+          "bytes": 1959172,
+          "viewport": "360x640 CSS @ DPR3 = 1080x1920",
+          "browser": "Google Chrome 157.0.8103.38 (headless)",
+          "locale": "zh-CN",
+          "timezone": "Asia/Shanghai"
+        },
+        "frames": {
+          "yard": "f9949cec622bae89fe10d25bb9bd816c337a79e07d65a6a24848039d6415aed6",
+          "craft": "dd368342742dc7a740bfdad88014bd71dc1c8267feb6efa017e17707f5aef932",
+          "order": "c08ea020f4de146611d9e9aa43ad6b69956aea13ae94349f666ad8e4783f7c46"
+        }
+      }
+    },
+    {
+      "no": 9,
+      "item": "15 秒默片（无音轨）",
+      "pass_": true,
+      "detail": {
+        "duration": 15.0,
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1080,
+            "height": 1920,
+            "r_frame_rate": "30/1",
+            "nb_frames": "450"
+          }
+        ],
+        "audio": "无"
+      }
+    },
+    {
+      "no": 10,
+      "item": "规格：1080×1920；PNG/MP4；命名可追溯",
+      "pass_": true,
+      "detail": {
+        "assets": [
+          {
+            "file": "v31-launch-craft-1080x1920.png",
+            "size": [
+              1080,
+              1920
+            ],
+            "mode": "RGB",
+            "bytes": 358701,
+            "ok": true
+          },
+          {
+            "file": "v31-launch-order-1080x1920.png",
+            "size": [
+              1080,
+              1920
+            ],
+            "mode": "RGB",
+            "bytes": 268582,
+            "ok": true
+          },
+          {
+            "file": "v31-launch-yard-1080x1920.png",
+            "size": [
+              1080,
+              1920
+            ],
+            "mode": "RGB",
+            "bytes": 395333,
+            "ok": true
+          }
+        ],
+        "video_bytes": 4010432
+      }
+    }
+  ]
+}
