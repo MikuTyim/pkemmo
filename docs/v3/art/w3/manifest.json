@@ -1,0 +1,600 @@
+{
+  "pack": "qishou-w3-scene",
+  "version": "0.9.0-concept",
+  "status": "concept-for-review",
+  "date": "2026-12-20",
+  "owner": "美术统筹（主美）",
+  "design": {
+    "stageCss": [
+      390,
+      772
+    ],
+    "coreStageCss": [
+      390,
+      676
+    ],
+    "foregroundBleedPx": 96,
+    "viewportCss": [
+      390,
+      844
+    ],
+    "scale": 2,
+    "grid": {
+      "cols": 6,
+      "rows": 6,
+      "left": 12,
+      "top": 313.2,
+      "cell": 57,
+      "gap": 4,
+      "dpr1": true
+    },
+    "characterGroundY": 599,
+    "topHudBottom": 225,
+    "bottomBarTop": 772,
+    "gate": {
+      "x0": 150,
+      "x1": 240,
+      "archTopY": 226
+    }
+  },
+  "palette": {
+    "source": "docs/v3/A-06-STYLE-GUIDE.md §1.5（17 色执行板）",
+    "newHues": 0,
+    "used": {
+      "paper": "#EDE4D3",
+      "paperLight": "#F5EFE4",
+      "paperDark": "#DCCDB4",
+      "ink": "#2B2A28",
+      "moss": "#6F8F6A",
+      "mossDeep": "#5E7F4A",
+      "wood": "#6E5246",
+      "woodLight": "#A67F6B",
+      "sand": "#C2A063",
+      "gold": "#C9A227",
+      "stone": "#969D96",
+      "blue": "#688290",
+      "sakura": "#C03E4C"
+    }
+  },
+  "stack": [
+    {
+      "z": 0,
+      "id": "bg-yard-sky"
+    },
+    {
+      "z": 10,
+      "id": "bg-yard-far"
+    },
+    {
+      "z": 20,
+      "id": "bg-yard-ground-grass"
+    },
+    {
+      "z": 22,
+      "id": "bg-yard-ground-dirt"
+    },
+    {
+      "z": 24,
+      "id": "bg-yard-ground-path"
+    },
+    {
+      "z": 26,
+      "id": "bg-yard-fence"
+    },
+    {
+      "z": 28,
+      "id": "grid-overlay（运行时，8% 墨线）"
+    },
+    {
+      "z": 40,
+      "id": "prop-yard-sign"
+    },
+    {
+      "z": 42,
+      "id": "prop-yard-stones"
+    },
+    {
+      "z": 44,
+      "id": "prop-yard-broom"
+    },
+    {
+      "z": 50,
+      "id": "家具 layer=0（运行时）"
+    },
+    {
+      "z": 60,
+      "id": "角色（运行时）"
+    },
+    {
+      "z": 62,
+      "id": "家具 layer=1（运行时）"
+    },
+    {
+      "z": 68,
+      "id": "prop-yard-jar"
+    },
+    {
+      "z": 70,
+      "id": "prop-yard-grass-tuft"
+    }
+  ],
+  "fitContract": {
+    "formula": "scale = gridWidth/362; x = 12 - 12*scale; y = gridBottom - 676*scale",
+    "gridBottom": "min(viewport.height*0.8, contentBottom - viewport.width*0.02)",
+    "characterGroundCheck": {
+      "360x800": 569.3,
+      "390x844": 598.2,
+      "430x932": 659.6,
+      "runtime": {
+        "360x800": 568.0,
+        "390x844": 599.0,
+        "430x932": 661.7
+      }
+    }
+  },
+  "budget": {
+    "capPackageBytes": 118000,
+    "binaryBytes": 76034,
+    "base64Bytes": 101396,
+    "packageBytesWithDataUri": 101644,
+    "headroomBytes": 16356,
+    "method": "PNG 母版 -> WebP（按层 q66–72 / alpha 70–80）或 PNG8（道具 64 色）；package = data-uri 前缀 + base64",
+    "manifestMinBytes": 9164,
+    "totalWithManifestBytes": 110808,
+    "headroomWithManifestBytes": 7192
+  },
+  "layers": [
+    {
+      "id": "bg-yard-sky",
+      "file": "art/v3/scene/bg-yard-sky@2x.webp",
+      "role": "天光：纸感暖空、左上柔光、云与纸燕",
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 340
+      },
+      "frame2x": [
+        780,
+        680
+      ],
+      "anchor": {
+        "mode": "top-left",
+        "x": 0,
+        "y": 0
+      },
+      "anchorCss": {
+        "x": 0,
+        "y": 0
+      },
+      "z": 0,
+      "tintable": false,
+      "tintMode": null,
+      "format": "webp",
+      "quality": 72,
+      "alphaQuality": 80,
+      "colors": null,
+      "binaryBytes": 1736,
+      "base64Bytes": 2316,
+      "packageBytes": 2339,
+      "sha256": "cc82084d63883e7e8e9cddd86ee732a870def8dea3022afc7f8dc5ed74cfda08"
+    },
+    {
+      "id": "bg-yard-far",
+      "file": "art/v3/scene/bg-yard-far@2x.webp",
+      "role": "远景：远山/竹影/邻家屋檐，降对比 30%",
+      "canvas": {
+        "x": 0,
+        "y": 90,
+        "w": 390,
+        "h": 250
+      },
+      "frame2x": [
+        780,
+        500
+      ],
+      "anchor": {
+        "mode": "top-left",
+        "x": 0,
+        "y": 0
+      },
+      "anchorCss": {
+        "x": 0,
+        "y": 90
+      },
+      "z": 10,
+      "tintable": false,
+      "tintMode": null,
+      "format": "webp",
+      "quality": 66,
+      "alphaQuality": 70,
+      "colors": null,
+      "binaryBytes": 12286,
+      "base64Bytes": 16384,
+      "packageBytes": 16407,
+      "sha256": "c9725469dbcb0a3ed2e34c67f15e93703b842527b919fdbf5f589e0b8b3ffcb3"
+    },
+    {
+      "id": "bg-yard-ground-grass",
+      "file": "art/v3/scene/bg-yard-ground-grass@2x.webp",
+      "role": "地面：草地基底、苔斑、草缘、围栏 AO/落影",
+      "canvas": {
+        "x": 0,
+        "y": 305,
+        "w": 390,
+        "h": 467
+      },
+      "frame2x": [
+        780,
+        934
+      ],
+      "anchor": {
+        "mode": "top-left",
+        "x": 0,
+        "y": 0
+      },
+      "anchorCss": {
+        "x": 0,
+        "y": 305
+      },
+      "z": 20,
+      "tintable": false,
+      "tintMode": null,
+      "format": "webp",
+      "quality": 66,
+      "alphaQuality": 70,
+      "colors": null,
+      "binaryBytes": 14034,
+      "base64Bytes": 18712,
+      "packageBytes": 18735,
+      "sha256": "d191aac43643617d2b532cb55a901c7cdf46db1abdf191750021b689f4822d2f"
+    },
+    {
+      "id": "bg-yard-ground-dirt",
+      "file": "art/v3/scene/bg-yard-ground-dirt@2x.webp",
+      "role": "地面：土斑、耙痕、碎石，可与种植位呼应",
+      "canvas": {
+        "x": 0,
+        "y": 500,
+        "w": 184,
+        "h": 176
+      },
+      "frame2x": [
+        368,
+        352
+      ],
+      "anchor": {
+        "mode": "top-left",
+        "x": 0,
+        "y": 0
+      },
+      "anchorCss": {
+        "x": 0,
+        "y": 500
+      },
+      "z": 22,
+      "tintable": false,
+      "tintMode": null,
+      "format": "webp",
+      "quality": 66,
+      "alphaQuality": 70,
+      "colors": null,
+      "binaryBytes": 6392,
+      "base64Bytes": 8524,
+      "packageBytes": 8547,
+      "sha256": "36ae914a12c28523fac7aadbf3fe87c44f23df77bbae4d469f0c6ab1e2e2d1c5"
+    },
+    {
+      "id": "bg-yard-ground-path",
+      "file": "art/v3/scene/bg-yard-ground-path@2x.webp",
+      "role": "地面：石径，自门洞通到前景",
+      "canvas": {
+        "x": 106,
+        "y": 318,
+        "w": 178,
+        "h": 454
+      },
+      "frame2x": [
+        356,
+        908
+      ],
+      "anchor": {
+        "mode": "top-left",
+        "x": 0,
+        "y": 0
+      },
+      "anchorCss": {
+        "x": 106,
+        "y": 318
+      },
+      "z": 24,
+      "tintable": false,
+      "tintMode": null,
+      "format": "webp",
+      "quality": 66,
+      "alphaQuality": 70,
+      "colors": null,
+      "binaryBytes": 11542,
+      "base64Bytes": 15392,
+      "packageBytes": 15415,
+      "sha256": "042ebadb40048d852b1654ee9ec46a9026c46cee5f2fe203daa60657b48d0b96"
+    },
+    {
+      "id": "bg-yard-fence",
+      "file": "art/v3/scene/bg-yard-fence@2x.webp",
+      "role": "围栏：木栏 + 竹拱门洞 + 藤蔓",
+      "canvas": {
+        "x": 0,
+        "y": 200,
+        "w": 390,
+        "h": 145
+      },
+      "frame2x": [
+        780,
+        290
+      ],
+      "anchor": {
+        "mode": "top-left",
+        "x": 0,
+        "y": 0
+      },
+      "anchorCss": {
+        "x": 0,
+        "y": 200
+      },
+      "z": 26,
+      "tintable": false,
+      "tintMode": null,
+      "format": "webp",
+      "quality": 70,
+      "alphaQuality": 70,
+      "colors": null,
+      "binaryBytes": 15820,
+      "base64Bytes": 21096,
+      "packageBytes": 21119,
+      "sha256": "53e1ad2b006aeb1bcbfc5a1be5d87fb3bf9c50128cb7a1859dfc67636d7a24e9"
+    },
+    {
+      "id": "prop-yard-sign",
+      "file": "art/v3/scene/prop-yard-sign@2x.png",
+      "role": "道具：门口木牌，交代入口",
+      "canvas": {
+        "x": 230,
+        "y": 230,
+        "w": 68,
+        "h": 108
+      },
+      "frame2x": [
+        136,
+        216
+      ],
+      "anchor": {
+        "mode": "bottom-center",
+        "x": 68,
+        "y": 216
+      },
+      "anchorCss": {
+        "x": 264.0,
+        "y": 338
+      },
+      "z": 40,
+      "tintable": false,
+      "tintMode": null,
+      "format": "png",
+      "quality": null,
+      "alphaQuality": null,
+      "colors": 64,
+      "binaryBytes": 1787,
+      "base64Bytes": 2384,
+      "packageBytes": 2406,
+      "sha256": "49f5d26cd30cab54462533f820d9223b77a775617553cbba0bd7ff9f3150536e"
+    },
+    {
+      "id": "prop-yard-stones",
+      "file": "art/v3/scene/prop-yard-stones@2x.png",
+      "role": "道具：苔石堆，可作路径/角落锚点",
+      "canvas": {
+        "x": 246,
+        "y": 418,
+        "w": 120,
+        "h": 70
+      },
+      "frame2x": [
+        240,
+        140
+      ],
+      "anchor": {
+        "mode": "bottom-center",
+        "x": 120,
+        "y": 140
+      },
+      "anchorCss": {
+        "x": 306.0,
+        "y": 488
+      },
+      "z": 42,
+      "tintable": false,
+      "tintMode": null,
+      "format": "png",
+      "quality": null,
+      "alphaQuality": null,
+      "colors": 64,
+      "binaryBytes": 3281,
+      "base64Bytes": 4376,
+      "packageBytes": 4398,
+      "sha256": "44f564a17aeb574970172fcc9d135ebe5905b2026e3da92bda3a3e12ca3e1c2c"
+    },
+    {
+      "id": "prop-yard-broom",
+      "file": "art/v3/scene/prop-yard-broom@2x.png",
+      "role": "道具：竹扫帚，靠栏生活感",
+      "canvas": {
+        "x": 24,
+        "y": 260,
+        "w": 76,
+        "h": 126
+      },
+      "frame2x": [
+        152,
+        252
+      ],
+      "anchor": {
+        "mode": "bottom-center",
+        "x": 76,
+        "y": 252
+      },
+      "anchorCss": {
+        "x": 62.0,
+        "y": 386
+      },
+      "z": 44,
+      "tintable": false,
+      "tintMode": null,
+      "format": "png",
+      "quality": null,
+      "alphaQuality": null,
+      "colors": 64,
+      "binaryBytes": 3248,
+      "base64Bytes": 4332,
+      "packageBytes": 4354,
+      "sha256": "30e0380b2f2f30d2644cca40c1373982c2ff9312b81df9b30e05ee0b199e7d31"
+    },
+    {
+      "id": "prop-yard-jar",
+      "file": "art/v3/scene/prop-yard-jar@2x.png",
+      "role": "道具：陶罐，前景左侧压角",
+      "canvas": {
+        "x": 42,
+        "y": 566,
+        "w": 64,
+        "h": 82
+      },
+      "frame2x": [
+        128,
+        164
+      ],
+      "anchor": {
+        "mode": "bottom-center",
+        "x": 64,
+        "y": 164
+      },
+      "anchorCss": {
+        "x": 74.0,
+        "y": 648
+      },
+      "z": 68,
+      "tintable": false,
+      "tintMode": null,
+      "format": "png",
+      "quality": null,
+      "alphaQuality": null,
+      "colors": 64,
+      "binaryBytes": 2549,
+      "base64Bytes": 3400,
+      "packageBytes": 3422,
+      "sha256": "c98af8e887f6ca876135726973a4d26bf597e72cfe028e033c5b8b47cdcdabf6"
+    },
+    {
+      "id": "prop-yard-grass-tuft",
+      "file": "art/v3/scene/prop-yard-grass-tuft@2x.png",
+      "role": "道具：前景草丛，可复用于左右压角",
+      "canvas": {
+        "x": 290,
+        "y": 598,
+        "w": 88,
+        "h": 68
+      },
+      "frame2x": [
+        176,
+        136
+      ],
+      "anchor": {
+        "mode": "bottom-center",
+        "x": 88,
+        "y": 136
+      },
+      "anchorCss": {
+        "x": 334.0,
+        "y": 666
+      },
+      "z": 70,
+      "tintable": true,
+      "tintMode": "multiply",
+      "format": "png",
+      "quality": null,
+      "alphaQuality": null,
+      "colors": 64,
+      "binaryBytes": 3359,
+      "base64Bytes": 4480,
+      "packageBytes": 4502,
+      "sha256": "500ce158d71771a1fcb4f65fb6808a64fb959816639e552ff5ed6d3d16df6de7"
+    }
+  ],
+  "previews": [
+    {
+      "file": "concept/concept-annotated.webp",
+      "bytes": 105352,
+      "sha256": "1bfd4a0f2736345429dab305183a28dd245579c8b841cd342176156f74f48a12"
+    },
+    {
+      "file": "concept/concept-annotated@2x.png",
+      "bytes": 370801,
+      "sha256": "730cf77a7db759077258ebd52e240c5ac0bcb533481c1b0f023f8aa23efb4b9d"
+    },
+    {
+      "file": "concept/concept-fit-360x800.webp",
+      "bytes": 51430,
+      "sha256": "f0c114bfd3bdf4b02fcb386528355f93c6bc11620721a6d4c0e91513179c876b"
+    },
+    {
+      "file": "concept/concept-fit-360x800@2x.png",
+      "bytes": 352040,
+      "sha256": "41a62bc06658d862718351ff68e5649a8e4ec3f1c43dfa054cd4efb7b43728b8"
+    },
+    {
+      "file": "concept/concept-fit-390x844.webp",
+      "bytes": 55274,
+      "sha256": "5390731a60d51ce4a8042e25de4c9b9b1c2ad9798e0b49438f512c06f034eaed"
+    },
+    {
+      "file": "concept/concept-fit-390x844@2x.png",
+      "bytes": 345449,
+      "sha256": "99160ce9ce8d8820a3be0f4b95e2f0d54058ba216fddef74fd97db587da59306"
+    },
+    {
+      "file": "concept/concept-fit-430x932.webp",
+      "bytes": 60206,
+      "sha256": "9c1423c9d0632e31dc90d7ec9b12e392306f01f85095957e1c3e62eb94e5f24d"
+    },
+    {
+      "file": "concept/concept-fit-430x932@2x.png",
+      "bytes": 457375,
+      "sha256": "392d892da3ccb263d074fde38bbc499e3a8c9443b589cc576a29c1d395e9d8b9"
+    },
+    {
+      "file": "concept/concept-layer-contact.webp",
+      "bytes": 159504,
+      "sha256": "bb051019e228824a96d42c18d80aa33e5b6c5c84d87da20261e4e068f84703cb"
+    },
+    {
+      "file": "concept/concept-layer-contact@2x.png",
+      "bytes": 374863,
+      "sha256": "cc466314c56ec5a9fa509ada4c452181d48fd370d61fd6fbdeb301c6fb8f0ebd"
+    },
+    {
+      "file": "concept/concept-stage-390x772.png",
+      "bytes": 151048,
+      "sha256": "9968e9ff0e33bbeebc51fa3489c90efc0415e0727d7c77fd337a8bbc1ad4dbde"
+    },
+    {
+      "file": "concept/concept-stage.webp",
+      "bytes": 35648,
+      "sha256": "6bc70563e96bf713f9853d6ef2652deedab4d5464a29655eb92c52f19dacee6e"
+    },
+    {
+      "file": "concept/concept-stage@2x.png",
+      "bytes": 366484,
+      "sha256": "08dec6fa35660827c541ede3c9bb4a1e8a6fda0614b1f5d547e9db5c23fdd4fc"
+    }
+  ]
+}
