@@ -1,9 +1,11 @@
 import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
 import { emit } from './core/events.ts';
 import { isGoalReady } from './core/logic.ts';
+import { orderDef, orderProgress } from './core/orders.ts';
 import { newSave, type ActionId, type SaveData, type TouchKind } from './core/save.ts';
 import { SaveRepository, type StorageLike } from './core/saveStore.ts';
 import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
+import { telemetrySummary, track } from './core/telemetry.ts';
 import {
   ADVENTURE,
   ALBUM,
@@ -174,6 +176,8 @@ export class App {
       const store = this.store;
       if (!store) return;
       store.tick();
+      // S4 共处：单槽开出的场景交给舞台绘制，2.5 s 后 Store 清空
+      this.scene.cozy = store.showcase.slot === 'cozy' ? store.showcase.scene : null;
       // 访客心跳：离开/包裹随时处理，判定只在玩家停在小院时触发
       const beforeVisitor = store.data.visitors.current?.id ?? '';
       store.visitorTick(Date.now(), this.router.currentPage === 'yard');
@@ -219,6 +223,8 @@ export class App {
     if (!env?.DEV && env?.MODE !== 'development') return;
     const bridge = {
       state: () => this.store?.data ?? null,
+      store: () => this.store,
+      telemetry: () => telemetrySummary(),
       forceVisitor: (id?: string) => this.store?.debugForceVisitor(id ?? null) ?? null,
       leaveVisitor: () => this.store?.debugLeaveVisitor() ?? false,
       resetVisitor: () => this.store?.debugResetVisitorMiss(),
@@ -288,6 +294,7 @@ export class App {
   }
 
   private boot(): void {
+    track('open');
     const now = Date.now();
     const loaded = this.repo.load(now);
     if (loaded.status === 'ok') {
@@ -339,6 +346,7 @@ export class App {
   }
 
   private bootSave(save: SaveData): void {
+    track('create');
     const now = Date.now();
     const lastSeen = save.lastSeenAt;
     const store = new Store(
@@ -353,6 +361,8 @@ export class App {
     store.awardAchievements(now);
     this.lastLocked = store.locked;
     this.buildShell();
+    // 新档赠件：只在 owned/placed 都为空时发一次，旧档与刷新都不会双赠
+    store.grantStarter(now);
     const settled: BootSettlement = store.settleBoot(lastSeen, now);
     const offlineEvents = store.data.offline.events.filter((event) => !event.claimed);
     this.enterHome(!settled.adventure && offlineEvents.length === 0);
@@ -426,8 +436,11 @@ export class App {
     const freePattern = this.data.patterns.some(
       (pattern) => !store.hasPattern(pattern.id) && store.isPatternUnlocked(pattern.id)
     );
+    const unplaced = data.homestead.owned.some(
+      (id) => !data.homestead.placed.some((item) => item.furnitureId === id)
+    );
     return {
-      yard: !!data.adventure.pendingResult,
+      yard: !!data.adventure.pendingResult || unplaced,
       daily: isGoalReady(data),
       dress: freePart || freePattern,
       codex: store.hasNewCodex(),
@@ -681,6 +694,25 @@ export class App {
         onAction: (id) => this.handleAction(id),
         onGoal: () => this.openGoal(),
         onAdventure: () => this.openAdventure(),
+        onOrderPick: (id) => store.pickOrder(id),
+        onOrderClaim: () => {
+          if (store.data.orderDone) {
+            this.overlays.toast('今天已领');
+            return;
+          }
+          const picked = store.data.orderPicked ?? store.orderOptions[0]?.id ?? null;
+          if (!picked) {
+            this.overlays.toast('先选一项');
+            return;
+          }
+          const def = orderDef(picked);
+          if (!def || orderProgress(store.data, def.metric) < def.target) {
+            this.overlays.toast('还没完成');
+            return;
+          }
+          if (!store.data.orderPicked) store.pickOrder(picked);
+          if (store.claimOrder()) track('order');
+        },
       })
     );
     this.shell.registerPage('codex', new CodexPage(store, this.data));
@@ -835,6 +867,9 @@ export class App {
     this.store = store;
     store.subscribe(() => this.onStoreChange());
     store.awardAchievements(now);
+    // W1-07 新档赠件必须走创建完成路径：与读档路径同一判据，只赠一次
+    store.grantStarter(now);
+    track('create');
     this.lastLocked = false;
     this.busy = true;
 
@@ -917,7 +952,10 @@ export class App {
       return;
     }
     const result = store.touch(kind);
-    if (result.applied) this.completeGuideTouch();
+    if (result.applied) {
+      this.completeGuideTouch();
+      track('touch');
+    }
     this.showTouchResult(result);
   }
 
@@ -973,12 +1011,16 @@ export class App {
     emit('album.photo');
   }
 
-  /** 收下门口包裹：材料 +1，领取后清空 */
+  /** 收下门口包裹：按当日材料配额入账，配额用尽时不加料也不假装收下 */
   private handleGift(): void {
     const claim = this.store?.claimDoorGift();
     if (!claim) return;
+    if (claim.count <= 0) {
+      this.overlays.toast(TOAST.materialQuota);
+      return;
+    }
     const name = MATERIAL_NAMES[claim.itemId as AdventureMaterial] ?? claim.itemId;
-    this.overlays.toast(`${VISITOR.giftClaimed}：${name} ×1`);
+    this.overlays.toast(`${VISITOR.giftClaimed}：${name} ×${claim.count}`);
   }
 
   private showTouchResult(result: TouchResult): void {    if (result.reason === 'locked') {
@@ -1090,6 +1132,7 @@ export class App {
   }
 
   private showReward(reward: ReturnType<Store['finishStudy']>): void {
+    track('action');
     this.busy = true;
     emit('result.show');
     if (reward.capped) this.overlays.toast(TOAST.dailyCap);

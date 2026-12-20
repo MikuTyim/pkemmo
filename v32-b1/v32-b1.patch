@@ -1,0 +1,513 @@
+diff --git a/src/app.ts b/src/app.ts
+index 115ddcf..df87a0f 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,6 +1,7 @@
+ import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
+ import { emit } from './core/events.ts';
+ import { isGoalReady } from './core/logic.ts';
++import { orderDef, orderProgress } from './core/orders.ts';
+ import { newSave, type ActionId, type SaveData, type TouchKind } from './core/save.ts';
+ import { SaveRepository, type StorageLike } from './core/saveStore.ts';
+ import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
+@@ -435,8 +436,11 @@ export class App {
+     const freePattern = this.data.patterns.some(
+       (pattern) => !store.hasPattern(pattern.id) && store.isPatternUnlocked(pattern.id)
+     );
++    const unplaced = data.homestead.owned.some(
++      (id) => !data.homestead.placed.some((item) => item.furnitureId === id)
++    );
+     return {
+-      yard: !!data.adventure.pendingResult,
++      yard: !!data.adventure.pendingResult || unplaced,
+       daily: isGoalReady(data),
+       dress: freePart || freePattern,
+       codex: store.hasNewCodex(),
+@@ -692,6 +696,21 @@ export class App {
+         onAdventure: () => this.openAdventure(),
+         onOrderPick: (id) => store.pickOrder(id),
+         onOrderClaim: () => {
++          if (store.data.orderDone) {
++            this.overlays.toast('今天已领');
++            return;
++          }
++          const picked = store.data.orderPicked ?? store.orderOptions[0]?.id ?? null;
++          if (!picked) {
++            this.overlays.toast('先选一项');
++            return;
++          }
++          const def = orderDef(picked);
++          if (!def || orderProgress(store.data, def.metric) < def.target) {
++            this.overlays.toast('还没完成');
++            return;
++          }
++          if (!store.data.orderPicked) store.pickOrder(picked);
+           if (store.claimOrder()) track('order');
+         },
+       })
+@@ -848,6 +867,8 @@ export class App {
+     this.store = store;
+     store.subscribe(() => this.onStoreChange());
+     store.awardAchievements(now);
++    // W1-07 新档赠件必须走创建完成路径：与读档路径同一判据，只赠一次
++    store.grantStarter(now);
+     track('create');
+     this.lastLocked = false;
+     this.busy = true;
+diff --git a/src/core/constants.ts b/src/core/constants.ts
+index d55552d..6c565d6 100644
+--- a/src/core/constants.ts
++++ b/src/core/constants.ts
+@@ -23,6 +23,10 @@ export const CLOCK_ROLLBACK_TOLERANCE_MS = 5 * 60 * 1000;
+ /** 每日进食次数 */
+ export const FEED_DAILY_LIMIT = 3;
+ 
++/** 升级奖励：独立于喂食链路，只加饱食与羁绊 */
++export const LEVEL_REWARD_FULLNESS = 30;
++export const LEVEL_REWARD_BOND = 2;
++
+ /** 每日共鸣值上限 / 每日目标 */
+ export const DAILY_EXP_CAP = 180;
+ export const DAILY_GOAL_EXP = 100;
+diff --git a/src/core/orders.ts b/src/core/orders.ts
+index 0550b17..e10ee4b 100644
+--- a/src/core/orders.ts
++++ b/src/core/orders.ts
+@@ -65,10 +65,16 @@ export function orderReachable(data: SaveData, def: DailyGoalDef): boolean {
+   }
+ }
+ 
+-/** 当日三选一：从可达集确定性抽取；可达不足 3 条时退回全池，保证选项数固定 */
++/** 当日三选一：从可达集确定性抽取；硬过滤未解锁项后不足 3 条时从同池补齐 */
+ export function orderOptions(data: SaveData): OrderOption[] {
+-  const reachable = DAILY_GOAL_CATALOG.filter((row) => orderReachable(data, row));
+-  const pool = reachable.length >= 3 ? reachable : DAILY_GOAL_CATALOG;
++  const hasFurniture = data.homestead.owned.length + data.homestead.placed.length > 0;
++  const allowed = DAILY_GOAL_CATALOG.filter(
++    (row) =>
++      (data.level >= 3 || row.metric !== 'adventure') &&
++      (hasFurniture || row.metric !== 'placed')
++  );
++  const reachable = allowed.filter((row) => orderReachable(data, row));
++  const pool = reachable.length >= 3 ? reachable : allowed;
+   return pickN(
+     pool.map((row) => row.id),
+     3,
+diff --git a/src/core/store.ts b/src/core/store.ts
+index c46b377..5f6411c 100644
+--- a/src/core/store.ts
++++ b/src/core/store.ts
+@@ -11,6 +11,8 @@ import {
+   INVENTORY_ITEM_MAX,
+   INVENTORY_QUOTA_DAILY,
+   INVENTORY_QUOTA_MAX,
++  LEVEL_REWARD_BOND,
++  LEVEL_REWARD_FULLNESS,
+   TOUCH_ANTISPAM_LIMIT,
+   TOUCH_ANTISPAM_MS,
+   TOUCH_ANTISPAM_WINDOW_MS,
+@@ -464,6 +466,24 @@ export class Store {
+     return check;
+   }
+ 
++  /**
++   * W1-02 升级奖励独立链路：只写 needs.fullness 与 bond。
++   * 不调用 feed、不碰 feedCount / inventory / journal / touch.counts。
++   */
++  grantLevelReward(levels: readonly number[]): { fullnessDelta: number; bondDelta: number } {
++    const count = Math.max(0, levels.length);
++    if (count === 0) return { fullnessDelta: 0, bondDelta: 0 };
++    const needs = this.data.creature.needs;
++    const fullnessBefore = needs.fullness;
++    needs.fullness = Math.min(FULLNESS_MAX, fullnessBefore + LEVEL_REWARD_FULLNESS * count);
++    const bondBefore = this.data.creature.bond;
++    this.data.creature.bond = Math.min(100, bondBefore + LEVEL_REWARD_BOND * count);
++    return {
++      fullnessDelta: needs.fullness - fullnessBefore,
++      bondDelta: this.data.creature.bond - bondBefore,
++    };
++  }
++
+   private award(
+     raw: number,
+     statGains: Partial<Record<keyof Stats, number>>,
+@@ -471,6 +491,7 @@ export class Store {
+     now: number
+   ): ActionReward {
+     const grant = grantExp(this.data, raw);
++    const levelReward = this.grantLevelReward(grant.levels);
+     const statDeltas: Partial<Stats> = {};
+     (Object.keys(statGains) as (keyof Stats)[]).forEach((key) => {
+       const actual = addStat(this.data, key, statGains[key] ?? 0);
+@@ -478,7 +499,7 @@ export class Store {
+     });
+     const moodActual = addMood(this.data, moodDelta);
+     const goalJustReached = isGoalReady(this.data);
+-    this.persist(now);
++    this.persistImmediate(now);
+     this.emit();
+     return {
+       requested: grant.requested,
+@@ -488,7 +509,8 @@ export class Store {
+       unlocks: grant.unlocks,
+       statDeltas,
+       moodDelta: moodActual,
+-      fullnessDelta: 0,
++      fullnessDelta: levelReward.fullnessDelta,
++      bondDelta: levelReward.bondDelta,
+       goalJustReached,
+     };
+   }
+@@ -529,6 +551,7 @@ export class Store {
+     this.writeJournal('它把碗舔得发亮。', 'feed', now);
+ 
+     const grant = grantExp(this.data, TOUCH_FEED_RESONANCE);
++    const levelReward = this.grantLevelReward(grant.levels);
+     const goalJustReached = isGoalReady(this.data);
+     this.persistImmediate(now);
+     this.emit();
+@@ -540,8 +563,8 @@ export class Store {
+       unlocks: grant.unlocks,
+       statDeltas: {},
+       moodDelta: 0,
+-      fullnessDelta,
+-      bondDelta,
++      fullnessDelta: fullnessDelta + levelReward.fullnessDelta,
++      bondDelta: bondDelta + levelReward.bondDelta,
+       goalJustReached,
+     };
+   }
+@@ -635,6 +658,9 @@ export class Store {
+       result.resonance = grant.gained;
+       result.capped = grant.capped;
+       result.levels = grant.levels;
++      const levelReward = this.grantLevelReward(grant.levels);
++      result.fullness = levelReward.fullnessDelta;
++      result.bond = levelReward.bondDelta;
+     } else {
+       const needs = this.data.creature.needs;
+       const before = needs.neat;
+@@ -680,13 +706,13 @@ export class Store {
+     return orderOptions(this.data);
+   }
+ 
+-  /** 抽单：当日只能选 1 条，选中即锁；回拨日/锁定态一律不写档 */
++  /** 抽单：当日只结算 1 条；未完成前可改选，完成后锁定；回拨日/锁定态不写档 */
+   pickOrder(id: string, now = Date.now()): boolean {
+     if (this.locked) return false;
+     const today = dayKey(now);
+     if (today < this.data.orderDay) return false;
+     if (today !== this.data.orderDay) this.rolloverIfNeeded(now);
+-    if (this.data.orderDay !== today || this.data.orderPicked !== null) return false;
++    if (this.data.orderDay !== today || this.data.orderDone) return false;
+     if (!this.orderOptions.some((option) => option.id === id)) return false;
+     this.data.orderPicked = id;
+     this.persistImmediate(now);
+@@ -699,10 +725,11 @@ export class Store {
+     if (this.locked) return false;
+     const today = dayKey(now);
+     if (today !== this.data.orderDay || this.data.orderDone) return false;
+-    const picked = this.data.orderPicked;
++    const picked = this.data.orderPicked ?? this.orderOptions[0]?.id ?? null;
+     if (!picked) return false;
+     const def = orderDef(picked);
+     if (!def || orderProgress(this.data, def.metric) < def.target) return false;
++    this.data.orderPicked = picked;
+     this.data.orderDone = true;
+     this.data.orderStreak += 1;
+     this.writeJournal('委托完成', 'order', now);
+@@ -802,6 +829,7 @@ export class Store {
+     }
+     const totalResonance = pending.base.resonance + pending.bonus.resonance;
+     const grant = grantExp(this.data, totalResonance);
++    this.grantLevelReward(grant.levels);
+     if (pending.rareId) {
+       if (!this.data.collection.includes(pending.rareId)) this.data.collection.push(pending.rareId);
+       if (!this.data.codex.mementos.includes(pending.rareId)) {
+diff --git a/src/core/strings.ts b/src/core/strings.ts
+index ec64eb5..8a4804d 100644
+--- a/src/core/strings.ts
++++ b/src/core/strings.ts
+@@ -151,7 +151,7 @@ export const TOUCH = {
+   brush: '梳毛',
+   today: '今日互动',
+   countUnit: '次',
+-  dragHint: '按住背部拖动可以梳毛',
++  dragHint: '点一下背部就可以梳毛',
+   usedUp: '今天已经摸够了',
+   awayHint: '它不在院子里',
+   lines: {
+diff --git a/src/style.css b/src/style.css
+index d768a2d..0fe4fc1 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -3298,6 +3298,8 @@ body {
+ .touch-zone {
+   position: absolute;
+   display: block;
++  min-width: 44px;
++  min-height: 44px;
+   pointer-events: auto;
+ }
+ 
+@@ -5564,6 +5566,7 @@ body {
+   z-index: 5;
+   min-width: 72px;
+   min-height: 44px;
++  pointer-events: auto;
+   font-size: 11px;
+   letter-spacing: 1px;
+ }
+diff --git a/src/ui/pages/daily.ts b/src/ui/pages/daily.ts
+index 822c4ee..1e3710d 100644
+--- a/src/ui/pages/daily.ts
++++ b/src/ui/pages/daily.ts
+@@ -250,9 +250,9 @@ export class DailyPage implements PageView {
+       this.travelBtn.classList.remove('is-ready');
+     }
+ 
+-    // 委托：选中即锁其余两条；进度满才可领取；连击句与状态写在按钮上
++    // 委托：默认选中第一项，未完成前可改选；进度封顶显示，3/3 即可领取
+     const orders = this.store.orderOptions;
+-    const picked = data.orderPicked;
++    const picked = data.orderPicked ?? orders[0]?.id ?? null;
+     const done = data.orderDone;
+     const off = this.store.locked;
+     let ok = false;
+@@ -260,12 +260,13 @@ export class DailyPage implements PageView {
+     this.chips.forEach((chip, i) => {
+       const row = orders[i]!;
+       const def = orderDef(row.id)!;
+-      if (row.id === picked) ok = row.progress >= def.target && !done && !off;
++      const progress = Math.min(row.progress, def.target);
++      if (row.id === picked) ok = progress >= def.target && !done && !off;
+       chip.id = row.id;
+-      chip.disabled = off || done || !!picked;
++      chip.disabled = off || done;
+       chip.classList.toggle('is-selected', row.id === picked);
+       chip.firstElementChild!.textContent = def.text;
+-      chip.lastElementChild!.textContent = `${row.progress}/${def.target}`;
++      chip.lastElementChild!.textContent = `${progress}/${def.target}`;
+     });
+     this.lab.textContent = off
+       ? DAILY.activityOff
+diff --git a/src/ui/pages/yard.ts b/src/ui/pages/yard.ts
+index 0c56d3b..e1d80ad 100644
+--- a/src/ui/pages/yard.ts
++++ b/src/ui/pages/yard.ts
+@@ -90,11 +90,8 @@ export class YardPage implements PageView {
+   private clockBanner: HTMLDivElement;
+   private hitLayer: HTMLDivElement;
+   private pointerId: number | null = null;
+-  private startAt = 0;
+-  private startX = 0;
+-  private startY = 0;
+-  private dragDistance = 0;
+   private startZone: ZoneKind | null = null;
++  private hintGone = false;
+ 
+   constructor(store: Store, cb: YardCallbacks) {
+     this.store = store;
+@@ -271,34 +268,20 @@ export class YardPage implements PageView {
+       if (!target) return;
+       this.pointerId = event.pointerId;
+       this.startZone = (target.dataset.zone as ZoneKind) ?? null;
+-      this.startAt = Date.now();
+-      this.startX = event.clientX;
+-      this.startY = event.clientY;
+-      this.dragDistance = 0;
+       layer.setPointerCapture(event.pointerId);
+     });
+-    layer.addEventListener('pointermove', (event) => {
+-      if (event.pointerId !== this.pointerId) return;
+-      const dx = event.clientX - this.startX;
+-      const dy = event.clientY - this.startY;
+-      this.dragDistance = Math.max(this.dragDistance, Math.hypot(dx, dy));
+-    });
+-    const finish = (event: PointerEvent) => {
++    layer.addEventListener('pointerup', (event) => {
+       if (event.pointerId !== this.pointerId) return;
+       const zone = this.startZone;
+-      const duration = Date.now() - this.startAt;
+       this.pointerId = null;
+       this.startZone = null;
+       if (!zone) return;
+-      if (zone === 'back') {
+-        this.cb.onTouch(duration >= 600 && this.dragDistance >= 120 ? 'brush' : 'head');
+-        return;
+-      }
+-      if (zone === 'tail') this.cb.onTouch('tease');
++      // W1-05 背部/身体点击即完成梳毛，与提示文案一致；热区已补到 44×44
++      if (zone === 'back' || zone === 'body') this.cb.onTouch('brush');
++      else if (zone === 'tail') this.cb.onTouch('tease');
+       else if (zone === 'mouth') this.cb.onTouch('feed');
+       else this.cb.onTouch('head');
+-    };
+-    layer.addEventListener('pointerup', finish);
++    });
+     layer.addEventListener('pointercancel', () => {
+       this.pointerId = null;
+       this.startZone = null;
+@@ -309,6 +292,11 @@ export class YardPage implements PageView {
+     this.el.appendChild(this.clockBanner);
+ 
+     this.scheduleHint();
++    // W1-05 提示只出现一次，3 秒后自动消失，不再常驻压住舞台
++    window.setTimeout(() => {
++      this.hintGone = true;
++      this.tapHint.classList.add('is-hidden');
++    }, 3000);
+     this.update();
+   }
+ 
+@@ -406,7 +394,7 @@ export class YardPage implements PageView {
+     // 两张牌同时在场时收起拖拽提示，避免文案互相压住
+     this.tapHint.classList.toggle(
+       'is-hidden',
+-      !!this.store.currentVisitor() || !!this.store.currentBeast()
++      this.hintGone || !!this.store.currentVisitor() || !!this.store.currentBeast()
+     );
+     this.clockBanner.classList.toggle('is-visible', this.store.locked);
+     this.photoBtn.classList.toggle(
+diff --git a/tests/b1.test.ts b/tests/b1.test.ts
+new file mode 100644
+index 0000000..fb705b2
+--- /dev/null
++++ b/tests/b1.test.ts
+@@ -0,0 +1,77 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { newSave, type SaveData } from '../src/core/save.ts';
++import { Store } from '../src/core/store.ts';
++
++const NOW = new Date(2026, 11, 20, 12, 0, 0).getTime();
++const noop = (): void => undefined;
++
++function fresh(now = NOW): SaveData {
++  return newSave({
++    name: '苔团',
++    species: 'bud',
++    colorIndex: 3,
++    appearance: { crown: 1, back: 0, pattern: 2, eyes: 1, seed: 4242 },
++    stats: { vigor: 10, wit: 10, bond: 20 },
++    now,
++  });
++}
++
++test('W1-01 结算先落盘：finishStudy 立即写入，不等 1 秒防抖', () => {
++  let immediate = 0;
++  const store = new Store(fresh(), NOW, noop, () => {
++    immediate += 1;
++  });
++  const reward = store.finishStudy(4, 1000, NOW);
++  assert.ok(reward.gained > 0);
++  assert.equal(immediate, 1);
++  assert.equal(store.data.dailyExp, reward.gained);
++});
++
++test('W1-01 十局逐局入账：总增量等于逐局实际获得之和，不重发', () => {
++  let immediate = 0;
++  const store = new Store(fresh(), NOW, noop, () => {
++    immediate += 1;
++  });
++  let gained = 0;
++  for (let i = 0; i < 10; i++) {
++    gained += store.finishStudy(4, 1000, NOW + i).gained;
++  }
++  assert.equal(immediate, 10);
++  assert.equal(store.data.dailyExp, gained);
++});
++
++test('W1-02 升级奖励独立链路：不碰 feedCount / 食物库存 / 手帐', () => {
++  const save = fresh();
++  const store = new Store(save, NOW, noop, noop);
++  const feedBefore = save.feedCount;
++  const inventoryBefore = JSON.stringify(save.inventory);
++  const journalBefore = save.journal.length;
++  const fullnessBefore = save.creature.needs.fullness;
++  const bondBefore = save.creature.bond;
++
++  const reward = store.grantLevelReward([2]);
++
++  assert.equal(reward.fullnessDelta, 30);
++  assert.equal(reward.bondDelta, 2);
++  assert.equal(save.creature.needs.fullness, fullnessBefore + 30);
++  assert.equal(save.creature.bond, bondBefore + 2);
++  assert.equal(save.feedCount, feedBefore);
++  assert.equal(JSON.stringify(save.inventory), inventoryBefore);
++  assert.equal(save.journal.length, journalBefore);
++  assert.deepEqual(save.touch.counts, { head: 0, tease: 0, feed: 0, brush: 0, chat: 0, photo: 0 });
++});
++
++test('W1-02 小游戏升级面板：奖励只来自独立链路，喂食手帐不新增', () => {
++  const save = fresh();
++  const store = new Store(save, NOW, noop, noop);
++  const feedBefore = save.feedCount;
++  const inventoryBefore = JSON.stringify(save.inventory);
++  const reward = store.finishStudy(4, 1000, NOW);
++  assert.deepEqual(reward.levels, [2]);
++  assert.equal(reward.fullnessDelta, 30);
++  assert.equal(reward.bondDelta, 2);
++  assert.equal(save.feedCount, feedBefore);
++  assert.equal(JSON.stringify(save.inventory), inventoryBefore);
++  assert.equal(save.journal.filter((entry) => entry.id.startsWith('JN-feed-')).length, 0);
++});
+diff --git a/tests/orders.test.ts b/tests/orders.test.ts
+index 727a4d0..dc16147 100644
+--- a/tests/orders.test.ts
++++ b/tests/orders.test.ts
+@@ -154,7 +154,7 @@ test('今日三选一：固定 3 条、当日确定、只从可达集抽', () =>
+   }
+ });
+ 
+-test('选中即锁：当日不可改选，非法 id 不写档', () => {
++test('未完成前可改选，完成后锁定；非法 id 不写档', () => {
+   let writes = 0;
+   const store = new Store(fresh(), NOW, noop, () => {
+     writes += 1;
+@@ -163,11 +163,41 @@ test('选中即锁：当日不可改选，非法 id 不写档', () => {
+   assert.equal(store.pickOrder(first!.id, NOW), true);
+   assert.equal(store.data.orderPicked, first!.id);
+   assert.equal(writes, 1);
+-  assert.equal(store.pickOrder(second!.id, NOW), false);
+-  assert.equal(store.pickOrder(first!.id, NOW), false);
++  assert.equal(store.pickOrder(second!.id, NOW), true);
++  assert.equal(store.data.orderPicked, second!.id);
++  assert.equal(writes, 2);
+   assert.equal(store.pickOrder('DG-99', NOW), false);
+-  assert.equal(store.data.orderPicked, first!.id);
+-  assert.equal(writes, 1);
++  assert.equal(store.data.orderPicked, second!.id);
++  satisfy(store.data, second!);
++  assert.equal(store.claimOrder(NOW), true);
++  assert.equal(store.pickOrder(first!.id, NOW), false);
++  assert.equal(store.data.orderPicked, second!.id);
++  assert.equal(writes, 3);
++});
++
++test('默认选中第一项：未手动选单时也可直接结算', () => {
++  const save = fresh();
++  const store = new Store(save, NOW, noop, noop);
++  const first = store.orderOptions[0]!;
++  assert.equal(save.orderPicked, null);
++  satisfy(save, first);
++  assert.equal(store.claimOrder(NOW), true);
++  assert.equal(save.orderPicked, first.id);
++  assert.equal(save.orderDone, true);
++});
++
++test('W1-10 池过滤：Lv<3 无远行单，无家具无摆家具单', () => {
++  const save = fresh();
++  save.level = 1;
++  save.homestead.owned = [];
++  save.homestead.placed = [];
++  for (let seed = 1; seed <= 40; seed++) {
++    save.appearance.seed = seed;
++    const metrics = orderOptions(save).map((option) => orderDef(option.id)!.metric);
++    assert.equal(metrics.includes('adventure'), false, `seed ${seed}`);
++    assert.equal(metrics.includes('placed'), false, `seed ${seed}`);
++    assert.equal(metrics.length, 3);
++  }
+ });
+ 
+ test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日总 45', () => {
