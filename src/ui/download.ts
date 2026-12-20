@@ -11,8 +11,17 @@ export function downloadText(filename: string, text: string, mime = 'application
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function copyText(text: string): Promise<boolean> {
-  try {
+export function downloadUrl(filename: string, url: string): void {
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.rel = 'noopener';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+export async function copyText(text: string): Promise<boolean> {  try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
       return true;

@@ -90,6 +90,7 @@ import {
   type PlacementReject,
 } from './placement.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
+import { WEEK_SIGN_COINS, weekKey, weekSign, weeklyGuests } from './weekly.ts';
 import { track } from './telemetry.ts';
 import {
   orderCoinsFor,
@@ -126,7 +127,7 @@ import { beastPoolReport, pickBeast, type BeastPick, type BeastPoolReport, type 
 import { beastLine, beastMaterial, beastReasonLine, beastFeatureLine } from './beastArrival.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
 import { observationUnlocked } from '../data/observations.ts';
-import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG } from '../data/content.ts';
+import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG, JOURNAL_CATALOG } from '../data/content.ts';
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
 export interface ActionCheck {
@@ -341,6 +342,13 @@ export class Store {
       ) {
         this.data.beast.current = null;
       }
+      changed = true;
+    }
+
+    // W4-03 周循环：跨周换两位指定访客并重置周签与到访进度
+    const thisWeek = weekKey(now);
+    if (this.data.week.key !== thisWeek) {
+      this.data.week = { key: thisWeek, signed: false, visits: [] };
       changed = true;
     }
 
@@ -570,7 +578,7 @@ export class Store {
     const safePairs = Math.max(0, Math.min(4, Math.round(pairs)));
     const factor = fullnessFactor(this.data.creature.needs.fullness);
     const raw = Math.round(studyExp(safePairs, remainMs) * factor);
-    if (safePairs > 0) this.writeJournal('它把今天翻开的卡片都记住了。', 'study', now);
+    if (safePairs > 0) this.writeJournal('', 'study', now);
     track('minigame', undefined, now);
     return this.award(raw, { wit: studyWit(safePairs) }, 5, now, factor);
   }
@@ -579,7 +587,7 @@ export class Store {
     const safeHits = Math.max(0, Math.round(hits));
     const factor = fullnessFactor(this.data.creature.needs.fullness);
     const raw = Math.round(playExp(safeHits, this.data.level) * factor);
-    this.writeJournal('它跳得很高，落地时晃了一下。', 'play', now);
+    this.writeJournal('', 'play', now);
     track('minigame', undefined, now);
     return this.award(raw, { vigor: playVigor(safeHits) }, 10, now, factor);
   }
@@ -603,7 +611,7 @@ export class Store {
     this.data.feedCount = Math.min(FEED_DAILY_LIMIT, this.data.feedCount + 1);
     this.data.touch.counts.feed = this.data.feedCount;
     this.data.touch.totalEffective += 1;
-    this.writeJournal('它把碗舔得发亮。', 'feed', now);
+    this.writeJournal('', 'feed', now);
 
     const grant = grantExp(this.data, TOUCH_FEED_RESONANCE);
     const levelReward = this.grantLevelReward(grant.levels);
@@ -750,7 +758,7 @@ export class Store {
     this.data.goalClaimed = true;
     this.data.goalPicked = id;
     this.data.goalClaims += 1;
-    this.writeJournal('今天的约定完成了，它绕着院子走了一圈。', 'goal', now);
+    this.writeJournal('', 'goal', now);
     if (!this.data.collection.includes(id)) this.data.collection.push(id);
     if (!this.data.codex.mementos.includes(id)) this.data.codex.mementos.push(id);
     this.grantCoins(COINS_GOAL_REWARD);
@@ -792,7 +800,7 @@ export class Store {
     this.data.orderPicked = picked;
     this.data.orderDone = true;
     this.data.orderStreak += 1;
-    this.writeJournal('委托完成', 'order', now);
+    this.writeJournal('', 'order', now);
     this.grantCoins(orderCoinsFor(this.data.orderStreak));
     this.persistImmediate(now);
     this.emit();
@@ -920,13 +928,7 @@ export class Store {
       }
     }
     if (!pending.recalled) adventure.totalCompleted += 1;
-    this.writeJournal(
-      pending.recalled
-        ? '它被你提前接回来了，身上还带着外面的风。'
-        : '它从外面回来了，带了一身风和一点东西。',
-      'adventure',
-      now
-    );
+    this.writeJournal('', 'adventure', now);
     adventure.lastResultAt = now;
     pending.claimed = true;
     adventure.active = null;
@@ -999,17 +1001,28 @@ export class Store {
   /* ---------------- P-06 商城与换装 ---------------- */
 
   /** 手帐：每个完成事件追加一条，最多保留 30 天 */
+  /** W4-08：从文案池按行为取句，最近 5 条用过的不再取；池不足时轮换兜底 */
+  private journalLine(tag: string): string {
+    const pool = JOURNAL_CATALOG.filter((item) => item.tags.includes(tag));
+    if (pool.length === 0) return '';
+    const recent = this.data.journal.slice(-5).map((entry) => entry.note);
+    const fresh = pool.filter((item) => !recent.includes(item.text.slice(0, 20)));
+    const list = fresh.length > 0 ? fresh : pool;
+    return list[this.data.journal.length % list.length].text;
+  }
+
   private writeJournal(text: string, tag: string, now: number, visitorIds: string[] = []): void {
+    const line = text || this.journalLine(tag).replace('{name}', this.data.name);
     const entry: JournalEntry = {
       id: `JN-${tag}-${now}-${this.data.journal.length}`,
       dayKey: dayKey(now),
       seed: this.data.appearance.seed,
       weather: 'sunny',
-      lines: [text],
+      lines: [line],
       visitorIds: visitorIds.slice(),
       gains: [],
       stickerId: null,
-      note: text.slice(0, 20),
+      note: line.slice(0, 20),
       createdAt: now,
     };
     this.data.journal.push(entry);
@@ -1442,19 +1455,19 @@ export class Store {
       this.persist(now);
       return;
     }
-    const candidate = pickVisitor(
-      key,
-      this.data.appearance.seed,
-      periodOf(now),
-      visitors.affinity
-    );
+    // W4-03：本周指定的 2 位访客必到；优先补还没来过的指定访客，不受时段候选限制
+    const weekly = weeklyGuests(this.data.week.key);
+    const pendingId = weekly.find((id) => !this.data.week.visits.includes(id));
+    const candidate = (pendingId ? visitorById(pendingId) : null) ??
+      pickVisitor(key, this.data.appearance.seed, periodOf(now), visitors.affinity);
     if (!candidate) {
       this.persist(now);
       return;
     }
     const guarantee = visitors.missStreak >= VISITOR_GUARANTEE_DAYS;
+    const mustArrive = pendingId === candidate.id;
     const roll = visitorRoll(key, this.data.appearance.seed);
-    if (!guarantee && roll >= visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood)) {
+    if (!guarantee && !mustArrive && roll >= visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood)) {
       visitors.missStreak += 1;
       this.persist(now);
       return;
@@ -1480,6 +1493,12 @@ export class Store {
   private arriveVisitor(def: VisitorDef, now: number): void {
     const visitors = this.data.visitors;
     const key = dayKey(now);
+    if (
+      weeklyGuests(this.data.week.key).includes(def.id) &&
+      !this.data.week.visits.includes(def.id)
+    ) {
+      this.data.week.visits.push(def.id);
+    }
     const previous = visitors.affinity[def.id] ?? 0;
     visitors.affinity[def.id] = Math.min(99, previous + 1);
     if (!visitors.today.includes(def.id)) visitors.today.push(def.id);
@@ -2128,6 +2147,50 @@ export class Store {
     this.persistImmediate(now);
     this.emit();
     return true;
+  }
+
+  /** W4-03 本周一屏：两位指定访客、两个存档数字与周签状态 */
+  weekInfo(): {
+    guests: string[];
+    journal: number;
+    coins: number;
+    signed: boolean;
+    sign: string;
+  } {
+    const key = this.data.week.key;
+    const end = new Date(Date.parse(`${key}T00:00:00Z`) + 6 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const inWeek = (day: string) => day >= key && day <= end;
+    const sign = weekSign(key);
+    const pattern = PATTERN_CATALOG.find((item) => item.id === sign.patternId);
+    return {
+      guests: weeklyGuests(key).map((id) => visitorById(id)?.name ?? id),
+      journal: this.data.journal.filter((entry) => inWeek(entry.dayKey)).length,
+      coins: this.data.wallet.coins,
+      signed: this.data.week.signed,
+      sign:
+        sign.coins || !pattern || this.data.wardrobe.owned.includes(pattern.id)
+          ? `绒币 ${WEEK_SIGN_COINS}`
+          : `花纹 ${pattern.name}`,
+    };
+  }
+
+  /** W4-03 领周签：每周一次，绒币或限定花纹；已领返回 null */
+  claimWeekSign(now = Date.now()): { name: string; coins: number } | null {
+    if (this.data.week.signed) return null;
+    const sign = weekSign(this.data.week.key);
+    const pattern = PATTERN_CATALOG.find((item) => item.id === sign.patternId);
+    const useCoins = sign.coins || !pattern || this.data.wardrobe.owned.includes(pattern.id);
+    if (useCoins) this.grantCoins(WEEK_SIGN_COINS);
+    else this.data.wardrobe.owned.push(pattern!.id);
+    this.data.week.signed = true;
+    this.persistImmediate(now);
+    this.emit();
+    return {
+      name: useCoins ? `绒币 ${WEEK_SIGN_COINS}` : pattern!.name,
+      coins: useCoins ? WEEK_SIGN_COINS : 0,
+    };
   }
 
   grantCoins(amount: number): void {

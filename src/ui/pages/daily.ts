@@ -3,7 +3,7 @@ import { isGoalReady } from '../../core/logic.ts';
 import { orderCoinsFor, orderDef } from '../../core/orders.ts';
 import type { ActionId } from '../../core/save.ts';
 import type { Store } from '../../core/store.ts';
-import { ADVENTURE, DAILY, HOME, TOPBAR } from '../../core/strings.ts';
+import { ADVENTURE, DAILY, HOME, TOPBAR, WEEK } from '../../core/strings.ts';
 import { formatTimer } from '../../core/time.ts';
 import { h } from '../dom.ts';
 import { button as kitButton, chip as kitChip, icon, meter, panel } from '../kit.ts';
@@ -15,6 +15,8 @@ export interface DailyCallbacks {
   onAdventure(): void;
   onOrderPick(id: string): void;
   onOrderClaim(): void;
+  /** W4-03 本周：周签 + 周报 */
+  onWeek(): void;
 }
 
 interface ActivityRef {
@@ -111,6 +113,15 @@ export class DailyPage implements PageView {
     this.travelBtn.classList.add('daily-travel');
     this.travelLabel = this.travelBtn.querySelector('.kit-btn__label') as HTMLSpanElement;
     titleRow.appendChild(this.travelBtn);
+    // W4-03 本周入口：周签与周报同屏，不占第二张卡
+    const weekBtn = kitButton({
+      label: WEEK.title,
+      variant: 'ghost',
+      size: 'sm',
+      onClick: () => this.cb.onWeek(),
+    });
+    weekBtn.classList.add('daily-week');
+    titleRow.appendChild(weekBtn);
     this.el.appendChild(titleRow);
 
     const list = h('div', 'activity-list');

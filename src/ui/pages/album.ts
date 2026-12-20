@@ -7,6 +7,8 @@ import { ALBUM_LIMIT } from '../../core/placement.ts';
 import { visitorById } from '../../core/visitors.ts';
 import { rosterById } from '../../data/roster.ts';
 import { ALBUM_THUMB, paintAlbumThumb } from '../../render/identityMarks.ts';
+import { downloadUrl } from '../download.ts';
+import { logEvent } from '../../core/telemetry.ts';
 import { emptyState } from '../components.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
@@ -106,7 +108,41 @@ export class AlbumPage implements PageView {
       )
     );
     body.appendChild(meta);
+    // W4-01 单张导出：本地 canvas 合成 PNG，0 网络请求，无边框也可导出
+    const save = h('button', 'btn btn-small', ALBUM.exportPng);
+    save.type = 'button';
+    save.addEventListener('click', (event) => {
+      event.stopPropagation();
+      this.exportPng(entry, roster?.palette ?? 0);
+    });
+    body.appendChild(save);
     card.appendChild(body);
     return card;
+  }
+
+  /** W4-01：纸底 + 画框 + 院子缩略图 + 名字与日期，整体导出 480×640 PNG */
+  private exportPng(entry: AlbumEntry, palette: number): void {
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 640;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const thumb = document.createElement('canvas');
+    paintAlbumThumb(thumb, entry, COLORS[palette] ?? COLORS[0]);
+    ctx.fillStyle = '#F6F1E6';
+    ctx.fillRect(0, 0, 480, 640);
+    ctx.strokeStyle = '#C9B99A';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(20, 20, 440, 600);
+    ctx.drawImage(thumb, 40, 110, 400, 267);
+    ctx.fillStyle = '#2B2A28';
+    ctx.font = '600 30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.subjectName(entry), 240, 452);
+    ctx.font = '20px sans-serif';
+    ctx.fillStyle = '#6F6A60';
+    ctx.fillText(formatDayLabel(entry.dayKey), 240, 492);
+    downloadUrl(`album-${entry.id}.png`, canvas.toDataURL('image/png'));
+    logEvent('export', 'png');
   }
 }

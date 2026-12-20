@@ -52,6 +52,7 @@ const EMPTY = {
     order: 0,
   },
   days: {},
+  events: [],
 };
 
 test('空档：10 步漏斗全未达成、9 计数为 0、n=0 不出百分比', () => {

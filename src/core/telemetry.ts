@@ -25,7 +25,26 @@ export interface TelemetryState {
   counts: Record<CounterId, number>;
   /** 活跃日：dayKey → 事件数；首日为第 1 天，用于 D1/D7 */
   days: Record<string, number>;
+  /** V3.2 §8.8 事件环形缓冲，最多 200 条 */
+  events: TelemetryEvent[];
 }
+
+/** V3.2 §8.8：20 个事件名，导出字段与表一致 */
+export const EVENT_NAMES =
+  'session_start screen_view onboarding_step action_result minigame_end goal_claim order_claim guest_roll guest_photo adventure_claim craft shop_buy level_up cap_hit food_zero blocked_click offline_summary export quit_point error_boundary'.split(
+    ' '
+  );
+export type EventName = string;
+export interface TelemetryEvent {
+  /** 时间戳 */
+  t: number;
+  /** 事件名 */
+  n: string;
+  /** 关键参数，可为空 */
+  d?: string;
+}
+
+const EVENT_CAP = 200;
 
 function emptyCounts(): Record<CounterId, number> {
   const counts = {} as Record<CounterId, number>;
@@ -39,6 +58,7 @@ export function readTelemetry(storage: StorageLike | null = browserStorage()): T
     funnel: {},
     counts: emptyCounts(),
     days: {},
+    events: [],
   };
   try {
     const raw = JSON.parse(storage?.getItem(TELEMETRY_KEY) ?? 'null') as Partial<TelemetryState> | null;
@@ -53,6 +73,22 @@ export function readTelemetry(storage: StorageLike | null = browserStorage()): T
     for (const [key, n] of Object.entries(raw?.days ?? {})) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(key) && typeof n === 'number') state.days[key] = n;
     }
+    for (const row of Array.isArray(raw?.events) ? raw.events : []) {
+      if (
+        typeof row === 'object' &&
+        row !== null &&
+        typeof row.t === 'number' &&
+        typeof row.n === 'string' &&
+        EVENT_NAMES.includes(row.n)
+      ) {
+        state.events.push({
+          t: row.t,
+          n: row.n,
+          ...(typeof row.d === 'string' ? { d: row.d } : {}),
+        });
+      }
+    }
+    state.events = state.events.slice(-EVENT_CAP);
   } catch {
     // 坏数据按空档
   }
@@ -70,11 +106,43 @@ export function track(
   if (step !== 'create') state.counts[step] += 1;
   const key = dayKey(now);
   state.days[key] = (state.days[key] ?? 0) + 1;
+  writeTelemetry(state, storage);
+}
+
+/** V3.2 §8.8：显式事件（屏幕、导出、合影等），环形缓冲封顶 200 条 */
+export function logEvent(
+  name: string,
+  detail = '',
+  storage: StorageLike | null = browserStorage(),
+  now = Date.now()
+): void {
+  const state = readTelemetry(storage);
+  pushEvent(state, name, detail, now);
+  writeTelemetry(state, storage);
+}
+
+function pushEvent(state: TelemetryState, name: string, detail: string, now: number): void {
+  state.events.push(detail ? { t: now, n: name, d: detail } : { t: now, n: name });
+  if (state.events.length > EVENT_CAP) state.events.splice(0, state.events.length - EVENT_CAP);
+}
+
+function writeTelemetry(state: TelemetryState, storage: StorageLike | null): void {
   try {
     storage?.setItem(TELEMETRY_KEY, JSON.stringify(state));
   } catch {
     // 隐私模式不落盘
   }
+}
+
+/** 设置页导出：funnel / counts / days / events 一份 JSON，不发网络请求 */
+export function telemetryExport(storage: StorageLike | null = browserStorage()): string {
+  const state = readTelemetry(storage);
+  return JSON.stringify({
+    funnel: state.funnel,
+    counts: state.counts,
+    days: state.days,
+    events: state.events,
+  });
 }
 
 export interface TelemetryRow {
