@@ -1,0 +1,13 @@
+{
+  "label": "r3",
+  "sha256": "b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a",
+  "baseline": 1934350,
+  "release": 1992294,
+  "warn": 1966080,
+  "p0Budget": 40700,
+  "p0Cap": 40960,
+  "artifact": "dist-single/index.html",
+  "updated": "2026-12-20",
+  "source": "V3.1-R4-定稿 §1.1、§2.3 P-09、V31-D-013／V31-D-014",
+  "note": "基线取发版机 r3 产物（1,934,350 B／sha256 b7cd0501…，即共享 v3-build/index.html）；仓库 dist-single 为 A2-B9 旧构建，发布时刷新，不作为基线。"
+}

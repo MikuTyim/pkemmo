@@ -1,0 +1,596 @@
+[
+  {
+    "state": "fresh",
+    "width": 360,
+    "dpr": 1,
+    "viewport": [
+      360,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      328,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "0/3",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 选择",
+      "disabled": true,
+      "size": [
+        294,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "fresh",
+    "width": 390,
+    "dpr": 1,
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      358,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "0/3",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 选择",
+      "disabled": true,
+      "size": [
+        324,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "fresh",
+    "width": 430,
+    "dpr": 1,
+    "viewport": [
+      430,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      398,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "0/3",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 选择",
+      "disabled": true,
+      "size": [
+        364,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "fresh",
+    "width": 360,
+    "dpr": 2,
+    "viewport": [
+      360,
+      844,
+      2
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      328,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "0/3",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 选择",
+      "disabled": true,
+      "size": [
+        294,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "fresh",
+    "width": 390,
+    "dpr": 2,
+    "viewport": [
+      390,
+      844,
+      2
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      358,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "0/3",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 选择",
+      "disabled": true,
+      "size": [
+        324,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "fresh",
+    "width": 430,
+    "dpr": 2,
+    "viewport": [
+      430,
+      844,
+      2
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      398,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "0/3",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": false,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 选择",
+      "disabled": true,
+      "size": [
+        364,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "picked",
+    "width": 390,
+    "dpr": 1,
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      358,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "0/3",
+        "disabled": true,
+        "selected": true,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": true,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": true,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 未完成",
+      "disabled": true,
+      "size": [
+        324,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "ready",
+    "width": 390,
+    "dpr": 1,
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      358,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "3/3",
+        "disabled": true,
+        "selected": true,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": true,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": true,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 0 天 · 领取 15 绒币",
+      "disabled": false,
+      "size": [
+        324,
+        44
+      ]
+    },
+    "coins": "80",
+    "toast": ""
+  },
+  {
+    "state": "claimed",
+    "width": 390,
+    "dpr": 1,
+    "viewport": [
+      390,
+      844,
+      1
+    ],
+    "scrollX": 0,
+    "pageScrollX": 0,
+    "card": [
+      16,
+      283,
+      358,
+      168
+    ],
+    "chips": [
+      {
+        "id": "DG-4",
+        "text": "摸摸 3 次",
+        "count": "3/3",
+        "disabled": true,
+        "selected": true,
+        "size": [
+          52,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-2",
+        "text": "完成 1 次陪玩",
+        "count": "0/1",
+        "disabled": true,
+        "selected": false,
+        "size": [
+          74,
+          52
+        ],
+        "overflow": false
+      },
+      {
+        "id": "DG-8",
+        "text": "布置或更换 1 件家具 / 装扮",
+        "count": "0/1",
+        "disabled": true,
+        "selected": false,
+        "size": [
+          139,
+          52
+        ],
+        "overflow": false
+      }
+    ],
+    "btn": {
+      "text": "连续 1 天 · 已领取",
+      "disabled": true,
+      "size": [
+        324,
+        44
+      ]
+    },
+    "coins": "95",
+    "toast": ""
+  }
+]
