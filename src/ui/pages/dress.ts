@@ -48,7 +48,12 @@ export class DressPage implements PageView {
   private stageOverride: BodyGroup | null = null;
   private presetsBox: HTMLDivElement;
 
-  constructor(store: Store, data: GameData, private readonly onShop: () => void) {
+  constructor(
+    store: Store,
+    data: GameData,
+    private readonly onShop: () => void,
+    private readonly onToast: (text: string) => void
+  ) {
     this.store = store;
     this.data = data;
     this.el = h('div', 'page-dress');
@@ -257,8 +262,19 @@ export class DressPage implements PageView {
 
       const apply = h('button', 'btn btn-small btn-primary', DRESS.presetApply);
       apply.type = 'button';
-      apply.disabled = !preset || same;
+      const applyOff = !preset || same;
+      apply.classList.add('is-rejectable');
+      apply.classList.toggle('is-disabled', applyOff);
+      apply.setAttribute('aria-disabled', String(applyOff));
       apply.addEventListener('click', () => {
+        if (!preset) {
+          this.onToast(DRESS.presetNeedSave);
+          return;
+        }
+        if (same) {
+          this.onToast(DRESS.presetSame);
+          return;
+        }
         this.store.applyOutfitPreset(index);
         this.update();
       });
@@ -266,8 +282,15 @@ export class DressPage implements PageView {
 
       const clear = h('button', 'btn btn-small btn-ghost', DRESS.presetClear);
       clear.type = 'button';
-      clear.disabled = !preset;
+      const clearOff = !preset;
+      clear.classList.add('is-rejectable');
+      clear.classList.toggle('is-disabled', clearOff);
+      clear.setAttribute('aria-disabled', String(clearOff));
       clear.addEventListener('click', () => {
+        if (!preset) {
+          this.onToast(DRESS.presetNoClear);
+          return;
+        }
         this.store.clearOutfitPreset(index);
         this.update();
       });

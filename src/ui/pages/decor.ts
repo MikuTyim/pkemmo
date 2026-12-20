@@ -510,10 +510,19 @@ export class DecorPage implements PageView {
       card.classList.toggle('is-picked', id === this.pickedId);
     }
     this.count.textContent = `${this.draft.length}/${GRID.cells}`;
-    this.tools.undo.disabled = this.history.length === 0;
+    // G-6：禁用态补视觉，并保留点按以给出拒绝提示
+    const undoOff = this.history.length === 0;
     const selected = this.draft.find((item) => item.id === this.selectedId) ?? null;
-    this.tools.rotate.disabled = !selected;
-    this.tools.remove.disabled = !selected;
+    const selectOff = !selected;
+    for (const [tool, off] of [
+      [this.tools.undo, undoOff],
+      [this.tools.rotate, selectOff],
+      [this.tools.remove, selectOff],
+    ] as Array<[HTMLButtonElement, boolean]>) {
+      tool.classList.add('is-rejectable');
+      tool.classList.toggle('is-disabled', off);
+      tool.setAttribute('aria-disabled', String(off));
+    }
     this.tools.save.disabled = this.draft.length === 0 && this.store.data.homestead.placed.length === 0;
     if (this.pickedId) this.hint.textContent = `${this.nameOf(this.pickedId)} · ${DECOR.pickHint}`;
     else if (this.draft.length === 0) this.hint.textContent = DECOR.empty;
@@ -606,7 +615,10 @@ export class DecorPage implements PageView {
 
   private rotate(): void {
     const selected = this.draft.find((item) => item.id === this.selectedId);
-    if (!selected) return;
+    if (!selected) {
+      this.cb.onToast(DECOR.selectFirst);
+      return;
+    }
     const def = FURNITURE_CATALOG.find((item) => item.id === selected.furnitureId);
     if (!def) return;
     this.pushHistory();
@@ -618,7 +630,10 @@ export class DecorPage implements PageView {
 
   private remove(): void {
     const selected = this.draft.find((item) => item.id === this.selectedId);
-    if (!selected) return;
+    if (!selected) {
+      this.cb.onToast(DECOR.selectFirst);
+      return;
+    }
     this.pushHistory();
     this.draft = this.draft.filter((item) => item.id !== selected.id);
     this.selectedId = null;
@@ -628,7 +643,10 @@ export class DecorPage implements PageView {
 
   private undo(): void {
     const previous = this.history.pop();
-    if (!previous) return;
+    if (!previous) {
+      this.cb.onToast(DECOR.undoEmpty);
+      return;
+    }
     this.draft = previous;
     this.selectedId = null;
     this.pickedId = null;

@@ -273,6 +273,10 @@ export class DailyPage implements PageView {
       : `连续 ${data.orderStreak} 天 · ${
           done ? '已领取' : !picked ? '选择' : ok ? `领取 ${ORDER_COINS} ${TOPBAR.coins}` : '未完成'
         }`;
-    this.btn.disabled = !ok;
+    // G-6：禁用态补视觉，并保留点按以给出拒绝提示
+    this.btn.disabled = false;
+    this.btn.classList.add('is-rejectable');
+    this.btn.classList.toggle('is-disabled', !ok);
+    this.btn.setAttribute('aria-disabled', String(!ok));
   }
 }
