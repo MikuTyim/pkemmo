@@ -1,0 +1,191 @@
+diff --git a/src/app.ts b/src/app.ts
+index a03b4a4..64ddacf 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -781,6 +781,7 @@ export class App {
+     const look = lookFromSave(this.store.data);
+     const away = !!this.store.data.adventure.active && !this.store.data.adventure.active.completed;
+     this.scene.setLook(look);
++    this.scene.setCreatureHidden(away);
+     this.scene.setPuppet(away ? null : puppetFromSave(this.store.data));
+     this.scene.setYard(
+       this.decorPage?.previewItems() ?? this.store.data.homestead.placed
+@@ -877,6 +878,7 @@ export class App {
+     this.busy = true;
+ 
+     this.scene.setLook(lookFromSave(data));
++    this.scene.setCreatureHidden(false);
+     this.scene.setPuppet(puppetFromSave(data));
+     this.scene.mood = data.creature.needs.mood;
+     this.setAccent(lookFromSave(data).color);
+diff --git a/src/core/adventure.ts b/src/core/adventure.ts
+index b12c9a1..db4a684 100644
+--- a/src/core/adventure.ts
++++ b/src/core/adventure.ts
+@@ -41,7 +41,7 @@ export const ADVENTURE_TIERS: AdventureTierDef[] = [
+     unlockBond: 0,
+     materials: [2, 2],
+     ingredients: [0, 0],
+-    resonance: 4,
++    resonance: 6,
+     eventCount: 0,
+     risk: 0,
+     rareChance: 0,
+diff --git a/src/core/store.ts b/src/core/store.ts
+index 502cd48..172618c 100644
+--- a/src/core/store.ts
++++ b/src/core/store.ts
+@@ -758,7 +758,10 @@ export class Store {
+     const adventure = this.data.adventure;
+     if (adventure.pendingResult) return { ok: false, reason: 'pending' };
+     if (adventure.active && !adventure.active.completed) return { ok: false, reason: 'away' };
+-    if (adventure.dailyCount >= ADVENTURE_DAILY_LIMIT) return { ok: false, reason: 'dailyLimit' };
++    // D3：T0 短远行不占每日派遣次数，也不受 2 次上限拦截
++    if (tierId !== 'AD-T0' && adventure.dailyCount >= ADVENTURE_DAILY_LIMIT) {
++      return { ok: false, reason: 'dailyLimit' };
++    }
+     const tier = findTier(tierId);
+     if (!tier || !tierLock(tier, this.data).ok) return { ok: false, reason: 'tier' };
+     if (this.foodTotal() <= 0) return { ok: false, reason: 'noFood' };
+@@ -793,7 +796,7 @@ export class Store {
+       completed: false,
+     };
+     this.data.adventure.active = active;
+-    this.data.adventure.dailyCount += 1;
++    if (tier.id !== 'AD-T0') this.data.adventure.dailyCount += 1;
+     this.persistImmediate(now);
+     this.emit();
+     return active;
+diff --git a/src/core/visitors.ts b/src/core/visitors.ts
+index 56417bc..5585be5 100644
+--- a/src/core/visitors.ts
++++ b/src/core/visitors.ts
+@@ -12,8 +12,8 @@ export const VISITOR_BASE_CHANCE = 0.35;
+ export const VISITOR_FAVOR_CHANCE = 0.45;
+ /** 连续 3 天无客，第 4 天保底 */
+ export const VISITOR_GUARANTEE_DAYS = 3;
+-/** 单次停留 20 分钟（跨 06:00 提前离开） */
+-export const VISITOR_STAY_MS = 20 * 60 * 1000;
++/** 单次停留 45 分钟（D2；跨 06:00 提前离开） */
++export const VISITOR_STAY_MS = 45 * 60 * 1000;
+ /** 每位每日最多互动 2 次 */
+ export const VISITOR_INTERACT_LIMIT = 2;
+ /** 累计到访 3 次成朋友 */
+diff --git a/src/render/scene.ts b/src/render/scene.ts
+index 5891e04..e008695 100644
+--- a/src/render/scene.ts
++++ b/src/render/scene.ts
+@@ -42,6 +42,8 @@ export class Scene {
+   look: CreatureLook | null = null;
+   /** 纸偶图层状态；资源就绪后优先于程序化绘制 */
+   puppet: PuppetState | null = null;
++  /** 远行期间整只不画（含程序化回退），避免刷新后本体又出现 */
++  private creatureHidden = false;
+   mode: SceneMode = 'create';
+   game: MiniGame | null = null;
+   happy = 0;
+@@ -119,6 +121,10 @@ export class Scene {
+     this.puppet = puppet;
+   }
+ 
++  setCreatureHidden(hidden: boolean): void {
++    this.creatureHidden = hidden;
++  }
++
+   /** 摆放变化时调用；只标记数据，真正烘焙发生在下一次 draw */
+   setYard(items: readonly YardItem[]): void {
+     this.yard.setItems(items);
+@@ -266,6 +272,7 @@ export class Scene {
+   /** 小院契兽的真实渲染包围盒（CSS 像素，相对画布左上角），用于点触热区对齐 */
+   creatureBounds(): { x: number; y: number; width: number; height: number } {
+     const vp = this.viewport;
++    if (this.creatureHidden) return { x: 0, y: 0, width: 0, height: 0 };
+     const r = this.creatureRadius();
+     const ground = Math.min(vp.y(0.71), vp.contentBottom - vp.px(0.06));
+     const foot = ground - r * 0.12;
+@@ -354,7 +361,7 @@ export class Scene {
+   }
+ 
+   private drawHomeStage(ctx: CanvasRenderingContext2D): void {
+-    if (!this.look) return;
++    if (!this.look || this.creatureHidden) return;
+     if (this.cozy && this.drawCozy(ctx, this.cozy)) return;
+     const vp = this.viewport;
+     const r = this.creatureRadius();
+diff --git a/src/ui/pages/dress.ts b/src/ui/pages/dress.ts
+index 7108741..2df6527 100644
+--- a/src/ui/pages/dress.ts
++++ b/src/ui/pages/dress.ts
+@@ -45,6 +45,9 @@ export class DressPage implements PageView {
+   private picker: HTMLDivElement;
+   private pickerSlot: SlotId | null = null;
+   private pickerKey = '';
++  /** 打开选择器前的滚动位与槽位，关闭时还原 */
++  private savedScroll = 0;
++  private savedSlot: SlotId | null = null;
+   private stageOverride: BodyGroup | null = null;
+   private presetsBox: HTMLDivElement;
+ 
+@@ -102,7 +105,13 @@ export class DressPage implements PageView {
+       if (isWearSlot(slot.id) || slot.id === 'pattern' || slot.id === 'palette') {
+         card.classList.add('is-pickable');
+         const pick = (): void => {
+-          this.pickerSlot = this.pickerSlot === slot.id ? null : slot.id;
++          if (this.pickerSlot === slot.id) {
++            this.closePicker();
++            return;
++          }
++          if (this.pickerSlot === null) this.savedScroll = this.el.scrollTop;
++          this.savedSlot = slot.id;
++          this.pickerSlot = slot.id;
+           this.renderPicker(true);
+         };
+         card.addEventListener('click', pick);
+@@ -306,8 +315,22 @@ export class DressPage implements PageView {
+   }
+ 
+   private closePicker(): void {
++    const slot = this.savedSlot;
++    const top = this.savedScroll;
+     this.pickerSlot = null;
+     this.update();
++    // 选完收起：先回到打开前的滚动位；若吸附的预览卡仍压住槽位，再上移让开
++    requestAnimationFrame(() => {
++      this.el.scrollTop = top;
++      const card = slot ? this.slots.get(slot)?.card : null;
++      if (!card) return;
++      const cover = this.el.querySelector('.preview-card');
++      const coverBottom = cover
++        ? cover.getBoundingClientRect().bottom
++        : this.el.getBoundingClientRect().top;
++      const gap = card.getBoundingClientRect().top - coverBottom;
++      if (gap < 0) this.el.scrollTop += gap - 8;
++    });
+   }
+ 
+   private renderPicker(force: boolean): void {
+diff --git a/src/ui/pages/yard.ts b/src/ui/pages/yard.ts
+index c6020fa..a2038f9 100644
+--- a/src/ui/pages/yard.ts
++++ b/src/ui/pages/yard.ts
+@@ -334,6 +334,10 @@ export class YardPage implements PageView {
+     const bounds = this.cb.getCreatureBounds();
+     const rect = this.el.getBoundingClientRect();
+     if (rect.width <= 0 || rect.height <= 0) return;
++    // 远行中 pivots 返回零尺寸：连点触层一起收起，避免左上角留下空热区
++    const off = bounds.width <= 0 || bounds.height <= 0;
++    this.hitLayer.style.display = off ? 'none' : '';
++    if (off) return;
+     const pad = 10;
+     this.hitLayer.style.left = `${bounds.x - rect.left - pad}px`;
+     this.hitLayer.style.top = `${bounds.y - rect.top - pad}px`;
+@@ -382,9 +386,6 @@ export class YardPage implements PageView {
+     for (const key of ['head', 'tease', 'brush', 'feed'] as ChipKind[]) {
+       this.chips[key].classList.toggle('is-off', away);
+       this.chips[key].setAttribute('aria-disabled', String(away));
+-      const label = this.chips[key].querySelector('.chip-label');
+-      if (label) label.textContent = away ? ADVENTURE.away : TOUCH[key];
+-      this.chipCounts[key].classList.toggle('is-hidden', away);
+     }
+ 
+     this.travelBtn.classList.remove('is-ready');

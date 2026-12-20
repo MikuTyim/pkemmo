@@ -758,7 +758,10 @@ export class Store {
     const adventure = this.data.adventure;
     if (adventure.pendingResult) return { ok: false, reason: 'pending' };
     if (adventure.active && !adventure.active.completed) return { ok: false, reason: 'away' };
-    if (adventure.dailyCount >= ADVENTURE_DAILY_LIMIT) return { ok: false, reason: 'dailyLimit' };
+    // D3：T0 短远行不占每日派遣次数，也不受 2 次上限拦截
+    if (tierId !== 'AD-T0' && adventure.dailyCount >= ADVENTURE_DAILY_LIMIT) {
+      return { ok: false, reason: 'dailyLimit' };
+    }
     const tier = findTier(tierId);
     if (!tier || !tierLock(tier, this.data).ok) return { ok: false, reason: 'tier' };
     if (this.foodTotal() <= 0) return { ok: false, reason: 'noFood' };
@@ -793,7 +796,7 @@ export class Store {
       completed: false,
     };
     this.data.adventure.active = active;
-    this.data.adventure.dailyCount += 1;
+    if (tier.id !== 'AD-T0') this.data.adventure.dailyCount += 1;
     this.persistImmediate(now);
     this.emit();
     return active;

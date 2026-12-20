@@ -42,6 +42,8 @@ export class Scene {
   look: CreatureLook | null = null;
   /** 纸偶图层状态；资源就绪后优先于程序化绘制 */
   puppet: PuppetState | null = null;
+  /** 远行期间整只不画（含程序化回退），避免刷新后本体又出现 */
+  private creatureHidden = false;
   mode: SceneMode = 'create';
   game: MiniGame | null = null;
   happy = 0;
@@ -117,6 +119,10 @@ export class Scene {
 
   setPuppet(puppet: PuppetState | null): void {
     this.puppet = puppet;
+  }
+
+  setCreatureHidden(hidden: boolean): void {
+    this.creatureHidden = hidden;
   }
 
   /** 摆放变化时调用；只标记数据，真正烘焙发生在下一次 draw */
@@ -266,6 +272,7 @@ export class Scene {
   /** 小院契兽的真实渲染包围盒（CSS 像素，相对画布左上角），用于点触热区对齐 */
   creatureBounds(): { x: number; y: number; width: number; height: number } {
     const vp = this.viewport;
+    if (this.creatureHidden) return { x: 0, y: 0, width: 0, height: 0 };
     const r = this.creatureRadius();
     const ground = Math.min(vp.y(0.71), vp.contentBottom - vp.px(0.06));
     const foot = ground - r * 0.12;
@@ -354,7 +361,7 @@ export class Scene {
   }
 
   private drawHomeStage(ctx: CanvasRenderingContext2D): void {
-    if (!this.look) return;
+    if (!this.look || this.creatureHidden) return;
     if (this.cozy && this.drawCozy(ctx, this.cozy)) return;
     const vp = this.viewport;
     const r = this.creatureRadius();

@@ -41,7 +41,7 @@ export const ADVENTURE_TIERS: AdventureTierDef[] = [
     unlockBond: 0,
     materials: [2, 2],
     ingredients: [0, 0],
-    resonance: 4,
+    resonance: 6,
     eventCount: 0,
     risk: 0,
     rareChance: 0,

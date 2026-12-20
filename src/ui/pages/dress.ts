@@ -45,6 +45,9 @@ export class DressPage implements PageView {
   private picker: HTMLDivElement;
   private pickerSlot: SlotId | null = null;
   private pickerKey = '';
+  /** 打开选择器前的滚动位与槽位，关闭时还原 */
+  private savedScroll = 0;
+  private savedSlot: SlotId | null = null;
   private stageOverride: BodyGroup | null = null;
   private presetsBox: HTMLDivElement;
 
@@ -102,7 +105,13 @@ export class DressPage implements PageView {
       if (isWearSlot(slot.id) || slot.id === 'pattern' || slot.id === 'palette') {
         card.classList.add('is-pickable');
         const pick = (): void => {
-          this.pickerSlot = this.pickerSlot === slot.id ? null : slot.id;
+          if (this.pickerSlot === slot.id) {
+            this.closePicker();
+            return;
+          }
+          if (this.pickerSlot === null) this.savedScroll = this.el.scrollTop;
+          this.savedSlot = slot.id;
+          this.pickerSlot = slot.id;
           this.renderPicker(true);
         };
         card.addEventListener('click', pick);
@@ -306,8 +315,22 @@ export class DressPage implements PageView {
   }
 
   private closePicker(): void {
+    const slot = this.savedSlot;
+    const top = this.savedScroll;
     this.pickerSlot = null;
     this.update();
+    // 选完收起：先回到打开前的滚动位；若吸附的预览卡仍压住槽位，再上移让开
+    requestAnimationFrame(() => {
+      this.el.scrollTop = top;
+      const card = slot ? this.slots.get(slot)?.card : null;
+      if (!card) return;
+      const cover = this.el.querySelector('.preview-card');
+      const coverBottom = cover
+        ? cover.getBoundingClientRect().bottom
+        : this.el.getBoundingClientRect().top;
+      const gap = card.getBoundingClientRect().top - coverBottom;
+      if (gap < 0) this.el.scrollTop += gap - 8;
+    });
   }
 
   private renderPicker(force: boolean): void {

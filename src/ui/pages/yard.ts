@@ -334,6 +334,10 @@ export class YardPage implements PageView {
     const bounds = this.cb.getCreatureBounds();
     const rect = this.el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
+    // 远行中 pivots 返回零尺寸：连点触层一起收起，避免左上角留下空热区
+    const off = bounds.width <= 0 || bounds.height <= 0;
+    this.hitLayer.style.display = off ? 'none' : '';
+    if (off) return;
     const pad = 10;
     this.hitLayer.style.left = `${bounds.x - rect.left - pad}px`;
     this.hitLayer.style.top = `${bounds.y - rect.top - pad}px`;
@@ -382,9 +386,6 @@ export class YardPage implements PageView {
     for (const key of ['head', 'tease', 'brush', 'feed'] as ChipKind[]) {
       this.chips[key].classList.toggle('is-off', away);
       this.chips[key].setAttribute('aria-disabled', String(away));
-      const label = this.chips[key].querySelector('.chip-label');
-      if (label) label.textContent = away ? ADVENTURE.away : TOUCH[key];
-      this.chipCounts[key].classList.toggle('is-hidden', away);
     }
 
     this.travelBtn.classList.remove('is-ready');

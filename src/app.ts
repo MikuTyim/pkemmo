@@ -781,6 +781,7 @@ export class App {
     const look = lookFromSave(this.store.data);
     const away = !!this.store.data.adventure.active && !this.store.data.adventure.active.completed;
     this.scene.setLook(look);
+    this.scene.setCreatureHidden(away);
     this.scene.setPuppet(away ? null : puppetFromSave(this.store.data));
     this.scene.setYard(
       this.decorPage?.previewItems() ?? this.store.data.homestead.placed
@@ -877,6 +878,7 @@ export class App {
     this.busy = true;
 
     this.scene.setLook(lookFromSave(data));
+    this.scene.setCreatureHidden(false);
     this.scene.setPuppet(puppetFromSave(data));
     this.scene.mood = data.creature.needs.mood;
     this.setAccent(lookFromSave(data).color);

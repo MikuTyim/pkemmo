@@ -12,8 +12,8 @@ export const VISITOR_BASE_CHANCE = 0.35;
 export const VISITOR_FAVOR_CHANCE = 0.45;
 /** 连续 3 天无客，第 4 天保底 */
 export const VISITOR_GUARANTEE_DAYS = 3;
-/** 单次停留 20 分钟（跨 06:00 提前离开） */
-export const VISITOR_STAY_MS = 20 * 60 * 1000;
+/** 单次停留 45 分钟（D2；跨 06:00 提前离开） */
+export const VISITOR_STAY_MS = 45 * 60 * 1000;
 /** 每位每日最多互动 2 次 */
 export const VISITOR_INTERACT_LIMIT = 2;
 /** 累计到访 3 次成朋友 */
