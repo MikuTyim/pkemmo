@@ -6,6 +6,7 @@ import { ADVENTURE, ALBUM, BEAST, DECOR, TOAST, TOUCH, VISITOR, YARD } from '../
 import { formatTimer, periodOf } from '../../core/time.ts';
 import { onAtlasReady, paintGuestSign, humanEmblemFamily } from '../../render/guestSign.ts';
 import { h } from '../dom.ts';
+import { button as kitButton, icon, meter, panel } from '../kit.ts';
 import { displayName } from '../look.ts';
 import type { PageView } from './page.ts';
 
@@ -37,6 +38,7 @@ export class YardPage implements PageView {
   private cb: YardCallbacks;
   private level: HTMLSpanElement;
   private name: HTMLSpanElement;
+  private expMeter: HTMLDivElement;
   private expFill: HTMLDivElement;
   private expText: HTMLSpanElement;
   private hint: HTMLSpanElement;
@@ -53,15 +55,15 @@ export class YardPage implements PageView {
     neat: h('span', 'need-reason', YARD.needLow.neat),
   };
   private pills: Record<'mood' | 'fullness' | 'neat', HTMLButtonElement> = {
-    mood: h('button', 'need-pill'),
-    fullness: h('button', 'need-pill'),
-    neat: h('button', 'need-pill'),
+    mood: h('button', 'kit-chip need-pill'),
+    fullness: h('button', 'kit-chip need-pill'),
+    neat: h('button', 'kit-chip need-pill'),
   };
   private chips: Record<ChipKind, HTMLButtonElement> = {
-    head: h('button', 'touch-chip'),
-    tease: h('button', 'touch-chip'),
-    brush: h('button', 'touch-chip'),
-    feed: h('button', 'touch-chip'),
+    head: h('button', 'kit-chip touch-chip'),
+    tease: h('button', 'kit-chip touch-chip'),
+    brush: h('button', 'kit-chip touch-chip'),
+    feed: h('button', 'kit-chip touch-chip'),
   };
   private chipCounts: Record<ChipKind, HTMLElement> = {
     head: h('span', 'chip-count'),
@@ -71,13 +73,14 @@ export class YardPage implements PageView {
   };
   private travelBtn: HTMLButtonElement;
   private eventBar: HTMLButtonElement;
+  private eventLabel: HTMLSpanElement;
   private photoBtn: HTMLButtonElement;
   private tapHint: HTMLSpanElement;
-  private visitorNode: HTMLButtonElement;
+  private visitorNode: HTMLDivElement;
   private visitorCanvas: HTMLCanvasElement;
   private visitorName: HTMLSpanElement;
   private visitorPainted = '';
-  private beastNode: HTMLButtonElement;
+  private beastNode: HTMLDivElement;
   private beastCanvas: HTMLCanvasElement;
   private beastFamily: HTMLSpanElement;
   private beastName: HTMLSpanElement;
@@ -87,21 +90,18 @@ export class YardPage implements PageView {
   private clockBanner: HTMLDivElement;
   private hitLayer: HTMLDivElement;
   private pointerId: number | null = null;
-  private startAt = 0;
-  private startX = 0;
-  private startY = 0;
-  private dragDistance = 0;
   private startZone: ZoneKind | null = null;
+  private hintGone = false;
 
   constructor(store: Store, cb: YardCallbacks) {
     this.store = store;
     this.cb = cb;
     this.el = h('div', 'page-yard');
 
-    // 身份条：等级章 + 名字 + 经验
+    // 身份条：等级章 + 名字 + 经验（kit-avatar / kit-badge / kit-meter）
     const top = h('div', 'yard-top');
-    const crest = h('div', 'level-crest yard-crest');
-    crest.appendChild(h('span', 'crest-lv', YARD.levelLabel));
+    const crest = h('div', 'kit-avatar yard-crest');
+    crest.appendChild(h('span', 'kit-badge crest-lv', YARD.levelLabel));
     this.level = h('span', 'crest-num', '1');
     crest.appendChild(this.level);
     top.appendChild(crest);
@@ -109,21 +109,24 @@ export class YardPage implements PageView {
     const id = h('div', 'yard-id');
     this.name = h('span', 'yard-name');
     id.appendChild(this.name);
-    const exp = h('div', 'yard-exp');
-    this.expFill = h('div', 'yard-exp-fill');
-    exp.appendChild(this.expFill);
-    this.expText = h('span', 'yard-exp-text');
-    exp.appendChild(this.expText);
-    id.appendChild(exp);
+    this.expMeter = meter({ label: '成长', value: 0, max: 1 });
+    this.expMeter.classList.add('yard-exp');
+    this.expFill = this.expMeter.querySelector('.kit-meter__fill') as HTMLDivElement;
+    this.expText = this.expMeter.querySelector('.kit-meter__value') as HTMLSpanElement;
+    id.appendChild(this.expMeter);
     this.hint = h('span', 'yard-hint', YARD.idleHint);
     id.appendChild(this.hint);
     top.appendChild(id);
 
     // 独立布置页入口：44×44 命中区，不压五个贴宠热区
-    const decorate = h('button', 'yard-decor', DECOR.entry);
-    decorate.type = 'button';
-    decorate.setAttribute('aria-label', DECOR.title);
-    decorate.addEventListener('click', () => this.cb.onDecorate());
+    const decorate = kitButton({
+      label: DECOR.entry,
+      variant: 'ghost',
+      icon: 'yard',
+      ariaLabel: DECOR.title,
+      onClick: () => this.cb.onDecorate(),
+    });
+    decorate.classList.add('yard-decor');
     top.appendChild(decorate);
     this.el.appendChild(top);
 
@@ -150,32 +153,30 @@ export class YardPage implements PageView {
 
     // 角色舞台：透明占位，画布在下层
     const spacer = h('div', 'yard-tap');
-    this.tapHint = h('span', 'yard-tap-hint', TOUCH.dragHint);
+    this.tapHint = h('span', 'kit-bubble yard-tap-hint', TOUCH.dragHint);
     spacer.appendChild(this.tapHint);
+
     // 门口 gate：人客门牌（底牌 + 族徽），贴舞台左下，不压契兽与点触热区
-    this.visitorNode = h('button', 'yard-visitor yard-slot-gate');
-    this.visitorNode.type = 'button';
-    this.visitorNode.setAttribute('aria-label', VISITOR.nameplate);
     this.visitorCanvas = document.createElement('canvas');
     this.visitorCanvas.className = 'yard-visitor-art';
     this.visitorCanvas.width = 256;
     this.visitorCanvas.height = 256;
-    this.visitorNode.appendChild(this.visitorCanvas);
     this.visitorName = h('span', 'yard-visitor-name', '');
-    this.visitorNode.appendChild(this.visitorName);
-    this.visitorNode.appendChild(h('span', 'yard-visitor-tip', VISITOR.tip));
-    this.visitorNode.addEventListener('click', () => this.cb.onVisitor());
+    this.visitorNode = panel({
+      variant: 'flat',
+      tappable: true,
+      children: [this.visitorCanvas, this.visitorName, h('span', 'yard-visitor-tip', VISITOR.tip)],
+      onClick: () => this.cb.onVisitor(),
+    });
+    this.visitorNode.classList.add('yard-visitor', 'yard-slot-gate');
+    this.visitorNode.setAttribute('aria-label', VISITOR.nameplate);
     spacer.appendChild(this.visitorNode);
 
     // 院内 yardBeast：兽客门牌 + 来院卡三段，贴舞台右下；两槽分开挂，同日同屏不遮挡
-    this.beastNode = h('button', 'yard-beast yard-slot-beast');
-    this.beastNode.type = 'button';
-    this.beastNode.setAttribute('aria-label', BEAST.nameplate);
     this.beastCanvas = document.createElement('canvas');
     this.beastCanvas.className = 'yard-beast-art';
     this.beastCanvas.width = 256;
     this.beastCanvas.height = 256;
-    this.beastNode.appendChild(this.beastCanvas);
     const card = h('span', 'yard-beast-card');
     this.beastFamily = h('span', 'yard-beast-family', '');
     this.beastName = h('span', 'yard-beast-name', '');
@@ -183,11 +184,15 @@ export class YardPage implements PageView {
     card.appendChild(this.beastFamily);
     card.appendChild(this.beastName);
     card.appendChild(this.beastFeature);
-    this.beastNode.appendChild(card);
     this.beastReason = h('span', 'yard-beast-reason', '');
-    this.beastNode.appendChild(this.beastReason);
-    this.beastNode.appendChild(h('span', 'yard-beast-tip', BEAST.tip));
-    this.beastNode.addEventListener('click', () => this.cb.onBeast());
+    this.beastNode = panel({
+      variant: 'flat',
+      tappable: true,
+      children: [this.beastCanvas, card, this.beastReason, h('span', 'yard-beast-tip', BEAST.tip)],
+      onClick: () => this.cb.onBeast(),
+    });
+    this.beastNode.classList.add('yard-beast', 'yard-slot-beast');
+    this.beastNode.setAttribute('aria-label', BEAST.nameplate);
     spacer.appendChild(this.beastNode);
     this.el.appendChild(spacer);
 
@@ -200,8 +205,9 @@ export class YardPage implements PageView {
     });
 
     // 事件条：同一时间只显示最高优先级一条
-    this.eventBar = h('button', 'yard-event');
-    this.eventBar.type = 'button';
+    this.eventBar = kitButton({ label: '', variant: 'ghost', size: 'sm' });
+    this.eventBar.classList.add('yard-event');
+    this.eventLabel = this.eventBar.querySelector('.kit-btn__label') as HTMLSpanElement;
     this.eventBar.classList.add('is-hidden');
     this.eventBar.addEventListener('click', () => {
       const kind = this.eventBar.dataset.kind;
@@ -214,8 +220,8 @@ export class YardPage implements PageView {
     this.el.appendChild(this.eventBar);
 
     // 合影：有客在院时才出现；与「打招呼」分开，不结束停留
-    this.photoBtn = h('button', 'yard-photo', ALBUM.photo);
-    this.photoBtn.type = 'button';
+    this.photoBtn = kitButton({ label: ALBUM.photo, variant: 'ghost', size: 'sm' });
+    this.photoBtn.classList.add('yard-photo');
     this.photoBtn.setAttribute('aria-label', ALBUM.photo);
     this.photoBtn.classList.add('is-hidden');
     this.photoBtn.addEventListener('click', () => this.cb.onPhoto());
@@ -240,12 +246,10 @@ export class YardPage implements PageView {
       action.appendChild(chip);
     }
 
-    this.travelBtn = h('button', 'yard-travel');
+    this.travelBtn = h('button', 'kit-chip yard-travel');
     this.travelBtn.type = 'button';
-    this.travelBtn.appendChild(h('span', 'chip-icon chip-icon-travel'));
-    this.travelBtn.appendChild(h('span', 'chip-label', YARD.travel));
-    this.travelBtn.appendChild(h('span', 'chip-count', ''));
     this.travelBtn.addEventListener('click', () => this.cb.onAdventure());
+    this.setTravel('');
     action.appendChild(this.travelBtn);
     this.el.appendChild(action);
 
@@ -264,44 +268,35 @@ export class YardPage implements PageView {
       if (!target) return;
       this.pointerId = event.pointerId;
       this.startZone = (target.dataset.zone as ZoneKind) ?? null;
-      this.startAt = Date.now();
-      this.startX = event.clientX;
-      this.startY = event.clientY;
-      this.dragDistance = 0;
       layer.setPointerCapture(event.pointerId);
     });
-    layer.addEventListener('pointermove', (event) => {
-      if (event.pointerId !== this.pointerId) return;
-      const dx = event.clientX - this.startX;
-      const dy = event.clientY - this.startY;
-      this.dragDistance = Math.max(this.dragDistance, Math.hypot(dx, dy));
-    });
-    const finish = (event: PointerEvent) => {
+    layer.addEventListener('pointerup', (event) => {
       if (event.pointerId !== this.pointerId) return;
       const zone = this.startZone;
-      const duration = Date.now() - this.startAt;
       this.pointerId = null;
       this.startZone = null;
       if (!zone) return;
-      if (zone === 'back') {
-        this.cb.onTouch(duration >= 600 && this.dragDistance >= 120 ? 'brush' : 'head');
-        return;
-      }
-      if (zone === 'tail') this.cb.onTouch('tease');
+      // W1-05 背部/身体点击即完成梳毛，与提示文案一致；热区已补到 44×44
+      if (zone === 'back' || zone === 'body') this.cb.onTouch('brush');
+      else if (zone === 'tail') this.cb.onTouch('tease');
       else if (zone === 'mouth') this.cb.onTouch('feed');
       else this.cb.onTouch('head');
-    };
-    layer.addEventListener('pointerup', finish);
+    });
     layer.addEventListener('pointercancel', () => {
       this.pointerId = null;
       this.startZone = null;
     });
     this.el.appendChild(layer);
 
-    this.clockBanner = h('div', 'clock-banner', TOAST.clockLocked);
+    this.clockBanner = h('div', 'kit-toast clock-banner', TOAST.clockLocked);
     this.el.appendChild(this.clockBanner);
 
     this.scheduleHint();
+    // W1-05 提示只出现一次，3 秒后自动消失，不再常驻压住舞台
+    window.setTimeout(() => {
+      this.hintGone = true;
+      this.tapHint.classList.add('is-hidden');
+    }, 3000);
     this.update();
   }
 
@@ -343,10 +338,14 @@ export class YardPage implements PageView {
     if (need === null) {
       this.expFill.style.width = '100%';
       this.expText.textContent = '成长已满';
+      this.expMeter.setAttribute('aria-valuenow', '1');
+      this.expMeter.setAttribute('aria-valuemax', '1');
     } else {
       const pct = Math.max(0, Math.min(1, data.exp / need));
       this.expFill.style.width = `${(pct * 100).toFixed(1)}%`;
       this.expText.textContent = `${data.exp} / ${need}`;
+      this.expMeter.setAttribute('aria-valuenow', String(Math.min(data.exp, need)));
+      this.expMeter.setAttribute('aria-valuemax', String(need));
     }
 
     const needs = data.creature.needs;
@@ -377,10 +376,7 @@ export class YardPage implements PageView {
     this.travelBtn.classList.toggle('is-locked', data.level < 3);
     this.travelBtn.classList.remove('is-ready');
     if (data.adventure.pendingResult) {
-      this.travelBtn.replaceChildren();
-      this.travelBtn.appendChild(h('span', 'chip-icon chip-icon-travel'));
-      this.travelBtn.appendChild(h('span', 'chip-label', ADVENTURE.pending));
-      this.travelBtn.appendChild(h('span', 'chip-count is-ready', '!'));
+      this.setTravel(ADVENTURE.pending, true);
       this.travelBtn.classList.add('is-ready');
     } else if (away) {
       this.setTravel(`${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`);
@@ -398,7 +394,7 @@ export class YardPage implements PageView {
     // 两张牌同时在场时收起拖拽提示，避免文案互相压住
     this.tapHint.classList.toggle(
       'is-hidden',
-      !!this.store.currentVisitor() || !!this.store.currentBeast()
+      this.hintGone || !!this.store.currentVisitor() || !!this.store.currentBeast()
     );
     this.clockBanner.classList.toggle('is-visible', this.store.locked);
     this.photoBtn.classList.toggle(
@@ -433,11 +429,12 @@ export class YardPage implements PageView {
     paintGuestSign(this.beastCanvas, 'beast', card.family);
   }
 
-  private setTravel(text: string): void {
+  private setTravel(text: string, ready = false): void {
     this.travelBtn.replaceChildren();
-    this.travelBtn.appendChild(h('span', 'chip-icon chip-icon-travel'));
+    this.travelBtn.appendChild(icon('shop', 16));
     this.travelBtn.appendChild(h('span', 'chip-label', YARD.travel));
-    this.travelBtn.appendChild(h('span', 'chip-count', text));
+    const count = h('span', `chip-count${ready ? ' is-ready' : ''}`, text);
+    this.travelBtn.appendChild(count);
   }
 
   /** 事件条优先级：可领取目标 > 在场人客 > 院内兽客 > 门口包裹 > 远行归来 */
@@ -464,7 +461,7 @@ export class YardPage implements PageView {
       text = YARD.eventAdventure;
     }
     this.eventBar.dataset.kind = kind;
-    this.eventBar.textContent = text;
+    this.eventLabel.textContent = text;
     this.eventBar.classList.toggle('is-hidden', kind === '');
   }
 }

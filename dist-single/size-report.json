@@ -1,0 +1,20 @@
+{
+  "label": "r3",
+  "status": "PASS",
+  "artifact": "/workspace/pkemmo-fj6t3p5t/dist-single/index.html",
+  "absoluteBytes": 1738484,
+  "absoluteMiB": 1.66,
+  "chars": 1709715,
+  "bytesMinusChars": 28769,
+  "baselineBytes": 1934350,
+  "netBytes": -195866,
+  "p0BudgetBytes": 40700,
+  "p0CapBytes": 40960,
+  "releaseBytes": 1992294,
+  "warnBytes": 1966080,
+  "toReleaseBytes": 253810,
+  "batchDeltaBytes": -195866,
+  "sha256": "f5a904cfc619971409f6bcaaeab16dadd8ee69f01f40ab81a04bb3b3477923d9",
+  "baselineSha256": "b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a",
+  "generatedAt": "2026-12-20T04:03:19.414Z"
+}
