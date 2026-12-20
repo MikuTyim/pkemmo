@@ -16,7 +16,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 # ---------------- 基本口径 ----------------
 
@@ -229,6 +229,13 @@ def paper_grain(im: Image.Image, sigma: float = 7.0, seed: int = 7) -> Image.Ima
 
 def downsample(layer: Layer) -> Image.Image:
     return layer.im.resize((int(layer.w * OUT_SCALE), int(layer.h * OUT_SCALE)), Image.LANCZOS)
+
+
+def apply_contrast(im: Image.Image, factor: float = 1.08) -> Image.Image:
+    """D-A-013：纸感 +8% 对比；只动明度对比，不换色相。"""
+    rgb = ImageEnhance.Contrast(im.convert("RGB")).enhance(factor)
+    rgb.putalpha(im.getchannel("A"))
+    return rgb
 
 
 def save_webp(im: Image.Image, path: Path, quality: int = 80):
@@ -639,14 +646,11 @@ def render_dirt() -> Layer:
     pm = L.mask_sub()
     pm.poly(blob(82, 574, 60, 42, rng, 14, 0.14), fill=255)
     pm.poly(blob(126, 590, 34, 26, rng, 12, 0.18), fill=255)
-    L.soft_add(pm, mix(SAND, PAPER, 0.58), alpha=150, blur=2.2)
+    L.soft_add(pm, mix(SAND, PAPER, 0.40), alpha=180, blur=2.2)
     # 内圈压深 + 中心提亮
     inner = L.mask_sub()
     inner.poly(blob(84, 576, 48, 31, rng, 13, 0.12), fill=255)
-    L.soft_add(inner, mix(SAND, PAPER, 0.30), alpha=55, blur=6.0)
-    lit = L.radial(66, 558, 74, (255, 238, 202), 7, power=2.0)
-    lit.putalpha(ImageChops.multiply(lit.getchannel("A"), L.im.getchannel("A")))
-    L.im.alpha_composite(lit)
+    L.soft_add(inner, mix(SAND, PAPER, 0.18), alpha=55, blur=6.0)
     # 耙痕
     rake = L.sub()
     for i in range(4):
@@ -685,7 +689,6 @@ def render_sign() -> Layer:
     wood = mix(WOOD, PAPER, 0.14)
     # 立柱
     L.rrect(ax - 3.2, ay - 56, ax + 3.2, ay, 1.6, fill=C(wood, 255))
-    L.line([(ax - 2.2, ay - 52), (ax - 2.2, ay - 2)], C(mix(WOOD_LIGHT, PAPER, 0.1), 120), 0.9)
     # 板面（略倾斜）
     ang = math.radians(-5)
     bw, bh = 48, 27
@@ -696,20 +699,22 @@ def render_sign() -> Layer:
                 cy + dx * math.sin(ang) + dy * math.cos(ang))
 
     L.poly([rp(-bw / 2, -bh / 2), rp(bw / 2, -bh / 2), rp(bw / 2, bh / 2), rp(-bw / 2, bh / 2)],
-           fill=C(mix(WOOD_LIGHT, PAPER, 0.18), 255), outline=C(mix(WOOD, INK, 0.18), 200), width=1.0)
-    L.line([rp(-bw / 2 + 2, -bh / 2 + 2), rp(bw / 2 - 2, -bh / 2 + 1)], C(PAPER_LIGHT, 95), 0.9)
+           fill=C(mix(WOOD_LIGHT, PAPER, 0.18), 255))
+    det = L.sub()
+    det.line([(ax - 2.2, ay - 52), (ax - 2.2, ay - 2)], C(mix(WOOD_LIGHT, PAPER, 0.1), 120), 0.9)
+    det.line([rp(-bw / 2 + 2, -bh / 2 + 2), rp(bw / 2 - 2, -bh / 2 + 1)], C(PAPER_LIGHT, 95), 0.9)
     # 叶形刻痕
-    L.poly([rp(-3, 3), rp(0, -6), rp(5, -1), rp(2, 6)], fill=C(mix(MOSS, PAPER, 0.10), 220))
-    L.line([rp(0, 8), rp(0, -7)], C(mix(MOSS_DEEP, INK, 0.2), 120), 0.7)
+    det.poly([rp(-3, 3), rp(0, -6), rp(5, -1), rp(2, 6)], fill=C(mix(MOSS, PAPER, 0.10), 220))
+    det.line([rp(0, 8), rp(0, -7)], C(mix(MOSS_DEEP, INK, 0.2), 120), 0.7)
     # 纸签 + 金绳
-    L.line([(ax + 2, ay - 61), (ax + 2, ay - 55)], C(GOLD, 190), 1.0)
-    L.poly([(ax - 4, ay - 55), (ax + 8, ay - 55), (ax + 7, ay - 36), (ax - 3, ay - 36)],
-           fill=C(PAPER_LIGHT, 245), outline=C(mix(WOOD_LIGHT, PAPER, 0.25), 160), width=0.8)
-    L.line([(ax, ay - 49), (ax + 4, ay - 45)], C(SAKURA, 130), 0.8)
+    det.line([(ax + 2, ay - 61), (ax + 2, ay - 55)], C(GOLD, 190), 1.0)
+    det.poly([(ax - 4, ay - 55), (ax + 8, ay - 55), (ax + 7, ay - 36), (ax - 3, ay - 36)],
+             fill=C(PAPER_LIGHT, 245), outline=C(mix(WOOD_LIGHT, PAPER, 0.25), 160), width=0.8)
+    det.line([(ax, ay - 49), (ax + 4, ay - 45)], C(SAKURA, 130), 0.8)
     # 柱脚苔
-    L.ellipse(ax, ay - 1.5, 7, 3.2, fill=C(mix(MOSS_DEEP, PAPER, 0.35), 95))
+    det.ellipse(ax, ay - 1.5, 7, 3.2, fill=C(mix(MOSS_DEEP, PAPER, 0.35), 95))
+    L.merge(det)
     return L
-
 
 def render_broom() -> Layer:
     ax, ay = 62, 382
@@ -718,14 +723,13 @@ def render_broom() -> Layer:
     hx0, hy0 = ax + 2, ay - 4
     hx1, hy1 = ax + 24, ay - 114
     L.line([(hx0, hy0), (hx1, hy1)], C(mix(SAND, PAPER, 0.18), 255), 4.4)
-    L.line([(hx0 - 1.2, hy0), (hx1 - 1.2, hy1)], C(mix(PAPER_LIGHT, SAND, 0.35), 110), 0.9)
+    det = L.sub()
+    det.line([(hx0 - 1.2, hy0), (hx1 - 1.2, hy1)], C(mix(PAPER_LIGHT, SAND, 0.35), 110), 0.9)
     for t in np.arange(0.10, 0.96, 0.16):
         x = hx0 + (hx1 - hx0) * t
         y = hy0 + (hy1 - hy0) * t
-        L.line([(x - 2.4, y + 1.6), (x + 2.4, y - 1.6)], C(mix(WOOD, INK, 0.12), 120), 0.8)
-    # 扎绳
-    L.line([(ax + 1, ay - 27), (ax + 13, ay - 24)], C(GOLD, 230), 2.2)
-    L.line([(ax + 1, ay - 24), (ax + 13, ay - 21)], C(SAKURA, 190), 1.4)
+        det.line([(x - 2.4, y + 1.6), (x + 2.4, y - 1.6)], C(mix(WOOD, INK, 0.12), 120), 0.8)
+    L.merge(det)
     # 草束：以扎点为轴向下散开
     fan = L.sub()
     for i in range(21):
@@ -735,12 +739,17 @@ def render_broom() -> Layer:
         fan.line([(ax + 7, ay - 23), ((ax + 7 + x1) / 2, ay - 12), (x1, y1)],
                  C(mix(SAND, PAPER, 0.08 + 0.42 * ((i * 7) % 5) / 4), 225), 0.9)
     L.merge(fan)
+    # 扎绳压在草束上
+    tie = L.sub()
+    tie.line([(ax + 1, ay - 27), (ax + 13, ay - 24)], C(GOLD, 230), 2.2)
+    tie.line([(ax + 1, ay - 24), (ax + 13, ay - 21)], C(SAKURA, 190), 1.4)
+    L.merge(tie)
     return L
 
 def render_jar() -> Layer:
     ax, ay = 74, 646
     L = Layer("prop-yard-jar", ax - 32, ay - 80, 64, 82)
-    clay = mix(WOOD_LIGHT, PAPER, 0.32)
+    clay = mix(SAND, PAPER, 0.20)
     # 罐身
     L.poly(
         [(ax - 17, ay - 7), (ax - 20, ay - 22), (ax - 17, ay - 42), (ax - 10, ay - 50),
@@ -751,20 +760,23 @@ def render_jar() -> Layer:
     # 颈口
     L.rrect(ax - 10, ay - 58, ax + 10, ay - 49, 2.2, fill=C(mix(clay, WOOD, 0.16), 255))
     L.ellipse(ax, ay - 58, 10, 2.8, fill=C(mix(clay, INK, 0.28), 255))
-    L.ellipse(ax, ay - 57.2, 7.2, 1.5, fill=C(mix(INK, PAPER, 0.30), 200))
+    # 半透明细节必须走子层，否则会把罐身 alpha 打穿
+    det = L.sub()
+    det.ellipse(ax, ay - 57.2, 7.2, 1.5, fill=C(mix(INK, PAPER, 0.30), 200))
     # 受光与暗部
-    L.ellipse(ax - 7, ay - 30, 6, 13, fill=C(mix(PAPER_LIGHT, clay, 0.5), 65))
-    L.ellipse(ax + 10, ay - 25, 4.4, 13, fill=C(mix(INK, clay, 0.55), 45))
+    det.ellipse(ax - 7, ay - 30, 6, 13, fill=C(mix(PAPER_LIGHT, clay, 0.5), 65))
+    det.ellipse(ax + 10, ay - 25, 4.4, 13, fill=C(mix(INK, clay, 0.55), 45))
     # 釉带
-    L.line([(ax - 18, ay - 34), (ax - 10, ay - 31), (ax, ay - 35), (ax + 10, ay - 31), (ax + 18, ay - 34)],
-           C(mix(BLUE, PAPER, 0.35), 115), 1.3)
-    L.line([(ax - 17, ay - 30), (ax - 9, ay - 27), (ax + 2, ay - 31), (ax + 11, ay - 27), (ax + 17, ay - 30)],
-           C(mix(BLUE, PAPER, 0.55), 65), 0.8)
+    det.line([(ax - 18, ay - 34), (ax - 10, ay - 31), (ax, ay - 35), (ax + 10, ay - 31), (ax + 18, ay - 34)],
+             C(mix(BLUE, PAPER, 0.35), 115), 1.3)
+    det.line([(ax - 17, ay - 30), (ax - 9, ay - 27), (ax + 2, ay - 31), (ax + 11, ay - 27), (ax + 17, ay - 30)],
+             C(mix(BLUE, PAPER, 0.55), 65), 0.8)
     # 金绳
-    L.line([(ax - 11, ay - 50), (ax + 11, ay - 50)], C(GOLD, 200), 1.5)
+    det.line([(ax - 11, ay - 50), (ax + 11, ay - 50)], C(GOLD, 200), 1.5)
     # 缺口与苔
-    L.line([(ax + 4, ay - 46), (ax + 6, ay - 41), (ax + 4, ay - 37)], C(mix(WOOD, INK, 0.25), 105), 0.7)
-    L.ellipse(ax - 2, ay - 3, 13, 2.8, fill=C(mix(MOSS_DEEP, PAPER, 0.38), 80))
+    det.line([(ax + 4, ay - 46), (ax + 6, ay - 41), (ax + 4, ay - 37)], C(mix(WOOD, INK, 0.25), 105), 0.7)
+    det.ellipse(ax - 2, ay - 3, 13, 2.8, fill=C(mix(MOSS_DEEP, PAPER, 0.38), 80))
+    L.merge(det)
     return L
 
 def render_stones() -> Layer:
@@ -795,8 +807,10 @@ def render_stones() -> Layer:
                      rng, 8, 0.20, rot=rng.uniform(0, 2 * math.pi)), fill=255)
         mo.im = ImageChops.multiply(mo.im, sm.im)
         L.soft_add(mo, mix(MOSS, PAPER, 0.18), alpha=115, blur=0.5)
-        # 轮廓：深一档石色，不用黑
-        L.line(pts + [pts[0]], C(mix(INK, STONE, 0.55), 88), 1.0)
+        # 轮廓：深一档石色，不用黑；子层避免打穿石头 alpha
+        ol = L.sub()
+        ol.line(pts + [pts[0]], C(mix(INK, STONE, 0.55), 88), 1.0)
+        L.merge(ol)
 
     boulder(ax - 4, ay - 25, 33, 18, 0.36)
     boulder(ax + 30, ay - 13, 19, 12, 0.48)
@@ -854,11 +868,11 @@ SAVE_CONFIG = {
     "bg-yard-ground-dirt": {"fmt": "webp", "q": 66, "aq": 70, "blur": 0.7},
     "bg-yard-ground-path": {"fmt": "webp", "q": 66, "aq": 70, "blur": 0.6},
     "bg-yard-fence": {"fmt": "webp", "q": 70, "aq": 70, "blur": 0.45},
-    "prop-yard-sign": {"fmt": "png", "colors": 64},
-    "prop-yard-stones": {"fmt": "png", "colors": 64},
-    "prop-yard-broom": {"fmt": "png", "colors": 64},
-    "prop-yard-jar": {"fmt": "png", "colors": 64},
-    "prop-yard-grass-tuft": {"fmt": "png", "colors": 64},
+    "prop-yard-sign": {"fmt": "webp", "q": 74, "aq": 85, "blur": 0.0},
+    "prop-yard-stones": {"fmt": "webp", "q": 74, "aq": 85, "blur": 0.0},
+    "prop-yard-broom": {"fmt": "webp", "q": 74, "aq": 85, "blur": 0.0},
+    "prop-yard-jar": {"fmt": "webp", "q": 74, "aq": 85, "blur": 0.0},
+    "prop-yard-grass-tuft": {"fmt": "webp", "q": 74, "aq": 85, "blur": 0.0},
 }
 
 
@@ -881,6 +895,7 @@ def build_layers():
     for name, fn, z, anchor_mode, tintable, role in LAYER_SPECS:
         layer = fn()
         img2x = downsample(layer)
+        img2x = apply_contrast(img2x, 1.08)
         cfg = SAVE_CONFIG[name]
         save_asset(img2x, EXPORTS / f"{name}@2x", cfg)
         # 供人工检查的无损母版
@@ -1171,9 +1186,10 @@ def main():
         )
     manifest = {
         "pack": "qishou-w3-scene",
-        "version": "0.9.0-concept",
-        "status": "concept-for-review",
+        "version": "1.0.0-final",
+        "status": "final",
         "date": "2026-12-20",
+        "decision": "D-A-013：A 口径只算场景 / 石径贯穿中轴 / 纸感 +8% 对比 / 前景三件全留 / 道具 WebP / 接触影运行时",
         "owner": "美术统筹（主美）",
         "design": {
             "stageCss": [390, 772],
@@ -1241,13 +1257,20 @@ def main():
                 "runtime": {"360x800": 568.0, "390x844": 599.0, "430x932": 661.7},
             },
         },
+        "contrast": 1.08,
+        "fallbacks": [],
+        "alphaCheck": "concept/prop-alpha-check@2x.png",
         "budget": {
-            "capPackageBytes": 118000,
+            "capPackageBytes": 149644,
+            "sceneCapBytes": 121644,
+            "w3OtherBitmapBytes": 28000,
             "binaryBytes": total_bin,
             "base64Bytes": total_b64,
             "packageBytesWithDataUri": total_pkg,
-            "headroomBytes": 118000 - total_pkg,
-            "method": "PNG 母版 -> WebP（按层 q66–72 / alpha 70–80）或 PNG8（道具 64 色）；package = data-uri 前缀 + base64",
+            "w3BitmapTotalBytes": total_pkg + 28000,
+            "headroomBytes": 149644 - (total_pkg + 28000),
+            "sceneHeadroomBytes": 121644 - total_pkg,
+            "method": "PNG 母版 -> WebP（背景 q66–72 / alpha 70–80；道具 q74 / alpha 85）；package = data-uri 前缀 + base64",
         },
         "layers": entries,
         "previews": [],
@@ -1268,8 +1291,14 @@ def main():
     manifest["budget"]["totalWithManifestBytes"] = (
         manifest["budget"]["packageBytesWithDataUri"] + manifest["budget"]["manifestMinBytes"]
     )
+    manifest["budget"]["w3BitmapTotalWithManifestBytes"] = (
+        manifest["budget"]["totalWithManifestBytes"] + 28000
+    )
     manifest["budget"]["headroomWithManifestBytes"] = (
-        manifest["budget"]["capPackageBytes"] - manifest["budget"]["totalWithManifestBytes"]
+        manifest["budget"]["capPackageBytes"] - manifest["budget"]["w3BitmapTotalWithManifestBytes"]
+    )
+    manifest["budget"]["sceneHeadroomWithManifestBytes"] = (
+        manifest["budget"]["sceneCapBytes"] - manifest["budget"]["totalWithManifestBytes"]
     )
     (ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({

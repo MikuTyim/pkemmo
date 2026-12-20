@@ -1,8 +1,9 @@
 {
   "pack": "qishou-w3-scene",
-  "version": "0.9.0-concept",
-  "status": "concept-for-review",
+  "version": "1.0.0-final",
+  "status": "final",
   "date": "2026-12-20",
+  "decision": "D-A-013：A 口径只算场景 / 石径贯穿中轴 / 纸感 +8% 对比 / 前景三件全留 / 道具 WebP / 接触影运行时",
   "owner": "美术统筹（主美）",
   "design": {
     "stageCss": [
@@ -132,16 +133,25 @@
       }
     }
   },
+  "contrast": 1.08,
+  "fallbacks": [],
+  "alphaCheck": "concept/prop-alpha-check@2x.png",
   "budget": {
-    "capPackageBytes": 118000,
-    "binaryBytes": 76034,
-    "base64Bytes": 101396,
-    "packageBytesWithDataUri": 101644,
-    "headroomBytes": 16356,
-    "method": "PNG 母版 -> WebP（按层 q66–72 / alpha 70–80）或 PNG8（道具 64 色）；package = data-uri 前缀 + base64",
-    "manifestMinBytes": 9164,
-    "totalWithManifestBytes": 110808,
-    "headroomWithManifestBytes": 7192
+    "capPackageBytes": 149644,
+    "sceneCapBytes": 121644,
+    "w3OtherBitmapBytes": 28000,
+    "binaryBytes": 83814,
+    "base64Bytes": 111768,
+    "packageBytesWithDataUri": 112021,
+    "w3BitmapTotalBytes": 140021,
+    "headroomBytes": 9623,
+    "sceneHeadroomBytes": 9623,
+    "method": "PNG 母版 -> WebP（背景 q66–72 / alpha 70–80；道具 q74 / alpha 85）；package = data-uri 前缀 + base64",
+    "manifestMinBytes": 9468,
+    "totalWithManifestBytes": 121489,
+    "w3BitmapTotalWithManifestBytes": 149489,
+    "headroomWithManifestBytes": 155,
+    "sceneHeadroomWithManifestBytes": 155
   },
   "layers": [
     {
@@ -174,10 +184,10 @@
       "quality": 72,
       "alphaQuality": 80,
       "colors": null,
-      "binaryBytes": 1736,
-      "base64Bytes": 2316,
-      "packageBytes": 2339,
-      "sha256": "cc82084d63883e7e8e9cddd86ee732a870def8dea3022afc7f8dc5ed74cfda08"
+      "binaryBytes": 1654,
+      "base64Bytes": 2208,
+      "packageBytes": 2231,
+      "sha256": "aecd85d82aeae616d7a6e2898b1fbe8c0a14dd785f9433c2099bd911db376e1a"
     },
     {
       "id": "bg-yard-far",
@@ -209,10 +219,10 @@
       "quality": 66,
       "alphaQuality": 70,
       "colors": null,
-      "binaryBytes": 12286,
-      "base64Bytes": 16384,
-      "packageBytes": 16407,
-      "sha256": "c9725469dbcb0a3ed2e34c67f15e93703b842527b919fdbf5f589e0b8b3ffcb3"
+      "binaryBytes": 12376,
+      "base64Bytes": 16504,
+      "packageBytes": 16527,
+      "sha256": "25010f55237fb555ec9d5fc9866b7139275e17ec945962bd4bd774be2c2da80a"
     },
     {
       "id": "bg-yard-ground-grass",
@@ -244,10 +254,10 @@
       "quality": 66,
       "alphaQuality": 70,
       "colors": null,
-      "binaryBytes": 14034,
-      "base64Bytes": 18712,
-      "packageBytes": 18735,
-      "sha256": "d191aac43643617d2b532cb55a901c7cdf46db1abdf191750021b689f4822d2f"
+      "binaryBytes": 14292,
+      "base64Bytes": 19056,
+      "packageBytes": 19079,
+      "sha256": "9c68781910853f25143313332b49e24b49820dff5a213c2d56b5d6a0d7dff37a"
     },
     {
       "id": "bg-yard-ground-dirt",
@@ -279,10 +289,10 @@
       "quality": 66,
       "alphaQuality": 70,
       "colors": null,
-      "binaryBytes": 6392,
-      "base64Bytes": 8524,
-      "packageBytes": 8547,
-      "sha256": "36ae914a12c28523fac7aadbf3fe87c44f23df77bbae4d469f0c6ab1e2e2d1c5"
+      "binaryBytes": 6438,
+      "base64Bytes": 8584,
+      "packageBytes": 8607,
+      "sha256": "bd1fe0c829660c2e6a1c64c837ec5e17dc904b7a1e9e58d433178fd99fb151f3"
     },
     {
       "id": "bg-yard-ground-path",
@@ -314,10 +324,10 @@
       "quality": 66,
       "alphaQuality": 70,
       "colors": null,
-      "binaryBytes": 11542,
-      "base64Bytes": 15392,
-      "packageBytes": 15415,
-      "sha256": "042ebadb40048d852b1654ee9ec46a9026c46cee5f2fe203daa60657b48d0b96"
+      "binaryBytes": 11702,
+      "base64Bytes": 15604,
+      "packageBytes": 15627,
+      "sha256": "0192ed923d095cbd4ebc9242ea2681f8b16365bc78378ef63fcd346a654622e9"
     },
     {
       "id": "bg-yard-fence",
@@ -349,14 +359,14 @@
       "quality": 70,
       "alphaQuality": 70,
       "colors": null,
-      "binaryBytes": 15820,
-      "base64Bytes": 21096,
-      "packageBytes": 21119,
-      "sha256": "53e1ad2b006aeb1bcbfc5a1be5d87fb3bf9c50128cb7a1859dfc67636d7a24e9"
+      "binaryBytes": 16114,
+      "base64Bytes": 21488,
+      "packageBytes": 21511,
+      "sha256": "0e856c3abc3ebddc430bd5a8642e9c33fa5d634ad2fb3cbf7340cd74e64c2a23"
     },
     {
       "id": "prop-yard-sign",
-      "file": "art/v3/scene/prop-yard-sign@2x.png",
+      "file": "art/v3/scene/prop-yard-sign@2x.webp",
       "role": "道具：门口木牌，交代入口",
       "canvas": {
         "x": 230,
@@ -380,18 +390,18 @@
       "z": 40,
       "tintable": false,
       "tintMode": null,
-      "format": "png",
-      "quality": null,
-      "alphaQuality": null,
-      "colors": 64,
-      "binaryBytes": 1787,
-      "base64Bytes": 2384,
-      "packageBytes": 2406,
-      "sha256": "49f5d26cd30cab54462533f820d9223b77a775617553cbba0bd7ff9f3150536e"
+      "format": "webp",
+      "quality": 74,
+      "alphaQuality": 85,
+      "colors": null,
+      "binaryBytes": 2766,
+      "base64Bytes": 3688,
+      "packageBytes": 3711,
+      "sha256": "43aa74110e138120bfc26e511b86043adf936ab7798c065066940be124876246"
     },
     {
       "id": "prop-yard-stones",
-      "file": "art/v3/scene/prop-yard-stones@2x.png",
+      "file": "art/v3/scene/prop-yard-stones@2x.webp",
       "role": "道具：苔石堆，可作路径/角落锚点",
       "canvas": {
         "x": 246,
@@ -415,18 +425,18 @@
       "z": 42,
       "tintable": false,
       "tintMode": null,
-      "format": "png",
-      "quality": null,
-      "alphaQuality": null,
-      "colors": 64,
-      "binaryBytes": 3281,
-      "base64Bytes": 4376,
-      "packageBytes": 4398,
-      "sha256": "44f564a17aeb574970172fcc9d135ebe5905b2026e3da92bda3a3e12ca3e1c2c"
+      "format": "webp",
+      "quality": 74,
+      "alphaQuality": 85,
+      "colors": null,
+      "binaryBytes": 4990,
+      "base64Bytes": 6656,
+      "packageBytes": 6679,
+      "sha256": "430e4d465968e5dc388005afc3bfa955ed9150b5ada4978a6f3b02589616ade1"
     },
     {
       "id": "prop-yard-broom",
-      "file": "art/v3/scene/prop-yard-broom@2x.png",
+      "file": "art/v3/scene/prop-yard-broom@2x.webp",
       "role": "道具：竹扫帚，靠栏生活感",
       "canvas": {
         "x": 24,
@@ -450,18 +460,18 @@
       "z": 44,
       "tintable": false,
       "tintMode": null,
-      "format": "png",
-      "quality": null,
-      "alphaQuality": null,
-      "colors": 64,
-      "binaryBytes": 3248,
-      "base64Bytes": 4332,
-      "packageBytes": 4354,
-      "sha256": "30e0380b2f2f30d2644cca40c1373982c2ff9312b81df9b30e05ee0b199e7d31"
+      "format": "webp",
+      "quality": 74,
+      "alphaQuality": 85,
+      "colors": null,
+      "binaryBytes": 5084,
+      "base64Bytes": 6780,
+      "packageBytes": 6803,
+      "sha256": "5a372f5ed7db7fb7214a145175ca30576aa896951f05ea9354e28f117fa47da8"
     },
     {
       "id": "prop-yard-jar",
-      "file": "art/v3/scene/prop-yard-jar@2x.png",
+      "file": "art/v3/scene/prop-yard-jar@2x.webp",
       "role": "道具：陶罐，前景左侧压角",
       "canvas": {
         "x": 42,
@@ -485,18 +495,18 @@
       "z": 68,
       "tintable": false,
       "tintMode": null,
-      "format": "png",
-      "quality": null,
-      "alphaQuality": null,
-      "colors": 64,
-      "binaryBytes": 2549,
-      "base64Bytes": 3400,
-      "packageBytes": 3422,
-      "sha256": "c98af8e887f6ca876135726973a4d26bf597e72cfe028e033c5b8b47cdcdabf6"
+      "format": "webp",
+      "quality": 74,
+      "alphaQuality": 85,
+      "colors": null,
+      "binaryBytes": 2712,
+      "base64Bytes": 3616,
+      "packageBytes": 3639,
+      "sha256": "fca113c17608256c636d36b483e22fdbedbca7df4cc77cf018aa6b71d1a2ff89"
     },
     {
       "id": "prop-yard-grass-tuft",
-      "file": "art/v3/scene/prop-yard-grass-tuft@2x.png",
+      "file": "art/v3/scene/prop-yard-grass-tuft@2x.webp",
       "role": "道具：前景草丛，可复用于左右压角",
       "canvas": {
         "x": 290,
@@ -520,81 +530,81 @@
       "z": 70,
       "tintable": true,
       "tintMode": "multiply",
-      "format": "png",
-      "quality": null,
-      "alphaQuality": null,
-      "colors": 64,
-      "binaryBytes": 3359,
-      "base64Bytes": 4480,
-      "packageBytes": 4502,
-      "sha256": "500ce158d71771a1fcb4f65fb6808a64fb959816639e552ff5ed6d3d16df6de7"
+      "format": "webp",
+      "quality": 74,
+      "alphaQuality": 85,
+      "colors": null,
+      "binaryBytes": 5686,
+      "base64Bytes": 7584,
+      "packageBytes": 7607,
+      "sha256": "2e36da901a1328eebbb7515144914e5ab0a66b422f70ac0bc1288c59142d0faf"
     }
   ],
   "previews": [
     {
       "file": "concept/concept-annotated.webp",
-      "bytes": 105352,
-      "sha256": "1bfd4a0f2736345429dab305183a28dd245579c8b841cd342176156f74f48a12"
+      "bytes": 106588,
+      "sha256": "5f0c4e9fed15ae19f2edc5df4b547fbe314d52387a834f8c6ebf1d7c05312ad5"
     },
     {
       "file": "concept/concept-annotated@2x.png",
-      "bytes": 370801,
-      "sha256": "730cf77a7db759077258ebd52e240c5ac0bcb533481c1b0f023f8aa23efb4b9d"
+      "bytes": 376907,
+      "sha256": "6a88f0e28e38757bc5d4ff3104a4c28b069ca09c102cc946566e63a579a3c5c8"
     },
     {
       "file": "concept/concept-fit-360x800.webp",
-      "bytes": 51430,
-      "sha256": "f0c114bfd3bdf4b02fcb386528355f93c6bc11620721a6d4c0e91513179c876b"
+      "bytes": 52410,
+      "sha256": "9640eb93c4535987ec7dfe6c10fe41a0a3798861ff37dc95a37b04c97328d743"
     },
     {
       "file": "concept/concept-fit-360x800@2x.png",
-      "bytes": 352040,
-      "sha256": "41a62bc06658d862718351ff68e5649a8e4ec3f1c43dfa054cd4efb7b43728b8"
+      "bytes": 361638,
+      "sha256": "88b052392d581e8af0155d34b1c76b3019acc5f124354b0031634b5eb6102583"
     },
     {
       "file": "concept/concept-fit-390x844.webp",
-      "bytes": 55274,
-      "sha256": "5390731a60d51ce4a8042e25de4c9b9b1c2ad9798e0b49438f512c06f034eaed"
+      "bytes": 56836,
+      "sha256": "1d78558b03610fada70f3eea9fba5ce8b8d4b6efe3a74298c5f26ec4d32bf6e9"
     },
     {
       "file": "concept/concept-fit-390x844@2x.png",
-      "bytes": 345449,
-      "sha256": "99160ce9ce8d8820a3be0f4b95e2f0d54058ba216fddef74fd97db587da59306"
+      "bytes": 352845,
+      "sha256": "2ff1972b46e089a2dc7320e658d30ec757a1272c7b925dba0001313fe3cba877"
     },
     {
       "file": "concept/concept-fit-430x932.webp",
-      "bytes": 60206,
-      "sha256": "9c1423c9d0632e31dc90d7ec9b12e392306f01f85095957e1c3e62eb94e5f24d"
+      "bytes": 61980,
+      "sha256": "eb67c3afd118df9aa18753c38a169e67b820e93d145ccc80f38b2b9a754ebb90"
     },
     {
       "file": "concept/concept-fit-430x932@2x.png",
-      "bytes": 457375,
-      "sha256": "392d892da3ccb263d074fde38bbc499e3a8c9443b589cc576a29c1d395e9d8b9"
+      "bytes": 470151,
+      "sha256": "0eead95580cf981dcd0abaac233b6296d1cd0c5da73ef4018b454494e62370b7"
     },
     {
       "file": "concept/concept-layer-contact.webp",
-      "bytes": 159504,
-      "sha256": "bb051019e228824a96d42c18d80aa33e5b6c5c84d87da20261e4e068f84703cb"
+      "bytes": 159166,
+      "sha256": "e8e9a3cec9682c96978ee013862703645c9cfbb4ba042d14e2da32682bed63f7"
     },
     {
       "file": "concept/concept-layer-contact@2x.png",
-      "bytes": 374863,
-      "sha256": "cc466314c56ec5a9fa509ada4c452181d48fd370d61fd6fbdeb301c6fb8f0ebd"
+      "bytes": 374719,
+      "sha256": "36f372a3a44c3f36cd2f17579c07c9719403a340a18fa49479a4487de110c1d4"
     },
     {
       "file": "concept/concept-stage-390x772.png",
-      "bytes": 151048,
-      "sha256": "9968e9ff0e33bbeebc51fa3489c90efc0415e0727d7c77fd337a8bbc1ad4dbde"
+      "bytes": 156073,
+      "sha256": "44902769df7e5914dd3323df81cbc0fe2f0062facc3a7beaf90cafd854e3317a"
     },
     {
       "file": "concept/concept-stage.webp",
-      "bytes": 35648,
-      "sha256": "6bc70563e96bf713f9853d6ef2652deedab4d5464a29655eb92c52f19dacee6e"
+      "bytes": 37256,
+      "sha256": "edefebdc448bbb9919eb749d30b79fd2f2db0d65d7de1b2752de212bc5bb1c1c"
     },
     {
       "file": "concept/concept-stage@2x.png",
-      "bytes": 366484,
-      "sha256": "08dec6fa35660827c541ede3c9bb4a1e8a6fda0614b1f5d547e9db5c23fdd4fc"
+      "bytes": 375232,
+      "sha256": "e5360c8f8aac7acaf82db69fe7cc4c1f3434c114038219f8b3707e2ddcb3a7b6"
     }
   ]
 }
