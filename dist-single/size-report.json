@@ -1,7 +1,7 @@
 {
   "label": "r3",
   "status": "PASS",
-  "artifact": "/workspace/pkemmo-jw3ur1n5/dist-single/index.html",
+  "artifact": "/workspace/pkemmo-ixu4tdmf/dist-single/index.html",
   "absoluteBytes": 1867941,
   "absoluteMiB": 1.78,
   "chars": 1838645,
@@ -16,5 +16,5 @@
   "batchDeltaBytes": -66409,
   "sha256": "cf5370ba5601ac1f21cc0fab9e6c6413c6fbffdeb9e488ca046ed4c9ecae6d3b",
   "baselineSha256": "b7cd05010470250547cbbd1789b5a05cc7b8a7a2bf5ce9a064fd3b5fd8f6127a",
-  "generatedAt": "2026-12-20T16:44:52.753Z"
+  "generatedAt": "2026-12-20T17:07:59.954Z"
 }
