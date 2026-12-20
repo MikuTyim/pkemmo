@@ -1,0 +1,747 @@
+diff --git a/src/app.ts b/src/app.ts
+index 3a12035..a03b4a4 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -194,6 +194,7 @@ export class App {
+       }
+       const returned = store.checkAdventureReturn();
+       if (returned) {
++        this.refreshLook();
+         this.overlays.toast(ADVENTURE.pending);
+         if (!this.busy && this.router.currentPage === 'yard') {
+           this.adventure.showReturn();
+@@ -685,6 +686,7 @@ export class App {
+         onBeast: () => this.handleBeast(),
+         onPhoto: () => this.handlePhoto(),
+         onGift: () => this.handleGift(),
++        onToast: (text) => this.overlays.toast(text),
+         getCreatureBounds: () => this.scene.creatureBounds(),
+       })
+     );
+@@ -777,8 +779,9 @@ export class App {
+   private refreshLook(): void {
+     if (!this.store) return;
+     const look = lookFromSave(this.store.data);
++    const away = !!this.store.data.adventure.active && !this.store.data.adventure.active.completed;
+     this.scene.setLook(look);
+-    this.scene.setPuppet(puppetFromSave(this.store.data));
++    this.scene.setPuppet(away ? null : puppetFromSave(this.store.data));
+     this.scene.setYard(
+       this.decorPage?.previewItems() ?? this.store.data.homestead.placed
+     );
+@@ -1136,27 +1139,30 @@ export class App {
+     this.busy = true;
+     emit('result.show');
+     if (reward.capped) this.overlays.toast(TOAST.dailyCap);
+-    this.overlays.showResult(reward, () => this.afterResult(reward));
++    if (reward.levels.length > 0 && this.store) {
++      this.scene.triggerHappy(3200);
++      this.overlays.showLevelUp(this.store.data.level, reward.unlocks, reward, () =>
++        this.afterLevelReward()
++      );
++      return;
++    }
++    this.overlays.showResult(reward, () => this.afterResult());
+   }
+ 
+-  private afterResult(reward: ReturnType<Store['finishStudy']>): void {
++  private afterResult(): void {
++    this.afterLevelReward();
++  }
++
++  private afterLevelReward(): void {
+     const store = this.store;
+     if (!store) {
+       this.busy = false;
+       return;
+     }
+-    const afterLevel = () => {
+-      if (isGoalReady(store.data)) {
+-        this.overlays.showGoal(() => this.finishRewardSequence());
+-      } else {
+-        this.finishRewardSequence();
+-      }
+-    };
+-    if (reward.levels.length > 0) {
+-      this.scene.triggerHappy(3200);
+-      this.overlays.showLevelUp(store.data.level, reward.unlocks, reward, afterLevel);
++    if (isGoalReady(store.data)) {
++      this.overlays.showGoal(() => this.finishRewardSequence());
+     } else {
+-      afterLevel();
++      this.finishRewardSequence();
+     }
+   }
+ 
+diff --git a/src/core/adventure.ts b/src/core/adventure.ts
+index 65bc41a..b12c9a1 100644
+--- a/src/core/adventure.ts
++++ b/src/core/adventure.ts
+@@ -28,9 +28,26 @@ export interface AdventureTierDef {
+   risk: number;
+   rareChance: number;
+   weights: Record<AdventureMaterial, number>;
++  /** 首日短途固定产出，优先于 weights */
++  fixedMaterials?: Partial<Record<AdventureMaterial, number>>;
+ }
+ 
+ export const ADVENTURE_TIERS: AdventureTierDef[] = [
++  {
++    id: 'AD-T0',
++    name: '院门口的小径',
++    minutes: 3,
++    unlockLevel: 1,
++    unlockBond: 0,
++    materials: [2, 2],
++    ingredients: [0, 0],
++    resonance: 4,
++    eventCount: 0,
++    risk: 0,
++    rareChance: 0,
++    weights: { wood: 0.5, fiber: 0.5, dew: 0, ore: 0 },
++    fixedMaterials: { wood: 2, fiber: 2 },
++  },
+   {
+     id: 'AD-T1',
+     name: '近郊小径',
+@@ -266,6 +283,12 @@ function rollBase(tier: AdventureTierDef, seed: number): {
+ } {
+   const materialItems: Record<string, number> = {};
+   const ingredientItems: Record<string, number> = {};
++  if (tier.fixedMaterials) {
++    for (const [material, count] of Object.entries(tier.fixedMaterials)) {
++      if (count && count > 0) addItem(materialItems, material, count);
++    }
++    return { materialItems, ingredientItems };
++  }
+   if (tier.id === 'AD-T1') {
+     // T1 的食材 0–1 在派遣时由 seed 决定，结算不再重 roll
+     const mRng = mulberry32((seed ^ 0x9e3779b9) >>> 0);
+diff --git a/src/core/constants.ts b/src/core/constants.ts
+index 6c565d6..9df0e27 100644
+--- a/src/core/constants.ts
++++ b/src/core/constants.ts
+@@ -2,7 +2,7 @@
+ 
+ export const BRAND_NAME = '契兽·共鸣';
+ 
+-export const APP_VERSION = '0.3.0 m1';
++export const APP_VERSION = 'V3.2';
+ 
+ /** 当前存档版本：V3 */
+ export const SAVE_VERSION = 3;
+diff --git a/src/core/save.ts b/src/core/save.ts
+index 450f94f..b7c6ba7 100644
+--- a/src/core/save.ts
++++ b/src/core/save.ts
+@@ -305,6 +305,10 @@ export interface VisitorState {
+   current: VisitorSession | null;
+   /** 门口包裹：串行队列，人客与兽客同日各留一份，先到先领 */
+   doorQueue: DoorGift[];
++  /** 首日首次手作/布置后的 VS-01 到访截止时间；0=未触发 */
++  welcomeDueAt: number;
++  /** 首日 VS-01 已完成到访 */
++  welcomeDone: boolean;
+ }
+ 
+ /* ---------------- P-11 兽客（来院链路） ---------------- */
+@@ -360,7 +364,7 @@ export interface TouchSave {
+ 
+ /* ---------------- P-07 远行冒险 ---------------- */
+ 
+-export type AdventureTierId = 'AD-T1' | 'AD-T2' | 'AD-T3' | 'AD-T4';
++export type AdventureTierId = 'AD-T0' | 'AD-T1' | 'AD-T2' | 'AD-T3' | 'AD-T4';
+ 
+ export interface AdventureActive {
+   tierId: AdventureTierId;
+@@ -614,6 +618,8 @@ function defaultVisitors(): VisitorState {
+     missStreak: 0,
+     current: null,
+     doorQueue: [],
++    welcomeDueAt: 0,
++    welcomeDone: false,
+   };
+ }
+ 
+@@ -1099,6 +1105,8 @@ function normalizeVisitors(p: Record<string, unknown>): VisitorState {
+     missStreak: roundInt(num(raw.missStreak, 0), 0, 999),
+     current: normalizeVisitorSession(raw.current),
+     doorQueue: normalizeDoorQueue(raw),
++    welcomeDueAt: Math.max(0, Math.round(num(raw.welcomeDueAt, 0))),
++    welcomeDone: raw.welcomeDone === true,
+   };
+ }
+ 
+@@ -1287,7 +1295,7 @@ function normalizeTouch(p: Record<string, unknown>, now: number): TouchSave {
+   };
+ }
+ 
+-const TIER_IDS: AdventureTierId[] = ['AD-T1', 'AD-T2', 'AD-T3', 'AD-T4'];
++const TIER_IDS: AdventureTierId[] = ['AD-T0', 'AD-T1', 'AD-T2', 'AD-T3', 'AD-T4'];
+ 
+ function normalizeReward(raw: unknown): AdventureReward {
+   const r = isRecord(raw) ? raw : {};
+diff --git a/src/core/store.ts b/src/core/store.ts
+index 5f6411c..502cd48 100644
+--- a/src/core/store.ts
++++ b/src/core/store.ts
+@@ -739,6 +739,18 @@ export class Store {
+     return true;
+   }
+ 
++  /** 时钟回拨恢复出口：以当前设备时间重新对齐，清锁定并补一次跨天检查 */
++  recoverClock(now = Date.now()): boolean {
++    if (!this.locked) return false;
++    this.locked = false;
++    this.data.lastSeenAt = now;
++    this.rolloverIfNeeded(now);
++    this.syncYardTags();
++    this.persistImmediate(now);
++    this.emit();
++    return true;
++  }
++
+   /* ---------------- P-07 远行冒险 ---------------- */
+ 
+   canDispatch(tierId: string, _now = Date.now()): DispatchCheck {
+@@ -1142,11 +1154,20 @@ export class Store {
+       this.data.inventory[material] = Math.max(0, (this.data.inventory[material] ?? 0) - amount);
+     }
+     this.data.homestead.owned = normalizeOwnedFurniture([...owned, id]);
++    this.armWelcome(now);
+     this.persistImmediate(now);
+     this.emit();
+     return { ok: true, id, missing };
+   }
+ 
++  /** 首日首次手作/布置后 60 秒触发 VS-01；已排期或已完成不重排 */
++  private armWelcome(now: number): void {
++    const visitors = this.data.visitors;
++    if (visitors.welcomeDone || visitors.welcomeDueAt > 0) return;
++    if (dayIndex(this.data.createdAt, now) > 1) return;
++    visitors.welcomeDueAt = now + 60_000;
++  }
++
+   /**
+    * 布置页保存：整表替换 placed，写回 ver=2，重算气质并立即落盘。
+    * 非法坐标／越界／同格冲突／超 36 件由 acceptPlacements 拦掉；
+@@ -1157,11 +1178,13 @@ export class Store {
+     now = Date.now()
+   ): { placed: PlacementInput[]; rejected: PlacementReject[] } {
+     const result = acceptPlacements(items);
++    const wasEmpty = this.data.homestead.placed.length === 0;
+     this.data.homestead.placed = result.placed.map((item) => ({ ...item }));
+     this.data.homestead.ver = 2;
+     const owned = new Set(this.data.homestead.owned);
+     for (const item of result.placed) owned.add(item.furnitureId);
+     this.data.homestead.owned = normalizeOwnedFurniture([...owned]);
++    if (wasEmpty && result.placed.length > 0) this.armWelcome(now);
+     this.syncYardTags();
+     this.persistImmediate(now);
+     this.emit();
+@@ -1316,6 +1339,21 @@ export class Store {
+       this.departVisitor(now);
+       changed = true;
+     }
++    if (
++      !visitors.current &&
++      !visitors.welcomeDone &&
++      visitors.welcomeDueAt > 0 &&
++      now >= visitors.welcomeDueAt
++    ) {
++      const welcome = visitorById('VS-01');
++      if (welcome) {
++        visitors.welcomeDone = true;
++        visitors.welcomeDueAt = 0;
++        visitors.judgeDay = dayKey(now);
++        this.arriveVisitor(welcome, now);
++        changed = true;
++      }
++    }
+     if (allowJudge && !visitors.current && visitors.judgeDay !== dayKey(now)) {
+       this.judgeVisitor(now);
+       changed = true;
+@@ -1525,8 +1563,11 @@ export class Store {
+     };
+   }
+ 
+-  /** 相册条目的来访次数：与图鉴、来院判定同源（beast.visits），不另存一份 */
+-  albumVisits(subjectId: string): number {
++  /** 相册条目的来访次数：人客读 affinity，兽客读 beast.visits；同源不另存 */
++  albumVisits(subjectId: string, kind?: 'visitor' | 'beast'): number {
++    if (kind === 'visitor' || visitorById(subjectId)) {
++      return this.data.visitors.affinity[subjectId] ?? 0;
++    }
+     return this.data.beast.visits[subjectId] ?? 0;
+   }
+ 
+diff --git a/src/core/strings.ts b/src/core/strings.ts
+index d1c08c6..279556d 100644
+--- a/src/core/strings.ts
++++ b/src/core/strings.ts
+@@ -134,6 +134,8 @@ export const TOAST = {
+   away: '它去远行了，先等它回来',
+   dailyCap: '今天的共鸣值已满，明天继续',
+   clockLocked: '设备时间异常，请校准系统时间',
++  clockRecover: '按当前时间继续',
++  clockRecovered: '时间已校正，可以继续玩了',
+   rewardClaimed: '纪念已收入收藏',
+   materialQuota: '今日材料配额已满',
+   saved: '已保存',
+@@ -193,6 +195,7 @@ export const ADVENTURE = {
+   locked: '等级 3 后，院门口的木牌会亮起来',
+   dailyLeft: '今日可派遣',
+   away: '远行中',
++  awayYard: '它正在远行，院子里暂时安静',
+   awayHint: '它不在时，日常和点触暂时不能用',
+   remaining: '还剩',
+   pending: '它回来了',
+diff --git a/src/data/index.ts b/src/data/index.ts
+index d175dab..6a98e23 100644
+--- a/src/data/index.ts
++++ b/src/data/index.ts
+@@ -34,7 +34,7 @@ export const CONTENT_TARGETS: ContentTargets = {
+ };
+ 
+ export const GAME_DATA: GameData = {
+-  revision: 'v3.1-content',
++  revision: 'v3.2-content',
+   species: SPECIES_CATALOG,
+   roster: ROSTER,
+   slots: SLOT_CATALOG,
+diff --git a/src/style.css b/src/style.css
+index 99f19d7..049cacf 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1503,6 +1503,13 @@ body {
+   animation: levelPop 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) 0.12s both;
+ }
+ 
++.levelup-gain {
++  margin: -2px 0 4px;
++  font-size: 12px;
++  font-weight: 700;
++  color: var(--text-muted);
++}
++
+ .levelup-floats {
+   display: flex;
+   flex-wrap: wrap;
+@@ -2292,6 +2299,18 @@ body {
+   pointer-events: auto;
+ }
+ 
++/* 刘海/挖孔横屏：内容页左右让出安全区，小院保留全屏舞台 */
++.page:not(.page-yard) {
++  left: var(--safe-left);
++  right: var(--safe-right);
++}
++
++.page-dress,
++.page-shop,
++.page-album {
++  padding-bottom: calc(16px + var(--safe-bottom));
++}
++
+ .page.is-active {
+   display: flex;
+ }
+@@ -2614,6 +2633,7 @@ body {
+ 
+ .picker {
+   display: none;
++  scroll-margin-bottom: calc(76px + var(--safe-bottom));
+ }
+ 
+ .picker.is-open {
+@@ -2624,6 +2644,9 @@ body {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
++  max-height: min(52vh, 420px);
++  overflow-y: auto;
++  overscroll-behavior: contain;
+   padding: 10px 12px;
+   border: 1.5px solid rgba(43,42,40,.14);
+   border-radius: 10px;
+@@ -5670,13 +5693,24 @@ body {
+   top: 76px;
+   z-index: 6;
+   display: none;
++  flex-wrap: wrap;
++  align-items: center;
+   justify-content: center;
++  gap: 4px 10px;
+   border-color: var(--warn);
+   background: var(--warn);
+   color: var(--surface-raised);
+   text-align: center;
+ }
+ 
++.clock-banner-action {
++  padding: 2px 9px;
++  border: 1px solid currentColor;
++  border-radius: 999px;
++  font-size: 10px;
++  font-weight: 700;
++}
++
+ .clock-banner.is-visible {
+   display: flex;
+ }
+@@ -5905,10 +5939,14 @@ body {
+ 
+ .kit-segmented.codex-tabs {
+   display: flex;
+-  gap: 6px;
++  width: 100%;
++  max-width: 100%;
++  min-width: 0;
++  gap: 4px;
+   overflow-x: auto;
+   padding-bottom: 2px;
+   scrollbar-width: none;
++  -webkit-overflow-scrolling: touch;
+ }
+ 
+ .codex-tabs::-webkit-scrollbar {
+@@ -5920,7 +5958,7 @@ body {
+   flex-direction: column;
+   gap: 1px;
+   min-height: 44px;
+-  padding: 4px 12px;
++  padding: 4px 8px;
+   border-radius: var(--r-md);
+   font-size: 12px;
+ }
+diff --git a/src/ui/adventure.ts b/src/ui/adventure.ts
+index b712cdb..5381eb7 100644
+--- a/src/ui/adventure.ts
++++ b/src/ui/adventure.ts
+@@ -131,13 +131,6 @@ export class AdventureOverlay {
+         return panel;
+       }
+ 
+-      if (data.level < 3) {
+-        const card = h('div', 'adv-empty');
+-        card.appendChild(h('span', 'adv-empty-title', ADVENTURE.locked));
+-        panel.appendChild(card);
+-        return panel;
+-      }
+-
+       const foodId = store.defaultFood();
+       const meta = h('div', 'adv-meta');
+       meta.appendChild(
+@@ -171,7 +164,11 @@ export class AdventureOverlay {
+           h(
+             'span',
+             'adv-tier-line',
+-            `${ADVENTURE.materials} ${formatRange(tier.materials)} · ${ADVENTURE.ingredients} ${formatRange(tier.ingredients)} · ${ADVENTURE.resonance} ${tier.resonance}`
++            tier.fixedMaterials
++              ? `${ADVENTURE.materials} ${Object.entries(tier.fixedMaterials)
++                  .map(([id, count]) => `${MATERIAL_NAMES[id as keyof typeof MATERIAL_NAMES]} ${count}`)
++                  .join(' · ')} · ${ADVENTURE.resonance} ${tier.resonance}`
++              : `${ADVENTURE.materials} ${formatRange(tier.materials)} · ${ADVENTURE.ingredients} ${formatRange(tier.ingredients)} · ${ADVENTURE.resonance} ${tier.resonance}`
+           )
+         );
+         base.appendChild(
+diff --git a/src/ui/overlays.ts b/src/ui/overlays.ts
+index fc83ea7..fdec822 100644
+--- a/src/ui/overlays.ts
++++ b/src/ui/overlays.ts
+@@ -257,6 +257,7 @@ export class OverlayHost {
+           badge.appendChild(h('span', 'levelup-lv', 'Lv'));
+           badge.appendChild(h('span', 'levelup-num', String(level)));
+           panel.appendChild(badge);
++          panel.appendChild(h('div', 'levelup-gain', `成长 +${reward.gained}`));
+ 
+           const floats = this.statDeltas(reward);
+           floats.classList.add('levelup-floats');
+diff --git a/src/ui/pages/album.ts b/src/ui/pages/album.ts
+index bb5eb05..b5e0361 100644
+--- a/src/ui/pages/album.ts
++++ b/src/ui/pages/album.ts
+@@ -90,7 +90,10 @@ export class AlbumPage implements PageView {
+       h(
+         'span',
+         'album-visits',
+-        `${ALBUM.visitsPrefix} ${this.store.albumVisits(entry.subjectId)} ${ALBUM.visitsUnit}`
++        `${ALBUM.visitsPrefix} ${Math.max(
++          1,
++          this.store.albumVisits(entry.subjectId, entry.subjectKind)
++        )} ${ALBUM.visitsUnit}`
+       )
+     );
+     meta.appendChild(
+diff --git a/src/ui/pages/daily.ts b/src/ui/pages/daily.ts
+index 4861c1d..279dde9 100644
+--- a/src/ui/pages/daily.ts
++++ b/src/ui/pages/daily.ts
+@@ -226,8 +226,6 @@ export class DailyPage implements PageView {
+       this.statusAway.textContent = ADVENTURE.pending;
+     } else if (away) {
+       this.statusAway.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
+-    } else if (data.level < 3) {
+-      this.statusAway.textContent = `${ADVENTURE.entry} · 等级 3 后开放`;
+     } else if (data.adventure.dailyCount >= 2) {
+       this.statusAway.textContent = ADVENTURE.maxDaily;
+     } else {
+@@ -240,10 +238,6 @@ export class DailyPage implements PageView {
+     } else if (away) {
+       this.travelLabel.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
+       this.travelBtn.classList.remove('is-ready');
+-    } else if (data.level < 3) {
+-      this.travelLabel.textContent = DAILY.travelIdle;
+-      this.travelBtn.classList.add('is-locked');
+-      this.travelBtn.classList.remove('is-ready');
+     } else {
+       this.travelLabel.textContent = DAILY.travelIdle;
+       this.travelBtn.classList.remove('is-locked');
+diff --git a/src/ui/pages/dress.ts b/src/ui/pages/dress.ts
+index 0f976c4..7108741 100644
+--- a/src/ui/pages/dress.ts
++++ b/src/ui/pages/dress.ts
+@@ -299,6 +299,17 @@ export class DressPage implements PageView {
+     }
+   }
+ 
++  private revealPicker(): void {
++    requestAnimationFrame(() => {
++      this.picker.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
++    });
++  }
++
++  private closePicker(): void {
++    this.pickerSlot = null;
++    this.update();
++  }
++
+   private renderPicker(force: boolean): void {
+     const slot = this.pickerSlot;
+     if (slot === null) {
+@@ -333,6 +344,10 @@ export class DressPage implements PageView {
+       this.update();
+     });
+     head.appendChild(off);
++    const close = h('button', 'btn btn-small btn-ghost', DRESS.close);
++    close.type = 'button';
++    close.addEventListener('click', () => this.closePicker());
++    head.appendChild(close);
+     list.appendChild(head);
+ 
+     const grid = h('div', 'picker-grid');
+@@ -363,6 +378,7 @@ export class DressPage implements PageView {
+     list.appendChild(grid);
+     this.picker.replaceChildren(list);
+     this.picker.classList.add('is-open');
++    if (force) this.revealPicker();
+   }
+ 
+   private renderPalettePicker(force: boolean): void {
+@@ -376,10 +392,7 @@ export class DressPage implements PageView {
+     head.appendChild(h('span', 'section-title', `${DRESS.palette} · ${DRESS.pickerTitle}`));
+     const close = h('button', 'btn btn-small btn-ghost', DRESS.close);
+     close.type = 'button';
+-    close.addEventListener('click', () => {
+-      this.pickerSlot = null;
+-      this.update();
+-    });
++    close.addEventListener('click', () => this.closePicker());
+     head.appendChild(close);
+     list.appendChild(head);
+ 
+@@ -434,6 +447,7 @@ export class DressPage implements PageView {
+ 
+     this.picker.replaceChildren(list);
+     this.picker.classList.add('is-open');
++    if (force) this.revealPicker();
+   }
+ 
+   private renderPatternPicker(force: boolean): void {
+@@ -456,6 +470,10 @@ export class DressPage implements PageView {
+       this.update();
+     });
+     head.appendChild(off);
++    const close = h('button', 'btn btn-small btn-ghost', DRESS.close);
++    close.type = 'button';
++    close.addEventListener('click', () => this.closePicker());
++    head.appendChild(close);
+     list.appendChild(head);
+ 
+     const grid = h('div', 'picker-grid');
+@@ -482,6 +500,7 @@ export class DressPage implements PageView {
+     }
+     this.picker.replaceChildren(list);
+     this.picker.classList.add('is-open');
++    if (force) this.revealPicker();
+   }
+ }
+ 
+diff --git a/src/ui/pages/yard.ts b/src/ui/pages/yard.ts
+index e1d80ad..c6020fa 100644
+--- a/src/ui/pages/yard.ts
++++ b/src/ui/pages/yard.ts
+@@ -25,6 +25,7 @@ export interface YardCallbacks {
+   onPhoto(): void;
+   /** 收下门口包裹 */
+   onGift(): void;
++  onToast(text: string): void;
+   /** 契兽真实渲染包围盒（CSS 像素，相对画布），用于热区对齐 */
+   getCreatureBounds(): { x: number; y: number; width: number; height: number };
+ }
+@@ -87,7 +88,7 @@ export class YardPage implements PageView {
+   private beastFeature: HTMLSpanElement;
+   private beastReason: HTMLSpanElement;
+   private beastPainted = '';
+-  private clockBanner: HTMLDivElement;
++  private clockBanner: HTMLButtonElement;
+   private hitLayer: HTMLDivElement;
+   private pointerId: number | null = null;
+   private startZone: ZoneKind | null = null;
+@@ -288,7 +289,15 @@ export class YardPage implements PageView {
+     });
+     this.el.appendChild(layer);
+ 
+-    this.clockBanner = h('div', 'kit-toast clock-banner', TOAST.clockLocked);
++    this.clockBanner = h('button', 'kit-toast clock-banner');
++    this.clockBanner.type = 'button';
++    this.clockBanner.appendChild(h('span', 'clock-banner-text', TOAST.clockLocked));
++    this.clockBanner.appendChild(h('span', 'clock-banner-action', TOAST.clockRecover));
++    this.clockBanner.addEventListener('click', () => {
++      if (!this.store.recoverClock()) return;
++      this.cb.onToast(TOAST.clockRecovered);
++      this.update();
++    });
+     this.el.appendChild(this.clockBanner);
+ 
+     this.scheduleHint();
+@@ -310,6 +319,11 @@ export class YardPage implements PageView {
+   }
+ 
+   private syncHint(): void {
++    const away = !!this.store.data.adventure.active && !this.store.data.adventure.active.completed;
++    if (away) {
++      this.hint.textContent = ADVENTURE.awayYard;
++      return;
++    }
+     const period = periodOf(Date.now());
+     const pool = YARD.hintPool[period];
+     this.hint.textContent = pool[this.hintIndex % pool.length];
+@@ -373,15 +387,12 @@ export class YardPage implements PageView {
+       this.chipCounts[key].classList.toggle('is-hidden', away);
+     }
+ 
+-    this.travelBtn.classList.toggle('is-locked', data.level < 3);
+     this.travelBtn.classList.remove('is-ready');
+     if (data.adventure.pendingResult) {
+       this.setTravel(ADVENTURE.pending, true);
+       this.travelBtn.classList.add('is-ready');
+     } else if (away) {
+       this.setTravel(`${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`);
+-    } else if (data.level < 3) {
+-      this.setTravel('未解锁');
+     } else if (data.adventure.dailyCount >= 2) {
+       this.setTravel(ADVENTURE.maxDaily);
+     } else {
+diff --git a/tests/b2.test.ts b/tests/b2.test.ts
+new file mode 100644
+index 0000000..3cdeae7
+--- /dev/null
++++ b/tests/b2.test.ts
+@@ -0,0 +1,83 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { ADVENTURE_TIERS, findTier } from '../src/core/adventure.ts';
++import { APP_VERSION } from '../src/core/constants.ts';
++import { newSave } from '../src/core/save.ts';
++import { Store } from '../src/core/store.ts';
++
++const NOW = new Date('2026-12-19T10:00:00+08:00').getTime();
++
++function fresh() {
++  return newSave({
++    name: '苔团',
++    species: 'bud',
++    colorIndex: 0,
++    appearance: { crown: 0, back: 0, pattern: 0, eyes: 0, seed: 20261219 },
++    stats: { vigor: 10, wit: 10, bond: 20 },
++    now: NOW,
++  });
++}
++
++test('B2-T0：院门口的小径 3 分钟、首日可派、固定木 2 纤维 2', () => {
++  const tier = findTier('AD-T0');
++  assert.ok(tier);
++  assert.equal(tier.minutes, 3);
++  assert.equal(tier.unlockLevel, 1);
++  assert.equal(tier.eventCount, 0);
++  const store = new Store(fresh(), NOW);
++  assert.equal(store.canDispatch('AD-T0').ok, true);
++  const active = store.dispatchAdventure('AD-T0', store.defaultFood(), NOW, 7);
++  assert.ok(active);
++  assert.equal(active.returnAt - NOW, 3 * 60 * 1000);
++  assert.deepEqual(active.events, []);
++  const beforeWood = store.data.inventory.wood ?? 0;
++  const beforeFiber = store.data.inventory.fiber ?? 0;
++  const pending = store.checkAdventureReturn(NOW + 3 * 60 * 1000);
++  assert.ok(pending);
++  const claimed = store.claimAdventure(NOW + 3 * 60 * 1000);
++  assert.ok(claimed);
++  assert.equal((store.data.inventory.wood ?? 0) - beforeWood, 2);
++  assert.equal((store.data.inventory.fiber ?? 0) - beforeFiber, 2);
++});
++
++test('B2-VS：首日首次手作后 60 秒固定 VS-01 到访', () => {
++  const save = fresh();
++  save.inventory.wood = 10;
++  save.inventory.fiber = 10;
++  const store = new Store(save, NOW);
++  assert.equal(store.currentVisitor(), null);
++  const crafted = store.craftFurniture('FU-02', NOW);
++  assert.equal(crafted.ok, true);
++  assert.equal(store.data.visitors.welcomeDueAt, NOW + 60_000);
++  store.visitorTick(NOW + 59_999, false);
++  assert.equal(store.currentVisitor(), null);
++  store.visitorTick(NOW + 60_000, false);
++  assert.equal(store.currentVisitor()?.id, 'VS-01');
++  assert.equal(store.data.visitors.welcomeDone, true);
++});
++
++test('B2-ALBUM：人客相册条目不显示来过 0 次', () => {
++  const store = new Store(fresh(), NOW);
++  store.debugForceVisitor('VS-01', NOW);
++  store.takePhoto(NOW);
++  assert.equal(store.data.album.entries.length, 1);
++  assert.equal(store.albumVisits('VS-01', 'visitor'), 1);
++});
++
++test('B2-CLOCK：回拨锁定后一键恢复，不再等真实时间', () => {
++  const save = fresh();
++  save.lastSeenAt = NOW + 60 * 60 * 1000;
++  const store = new Store(save, NOW);
++  assert.equal(store.locked, true);
++  assert.equal(store.recoverClock(NOW), true);
++  assert.equal(store.locked, false);
++  assert.equal(store.data.lastSeenAt, NOW);
++});
++
++test('B2-VERSION：版本号统一为 V3.2', () => {
++  assert.equal(APP_VERSION, 'V3.2');
++  assert.deepEqual(
++    ADVENTURE_TIERS.map((tier) => tier.id),
++    ['AD-T0', 'AD-T1', 'AD-T2', 'AD-T3', 'AD-T4']
++  );
++});
+diff --git a/tests/data.test.ts b/tests/data.test.ts
+index 4e13d0a..b9695dc 100644
+--- a/tests/data.test.ts
++++ b/tests/data.test.ts
+@@ -21,7 +21,7 @@ test('启动数据：结构校验无错误，数量缺口为 0', () => {
+   const issues = validateGameData(GAME_DATA);
+   assert.deepEqual(issues, []);
+   const loaded = loadGameData();
+-  assert.equal(loaded.data.revision, 'v3.1-content');
++  assert.equal(loaded.data.revision, 'v3.2-content');
+   assert.deepEqual(loaded.issues, []);
+ });
+ 

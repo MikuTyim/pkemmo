@@ -28,9 +28,26 @@ export interface AdventureTierDef {
   risk: number;
   rareChance: number;
   weights: Record<AdventureMaterial, number>;
+  /** 首日短途固定产出，优先于 weights */
+  fixedMaterials?: Partial<Record<AdventureMaterial, number>>;
 }
 
 export const ADVENTURE_TIERS: AdventureTierDef[] = [
+  {
+    id: 'AD-T0',
+    name: '院门口的小径',
+    minutes: 3,
+    unlockLevel: 1,
+    unlockBond: 0,
+    materials: [2, 2],
+    ingredients: [0, 0],
+    resonance: 4,
+    eventCount: 0,
+    risk: 0,
+    rareChance: 0,
+    weights: { wood: 0.5, fiber: 0.5, dew: 0, ore: 0 },
+    fixedMaterials: { wood: 2, fiber: 2 },
+  },
   {
     id: 'AD-T1',
     name: '近郊小径',
@@ -266,6 +283,12 @@ function rollBase(tier: AdventureTierDef, seed: number): {
 } {
   const materialItems: Record<string, number> = {};
   const ingredientItems: Record<string, number> = {};
+  if (tier.fixedMaterials) {
+    for (const [material, count] of Object.entries(tier.fixedMaterials)) {
+      if (count && count > 0) addItem(materialItems, material, count);
+    }
+    return { materialItems, ingredientItems };
+  }
   if (tier.id === 'AD-T1') {
     // T1 的食材 0–1 在派遣时由 seed 决定，结算不再重 roll
     const mRng = mulberry32((seed ^ 0x9e3779b9) >>> 0);

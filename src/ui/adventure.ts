@@ -131,13 +131,6 @@ export class AdventureOverlay {
         return panel;
       }
 
-      if (data.level < 3) {
-        const card = h('div', 'adv-empty');
-        card.appendChild(h('span', 'adv-empty-title', ADVENTURE.locked));
-        panel.appendChild(card);
-        return panel;
-      }
-
       const foodId = store.defaultFood();
       const meta = h('div', 'adv-meta');
       meta.appendChild(
@@ -171,7 +164,11 @@ export class AdventureOverlay {
           h(
             'span',
             'adv-tier-line',
-            `${ADVENTURE.materials} ${formatRange(tier.materials)} · ${ADVENTURE.ingredients} ${formatRange(tier.ingredients)} · ${ADVENTURE.resonance} ${tier.resonance}`
+            tier.fixedMaterials
+              ? `${ADVENTURE.materials} ${Object.entries(tier.fixedMaterials)
+                  .map(([id, count]) => `${MATERIAL_NAMES[id as keyof typeof MATERIAL_NAMES]} ${count}`)
+                  .join(' · ')} · ${ADVENTURE.resonance} ${tier.resonance}`
+              : `${ADVENTURE.materials} ${formatRange(tier.materials)} · ${ADVENTURE.ingredients} ${formatRange(tier.ingredients)} · ${ADVENTURE.resonance} ${tier.resonance}`
           )
         );
         base.appendChild(

@@ -305,6 +305,10 @@ export interface VisitorState {
   current: VisitorSession | null;
   /** 门口包裹：串行队列，人客与兽客同日各留一份，先到先领 */
   doorQueue: DoorGift[];
+  /** 首日首次手作/布置后的 VS-01 到访截止时间；0=未触发 */
+  welcomeDueAt: number;
+  /** 首日 VS-01 已完成到访 */
+  welcomeDone: boolean;
 }
 
 /* ---------------- P-11 兽客（来院链路） ---------------- */
@@ -360,7 +364,7 @@ export interface TouchSave {
 
 /* ---------------- P-07 远行冒险 ---------------- */
 
-export type AdventureTierId = 'AD-T1' | 'AD-T2' | 'AD-T3' | 'AD-T4';
+export type AdventureTierId = 'AD-T0' | 'AD-T1' | 'AD-T2' | 'AD-T3' | 'AD-T4';
 
 export interface AdventureActive {
   tierId: AdventureTierId;
@@ -614,6 +618,8 @@ function defaultVisitors(): VisitorState {
     missStreak: 0,
     current: null,
     doorQueue: [],
+    welcomeDueAt: 0,
+    welcomeDone: false,
   };
 }
 
@@ -1099,6 +1105,8 @@ function normalizeVisitors(p: Record<string, unknown>): VisitorState {
     missStreak: roundInt(num(raw.missStreak, 0), 0, 999),
     current: normalizeVisitorSession(raw.current),
     doorQueue: normalizeDoorQueue(raw),
+    welcomeDueAt: Math.max(0, Math.round(num(raw.welcomeDueAt, 0))),
+    welcomeDone: raw.welcomeDone === true,
   };
 }
 
@@ -1287,7 +1295,7 @@ function normalizeTouch(p: Record<string, unknown>, now: number): TouchSave {
   };
 }
 
-const TIER_IDS: AdventureTierId[] = ['AD-T1', 'AD-T2', 'AD-T3', 'AD-T4'];
+const TIER_IDS: AdventureTierId[] = ['AD-T0', 'AD-T1', 'AD-T2', 'AD-T3', 'AD-T4'];
 
 function normalizeReward(raw: unknown): AdventureReward {
   const r = isRecord(raw) ? raw : {};

@@ -1503,6 +1503,13 @@ body {
   animation: levelPop 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) 0.12s both;
 }
 
+.levelup-gain {
+  margin: -2px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
 .levelup-floats {
   display: flex;
   flex-wrap: wrap;
@@ -2292,6 +2299,18 @@ body {
   pointer-events: auto;
 }
 
+/* 刘海/挖孔横屏：内容页左右让出安全区，小院保留全屏舞台 */
+.page:not(.page-yard) {
+  left: var(--safe-left);
+  right: var(--safe-right);
+}
+
+.page-dress,
+.page-shop,
+.page-album {
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+
 .page.is-active {
   display: flex;
 }
@@ -2614,6 +2633,7 @@ body {
 
 .picker {
   display: none;
+  scroll-margin-bottom: calc(76px + var(--safe-bottom));
 }
 
 .picker.is-open {
@@ -2624,6 +2644,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 10px 12px;
   border: 1.5px solid rgba(43,42,40,.14);
   border-radius: 10px;
@@ -5160,6 +5183,13 @@ body {
   pointer-events: none;
 }
 
+/* G-6 死控件：禁用态仍要能点出拒绝提示 */
+.kit-btn.is-disabled.is-rejectable,
+.btn.is-disabled.is-rejectable {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
 .kit-btn.is-error,
 .kit-chip.is-error,
 .kit-segmented__item.is-error,
@@ -5663,11 +5693,22 @@ body {
   top: 76px;
   z-index: 6;
   display: none;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: 4px 10px;
   border-color: var(--warn);
   background: var(--warn);
   color: var(--surface-raised);
   text-align: center;
+}
+
+.clock-banner-action {
+  padding: 2px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .clock-banner.is-visible {
@@ -5898,10 +5939,14 @@ body {
 
 .kit-segmented.codex-tabs {
   display: flex;
-  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: 4px;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .codex-tabs::-webkit-scrollbar {
@@ -5913,7 +5958,7 @@ body {
   flex-direction: column;
   gap: 1px;
   min-height: 44px;
-  padding: 4px 12px;
+  padding: 4px 8px;
   border-radius: var(--r-md);
   font-size: 12px;
 }

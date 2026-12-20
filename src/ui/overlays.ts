@@ -257,6 +257,7 @@ export class OverlayHost {
           badge.appendChild(h('span', 'levelup-lv', 'Lv'));
           badge.appendChild(h('span', 'levelup-num', String(level)));
           panel.appendChild(badge);
+          panel.appendChild(h('div', 'levelup-gain', `成长 +${reward.gained}`));
 
           const floats = this.statDeltas(reward);
           floats.classList.add('levelup-floats');

@@ -2,7 +2,7 @@
 
 export const BRAND_NAME = '契兽·共鸣';
 
-export const APP_VERSION = '0.3.0 m1';
+export const APP_VERSION = 'V3.2';
 
 /** 当前存档版本：V3 */
 export const SAVE_VERSION = 3;

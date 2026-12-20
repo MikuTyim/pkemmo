@@ -34,7 +34,7 @@ export const CONTENT_TARGETS: ContentTargets = {
 };
 
 export const GAME_DATA: GameData = {
-  revision: 'v3.1-content',
+  revision: 'v3.2-content',
   species: SPECIES_CATALOG,
   roster: ROSTER,
   slots: SLOT_CATALOG,

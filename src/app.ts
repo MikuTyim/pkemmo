@@ -194,6 +194,7 @@ export class App {
       }
       const returned = store.checkAdventureReturn();
       if (returned) {
+        this.refreshLook();
         this.overlays.toast(ADVENTURE.pending);
         if (!this.busy && this.router.currentPage === 'yard') {
           this.adventure.showReturn();
@@ -685,6 +686,7 @@ export class App {
         onBeast: () => this.handleBeast(),
         onPhoto: () => this.handlePhoto(),
         onGift: () => this.handleGift(),
+        onToast: (text) => this.overlays.toast(text),
         getCreatureBounds: () => this.scene.creatureBounds(),
       })
     );
@@ -718,7 +720,7 @@ export class App {
     this.shell.registerPage('codex', new CodexPage(store, this.data));
     this.shell.registerPage(
       'dress',
-      new DressPage(store, this.data, () => this.openShop())
+      new DressPage(store, this.data, () => this.openShop(), (text) => this.overlays.toast(text))
     );
     this.shell.registerPage(
       'shop',
@@ -777,8 +779,9 @@ export class App {
   private refreshLook(): void {
     if (!this.store) return;
     const look = lookFromSave(this.store.data);
+    const away = !!this.store.data.adventure.active && !this.store.data.adventure.active.completed;
     this.scene.setLook(look);
-    this.scene.setPuppet(puppetFromSave(this.store.data));
+    this.scene.setPuppet(away ? null : puppetFromSave(this.store.data));
     this.scene.setYard(
       this.decorPage?.previewItems() ?? this.store.data.homestead.placed
     );
@@ -1136,27 +1139,30 @@ export class App {
     this.busy = true;
     emit('result.show');
     if (reward.capped) this.overlays.toast(TOAST.dailyCap);
-    this.overlays.showResult(reward, () => this.afterResult(reward));
+    if (reward.levels.length > 0 && this.store) {
+      this.scene.triggerHappy(3200);
+      this.overlays.showLevelUp(this.store.data.level, reward.unlocks, reward, () =>
+        this.afterLevelReward()
+      );
+      return;
+    }
+    this.overlays.showResult(reward, () => this.afterResult());
   }
 
-  private afterResult(reward: ReturnType<Store['finishStudy']>): void {
+  private afterResult(): void {
+    this.afterLevelReward();
+  }
+
+  private afterLevelReward(): void {
     const store = this.store;
     if (!store) {
       this.busy = false;
       return;
     }
-    const afterLevel = () => {
-      if (isGoalReady(store.data)) {
-        this.overlays.showGoal(() => this.finishRewardSequence());
-      } else {
-        this.finishRewardSequence();
-      }
-    };
-    if (reward.levels.length > 0) {
-      this.scene.triggerHappy(3200);
-      this.overlays.showLevelUp(store.data.level, reward.unlocks, reward, afterLevel);
+    if (isGoalReady(store.data)) {
+      this.overlays.showGoal(() => this.finishRewardSequence());
     } else {
-      afterLevel();
+      this.finishRewardSequence();
     }
   }
 

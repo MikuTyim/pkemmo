@@ -48,7 +48,12 @@ export class DressPage implements PageView {
   private stageOverride: BodyGroup | null = null;
   private presetsBox: HTMLDivElement;
 
-  constructor(store: Store, data: GameData, private readonly onShop: () => void) {
+  constructor(
+    store: Store,
+    data: GameData,
+    private readonly onShop: () => void,
+    private readonly onToast: (text: string) => void
+  ) {
     this.store = store;
     this.data = data;
     this.el = h('div', 'page-dress');
@@ -257,8 +262,19 @@ export class DressPage implements PageView {
 
       const apply = h('button', 'btn btn-small btn-primary', DRESS.presetApply);
       apply.type = 'button';
-      apply.disabled = !preset || same;
+      const applyOff = !preset || same;
+      apply.classList.add('is-rejectable');
+      apply.classList.toggle('is-disabled', applyOff);
+      apply.setAttribute('aria-disabled', String(applyOff));
       apply.addEventListener('click', () => {
+        if (!preset) {
+          this.onToast(DRESS.presetNeedSave);
+          return;
+        }
+        if (same) {
+          this.onToast(DRESS.presetSame);
+          return;
+        }
         this.store.applyOutfitPreset(index);
         this.update();
       });
@@ -266,14 +282,32 @@ export class DressPage implements PageView {
 
       const clear = h('button', 'btn btn-small btn-ghost', DRESS.presetClear);
       clear.type = 'button';
-      clear.disabled = !preset;
+      const clearOff = !preset;
+      clear.classList.add('is-rejectable');
+      clear.classList.toggle('is-disabled', clearOff);
+      clear.setAttribute('aria-disabled', String(clearOff));
       clear.addEventListener('click', () => {
+        if (!preset) {
+          this.onToast(DRESS.presetNoClear);
+          return;
+        }
         this.store.clearOutfitPreset(index);
         this.update();
       });
       row.appendChild(clear);
       this.presetsBox.appendChild(row);
     }
+  }
+
+  private revealPicker(): void {
+    requestAnimationFrame(() => {
+      this.picker.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
+  private closePicker(): void {
+    this.pickerSlot = null;
+    this.update();
   }
 
   private renderPicker(force: boolean): void {
@@ -310,6 +344,10 @@ export class DressPage implements PageView {
       this.update();
     });
     head.appendChild(off);
+    const close = h('button', 'btn btn-small btn-ghost', DRESS.close);
+    close.type = 'button';
+    close.addEventListener('click', () => this.closePicker());
+    head.appendChild(close);
     list.appendChild(head);
 
     const grid = h('div', 'picker-grid');
@@ -340,6 +378,7 @@ export class DressPage implements PageView {
     list.appendChild(grid);
     this.picker.replaceChildren(list);
     this.picker.classList.add('is-open');
+    if (force) this.revealPicker();
   }
 
   private renderPalettePicker(force: boolean): void {
@@ -353,10 +392,7 @@ export class DressPage implements PageView {
     head.appendChild(h('span', 'section-title', `${DRESS.palette} · ${DRESS.pickerTitle}`));
     const close = h('button', 'btn btn-small btn-ghost', DRESS.close);
     close.type = 'button';
-    close.addEventListener('click', () => {
-      this.pickerSlot = null;
-      this.update();
-    });
+    close.addEventListener('click', () => this.closePicker());
     head.appendChild(close);
     list.appendChild(head);
 
@@ -411,6 +447,7 @@ export class DressPage implements PageView {
 
     this.picker.replaceChildren(list);
     this.picker.classList.add('is-open');
+    if (force) this.revealPicker();
   }
 
   private renderPatternPicker(force: boolean): void {
@@ -433,6 +470,10 @@ export class DressPage implements PageView {
       this.update();
     });
     head.appendChild(off);
+    const close = h('button', 'btn btn-small btn-ghost', DRESS.close);
+    close.type = 'button';
+    close.addEventListener('click', () => this.closePicker());
+    head.appendChild(close);
     list.appendChild(head);
 
     const grid = h('div', 'picker-grid');
@@ -459,6 +500,7 @@ export class DressPage implements PageView {
     }
     this.picker.replaceChildren(list);
     this.picker.classList.add('is-open');
+    if (force) this.revealPicker();
   }
 }
 

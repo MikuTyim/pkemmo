@@ -21,7 +21,7 @@ test('启动数据：结构校验无错误，数量缺口为 0', () => {
   const issues = validateGameData(GAME_DATA);
   assert.deepEqual(issues, []);
   const loaded = loadGameData();
-  assert.equal(loaded.data.revision, 'v3.1-content');
+  assert.equal(loaded.data.revision, 'v3.2-content');
   assert.deepEqual(loaded.issues, []);
 });
 

@@ -226,8 +226,6 @@ export class DailyPage implements PageView {
       this.statusAway.textContent = ADVENTURE.pending;
     } else if (away) {
       this.statusAway.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
-    } else if (data.level < 3) {
-      this.statusAway.textContent = `${ADVENTURE.entry} · 等级 3 后开放`;
     } else if (data.adventure.dailyCount >= 2) {
       this.statusAway.textContent = ADVENTURE.maxDaily;
     } else {
@@ -239,10 +237,6 @@ export class DailyPage implements PageView {
       this.travelBtn.classList.add('is-ready');
     } else if (away) {
       this.travelLabel.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
-      this.travelBtn.classList.remove('is-ready');
-    } else if (data.level < 3) {
-      this.travelLabel.textContent = DAILY.travelIdle;
-      this.travelBtn.classList.add('is-locked');
       this.travelBtn.classList.remove('is-ready');
     } else {
       this.travelLabel.textContent = DAILY.travelIdle;
@@ -273,6 +267,10 @@ export class DailyPage implements PageView {
       : `连续 ${data.orderStreak} 天 · ${
           done ? '已领取' : !picked ? '选择' : ok ? `领取 ${ORDER_COINS} ${TOPBAR.coins}` : '未完成'
         }`;
-    this.btn.disabled = !ok;
+    // G-6：禁用态补视觉，并保留点按以给出拒绝提示
+    this.btn.disabled = false;
+    this.btn.classList.add('is-rejectable');
+    this.btn.classList.toggle('is-disabled', !ok);
+    this.btn.setAttribute('aria-disabled', String(!ok));
   }
 }

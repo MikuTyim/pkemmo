@@ -25,6 +25,7 @@ export interface YardCallbacks {
   onPhoto(): void;
   /** 收下门口包裹 */
   onGift(): void;
+  onToast(text: string): void;
   /** 契兽真实渲染包围盒（CSS 像素，相对画布），用于热区对齐 */
   getCreatureBounds(): { x: number; y: number; width: number; height: number };
 }
@@ -87,7 +88,7 @@ export class YardPage implements PageView {
   private beastFeature: HTMLSpanElement;
   private beastReason: HTMLSpanElement;
   private beastPainted = '';
-  private clockBanner: HTMLDivElement;
+  private clockBanner: HTMLButtonElement;
   private hitLayer: HTMLDivElement;
   private pointerId: number | null = null;
   private startZone: ZoneKind | null = null;
@@ -288,7 +289,15 @@ export class YardPage implements PageView {
     });
     this.el.appendChild(layer);
 
-    this.clockBanner = h('div', 'kit-toast clock-banner', TOAST.clockLocked);
+    this.clockBanner = h('button', 'kit-toast clock-banner');
+    this.clockBanner.type = 'button';
+    this.clockBanner.appendChild(h('span', 'clock-banner-text', TOAST.clockLocked));
+    this.clockBanner.appendChild(h('span', 'clock-banner-action', TOAST.clockRecover));
+    this.clockBanner.addEventListener('click', () => {
+      if (!this.store.recoverClock()) return;
+      this.cb.onToast(TOAST.clockRecovered);
+      this.update();
+    });
     this.el.appendChild(this.clockBanner);
 
     this.scheduleHint();
@@ -310,6 +319,11 @@ export class YardPage implements PageView {
   }
 
   private syncHint(): void {
+    const away = !!this.store.data.adventure.active && !this.store.data.adventure.active.completed;
+    if (away) {
+      this.hint.textContent = ADVENTURE.awayYard;
+      return;
+    }
     const period = periodOf(Date.now());
     const pool = YARD.hintPool[period];
     this.hint.textContent = pool[this.hintIndex % pool.length];
@@ -373,15 +387,12 @@ export class YardPage implements PageView {
       this.chipCounts[key].classList.toggle('is-hidden', away);
     }
 
-    this.travelBtn.classList.toggle('is-locked', data.level < 3);
     this.travelBtn.classList.remove('is-ready');
     if (data.adventure.pendingResult) {
       this.setTravel(ADVENTURE.pending, true);
       this.travelBtn.classList.add('is-ready');
     } else if (away) {
       this.setTravel(`${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`);
-    } else if (data.level < 3) {
-      this.setTravel('未解锁');
     } else if (data.adventure.dailyCount >= 2) {
       this.setTravel(ADVENTURE.maxDaily);
     } else {

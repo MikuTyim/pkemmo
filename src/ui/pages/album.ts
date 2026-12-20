@@ -90,7 +90,10 @@ export class AlbumPage implements PageView {
       h(
         'span',
         'album-visits',
-        `${ALBUM.visitsPrefix} ${this.store.albumVisits(entry.subjectId)} ${ALBUM.visitsUnit}`
+        `${ALBUM.visitsPrefix} ${Math.max(
+          1,
+          this.store.albumVisits(entry.subjectId, entry.subjectKind)
+        )} ${ALBUM.visitsUnit}`
       )
     );
     meta.appendChild(

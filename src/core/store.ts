@@ -739,6 +739,18 @@ export class Store {
     return true;
   }
 
+  /** 时钟回拨恢复出口：以当前设备时间重新对齐，清锁定并补一次跨天检查 */
+  recoverClock(now = Date.now()): boolean {
+    if (!this.locked) return false;
+    this.locked = false;
+    this.data.lastSeenAt = now;
+    this.rolloverIfNeeded(now);
+    this.syncYardTags();
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
   /* ---------------- P-07 远行冒险 ---------------- */
 
   canDispatch(tierId: string, _now = Date.now()): DispatchCheck {
@@ -1142,9 +1154,18 @@ export class Store {
       this.data.inventory[material] = Math.max(0, (this.data.inventory[material] ?? 0) - amount);
     }
     this.data.homestead.owned = normalizeOwnedFurniture([...owned, id]);
+    this.armWelcome(now);
     this.persistImmediate(now);
     this.emit();
     return { ok: true, id, missing };
+  }
+
+  /** 首日首次手作/布置后 60 秒触发 VS-01；已排期或已完成不重排 */
+  private armWelcome(now: number): void {
+    const visitors = this.data.visitors;
+    if (visitors.welcomeDone || visitors.welcomeDueAt > 0) return;
+    if (dayIndex(this.data.createdAt, now) > 1) return;
+    visitors.welcomeDueAt = now + 60_000;
   }
 
   /**
@@ -1157,11 +1178,13 @@ export class Store {
     now = Date.now()
   ): { placed: PlacementInput[]; rejected: PlacementReject[] } {
     const result = acceptPlacements(items);
+    const wasEmpty = this.data.homestead.placed.length === 0;
     this.data.homestead.placed = result.placed.map((item) => ({ ...item }));
     this.data.homestead.ver = 2;
     const owned = new Set(this.data.homestead.owned);
     for (const item of result.placed) owned.add(item.furnitureId);
     this.data.homestead.owned = normalizeOwnedFurniture([...owned]);
+    if (wasEmpty && result.placed.length > 0) this.armWelcome(now);
     this.syncYardTags();
     this.persistImmediate(now);
     this.emit();
@@ -1315,6 +1338,21 @@ export class Store {
     if (visitors.current && now >= visitors.current.leaveAt) {
       this.departVisitor(now);
       changed = true;
+    }
+    if (
+      !visitors.current &&
+      !visitors.welcomeDone &&
+      visitors.welcomeDueAt > 0 &&
+      now >= visitors.welcomeDueAt
+    ) {
+      const welcome = visitorById('VS-01');
+      if (welcome) {
+        visitors.welcomeDone = true;
+        visitors.welcomeDueAt = 0;
+        visitors.judgeDay = dayKey(now);
+        this.arriveVisitor(welcome, now);
+        changed = true;
+      }
     }
     if (allowJudge && !visitors.current && visitors.judgeDay !== dayKey(now)) {
       this.judgeVisitor(now);
@@ -1525,8 +1563,11 @@ export class Store {
     };
   }
 
-  /** 相册条目的来访次数：与图鉴、来院判定同源（beast.visits），不另存一份 */
-  albumVisits(subjectId: string): number {
+  /** 相册条目的来访次数：人客读 affinity，兽客读 beast.visits；同源不另存 */
+  albumVisits(subjectId: string, kind?: 'visitor' | 'beast'): number {
+    if (kind === 'visitor' || visitorById(subjectId)) {
+      return this.data.visitors.affinity[subjectId] ?? 0;
+    }
     return this.data.beast.visits[subjectId] ?? 0;
   }
 
