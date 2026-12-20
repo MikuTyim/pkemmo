@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import sys
@@ -28,6 +29,9 @@ OUT_DIR = ROOT / "public" / "art" / "v3"
 DATA_FILE = ROOT / "src" / "data" / "outfits.ts"
 
 
+CANON: dict[str, str] = {}
+
+
 def webp(src: Path, dst: Path, size: tuple[int, int] | None, quality: int = 84) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(src) as raw:
@@ -35,6 +39,17 @@ def webp(src: Path, dst: Path, size: tuple[int, int] | None, quality: int = 84) 
         if size is not None:
             img = img.resize(size, Image.LANCZOS)
         img.save(dst, "WEBP", quality=quality, method=6)
+
+
+def emit(src: Path, dst: Path, size: tuple[int, int] | None, quality: int, rel: str) -> str:
+    """写出 WebP；内容与已写文件完全一致时只保留首份，返回实际引用路径（S0 去重）。"""
+    webp(src, dst, size, quality)
+    digest = hashlib.sha256(dst.read_bytes()).hexdigest()
+    if digest in CANON:
+        dst.unlink()
+        return CANON[digest]
+    CANON[digest] = rel
+    return rel
 
 
 def half(size: list[int]) -> tuple[int, int]:
@@ -81,7 +96,7 @@ def main() -> None:
                 entry = stage_def["wear"][slot]
                 src = pack / entry["file"]
                 rel = f"{prefix}/wear/{slot}.webp"
-                webp(src, OUT_DIR / f"actor/{family}/{stage}/wear/{slot}.webp", half(entry["size"]))
+                rel = emit(src, OUT_DIR / f"actor/{family}/{stage}/wear/{slot}.webp", half(entry["size"]), 84, rel)
                 wear[slot] = piece(entry, rel)
             body[family][stage] = {
                 "body": f"{prefix}/body.webp",
@@ -107,7 +122,7 @@ def main() -> None:
             entry = item["pieces"][stage]
             src = pack / entry["file"]
             rel = f"art/v3/outfits/{folder}-{stage}.webp"
-            webp(src, OUT_DIR / f"outfits/{folder}-{stage}.webp", half(entry["size"]))
+            rel = emit(src, OUT_DIR / f"outfits/{folder}-{stage}.webp", half(entry["size"]), 84, rel)
             pieces[stage] = piece(entry, rel)
         outfits[oid] = {
             "id": oid,
@@ -218,7 +233,7 @@ def main() -> None:
         encoding="utf-8",
     )
     total = sum(1 for _ in OUT_DIR.rglob("*.webp"))
-    print(f"生成 {total} 张 WebP，数据写入 {DATA_FILE}")
+    print(f"生成 {total} 张 WebP（去重 {len(CANON)} 份内容），数据写入 {DATA_FILE}")
 
 
 if __name__ == "__main__":
