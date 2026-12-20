@@ -367,9 +367,9 @@ export class YardPage implements PageView {
     }
 
     const needs = data.creature.needs;
-    this.needs.fullness.textContent = `${needs.fullness}/${FULLNESS_MAX}`;
-    this.needs.mood.textContent = `${needs.mood}%`;
-    this.needs.neat.textContent = `${needs.neat}%`;
+    this.needs.fullness.textContent = `${Math.round(needs.fullness)}/${FULLNESS_MAX}`;
+    this.needs.mood.textContent = `${Math.round(needs.mood)}%`;
+    this.needs.neat.textContent = `${Math.round(needs.neat)}%`;
     (['mood', 'fullness', 'neat'] as const).forEach((key) => {
       const low = needs[key] < NEEDS_FLOOR[key];
       this.pills[key].classList.toggle('is-low', low);

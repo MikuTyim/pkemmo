@@ -683,7 +683,7 @@ export class OverlayHost {
       moodFill.style.width = `${(mood / MOOD_MAX) * 100}%`;
       moodTrack.appendChild(moodFill);
       moodRow.appendChild(moodTrack);
-      moodRow.appendChild(h('span', 'status-stat-val', `${mood}/${MOOD_MAX}`));
+      moodRow.appendChild(h('span', 'status-stat-val', `${Math.round(mood)}/${MOOD_MAX}`));
       statList.appendChild(moodRow);
       panel.appendChild(statList);
 
