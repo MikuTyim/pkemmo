@@ -42,6 +42,12 @@ export const FULLNESS_SOFT = 70;
 export const NEEDS_DEFAULT = { fullness: 30, mood: 60, neat: 70 } as const;
 export const NEEDS_FLOOR = { fullness: 30, mood: 40, neat: 30 } as const;
 
+/** W2-01 属性衰减：每小时；冷启动与运行中同源，离线按 OFFLINE_CAP_MS 封顶 */
+export const NEEDS_DECAY_HOURLY = { fullness: 2, mood: 1.2, neat: 0.8 } as const;
+/** W2-02 干粮：独立路粮，每日 +2、上限 6，远行优先扣干粮 */
+export const DRY_FOOD_DAILY = 2;
+export const DRY_FOOD_MAX = 6;
+
 /** 属性 */
 export const STAT_BASE_CAP = 100;
 export const STAT_CAP_PER_LEVEL = 2;

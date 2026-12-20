@@ -1,0 +1,1559 @@
+diff --git a/src/app.ts b/src/app.ts
+index 64ddacf..ee4206a 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,4 +1,4 @@
+-import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
++import { DAILY_GOAL_EXP, FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
+ import { emit } from './core/events.ts';
+ import { isGoalReady } from './core/logic.ts';
+ import { orderDef, orderProgress } from './core/orders.ts';
+@@ -366,29 +366,44 @@ export class App {
+     store.grantStarter(now);
+     const settled: BootSettlement = store.settleBoot(lastSeen, now);
+     const offlineEvents = store.data.offline.events.filter((event) => !event.claimed);
+-    this.enterHome(!settled.adventure && offlineEvents.length === 0);
++    // W2-11：离开 ≥5 分钟或跨天即算“回来”，30 秒内给回访卡
++    const returning = offlineEvents.length > 0 || settled.slices.totalMs >= 5 * 60 * 1000;
++    this.enterHome(!settled.adventure && !returning);
+     if (settled.adventure) {
+       window.setTimeout(() => this.adventure.showReturn(), 460);
+-    } else if (offlineEvents.length > 0) {
+-      window.setTimeout(() => this.showOffline(offlineEvents), 460);
++    } else if (returning) {
++      window.setTimeout(() => this.showReturnCard(offlineEvents), 460);
+     }
+     if (store.locked) {
+       window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
+     }
+   }
+ 
+-  private showOffline(events: ReturnType<Store['settleBoot']>['offline']): void {
+-    if (!this.store || events.length === 0) {
+-      this.openGoal();
+-      return;
+-    }
+-    this.adventure.showOffline(events, () => this.openGoal());
++  /** W2-11 回访卡：离线小事 + 今日三件新事（目标／来客／包裹）+ 明日预告 */
++  private showReturnCard(events: ReturnType<Store['settleBoot']>['offline']): void {
++    const store = this.store;
++    if (!store) return;
++    const data = store.data;
++    data.offline.events = [];
++    store.persistImmediate();
++    this.overlays.showReturnCard(
++      {
++        lines: events.map((event) => event.text),
++        goalLeft: Math.max(0, DAILY_GOAL_EXP - data.dailyExp),
++        goalReady: isGoalReady(data),
++        chance: store.visitorChanceToday(),
++        gifts: store.doorGiftCount(),
++        dryFood: store.dryFoodCount(),
++        hungry: data.creature.needs.fullness < 30,
++      },
++      () => this.openGoal()
++    );
+   }
+ 
+   private afterAdventure(): void {
+     const events = this.store?.data.offline.events.filter((event) => !event.claimed) ?? [];
+     if (events.length > 0) {
+-      this.showOffline(events);
++      this.showReturnCard(events);
+       return;
+     }
+     this.openGoal();
+@@ -824,9 +839,30 @@ export class App {
+     if (!isGoalReady(this.store.data)) return;
+     this.overlays.showGoal(() => {
+       this.updateChrome();
++      this.maybeDaySummary();
+     });
+   }
+ 
++  /** W2-11 今日小结：每个逻辑日第一次领完纪念后弹一次，含 4 个数字与明日预告 */
++  private maybeDaySummary(): void {
++    const store = this.store;
++    if (!store) return;
++    const data = store.data;
++    if (!data.goalClaimed || data.ui.summaryDay === data.dayKey) return;
++    data.ui.summaryDay = data.dayKey;
++    store.persist();
++    const key = data.dayKey;
++    this.overlays.showDaySummary(
++      {
++        exp: Math.min(data.dailyExp, 180),
++        furniture: data.homestead.placed.length,
++        visitors: data.visitors.today.length,
++        photos: data.album.entries.filter((entry) => entry.dayKey === key).length,
++      },
++      () => this.updateChrome()
++    );
++  }
++
+   private showCreate(): void {
+     this.scene.setMode('create');
+     this.scene.setLook(null);
+@@ -1046,6 +1082,7 @@ export class App {
+     if (result.bond > 0) parts.push(`羁绊 +${result.bond}`);
+     if (result.resonance > 0) parts.push(`共鸣 +${result.resonance}`);
+     if (result.reason === 'exhausted' && parts.length === 0) parts.push('数值不再增加');
++    if (result.factor !== undefined && result.factor < 1) parts.push(`整洁 ×${result.factor}`);
+     if (result.reason === 'cooldown') parts.push('还在冷却');
+     if (result.reason === 'antispam') parts.push('让它歇一会儿');
+     this.overlays.toast(parts.length > 0 ? `${line}（${parts.join(' · ')}）` : line);
+diff --git a/src/core/constants.ts b/src/core/constants.ts
+index 9df0e27..eb1b6eb 100644
+--- a/src/core/constants.ts
++++ b/src/core/constants.ts
+@@ -42,6 +42,12 @@ export const FULLNESS_SOFT = 70;
+ export const NEEDS_DEFAULT = { fullness: 30, mood: 60, neat: 70 } as const;
+ export const NEEDS_FLOOR = { fullness: 30, mood: 40, neat: 30 } as const;
+ 
++/** W2-01 属性衰减：每小时；冷启动与运行中同源，离线按 OFFLINE_CAP_MS 封顶 */
++export const NEEDS_DECAY_HOURLY = { fullness: 2, mood: 1.2, neat: 0.8 } as const;
++/** W2-02 干粮：独立路粮，每日 +2、上限 6，远行优先扣干粮 */
++export const DRY_FOOD_DAILY = 2;
++export const DRY_FOOD_MAX = 6;
++
+ /** 属性 */
+ export const STAT_BASE_CAP = 100;
+ export const STAT_CAP_PER_LEVEL = 2;
+diff --git a/src/core/logic.ts b/src/core/logic.ts
+index 27843b5..32b87b4 100644
+--- a/src/core/logic.ts
++++ b/src/core/logic.ts
+@@ -4,6 +4,7 @@ import {
+   EXP_CURVE,
+   GOAL_PICK_COUNT,
+   MOOD_MAX,
++  NEEDS_DECAY_HOURLY,
+   REWARD_POOL,
+   RHYTHM_HIT_CAP_BASE,
+   RHYTHM_HIT_CAP_LV2,
+@@ -11,7 +12,7 @@ import {
+   STAT_CAP_PER_LEVEL,
+ } from './constants.ts';
+ import { hashString, pickN } from './rng.ts';
+-import type { SaveData, Stats } from './save.ts';
++import type { Needs, SaveData, Stats } from './save.ts';
+ 
+ export interface ExpGrant {
+   requested: number;
+@@ -33,6 +34,8 @@ export interface ActionReward {
+   fullnessDelta: number;
+   /** P-07：喂食加的羁绊（与 stats.bond 亲和不同） */
+   bondDelta?: number;
++  /** W2-01 出口一：饱食倍率；<1 时结果面板注明 */
++  factor?: number;
+   goalJustReached: boolean;
+ }
+ 
+@@ -55,13 +58,39 @@ export function rhythmHitCap(level: number): number {
+ }
+ 
+ export function studyExp(pairs: number, remainMs: number): number {
+-  // 0 对不发奖；时间奖励只在凑齐四对且提前完成时给
++  // W2-06：0 对不发奖；完成 1~4 对落在 20~45，满对且剩 >10s 再 +10
+   if (pairs <= 0) return 0;
+-  return 20 + 5 * pairs + (pairs >= 4 && remainMs > 10000 ? 5 : 0);
++  return 20 + 5 * (pairs - 1) + (pairs >= 4 && remainMs > 10000 ? 10 : 0);
+ }
+ 
+-export function playExp(hits: number, level: number): number {
+-  return 15 + Math.min(hits, rhythmHitCap(level));
++export function playExp(hits: number, _level: number): number {
++  // W2-06：0 命中不发奖；有命中 15 起，封顶 40
++  return hits <= 0 ? 0 : Math.min(40, 15 + hits);
++}
++
++/** W2-01 属性衰减：按小时线性递减，只到 0 不锁玩法；返回是否有变化 */
++export function decayNeeds(needs: Needs, ms: number): boolean {
++  const hours = Math.max(0, ms) / 3_600_000;
++  if (hours <= 0) return false;
++  let changed = false;
++  for (const key of ['fullness', 'mood', 'neat'] as const) {
++    const next = Math.max(0, needs[key] - NEEDS_DECAY_HOURLY[key] * hours);
++    if (next !== needs[key]) {
++      needs[key] = next;
++      changed = true;
++    }
++  }
++  return changed;
++}
++
++/** W2-01 出口一：饱食→小游戏共鸣倍率（≥50 全额，20–49 九折，<20 七五折） */
++export function fullnessFactor(fullness: number): number {
++  return fullness >= 50 ? 1 : fullness >= 20 ? 0.9 : 0.75;
++}
++
++/** W2-01 出口三：整洁→互动收益倍率（≥70 全额，40–69 八五折，<40 七折） */
++export function neatFactor(neat: number): number {
++  return neat >= 70 ? 1 : neat >= 40 ? 0.85 : 0.7;
+ }
+ 
+ export function feedExp(fullness: number): number {
+diff --git a/src/core/orders.ts b/src/core/orders.ts
+index e10ee4b..76d337f 100644
+--- a/src/core/orders.ts
++++ b/src/core/orders.ts
+@@ -6,9 +6,17 @@ import type { DailyGoalDef } from '../data/types.ts';
+ import type { SaveData } from './save.ts';
+ import { hashString, pickN } from './rng.ts';
+ 
+-/** 单笔委托固定 15 绒币；legacy 保底 30 + 委托 15 = 日总 45 上限 */
+-export const ORDER_COINS = 15;
+-export const ORDER_DAILY_COIN_CAP = 45;
++/** V3.2 D6：单笔基础 30 绒币；连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
++export const ORDER_COINS = 30;
++export const ORDER_COINS_STREAK_3 = 40;
++export const ORDER_COINS_STREAK_7 = 50;
++/** 单日委托封顶（连签 7 天），日总上限语义不变：每天 1 单 */
++export const ORDER_DAILY_COIN_CAP = ORDER_COINS_STREAK_7;
++
++/** 连签档位：今日完成后 streak 已是含今天的天数 */
++export function orderCoinsFor(streak: number): number {
++  return streak >= 7 ? ORDER_COINS_STREAK_7 : streak >= 3 ? ORDER_COINS_STREAK_3 : ORDER_COINS;
++}
+ 
+ export interface OrderOption {
+   id: string;
+diff --git a/src/core/save.ts b/src/core/save.ts
+index b7c6ba7..5e44c81 100644
+--- a/src/core/save.ts
++++ b/src/core/save.ts
+@@ -1,5 +1,7 @@
+ import {
+   COINS_INITIAL,
++  DRY_FOOD_DAILY,
++  DRY_FOOD_MAX,
+   FOOD_IDS,
+   FOOD_STOCK_START,
+   FULLNESS_MAX,
+@@ -91,6 +93,8 @@ export interface CreatureState {
+   bond: number;
+   prefs: CreaturePrefs;
+   needs: Needs;
++  /** W2-01：上次结算属性衰减的时刻；旧档缺省按 lastSeenAt */
++  needsAt: number;
+   idle: { id: string; since: number };
+ }
+ 
+@@ -263,6 +267,8 @@ export interface UiState {
+   guide: GuideState;
+   /** 已展示过的回归提示 ID，最多 3 条 */
+   tips: string[];
++  /** W2-11：今日小结已展示的逻辑日，避免同日重复弹 */
++  summaryDay: string;
+ }
+ 
+ /** 成就：已入账 ID，幂等防重复发币 */
+@@ -410,6 +416,8 @@ export interface AdventureSave {
+   pendingResult: AdventurePending | null;
+   totalCompleted: number;
+   lastResultAt: number;
++  /** W2-02 干粮：独立路粮库存，远行优先扣，不参与正餐喂食 */
++  dryFood: number;
+ }
+ 
+ export interface SaveData {
+@@ -556,6 +564,7 @@ function defaultCreature(
+       mood: clamp(needs.mood, 0, 100),
+       neat: clamp(needs.neat, 0, 100),
+     },
++    needsAt: now,
+     idle: { id: 'nap', since: now },
+   };
+ }
+@@ -655,6 +664,7 @@ function defaultAdventure(now: number): AdventureSave {
+     pendingResult: null,
+     totalCompleted: 0,
+     lastResultAt: 0,
++    dryFood: DRY_FOOD_DAILY,
+   };
+ }
+ 
+@@ -735,6 +745,7 @@ export function newSave(input: {
+       motion: true,
+       guide: { step: 1, done: false, bought: false, viewed: false },
+       tips: [],
++      summaryDay: '',
+     },
+     offline: { lastLeftAt: input.now, events: [] },
+     touch: defaultTouch(input.now),
+@@ -817,6 +828,7 @@ function normalizeCreature(
+       yardTag: str(prefs.yardTag, base.prefs.yardTag),
+     },
+     needs: normalizeNeeds(raw, legacyMood, legacyFullness),
++    needsAt: Math.max(0, Math.round(num(raw.needsAt, now))),
+     idle: {
+       id: str(idle.id, base.idle.id),
+       since: Math.max(0, Math.round(num(idle.since, now))),
+@@ -1061,6 +1073,7 @@ function normalizeUi(p: Record<string, unknown>): UiState {
+         }
+       : { step: 4, done: true, bought: false, viewed: false },
+     tips: stringList(raw.tips).slice(0, 3),
++    summaryDay: typeof raw.summaryDay === 'string' ? raw.summaryDay : '',
+   };
+ }
+ 
+@@ -1371,6 +1384,7 @@ function normalizeAdventure(p: Record<string, unknown>, now: number): AdventureS
+     pendingResult: normalizePending(raw.pendingResult),
+     totalCompleted: Math.max(0, Math.round(num(raw.totalCompleted, 0))),
+     lastResultAt: Math.max(0, Math.round(num(raw.lastResultAt, 0))),
++    dryFood: roundInt(num(raw.dryFood, DRY_FOOD_DAILY), 0, DRY_FOOD_MAX),
+   };
+ }
+ 
+@@ -1412,7 +1426,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
+     dayKey: typeof p.dayKey === 'string' && p.dayKey ? p.dayKey : dayKey(now),
+     lastSeenAt,
+     createdAt,
+-    creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, now),
++    creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, lastSeenAt),
+     homestead,
+     album: normalizeAlbum(p),
+     wardrobe: normalizeWardrobe(p, core.colorIndex),
+diff --git a/src/core/store.ts b/src/core/store.ts
+index 172618c..07b6a63 100644
+--- a/src/core/store.ts
++++ b/src/core/store.ts
+@@ -4,6 +4,8 @@ import {
+   COINS_GOAL_REWARD,
+   COINS_VISITOR_FIRST,
+   COINS_VISITOR_FRIEND,
++  DRY_FOOD_DAILY,
++  DRY_FOOD_MAX,
+   FEED_DAILY_LIMIT,
+   FOOD_IDS,
+   FOOD_STOCK_DAILY,
+@@ -13,6 +15,7 @@ import {
+   INVENTORY_QUOTA_MAX,
+   LEVEL_REWARD_BOND,
+   LEVEL_REWARD_FULLNESS,
++  OFFLINE_CAP_MS,
+   TOUCH_ANTISPAM_LIMIT,
+   TOUCH_ANTISPAM_MS,
+   TOUCH_ANTISPAM_WINDOW_MS,
+@@ -53,9 +56,12 @@ import {
+ import {
+   addMood,
+   addStat,
++  decayNeeds,
++  fullnessFactor,
+   goalCandidates,
+   grantExp,
+   isGoalReady,
++  neatFactor,
+   playExp,
+   playVigor,
+   studyExp,
+@@ -84,8 +90,9 @@ import {
+   type PlacementReject,
+ } from './placement.ts';
+ import { dayIndex, dayKey, periodOf } from './time.ts';
++import { track } from './telemetry.ts';
+ import {
+-  ORDER_COINS,
++  orderCoinsFor,
+   orderDef,
+   orderOptions,
+   orderProgress,
+@@ -139,6 +146,11 @@ function randomLine(ids: string[]): string {
+   return ids[Math.floor(Math.random() * ids.length)];
+ }
+ 
++/** W2-01 倍率取整：正收益至少 1，0 保持 0 */
++function scale(base: number, factor: number): number {
++  return base <= 0 ? 0 : Math.max(1, Math.round(base * factor));
++}
++
+ export type TouchReason = 'ok' | 'cooldown' | 'exhausted' | 'antispam' | 'away' | 'locked';
+ 
+ export interface TouchResult {
+@@ -153,6 +165,8 @@ export interface TouchResult {
+   resonance: number;
+   levels: number[];
+   capped: boolean;
++  /** W2-01 出口三：整洁倍率；<1 时点触提示注明 */
++  factor?: number;
+ }
+ 
+ export interface DispatchCheck {
+@@ -275,9 +289,10 @@ export class Store {
+     this.locked = now < data.lastSeenAt - CLOCK_ROLLBACK_TOLERANCE_MS;
+     if (!this.locked) {
+       const rolled = this.rolloverIfNeeded(now);
++      const decayed = this.decayTo(now);
+       this.syncYardTags();
+       this.lastSaveAt = now;
+-      if (rolled) this.persist(now);
++      if (rolled || decayed) this.persist(now);
+     }
+   }
+ 
+@@ -359,6 +374,8 @@ export class Store {
+       adventure.dailyCount = 0;
+       adventure.remoteTouchDayKey = key;
+       adventure.remoteTouchUsed = false;
++      // W2-02：干粮独立补给，每日 +2、上限 6
++      adventure.dryFood = Math.min(DRY_FOOD_MAX, adventure.dryFood + DRY_FOOD_DAILY);
+       changed = true;
+     }
+ 
+@@ -373,14 +390,27 @@ export class Store {
+     }
+ 
+     if (changed) {
++      const empty = this.foodTotal() <= 0;
+       for (const id of FOOD_IDS) {
+         const current = this.data.inventory[id] ?? 0;
+         if (current < FOOD_STOCK_DAILY) this.data.inventory[id] = FOOD_STOCK_DAILY;
+       }
++      // W2-02：正餐清零时门口包裹兜底 1 份
++      if (empty) this.queueFoodFallback(key);
+     }
+     return changed;
+   }
+ 
++  /** 断粮兜底：同一逻辑日只塞 1 份正餐进门口包裹队列 */
++  private queueFoodFallback(key: string): void {
++    const queue = this.data.visitors.doorQueue;
++    if (queue.some((gift) => gift.dayKey === key && (FOOD_IDS as readonly string[]).includes(gift.itemId))) {
++      return;
++    }
++    queue.push({ from: '门口', itemId: FOOD_IDS[0], dayKey: key });
++    if (queue.length > 8) queue.splice(0, queue.length - 8);
++  }
++
+   tick(now = Date.now()): void {
+     if (now < this.data.lastSeenAt - CLOCK_ROLLBACK_TOLERANCE_MS) {
+       if (!this.locked) {
+@@ -394,15 +424,28 @@ export class Store {
+       this.locked = false;
+       this.emit();
+     }
++    const decayed = this.decayTo(now);
+     if (this.rolloverIfNeeded(now)) {
+       this.persist(now);
+       this.emit();
+     } else if (now - this.lastSaveAt > 5000) {
+       this.persist(now);
++      if (decayed) this.emit();
+     }
+     this.showcaseTick(now);
+   }
+ 
++  /** W2-01：按 needsAt→now 的小时差衰减，离线按 12h 封顶；只到 0 不锁玩法 */
++  private decayTo(now: number): boolean {
++    const elapsed = now - this.data.creature.needsAt;
++    if (elapsed <= 0) {
++      this.data.creature.needsAt = Math.max(now, this.data.creature.needsAt);
++      return false;
++    }
++    this.data.creature.needsAt = now;
++    return decayNeeds(this.data.creature.needs, Math.min(elapsed, OFFLINE_CAP_MS));
++  }
++
+   /** 200ms 心跳：单槽调度，只有新开共处才立即落盘 */
+   private showcaseTick(now: number): void {
+     if (this.showcase.beat(this.data, now, !!this.data.visitors.current, false, this.locked)) {
+@@ -440,6 +483,11 @@ export class Store {
+     return Math.max(0, this.data.inventory[id] ?? 0);
+   }
+ 
++  /** W2-02 干粮库存：只作路粮，不参与喂食 */
++  dryFoodCount(): number {
++    return Math.max(0, this.data.adventure.dryFood);
++  }
++
+   /** 挑一份数量最多、并列时优先非最爱的食物作为默认路粮 */
+   defaultFood(): string | null {
+     let best: string | null = null;
+@@ -488,10 +536,12 @@ export class Store {
+     raw: number,
+     statGains: Partial<Record<keyof Stats, number>>,
+     moodDelta: number,
+-    now: number
++    now: number,
++    factor = 1
+   ): ActionReward {
+     const grant = grantExp(this.data, raw);
+     const levelReward = this.grantLevelReward(grant.levels);
++    if (grant.levels.length > 0) track('level', undefined, now);
+     const statDeltas: Partial<Stats> = {};
+     (Object.keys(statGains) as (keyof Stats)[]).forEach((key) => {
+       const actual = addStat(this.data, key, statGains[key] ?? 0);
+@@ -511,22 +561,27 @@ export class Store {
+       moodDelta: moodActual,
+       fullnessDelta: levelReward.fullnessDelta,
+       bondDelta: levelReward.bondDelta,
++      factor,
+       goalJustReached,
+     };
+   }
+ 
+   finishStudy(pairs: number, remainMs: number, now = Date.now()): ActionReward {
+     const safePairs = Math.max(0, Math.min(4, Math.round(pairs)));
+-    const raw = studyExp(safePairs, remainMs);
++    const factor = fullnessFactor(this.data.creature.needs.fullness);
++    const raw = Math.round(studyExp(safePairs, remainMs) * factor);
+     if (safePairs > 0) this.writeJournal('它把今天翻开的卡片都记住了。', 'study', now);
+-    return this.award(raw, { wit: studyWit(safePairs) }, 5, now);
++    track('minigame', undefined, now);
++    return this.award(raw, { wit: studyWit(safePairs) }, 5, now, factor);
+   }
+ 
+   finishPlay(hits: number, now = Date.now()): ActionReward {
+     const safeHits = Math.max(0, Math.round(hits));
+-    const raw = playExp(safeHits, this.data.level);
++    const factor = fullnessFactor(this.data.creature.needs.fullness);
++    const raw = Math.round(playExp(safeHits, this.data.level) * factor);
+     this.writeJournal('它跳得很高，落地时晃了一下。', 'play', now);
+-    return this.award(raw, { vigor: playVigor(safeHits) }, 10, now);
++    track('minigame', undefined, now);
++    return this.award(raw, { vigor: playVigor(safeHits) }, 10, now, factor);
+   }
+ 
+   finishFeed(foodId: string, now = Date.now()): ActionReward | null {
+@@ -552,6 +607,8 @@ export class Store {
+ 
+     const grant = grantExp(this.data, TOUCH_FEED_RESONANCE);
+     const levelReward = this.grantLevelReward(grant.levels);
++    if (grant.levels.length > 0) track('level', undefined, now);
++    track('feed', undefined, now);
+     const goalJustReached = isGoalReady(this.data);
+     this.persistImmediate(now);
+     this.emit();
+@@ -649,24 +706,27 @@ export class Store {
+       return result;
+     }
+ 
++    const factor = neatFactor(this.data.creature.needs.neat);
++    result.factor = factor;
+     if (kind === 'head') {
+-      result.mood = addMood(this.data, TOUCH_HEAD_MOOD);
+-      result.bond = this.addBond(TOUCH_HEAD_BOND);
++      result.mood = addMood(this.data, scale(TOUCH_HEAD_MOOD, factor));
++      result.bond = this.addBond(scale(TOUCH_HEAD_BOND, factor));
+     } else if (kind === 'tease') {
+-      result.mood = addMood(this.data, TOUCH_TEASE_MOOD);
+-      const grant = grantExp(this.data, TOUCH_TEASE_RESONANCE);
++      result.mood = addMood(this.data, scale(TOUCH_TEASE_MOOD, factor));
++      const grant = grantExp(this.data, scale(TOUCH_TEASE_RESONANCE, factor));
+       result.resonance = grant.gained;
+       result.capped = grant.capped;
+       result.levels = grant.levels;
++      if (grant.levels.length > 0) track('level', undefined, now);
+       const levelReward = this.grantLevelReward(grant.levels);
+       result.fullness = levelReward.fullnessDelta;
+       result.bond = levelReward.bondDelta;
+     } else {
+       const needs = this.data.creature.needs;
+       const before = needs.neat;
+-      needs.neat = Math.min(100, before + TOUCH_BRUSH_NEAT);
++      needs.neat = Math.min(100, before + scale(TOUCH_BRUSH_NEAT, factor));
+       result.neat = needs.neat - before;
+-      result.mood = addMood(this.data, TOUCH_BRUSH_MOOD);
++      result.mood = addMood(this.data, scale(TOUCH_BRUSH_MOOD, factor));
+     }
+ 
+     touch.counts[kind] += 1;
+@@ -720,7 +780,7 @@ export class Store {
+     return true;
+   }
+ 
+-  /** 结算：单笔 15 绒币，每日最多 1 单；legacy 30 + 委托 15 = 日总 45 上限 */
++  /** 结算：基础 30，连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
+   claimOrder(now = Date.now()): boolean {
+     if (this.locked) return false;
+     const today = dayKey(now);
+@@ -733,7 +793,7 @@ export class Store {
+     this.data.orderDone = true;
+     this.data.orderStreak += 1;
+     this.writeJournal('委托完成', 'order', now);
+-    this.grantCoins(ORDER_COINS);
++    this.grantCoins(orderCoinsFor(this.data.orderStreak));
+     this.persistImmediate(now);
+     this.emit();
+     return true;
+@@ -744,6 +804,7 @@ export class Store {
+     if (!this.locked) return false;
+     this.locked = false;
+     this.data.lastSeenAt = now;
++    this.data.creature.needsAt = now;
+     this.rolloverIfNeeded(now);
+     this.syncYardTags();
+     this.persistImmediate(now);
+@@ -764,11 +825,11 @@ export class Store {
+     }
+     const tier = findTier(tierId);
+     if (!tier || !tierLock(tier, this.data).ok) return { ok: false, reason: 'tier' };
+-    if (this.foodTotal() <= 0) return { ok: false, reason: 'noFood' };
++    if (this.foodTotal() + this.data.adventure.dryFood <= 0) return { ok: false, reason: 'noFood' };
+     return { ok: true };
+   }
+ 
+-  /** 派遣：扣 1 份路粮，生成 eventSeed 与风险快照，立即写档 */
++  /** 派遣：优先扣干粮（每日 +2），没有再扣 1 份正餐路粮；立即写档 */
+   dispatchAdventure(
+     tierId: string,
+     foodId: string,
+@@ -778,9 +839,14 @@ export class Store {
+     const check = this.canDispatch(tierId, now);
+     if (!check.ok) return null;
+     const tier = findTier(tierId);
+-    if (!tier || this.foodCount(foodId) <= 0) return null;
+-
+-    this.data.inventory[foodId] = this.foodCount(foodId) - 1;
++    if (!tier) return null;
++    if (this.data.adventure.dryFood > 0) {
++      this.data.adventure.dryFood -= 1;
++    } else if (this.foodCount(foodId) > 0) {
++      this.data.inventory[foodId] = this.foodCount(foodId) - 1;
++    } else {
++      return null;
++    }
+     const eventSeed = Math.max(1, seed >>> 0);
+     const riskSnapshot = adventureRisk(tier);
+     const events = rollAdventureEvents(tier, eventSeed, riskSnapshot);
+@@ -797,6 +863,7 @@ export class Store {
+     };
+     this.data.adventure.active = active;
+     if (tier.id !== 'AD-T0') this.data.adventure.dailyCount += 1;
++    track('adventure', undefined, now);
+     this.persistImmediate(now);
+     this.emit();
+     return active;
+@@ -845,6 +912,7 @@ export class Store {
+     const totalResonance = pending.base.resonance + pending.bonus.resonance;
+     const grant = grantExp(this.data, totalResonance);
+     this.grantLevelReward(grant.levels);
++    if (grant.levels.length > 0) track('level', undefined, now);
+     if (pending.rareId) {
+       if (!this.data.collection.includes(pending.rareId)) this.data.collection.push(pending.rareId);
+       if (!this.data.codex.mementos.includes(pending.rareId)) {
+@@ -1386,7 +1454,7 @@ export class Store {
+     }
+     const guarantee = visitors.missStreak >= VISITOR_GUARANTEE_DAYS;
+     const roll = visitorRoll(key, this.data.appearance.seed);
+-    if (!guarantee && roll >= visitorChance(candidate, this.yardTags())) {
++    if (!guarantee && roll >= visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood)) {
+       visitors.missStreak += 1;
+       this.persist(now);
+       return;
+@@ -1394,6 +1462,20 @@ export class Store {
+     this.arriveVisitor(candidate, now);
+   }
+ 
++  /** W2-01 出口二可观测值：当前时段候选的到访概率（0–100） */
++  visitorChanceToday(now = Date.now()): number {
++    const candidate = pickVisitor(
++      dayKey(now),
++      this.data.appearance.seed,
++      periodOf(now),
++      this.data.visitors.affinity
++    );
++    if (!candidate) return 0;
++    return Math.round(
++      visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood) * 100
++    );
++  }
++
+   /** 到访：写图鉴、手帐、绒币与朋友礼；只加字段不改存档 key */
+   private arriveVisitor(def: VisitorDef, now: number): void {
+     const visitors = this.data.visitors;
+@@ -1833,6 +1915,7 @@ export class Store {
+       this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
+     }
+     this.data.codex.creatures.push(id);
++    track('shop', undefined, now);
+     this.persistImmediate(now);
+     this.emit();
+     return { ok: true, free: false };
+@@ -1897,6 +1980,7 @@ export class Store {
+       }
+     }
+     this.data.wardrobe.owned.push(id);
++    track('shop', undefined, now);
+     this.persistImmediate(now);
+     this.emit();
+     return { ok: true, free };
+@@ -1969,6 +2053,7 @@ export class Store {
+       this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
+     }
+     this.data.wardrobe.owned.push(id);
++    track('shop', undefined, now);
+     this.persistImmediate(now);
+     this.emit();
+     return { ok: true, free: false };
+@@ -2026,6 +2111,7 @@ export class Store {
+       this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
+     }
+     this.data.wardrobe.owned.push(id);
++    track('shop', undefined, now);
+     this.persistImmediate(now);
+     this.emit();
+     return { ok: true, free: false };
+diff --git a/src/core/strings.ts b/src/core/strings.ts
+index 279556d..4c1e82f 100644
+--- a/src/core/strings.ts
++++ b/src/core/strings.ts
+@@ -209,7 +209,8 @@ export const ADVENTURE = {
+   returnAt: '预计归来',
+   risk: '风险',
+   food: '路粮',
+-  foodHint: '只作路粮，不触发喂食加成',
++  dryFood: '干粮',
++  foodHint: '干粮优先消耗，不触发喂食加成',
+   noFood: '没有可用的路粮',
+   maxDaily: '今天它跑累了，明天再出发',
+   awayBlock: '它还在远行',
+@@ -285,6 +286,7 @@ export const RESULT = {
+   mood: '心情',
+   more: '继续',
+   capped: '已达今日上限',
++  appetite: '饱食不足',
+ };
+ 
+ export const UNLOCKS: Record<number, string> = {
+@@ -594,8 +596,8 @@ export const DAILY = {
+   feedLeft: '今日剩余',
+   again: '再做一次',
+   activityMeta: {
+-    study: '+4~25 共鸣 · 聪慧',
+-    play: '+2~40 共鸣 · 活力',
++    study: '+20~45 共鸣 · 聪慧',
++    play: '0 或 +15~40 共鸣 · 活力',
+     feed: '+12 共鸣 · 饱食',
+   },
+   activityLeft: '今日剩余',
+@@ -612,6 +614,35 @@ export const DAILY = {
+   travelIdle: '去远行',
+ };
+ 
++/** W2-11 回访卡：三件新事 = 离线小事、今日可做、门口包裹；末尾给明日预告 */
++export const RETURN = {
++  title: '回访卡',
++  sub: '你不在的时候',
++  quiet: '院子很安静，它一直在门口等你。',
++  goal: '今日目标',
++  goalLeft: '还差',
++  goalReady: '可以领取纪念了',
++  chance: '今日来客',
++  gift: '门口包裹',
++  dryFood: '干粮',
++  tomorrow: '明日预告',
++  tomorrowLine: '明天它会带回什么？',
++  hungry: '它有点饿，心情也低了些。',
++  start: '开始今天',
++};
++
++/** W2-11 今日小结：共鸣／家具／访客／照片 4 个数字 + 明日预告 */
++export const SUMMARY = {
++  title: '今天到这里',
++  sub: '这一天记在它的小本子上',
++  exp: '共鸣',
++  furniture: '家具',
++  visitor: '访客',
++  photo: '照片',
++  tomorrow: '明天它会带回什么？',
++  done: '知道了',
++};
++
+ export const NEAT_LABEL = '整洁';
+ 
+ export const CODEX = {
+diff --git a/src/core/telemetry.ts b/src/core/telemetry.ts
+index 31149f4..f95f3ff 100644
+--- a/src/core/telemetry.ts
++++ b/src/core/telemetry.ts
+@@ -1,22 +1,44 @@
+-/** S5 埋点：独立 localStorage key，不进存档；5 步漏斗 + 4 个计数，n=1 不出百分比 */
++/** S5 埋点：独立 localStorage key，不进存档；V3.2 六条漏斗 + 活跃日，可算 D1/D7 */
+ import { TELEMETRY_KEY } from './constants.ts';
+ import { browserStorage, type StorageLike } from './saveStore.ts';
++import { dayKey } from './time.ts';
+ 
+-export const FUNNEL = ['open', 'create', 'touch', 'action', 'order'] as const;
++export const FUNNEL = [
++  'open',
++  'create',
++  'shop',
++  'feed',
++  'minigame',
++  'adventure',
++  'level',
++  'touch',
++  'action',
++  'order',
++] as const;
+ export type FunnelStep = (typeof FUNNEL)[number];
+-/** 4 个计数与对应事件同名：打开、点触、行动、委托领取 */
++/** 除创建外的步骤都带次数计数；创建是标记型漏斗 */
+ export type CounterId = Exclude<FunnelStep, 'create'>;
++const COUNTERS: CounterId[] = FUNNEL.filter((step): step is CounterId => step !== 'create');
+ 
+ export interface TelemetryState {
+   funnel: Partial<Record<FunnelStep, number>>;
+   counts: Record<CounterId, number>;
++  /** 活跃日：dayKey → 事件数；首日为第 1 天，用于 D1/D7 */
++  days: Record<string, number>;
++}
++
++function emptyCounts(): Record<CounterId, number> {
++  const counts = {} as Record<CounterId, number>;
++  for (const id of COUNTERS) counts[id] = 0;
++  return counts;
+ }
+ 
+ /** 读独立 key；缺失或损坏一律按空档，不影响游玩 */
+ export function readTelemetry(storage: StorageLike | null = browserStorage()): TelemetryState {
+   const state: TelemetryState = {
+     funnel: {},
+-    counts: { open: 0, touch: 0, action: 0, order: 0 },
++    counts: emptyCounts(),
++    days: {},
+   };
+   try {
+     const raw = JSON.parse(storage?.getItem(TELEMETRY_KEY) ?? 'null') as Partial<TelemetryState> | null;
+@@ -24,9 +46,12 @@ export function readTelemetry(storage: StorageLike | null = browserStorage()): T
+       const at = raw?.funnel?.[step];
+       if (typeof at === 'number') state.funnel[step] = at;
+     }
+-    for (const id in state.counts) {
+-      const n = raw?.counts?.[id as CounterId];
+-      if (typeof n === 'number') state.counts[id as CounterId] = n;
++    for (const id of COUNTERS) {
++      const n = raw?.counts?.[id];
++      if (typeof n === 'number') state.counts[id] = n;
++    }
++    for (const [key, n] of Object.entries(raw?.days ?? {})) {
++      if (/^\d{4}-\d{2}-\d{2}$/.test(key) && typeof n === 'number') state.days[key] = n;
+     }
+   } catch {
+     // 坏数据按空档
+@@ -34,7 +59,7 @@ export function readTelemetry(storage: StorageLike | null = browserStorage()): T
+   return state;
+ }
+ 
+-/** 记一步：漏斗只留首次时间，计数每次 +1；写独立 key */
++/** 记一步：漏斗只留首次时间，计数每次 +1，活跃日累加；写独立 key */
+ export function track(
+   step: FunnelStep,
+   storage: StorageLike | null = browserStorage(),
+@@ -43,6 +68,8 @@ export function track(
+   const state = readTelemetry(storage);
+   state.funnel[step] ??= now;
+   if (step !== 'create') state.counts[step] += 1;
++  const key = dayKey(now);
++  state.days[key] = (state.days[key] ?? 0) + 1;
+   try {
+     storage?.setItem(TELEMETRY_KEY, JSON.stringify(state));
+   } catch {
+@@ -61,16 +88,38 @@ export interface TelemetrySummary {
+   n: number;
+   funnel: TelemetryRow[];
+   counts: Record<CounterId, number>;
++  /** 活跃日键，升序；首日 = 安装日 */
++  days: string[];
++  /** 次日回访（安装日 +1） */
++  d1: boolean;
++  /** 第 7 日回访（安装日 +6） */
++  d7: boolean;
+   /** 转化率：本机 n=1，不出百分比 */
+   pct: null;
+ }
+ 
+-/** debug 读口：5 步漏斗 + 4 计数；n=1 只给次数，不给百分比 */
++/** 活跃日是否覆盖首日 +offset 天 */
++function retained(days: string[], offset: number): boolean {
++  if (days.length === 0) return false;
++  const at = Date.parse(`${days[0]}T00:00:00Z`) + offset * 86_400_000;
++  return days.includes(new Date(at).toISOString().slice(0, 10));
++}
++
++/** debug 读口：10 步漏斗 + 计数 + 活跃日 D1/D7；n=1 只给次数，不给百分比 */
+ export function telemetrySummary(
+   storage: StorageLike | null = browserStorage()
+ ): TelemetrySummary {
+   const state = readTelemetry(storage);
+   const funnel = FUNNEL.map((step) => ({ step, at: state.funnel[step] ?? null }));
+   const n = funnel.some((row) => row.at !== null) ? 1 : 0;
+-  return { n, funnel, counts: state.counts, pct: null };
++  const days = Object.keys(state.days).sort();
++  return {
++    n,
++    funnel,
++    counts: state.counts,
++    days,
++    d1: retained(days, 1),
++    d7: retained(days, 6),
++    pct: null,
++  };
+ }
+diff --git a/src/core/visitors.ts b/src/core/visitors.ts
+index 5585be5..e63ad3d 100644
+--- a/src/core/visitors.ts
++++ b/src/core/visitors.ts
+@@ -6,12 +6,12 @@ import { VISITOR_CATALOG } from '../data/content.ts';
+ import type { VisitorDef, VisitorPeriod } from '../data/types.ts';
+ import { hashString, mulberry32 } from './rng.ts';
+ 
+-/** 基础到访概率（P-09/PM-D3） */
+-export const VISITOR_BASE_CHANCE = 0.35;
++/** 基础到访概率（V3.2 D12：D2 起 0.45） */
++export const VISITOR_BASE_CHANCE = 0.45;
+ /** 偏爱匹配（访客标签命中院子气质） */
+-export const VISITOR_FAVOR_CHANCE = 0.45;
+-/** 连续 3 天无客，第 4 天保底 */
+-export const VISITOR_GUARANTEE_DAYS = 3;
++export const VISITOR_FAVOR_CHANCE = 0.65;
++/** 连续 2 天无客，第 3 天保底（V3.2 D12） */
++export const VISITOR_GUARANTEE_DAYS = 2;
+ /** 单次停留 45 分钟（D2；跨 06:00 提前离开） */
+ export const VISITOR_STAY_MS = 45 * 60 * 1000;
+ /** 每位每日最多互动 2 次 */
+@@ -58,8 +58,16 @@ export function pickVisitor(
+   return sorted[0];
+ }
+ 
+-export function visitorChance(def: VisitorDef, yardTags: string[]): number {
+-  return def.tags.some((tag) => yardTags.includes(tag)) ? VISITOR_FAVOR_CHANCE : VISITOR_BASE_CHANCE;
++/** W2-01 出口二：心情→到访概率修正（≥75 +0.05，<40 −0.05） */
++export function visitorMoodBonus(mood: number): number {
++  return mood >= 75 ? 0.05 : mood < 40 ? -0.05 : 0;
++}
++
++export function visitorChance(def: VisitorDef, yardTags: string[], mood = 60): number {
++  const base = def.tags.some((tag) => yardTags.includes(tag))
++    ? VISITOR_FAVOR_CHANCE
++    : VISITOR_BASE_CHANCE;
++  return Math.max(0, Math.min(1, base + visitorMoodBonus(mood)));
+ }
+ 
+ /** 门口包裹里的材料：按访客与日期派生，同一访客同一天稳定 */
+diff --git a/src/ui/adventure.ts b/src/ui/adventure.ts
+index 5381eb7..4b43b6e 100644
+--- a/src/ui/adventure.ts
++++ b/src/ui/adventure.ts
+@@ -258,6 +258,7 @@ export class AdventureOverlay {
+           foods.appendChild(chip);
+         }
+         panel.appendChild(foods);
++        panel.appendChild(h('p', 'locked-hint', `${ADVENTURE.dryFood} ${store.dryFoodCount()}`));
+         panel.appendChild(h('p', 'locked-hint', ADVENTURE.foodHint));
+         panel.appendChild(h('p', 'adv-warn', ADVENTURE.awayHint));
+ 
+@@ -271,8 +272,8 @@ export class AdventureOverlay {
+         const go = h('button', 'btn btn-primary', ADVENTURE.dispatch);
+         go.type = 'button';
+         go.addEventListener('click', () => {
+-          const chosen = foodId;
+-          if (!chosen) {
++          const chosen = foodId ?? FEED.foods[0].id;
++          if (!foodId && store.dryFoodCount() <= 0) {
+             this.cb.toast(ADVENTURE.noFood);
+             return;
+           }
+diff --git a/src/ui/overlays.ts b/src/ui/overlays.ts
+index fdec822..95ba448 100644
+--- a/src/ui/overlays.ts
++++ b/src/ui/overlays.ts
+@@ -14,10 +14,12 @@ import {
+   HOME,
+   LEVELUP,
+   RESULT,
++  RETURN,
+   REWARDS,
+   SAVE_STATE,
+   SETTINGS,
+   STATUS,
++  SUMMARY,
+   TOAST,
+   TOUCH,
+   UNLOCKS,
+@@ -46,6 +48,25 @@ interface ModalOptions {
+   onClose?: () => void;
+ }
+ 
++/** W2-11 回访卡：离线小事 + 今日三件新事 + 明日预告 */
++export interface ReturnCardInfo {
++  lines: string[];
++  goalLeft: number;
++  goalReady: boolean;
++  chance: number;
++  gifts: number;
++  dryFood: number;
++  hungry: boolean;
++}
++
++/** W2-11 今日小结：4 个数字 + 明日预告 */
++export interface DaySummaryInfo {
++  exp: number;
++  furniture: number;
++  visitors: number;
++  photos: number;
++}
++
+ export class OverlayHost {
+   readonly el: HTMLDivElement;
+   private toastLayer: HTMLDivElement;
+@@ -222,6 +243,9 @@ export class OverlayHost {
+         panel.appendChild(h('div', 'result-amount', `+${reward.gained}`));
+         panel.appendChild(h('div', 'result-caption', RESULT.exp));
+         if (reward.capped) panel.appendChild(h('div', 'result-cap', RESULT.capped));
++        if (reward.factor !== undefined && reward.factor < 1) {
++          panel.appendChild(h('div', 'result-cap', `${RESULT.appetite} ×${reward.factor}`));
++        }
+         const deltas = this.statDeltas(reward);
+         if (deltas.childElementCount > 0) panel.appendChild(deltas);
+         const ok = h('button', 'btn btn-primary', RESULT.more);
+@@ -747,6 +771,80 @@ export class OverlayHost {
+       return panel;
+     });
+   }
++
++  /** W2-11 回访卡：离线小事 1–2 条 + 今日三件新事（目标／来客／包裹）+ 明日预告 */
++  showReturnCard(info: ReturnCardInfo, onDone: () => void): void {
++    this.openModal(
++      (close) => {
++        const panel = h('div', 'panel offline-panel');
++        panel.appendChild(h('div', 'panel-kicker', RETURN.title));
++        panel.appendChild(h('p', 'panel-sub', RETURN.sub));
++        const list = h('div', 'offline-list');
++        const addRow = (text: string) => {
++          const item = h('div', 'offline-row');
++          item.appendChild(h('span', 'offline-dot'));
++          item.appendChild(h('span', 'offline-text', text));
++          list.appendChild(item);
++        };
++        const lines = (info.lines.length > 0 ? info.lines : [RETURN.quiet]).slice(0, 2);
++        if (info.hungry) lines.push(RETURN.hungry);
++        for (const text of lines) addRow(text);
++        addRow(
++          `${RETURN.goal} ${
++            info.goalReady ? RETURN.goalReady : `${RETURN.goalLeft} ${info.goalLeft} ${HOME.expLabel}`
++          }`
++        );
++        addRow(`${RETURN.chance} ${info.chance}%`);
++        addRow(`${RETURN.gift} ${info.gifts} · ${RETURN.dryFood} ${info.dryFood}`);
++        panel.appendChild(list);
++        panel.appendChild(h('p', 'panel-sub', `${RETURN.tomorrow}：${RETURN.tomorrowLine}`));
++        const ok = h('button', 'btn btn-primary', RETURN.start);
++        ok.type = 'button';
++        ok.addEventListener('click', () => {
++          emit('ui.tap');
++          close();
++          onDone();
++        });
++        panel.appendChild(ok);
++        return panel;
++      },
++      { closable: false }
++    );
++  }
++
++  /** W2-11 今日小结：共鸣／家具／访客／照片 + 明日预告 */
++  showDaySummary(info: DaySummaryInfo, onDone: () => void): void {
++    this.openModal(
++      (close) => {
++        const panel = h('div', 'panel offline-panel');
++        panel.appendChild(h('div', 'panel-kicker', SUMMARY.title));
++        panel.appendChild(h('p', 'panel-sub', SUMMARY.sub));
++        const list = h('div', 'offline-list');
++        const rows: Array<[string, number]> = [
++          [SUMMARY.exp, info.exp],
++          [SUMMARY.furniture, info.furniture],
++          [SUMMARY.visitor, info.visitors],
++          [SUMMARY.photo, info.photos],
++        ];
++        for (const [label, value] of rows) {
++          const item = h('div', 'offline-row');
++          item.appendChild(h('span', 'offline-text', `${label} ${value}`));
++          list.appendChild(item);
++        }
++        panel.appendChild(list);
++        panel.appendChild(h('p', 'panel-sub', SUMMARY.tomorrow));
++        const ok = h('button', 'btn btn-primary', SUMMARY.done);
++        ok.type = 'button';
++        ok.addEventListener('click', () => {
++          close();
++          onDone();
++        });
++        panel.appendChild(ok);
++        return panel;
++      },
++      { closable: false }
++    );
++  }
+ }
+ 
+ export function paintFood(canvas: HTMLCanvasElement, index: number): void {
+diff --git a/src/ui/pages/daily.ts b/src/ui/pages/daily.ts
+index 279dde9..0e45033 100644
+--- a/src/ui/pages/daily.ts
++++ b/src/ui/pages/daily.ts
+@@ -1,6 +1,6 @@
+ import { DAILY_EXP_CAP, DAILY_GOAL_EXP, FEED_DAILY_LIMIT } from '../../core/constants.ts';
+ import { isGoalReady } from '../../core/logic.ts';
+-import { ORDER_COINS, orderDef } from '../../core/orders.ts';
++import { orderCoinsFor, orderDef } from '../../core/orders.ts';
+ import type { ActionId } from '../../core/save.ts';
+ import type { Store } from '../../core/store.ts';
+ import { ADVENTURE, DAILY, HOME, TOPBAR } from '../../core/strings.ts';
+@@ -220,8 +220,10 @@ export class DailyPage implements PageView {
+     this.statusExp.textContent = `${DAILY.statusExp} ${Math.min(
+       data.dailyExp,
+       DAILY_EXP_CAP
+-    )}/${DAILY_EXP_CAP}`;
+-    this.statusFood.textContent = `${DAILY.statusFood} ${this.store.foodTotal()} ${DAILY.statusFoodUnit}`;
++    )}/${DAILY_EXP_CAP} · 来客 ${this.store.visitorChanceToday()}%`;
++    this.statusFood.textContent = `${DAILY.statusFood} ${this.store.foodTotal()} ${
++      DAILY.statusFoodUnit
++    } · ${ADVENTURE.dryFood} ${this.store.dryFoodCount()}`;
+     if (data.adventure.pendingResult) {
+       this.statusAway.textContent = ADVENTURE.pending;
+     } else if (away) {
+@@ -265,7 +267,13 @@ export class DailyPage implements PageView {
+     this.lab.textContent = off
+       ? DAILY.activityOff
+       : `连续 ${data.orderStreak} 天 · ${
+-          done ? '已领取' : !picked ? '选择' : ok ? `领取 ${ORDER_COINS} ${TOPBAR.coins}` : '未完成'
++          done
++            ? '已领取'
++            : !picked
++              ? '选择'
++              : ok
++                ? `领取 ${orderCoinsFor(data.orderStreak + 1)} ${TOPBAR.coins}`
++                : '未完成'
+         }`;
+     // G-6：禁用态补视觉，并保留点按以给出拒绝提示
+     this.btn.disabled = false;
+diff --git a/tests/adventure.test.ts b/tests/adventure.test.ts
+index 8214839..0531778 100644
+--- a/tests/adventure.test.ts
++++ b/tests/adventure.test.ts
+@@ -86,10 +86,13 @@ test('T1 派遣扣 1 份路粮，归来领取只发一次奖', () => {
+   const tier = findTier('AD-T1');
+   assert.ok(tier);
+   const foodBefore = store.foodCount('moss');
++  const dryBefore = store.dryFoodCount();
+   const active = store.dispatchAdventure('AD-T1', 'moss', NOW, 12345);
+   assert.ok(active);
+   if (!active) return;
+-  assert.equal(store.foodCount('moss'), foodBefore - 1);
++  // W2-02：干粮优先，正餐不被路粮占用
++  assert.equal(store.dryFoodCount(), dryBefore - 1);
++  assert.equal(store.foodCount('moss'), foodBefore);
+   assert.equal(active.returnAt - NOW, tierDurationMs(tier));
+   assert.equal(store.data.adventure.dailyCount, 1);
+ 
+diff --git a/tests/b3.test.ts b/tests/b3.test.ts
+new file mode 100644
+index 0000000..beaf6b4
+--- /dev/null
++++ b/tests/b3.test.ts
+@@ -0,0 +1,175 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { DRY_FOOD_DAILY, DRY_FOOD_MAX } from '../src/core/constants.ts';
++import { fullnessFactor, neatFactor, playExp, studyExp } from '../src/core/logic.ts';
++import { ORDER_COINS, orderCoinsFor } from '../src/core/orders.ts';
++import { newSave, type SaveData } from '../src/core/save.ts';
++import { Store } from '../src/core/store.ts';
++import { DAILY } from '../src/core/strings.ts';
++import { dayKey } from '../src/core/time.ts';
++import {
++  VISITOR_BASE_CHANCE,
++  VISITOR_FAVOR_CHANCE,
++  VISITOR_GUARANTEE_DAYS,
++  visitorById,
++  visitorChance,
++} from '../src/core/visitors.ts';
++
++const NOW = new Date(2026, 11, 18, 12, 0, 0).getTime();
++const HOUR = 3_600_000;
++const DAY = 86_400_000;
++const noop = (): void => undefined;
++
++function fresh(now = NOW): SaveData {
++  return newSave({
++    name: '苔团',
++    species: 'bud',
++    colorIndex: 1,
++    appearance: { crown: 0, back: 0, pattern: 0, eyes: 0, seed: 4242 },
++    stats: { vigor: 10, wit: 10, bond: 20 },
++    now,
++  });
++}
++
++test('W2-01 冷启动衰减：12h 封顶 6/45.6/60.4，48h 不再多扣', () => {
++  const save = fresh();
++  new Store(save, NOW + 12 * HOUR, noop, noop);
++  assert.ok(Math.abs(save.creature.needs.fullness - 6) < 1e-6);
++  assert.ok(Math.abs(save.creature.needs.mood - 45.6) < 1e-6);
++  assert.ok(Math.abs(save.creature.needs.neat - 60.4) < 1e-6);
++
++  const capped = fresh();
++  new Store(capped, NOW + 48 * HOUR, noop, noop);
++  assert.ok(Math.abs(capped.creature.needs.fullness - 6) < 1e-6);
++  assert.ok(Math.abs(capped.creature.needs.neat - 60.4) < 1e-6);
++});
++
++test('W2-01 运行中衰减：挂机 30 分钟饱食 -1、心情 -0.6、整洁 -0.4', () => {
++  const save = fresh();
++  const store = new Store(save, NOW, noop, noop);
++  store.tick(NOW + 30 * 60_000);
++  assert.ok(Math.abs(save.creature.needs.fullness - 29) < 1e-6);
++  assert.ok(Math.abs(save.creature.needs.mood - 59.4) < 1e-6);
++  assert.ok(Math.abs(save.creature.needs.neat - 69.6) < 1e-6);
++});
++
++test('W2-01 最低只到 0，不锁玩法', () => {
++  const save = fresh();
++  save.creature.needs = { fullness: 0.1, mood: 0.1, neat: 0.1 };
++  const store = new Store(save, NOW + 12 * HOUR, noop, noop);
++  assert.deepEqual(save.creature.needs, { fullness: 0, mood: 0, neat: 0 });
++  assert.equal(store.canAct('study', NOW + 12 * HOUR).ok, true);
++});
++
++test('W2-01 出口一：饱食 <20 小游戏 ×0.75，20~49 ×0.9，≥50 全额', () => {
++  assert.equal(fullnessFactor(10), 0.75);
++  assert.equal(fullnessFactor(30), 0.9);
++  assert.equal(fullnessFactor(80), 1);
++  const low = fresh();
++  low.creature.needs.fullness = 10;
++  const lowStore = new Store(low, NOW, noop, noop);
++  const lowReward = lowStore.finishStudy(1, 60_000, NOW);
++  assert.equal(lowReward.factor, 0.75);
++  assert.equal(lowReward.requested, 15);
++
++  const full = fresh();
++  full.creature.needs.fullness = 80;
++  const fullStore = new Store(full, NOW, noop, noop);
++  const fullReward = fullStore.finishStudy(1, 60_000, NOW);
++  assert.equal(fullReward.factor, 1);
++  assert.equal(fullReward.requested, 20);
++});
++
++test('W2-01 出口二：心情 ±5% 改到访概率，D2 起 0.45/0.65', () => {
++  assert.equal(VISITOR_BASE_CHANCE, 0.45);
++  assert.equal(VISITOR_FAVOR_CHANCE, 0.65);
++  assert.equal(VISITOR_GUARANTEE_DAYS, 2);
++  const paper = visitorById('VS-04');
++  assert.ok(paper);
++  assert.equal(visitorChance(paper, [], 80), 0.5);
++  assert.equal(visitorChance(paper, [], 20), 0.4);
++  const save = fresh();
++  save.creature.needs.mood = 80;
++  const store = new Store(save, NOW, noop, noop);
++  assert.equal(store.visitorChanceToday(NOW), 50);
++});
++
++test('W2-01 出口三：整洁 <40 互动收益 ×0.7，≥70 全额', () => {
++  assert.equal(neatFactor(30), 0.7);
++  assert.equal(neatFactor(50), 0.85);
++  assert.equal(neatFactor(80), 1);
++  const low = fresh();
++  low.creature.needs.neat = 30;
++  const lowStore = new Store(low, NOW, noop, noop);
++  const lowTouch = lowStore.touch('head', NOW);
++  assert.equal(lowTouch.factor, 0.7);
++  assert.equal(lowTouch.mood, 1);
++
++  const high = fresh();
++  high.creature.needs.neat = 80;
++  const highStore = new Store(high, NOW, noop, noop);
++  const highTouch = highStore.touch('head', NOW);
++  assert.equal(highTouch.factor, 1);
++  assert.equal(highTouch.mood, 2);
++});
++
++test('W2-02 干粮：每日 +2、上限 6，远行优先扣干粮', () => {
++  const save = fresh();
++  const store = new Store(save, NOW, noop, noop);
++  assert.equal(store.dryFoodCount(), DRY_FOOD_DAILY);
++  store.tick(NOW + DAY);
++  assert.equal(store.dryFoodCount(), 4);
++  store.tick(NOW + 2 * DAY);
++  assert.equal(store.dryFoodCount(), DRY_FOOD_MAX);
++  store.tick(NOW + 3 * DAY);
++  assert.equal(store.dryFoodCount(), DRY_FOOD_MAX);
++
++  save.adventure.active = null;
++  const moss = store.foodCount('moss');
++  const dry = store.dryFoodCount();
++  assert.ok(store.dispatchAdventure('AD-T0', 'moss', NOW + 3 * DAY + 1000));
++  assert.equal(store.dryFoodCount(), dry - 1);
++  assert.equal(store.foodCount('moss'), moss);
++});
++
++test('W2-02 断粮兜底：正餐清零时门口包裹每日补 1 份', () => {
++  const save = fresh();
++  const store = new Store(save, NOW, noop, noop);
++  for (const id of ['moss', 'candy', 'jelly']) save.inventory[id] = 0;
++  save.adventure.dryFood = 0;
++  store.tick(NOW + DAY);
++  const gifts = save.visitors.doorQueue.filter((gift) => gift.dayKey === dayKey(NOW + DAY));
++  assert.equal(gifts.length, 1);
++  assert.equal(gifts[0].itemId, 'moss');
++  assert.ok(store.foodTotal() > 0);
++});
++
++test('W2-04 委托：30 基础，连签 3 天 40、7 天 50', () => {
++  assert.equal(ORDER_COINS, 30);
++  assert.equal(orderCoinsFor(1), 30);
++  assert.equal(orderCoinsFor(2), 30);
++  assert.equal(orderCoinsFor(3), 40);
++  assert.equal(orderCoinsFor(6), 40);
++  assert.equal(orderCoinsFor(7), 50);
++  assert.equal(orderCoinsFor(30), 50);
++});
++
++test('W2-06 小游戏收益与文案同源：学习 20~45、玩闹 0 或 15~40', () => {
++  assert.equal(studyExp(0, 60_000), 0);
++  assert.equal(studyExp(1, 60_000), 20);
++  assert.equal(studyExp(4, 60_000), 45);
++  assert.equal(playExp(0, 1), 0);
++  assert.equal(playExp(1, 1), 16);
++  assert.equal(playExp(25, 2), 40);
++  assert.ok(DAILY.activityMeta.study.includes('20~45'));
++  assert.ok(DAILY.activityMeta.play.includes('0 或 +15~40'));
++});
++
++test('W2-07 回访小结字段：新档当日未弹，归一化补默认', () => {
++  const save = fresh();
++  assert.equal(save.ui.summaryDay, '');
++  save.ui.summaryDay = dayKey(NOW);
++  const store = new Store(save, NOW, noop, noop);
++  assert.equal(store.data.ui.summaryDay, dayKey(NOW));
++  assert.equal(store.doorGiftCount(), 0);
++});
+diff --git a/tests/orders.test.ts b/tests/orders.test.ts
+index dc16147..cf4715b 100644
+--- a/tests/orders.test.ts
++++ b/tests/orders.test.ts
+@@ -1,7 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { COINS_GOAL_REWARD, DAILY_GOAL_EXP } from '../src/core/constants.ts';
+-import {
++import { COINS_GOAL_REWARD, DAILY_GOAL_EXP } from '../src/core/constants.ts';import {
+   defaultOrderDay,
+   defaultOrderDone,
+   defaultOrderPicked,
+@@ -15,7 +14,10 @@ import { dayKey } from '../src/core/time.ts';
+ import { DAILY_GOAL_CATALOG } from '../src/data/content.ts';
+ import {
+   ORDER_COINS,
++  ORDER_COINS_STREAK_3,
++  ORDER_COINS_STREAK_7,
+   ORDER_DAILY_COIN_CAP,
++  orderCoinsFor,
+   orderDef,
+   orderOptions,
+   orderProgress,
+@@ -200,8 +202,12 @@ test('W1-10 池过滤：Lv<3 无远行单，无家具无摆家具单', () => {
+   }
+ });
+ 
+-test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日总 45', () => {
+-  assert.equal(COINS_GOAL_REWARD + ORDER_COINS, ORDER_DAILY_COIN_CAP);
++test('结算：基础 30 绒币/单，重复领取 0 币，连签档位可达 50', () => {
++  assert.equal(ORDER_COINS, 30);
++  assert.equal(ORDER_DAILY_COIN_CAP, ORDER_COINS_STREAK_7);
++  assert.equal(orderCoinsFor(1), ORDER_COINS);
++  assert.equal(orderCoinsFor(3), ORDER_COINS_STREAK_3);
++  assert.equal(orderCoinsFor(7), ORDER_COINS_STREAK_7);
+   const save = fresh();
+   const store = new Store(save, NOW, noop, noop);
+   const before = save.wallet.coins;
+@@ -225,10 +231,10 @@ test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日
+   assert.equal(save.goalPicked, null);
+   assert.equal(save.goalClaims, 0);
+ 
+-  // legacy 保底 30 同领，日总正好 45
++  // legacy 保底 30 同领，互不影响
+   save.dailyExp = DAILY_GOAL_EXP;
+   assert.equal(store.claimGoal(store.goalCandidates[0]!, NOW), true);
+-  assert.equal(save.wallet.coins, before + ORDER_DAILY_COIN_CAP);
++  assert.equal(save.wallet.coins, before + ORDER_COINS + COINS_GOAL_REWARD);
+   assert.equal(save.goalClaims, 1);
+ });
+ 
+@@ -264,7 +270,7 @@ test('回拨日：nowDay < orderDay 时不改状态、不发奖、不重置池',
+   assert.equal(writes, 0);
+ });
+ 
+-test('连击：连续完成 +1，断天归零，连击本身 0 币', () => {
++test('连击：连续完成 +1，断天归零，断签后回基础档', () => {
+   const save = fresh();
+   const store = new Store(save, NOW, noop, noop);
+   const start = save.wallet.coins;
+@@ -282,9 +288,10 @@ test('连击：连续完成 +1，断天归零，连击本身 0 币', () => {
+   pickAndClaim(store, NOW + 3 * DAY);
+   assert.equal(save.orderStreak, 1);
+ 
+-  // 三单共 45 币，连击没有额外发币
++  // 三单都落在基础档（第 3 单是断签重算），共 90 币
+   assert.equal(save.wallet.coins, start + 3 * ORDER_COINS);
+-  assert.equal(ORDER_COINS, 15);
++  assert.equal(ORDER_COINS_STREAK_3, 40);
++  assert.equal(ORDER_COINS_STREAK_7, 50);
+ });
+ 
+ test('归一化：4 字段缺失/非法/合法 + round-trip 幂等', () => {
+diff --git a/tests/qa-fixes.test.ts b/tests/qa-fixes.test.ts
+index aa6c458..e158ca4 100644
+--- a/tests/qa-fixes.test.ts
++++ b/tests/qa-fixes.test.ts
+@@ -15,12 +15,12 @@ function save(now: number) {
+   });
+ }
+ 
+-test('学习共鸣：0 对不发奖，提前结束不再拿满', () => {
++test('学习共鸣：0 对不发奖，完成 1~4 对落在 20~45', () => {
+   assert.equal(studyExp(0, 60000), 0);
+   assert.equal(studyExp(0, 0), 0);
+-  assert.equal(studyExp(1, 60000), 25);
++  assert.equal(studyExp(1, 60000), 20);
+   assert.equal(studyExp(4, 60000), 45);
+-  assert.equal(studyExp(4, 0), 40);
++  assert.equal(studyExp(4, 0), 35);
+ });
+ 
+ test('学习 0 对不写手帐；完成学习与进食后手帐有记录', () => {
+diff --git a/tests/telemetry.test.ts b/tests/telemetry.test.ts
+index e41ed3b..5243e24 100644
+--- a/tests/telemetry.test.ts
++++ b/tests/telemetry.test.ts
+@@ -9,6 +9,7 @@ import {
+   track,
+ } from '../src/core/telemetry.ts';
+ import { newSave } from '../src/core/save.ts';
++import { dayKey } from '../src/core/time.ts';
+ 
+ const NOW = new Date(2026, 11, 18, 12, 0, 0).getTime();
+ const DAY = 86_400_000;
+@@ -39,10 +40,21 @@ function seedSave() {
+ 
+ const EMPTY = {
+   funnel: {},
+-  counts: { open: 0, touch: 0, action: 0, order: 0 },
++  counts: {
++    open: 0,
++    shop: 0,
++    feed: 0,
++    minigame: 0,
++    adventure: 0,
++    level: 0,
++    touch: 0,
++    action: 0,
++    order: 0,
++  },
++  days: {},
+ };
+ 
+-test('空档：5 步漏斗全未达成、4 计数为 0、n=0 不出百分比', () => {
++test('空档：10 步漏斗全未达成、9 计数为 0、n=0 不出百分比', () => {
+   const storage = new MemStorage();
+   assert.deepEqual(readTelemetry(storage), EMPTY);
+   const summary = telemetrySummary(storage);
+@@ -52,11 +64,14 @@ test('空档：5 步漏斗全未达成、4 计数为 0、n=0 不出百分比', (
+     [...FUNNEL]
+   );
+   assert.ok(summary.funnel.every((row) => row.at === null));
+-  assert.deepEqual(summary.counts, { open: 0, touch: 0, action: 0, order: 0 });
++  assert.deepEqual(summary.counts, EMPTY.counts);
++  assert.deepEqual(summary.days, []);
++  assert.equal(summary.d1, false);
++  assert.equal(summary.d7, false);
+   assert.equal(summary.pct, null);
+ });
+ 
+-test('首次时间只记一次；4 个计数逐次累加；n=1 不出百分比', () => {
++test('首次时间只记一次；计数逐次累加；n=1 不出百分比', () => {
+   const storage = new MemStorage();
+   track('open', storage, NOW);
+   const first = readTelemetry(storage).funnel.open;
+@@ -72,7 +87,11 @@ test('首次时间只记一次；4 个计数逐次累加；n=1 不出百分比',
+ 
+   const summary = telemetrySummary(storage);
+   assert.equal(summary.n, 1);
+-  assert.deepEqual(summary.counts, { open: 2, touch: 2, action: 1, order: 1 });
++  assert.equal(summary.counts.open, 2);
++  assert.equal(summary.counts.touch, 2);
++  assert.equal(summary.counts.action, 1);
++  assert.equal(summary.counts.order, 1);
++  assert.equal(summary.counts.shop, 0);
+   assert.equal(summary.pct, null);
+   assert.deepEqual(
+     summary.funnel.filter((row) => row.at !== null).map((row) => row.step),
+@@ -80,6 +99,30 @@ test('首次时间只记一次；4 个计数逐次累加；n=1 不出百分比',
+   );
+ });
+ 
++test('W2-08 六条漏斗齐备，活跃日可算 D1/D7', () => {
++  const storage = new MemStorage();
++  for (const step of ['create', 'shop', 'feed', 'minigame', 'adventure', 'level'] as const) {
++    track(step, storage, NOW);
++  }
++  let summary = telemetrySummary(storage);
++  for (const step of ['create', 'shop', 'feed', 'minigame', 'adventure', 'level'] as const) {
++    assert.equal(summary.counts[step as keyof typeof summary.counts] ?? 0, step === 'create' ? 0 : 1);
++    assert.equal(summary.funnel.some((row) => row.step === step && row.at === NOW), true);
++  }
++  assert.deepEqual(summary.days, [dayKey(NOW)]);
++  assert.equal(summary.d1, false);
++  assert.equal(summary.d7, false);
++
++  track('open', storage, NOW + DAY);
++  summary = telemetrySummary(storage);
++  assert.equal(summary.d1, true);
++  assert.equal(summary.d7, false);
++
++  track('open', storage, NOW + 6 * DAY);
++  summary = telemetrySummary(storage);
++  assert.equal(summary.d7, true);
++});
++
+ test('坏数据按空档处理，不抛错', () => {
+   const storage = new MemStorage();
+   storage.setItem(TELEMETRY_KEY, '{oops');
+diff --git a/tests/visitors.test.ts b/tests/visitors.test.ts
+index cd805a3..945da7e 100644
+--- a/tests/visitors.test.ts
++++ b/tests/visitors.test.ts
+@@ -35,9 +35,9 @@ test('P09-VS-01 新档首日不判定，只写判定标记', () => {
+   assert.equal(data.visitors.judgeDay, dayKey(NOW));
+ });
+ 
+-test('P09-VS-02 连续 3 天无客后第 4 天保底到访', () => {
++test('W2-05 连续 2 天无客后第 3 天保底到访', () => {
+   const data = fresh();
+-  data.visitors.missStreak = 3;
++  data.visitors.missStreak = 2;
+   const store = new Store(data, NOW);
+   store.visitorTick(NOW, true);
+   assert.ok(data.visitors.current);
+@@ -46,13 +46,16 @@ test('P09-VS-02 连续 3 天无客后第 4 天保底到访', () => {
+   assert.equal(data.visitors.lastVisitDay, dayKey(NOW));
+ });
+ 
+-test('P09-VS-02 概率：基础 35%，偏爱匹配 45%', () => {
+-  assert.equal(VISITOR_BASE_CHANCE, 0.35);
+-  assert.equal(VISITOR_FAVOR_CHANCE, 0.45);
++test('W2-01 概率：基础 45%，偏爱匹配 65%，心情 ±5%', () => {
++  assert.equal(VISITOR_BASE_CHANCE, 0.45);
++  assert.equal(VISITOR_FAVOR_CHANCE, 0.65);
+   const paper = visitorById('VS-04');
+   assert.ok(paper);
+   assert.equal(visitorChance(paper, ['安静', '温暖']), VISITOR_FAVOR_CHANCE);
+   assert.equal(visitorChance(paper, ['花香']), VISITOR_BASE_CHANCE);
++  assert.equal(visitorChance(paper, ['花香'], 80), VISITOR_BASE_CHANCE + 0.05);
++  assert.equal(visitorChance(paper, ['花香'], 20), VISITOR_BASE_CHANCE - 0.05);
++  assert.equal(visitorChance(paper, ['安静'], 80), Math.min(1, VISITOR_FAVOR_CHANCE + 0.05));
+ });
+ 
+ test('P09-VS-03 同一天只来一位，离开后不重复判定', () => {

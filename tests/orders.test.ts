@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COINS_GOAL_REWARD, DAILY_GOAL_EXP } from '../src/core/constants.ts';
-import {
+import { COINS_GOAL_REWARD, DAILY_GOAL_EXP } from '../src/core/constants.ts';import {
   defaultOrderDay,
   defaultOrderDone,
   defaultOrderPicked,
@@ -15,7 +14,10 @@ import { dayKey } from '../src/core/time.ts';
 import { DAILY_GOAL_CATALOG } from '../src/data/content.ts';
 import {
   ORDER_COINS,
+  ORDER_COINS_STREAK_3,
+  ORDER_COINS_STREAK_7,
   ORDER_DAILY_COIN_CAP,
+  orderCoinsFor,
   orderDef,
   orderOptions,
   orderProgress,
@@ -200,8 +202,12 @@ test('W1-10 池过滤：Lv<3 无远行单，无家具无摆家具单', () => {
   }
 });
 
-test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日总 45', () => {
-  assert.equal(COINS_GOAL_REWARD + ORDER_COINS, ORDER_DAILY_COIN_CAP);
+test('结算：基础 30 绒币/单，重复领取 0 币，连签档位可达 50', () => {
+  assert.equal(ORDER_COINS, 30);
+  assert.equal(ORDER_DAILY_COIN_CAP, ORDER_COINS_STREAK_7);
+  assert.equal(orderCoinsFor(1), ORDER_COINS);
+  assert.equal(orderCoinsFor(3), ORDER_COINS_STREAK_3);
+  assert.equal(orderCoinsFor(7), ORDER_COINS_STREAK_7);
   const save = fresh();
   const store = new Store(save, NOW, noop, noop);
   const before = save.wallet.coins;
@@ -225,10 +231,10 @@ test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日�
   assert.equal(save.goalPicked, null);
   assert.equal(save.goalClaims, 0);
 
-  // legacy 保底 30 同领，日总正好 45
+  // legacy 保底 30 同领，互不影响
   save.dailyExp = DAILY_GOAL_EXP;
   assert.equal(store.claimGoal(store.goalCandidates[0]!, NOW), true);
-  assert.equal(save.wallet.coins, before + ORDER_DAILY_COIN_CAP);
+  assert.equal(save.wallet.coins, before + ORDER_COINS + COINS_GOAL_REWARD);
   assert.equal(save.goalClaims, 1);
 });
 
@@ -264,7 +270,7 @@ test('回拨日：nowDay < orderDay 时不改状态、不发奖、不重置池',
   assert.equal(writes, 0);
 });
 
-test('连击：连续完成 +1，断天归零，连击本身 0 币', () => {
+test('连击：连续完成 +1，断天归零，断签后回基础档', () => {
   const save = fresh();
   const store = new Store(save, NOW, noop, noop);
   const start = save.wallet.coins;
@@ -282,9 +288,10 @@ test('连击：连续完成 +1，断天归零，连击本身 0 币', () => {
   pickAndClaim(store, NOW + 3 * DAY);
   assert.equal(save.orderStreak, 1);
 
-  // 三单共 45 币，连击没有额外发币
+  // 三单都落在基础档（第 3 单是断签重算），共 90 币
   assert.equal(save.wallet.coins, start + 3 * ORDER_COINS);
-  assert.equal(ORDER_COINS, 15);
+  assert.equal(ORDER_COINS_STREAK_3, 40);
+  assert.equal(ORDER_COINS_STREAK_7, 50);
 });
 
 test('归一化：4 字段缺失/非法/合法 + round-trip 幂等', () => {

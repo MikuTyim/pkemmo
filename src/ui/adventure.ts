@@ -258,6 +258,7 @@ export class AdventureOverlay {
           foods.appendChild(chip);
         }
         panel.appendChild(foods);
+        panel.appendChild(h('p', 'locked-hint', `${ADVENTURE.dryFood} ${store.dryFoodCount()}`));
         panel.appendChild(h('p', 'locked-hint', ADVENTURE.foodHint));
         panel.appendChild(h('p', 'adv-warn', ADVENTURE.awayHint));
 
@@ -271,8 +272,8 @@ export class AdventureOverlay {
         const go = h('button', 'btn btn-primary', ADVENTURE.dispatch);
         go.type = 'button';
         go.addEventListener('click', () => {
-          const chosen = foodId;
-          if (!chosen) {
+          const chosen = foodId ?? FEED.foods[0].id;
+          if (!foodId && store.dryFoodCount() <= 0) {
             this.cb.toast(ADVENTURE.noFood);
             return;
           }

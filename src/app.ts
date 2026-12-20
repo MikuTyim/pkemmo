@@ -1,4 +1,4 @@
-import { FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
+import { DAILY_GOAL_EXP, FEED_ANIM_MS, SPECIES_INIT } from './core/constants.ts';
 import { emit } from './core/events.ts';
 import { isGoalReady } from './core/logic.ts';
 import { orderDef, orderProgress } from './core/orders.ts';
@@ -366,29 +366,44 @@ export class App {
     store.grantStarter(now);
     const settled: BootSettlement = store.settleBoot(lastSeen, now);
     const offlineEvents = store.data.offline.events.filter((event) => !event.claimed);
-    this.enterHome(!settled.adventure && offlineEvents.length === 0);
+    // W2-11：离开 ≥5 分钟或跨天即算“回来”，30 秒内给回访卡
+    const returning = offlineEvents.length > 0 || settled.slices.totalMs >= 5 * 60 * 1000;
+    this.enterHome(!settled.adventure && !returning);
     if (settled.adventure) {
       window.setTimeout(() => this.adventure.showReturn(), 460);
-    } else if (offlineEvents.length > 0) {
-      window.setTimeout(() => this.showOffline(offlineEvents), 460);
+    } else if (returning) {
+      window.setTimeout(() => this.showReturnCard(offlineEvents), 460);
     }
     if (store.locked) {
       window.setTimeout(() => this.overlays.toast(TOAST.clockLocked), 500);
     }
   }
 
-  private showOffline(events: ReturnType<Store['settleBoot']>['offline']): void {
-    if (!this.store || events.length === 0) {
-      this.openGoal();
-      return;
-    }
-    this.adventure.showOffline(events, () => this.openGoal());
+  /** W2-11 回访卡：离线小事 + 今日三件新事（目标／来客／包裹）+ 明日预告 */
+  private showReturnCard(events: ReturnType<Store['settleBoot']>['offline']): void {
+    const store = this.store;
+    if (!store) return;
+    const data = store.data;
+    data.offline.events = [];
+    store.persistImmediate();
+    this.overlays.showReturnCard(
+      {
+        lines: events.map((event) => event.text),
+        goalLeft: Math.max(0, DAILY_GOAL_EXP - data.dailyExp),
+        goalReady: isGoalReady(data),
+        chance: store.visitorChanceToday(),
+        gifts: store.doorGiftCount(),
+        dryFood: store.dryFoodCount(),
+        hungry: data.creature.needs.fullness < 30,
+      },
+      () => this.openGoal()
+    );
   }
 
   private afterAdventure(): void {
     const events = this.store?.data.offline.events.filter((event) => !event.claimed) ?? [];
     if (events.length > 0) {
-      this.showOffline(events);
+      this.showReturnCard(events);
       return;
     }
     this.openGoal();
@@ -824,7 +839,28 @@ export class App {
     if (!isGoalReady(this.store.data)) return;
     this.overlays.showGoal(() => {
       this.updateChrome();
+      this.maybeDaySummary();
     });
+  }
+
+  /** W2-11 今日小结：每个逻辑日第一次领完纪念后弹一次，含 4 个数字与明日预告 */
+  private maybeDaySummary(): void {
+    const store = this.store;
+    if (!store) return;
+    const data = store.data;
+    if (!data.goalClaimed || data.ui.summaryDay === data.dayKey) return;
+    data.ui.summaryDay = data.dayKey;
+    store.persist();
+    const key = data.dayKey;
+    this.overlays.showDaySummary(
+      {
+        exp: Math.min(data.dailyExp, 180),
+        furniture: data.homestead.placed.length,
+        visitors: data.visitors.today.length,
+        photos: data.album.entries.filter((entry) => entry.dayKey === key).length,
+      },
+      () => this.updateChrome()
+    );
   }
 
   private showCreate(): void {
@@ -1046,6 +1082,7 @@ export class App {
     if (result.bond > 0) parts.push(`羁绊 +${result.bond}`);
     if (result.resonance > 0) parts.push(`共鸣 +${result.resonance}`);
     if (result.reason === 'exhausted' && parts.length === 0) parts.push('数值不再增加');
+    if (result.factor !== undefined && result.factor < 1) parts.push(`整洁 ×${result.factor}`);
     if (result.reason === 'cooldown') parts.push('还在冷却');
     if (result.reason === 'antispam') parts.push('让它歇一会儿');
     this.overlays.toast(parts.length > 0 ? `${line}（${parts.join(' · ')}）` : line);

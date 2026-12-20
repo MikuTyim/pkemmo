@@ -6,12 +6,12 @@ import { VISITOR_CATALOG } from '../data/content.ts';
 import type { VisitorDef, VisitorPeriod } from '../data/types.ts';
 import { hashString, mulberry32 } from './rng.ts';
 
-/** 基础到访概率（P-09/PM-D3） */
-export const VISITOR_BASE_CHANCE = 0.35;
+/** 基础到访概率（V3.2 D12：D2 起 0.45） */
+export const VISITOR_BASE_CHANCE = 0.45;
 /** 偏爱匹配（访客标签命中院子气质） */
-export const VISITOR_FAVOR_CHANCE = 0.45;
-/** 连续 3 天无客，第 4 天保底 */
-export const VISITOR_GUARANTEE_DAYS = 3;
+export const VISITOR_FAVOR_CHANCE = 0.65;
+/** 连续 2 天无客，第 3 天保底（V3.2 D12） */
+export const VISITOR_GUARANTEE_DAYS = 2;
 /** 单次停留 45 分钟（D2；跨 06:00 提前离开） */
 export const VISITOR_STAY_MS = 45 * 60 * 1000;
 /** 每位每日最多互动 2 次 */
@@ -58,8 +58,16 @@ export function pickVisitor(
   return sorted[0];
 }
 
-export function visitorChance(def: VisitorDef, yardTags: string[]): number {
-  return def.tags.some((tag) => yardTags.includes(tag)) ? VISITOR_FAVOR_CHANCE : VISITOR_BASE_CHANCE;
+/** W2-01 出口二：心情→到访概率修正（≥75 +0.05，<40 −0.05） */
+export function visitorMoodBonus(mood: number): number {
+  return mood >= 75 ? 0.05 : mood < 40 ? -0.05 : 0;
+}
+
+export function visitorChance(def: VisitorDef, yardTags: string[], mood = 60): number {
+  const base = def.tags.some((tag) => yardTags.includes(tag))
+    ? VISITOR_FAVOR_CHANCE
+    : VISITOR_BASE_CHANCE;
+  return Math.max(0, Math.min(1, base + visitorMoodBonus(mood)));
 }
 
 /** 门口包裹里的材料：按访客与日期派生，同一访客同一天稳定 */

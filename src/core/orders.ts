@@ -6,9 +6,17 @@ import type { DailyGoalDef } from '../data/types.ts';
 import type { SaveData } from './save.ts';
 import { hashString, pickN } from './rng.ts';
 
-/** 单笔委托固定 15 绒币；legacy 保底 30 + 委托 15 = 日总 45 上限 */
-export const ORDER_COINS = 15;
-export const ORDER_DAILY_COIN_CAP = 45;
+/** V3.2 D6：单笔基础 30 绒币；连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
+export const ORDER_COINS = 30;
+export const ORDER_COINS_STREAK_3 = 40;
+export const ORDER_COINS_STREAK_7 = 50;
+/** 单日委托封顶（连签 7 天），日总上限语义不变：每天 1 单 */
+export const ORDER_DAILY_COIN_CAP = ORDER_COINS_STREAK_7;
+
+/** 连签档位：今日完成后 streak 已是含今天的天数 */
+export function orderCoinsFor(streak: number): number {
+  return streak >= 7 ? ORDER_COINS_STREAK_7 : streak >= 3 ? ORDER_COINS_STREAK_3 : ORDER_COINS;
+}
 
 export interface OrderOption {
   id: string;

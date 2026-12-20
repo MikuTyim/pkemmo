@@ -209,7 +209,8 @@ export const ADVENTURE = {
   returnAt: '预计归来',
   risk: '风险',
   food: '路粮',
-  foodHint: '只作路粮，不触发喂食加成',
+  dryFood: '干粮',
+  foodHint: '干粮优先消耗，不触发喂食加成',
   noFood: '没有可用的路粮',
   maxDaily: '今天它跑累了，明天再出发',
   awayBlock: '它还在远行',
@@ -285,6 +286,7 @@ export const RESULT = {
   mood: '心情',
   more: '继续',
   capped: '已达今日上限',
+  appetite: '饱食不足',
 };
 
 export const UNLOCKS: Record<number, string> = {
@@ -594,8 +596,8 @@ export const DAILY = {
   feedLeft: '今日剩余',
   again: '再做一次',
   activityMeta: {
-    study: '+4~25 共鸣 · 聪慧',
-    play: '+2~40 共鸣 · 活力',
+    study: '+20~45 共鸣 · 聪慧',
+    play: '0 或 +15~40 共鸣 · 活力',
     feed: '+12 共鸣 · 饱食',
   },
   activityLeft: '今日剩余',
@@ -610,6 +612,35 @@ export const DAILY = {
   foodEmpty: '今天的食物用完了，明天再来',
   capReached: '今天的共鸣满了，材料照常',
   travelIdle: '去远行',
+};
+
+/** W2-11 回访卡：三件新事 = 离线小事、今日可做、门口包裹；末尾给明日预告 */
+export const RETURN = {
+  title: '回访卡',
+  sub: '你不在的时候',
+  quiet: '院子很安静，它一直在门口等你。',
+  goal: '今日目标',
+  goalLeft: '还差',
+  goalReady: '可以领取纪念了',
+  chance: '今日来客',
+  gift: '门口包裹',
+  dryFood: '干粮',
+  tomorrow: '明日预告',
+  tomorrowLine: '明天它会带回什么？',
+  hungry: '它有点饿，心情也低了些。',
+  start: '开始今天',
+};
+
+/** W2-11 今日小结：共鸣／家具／访客／照片 4 个数字 + 明日预告 */
+export const SUMMARY = {
+  title: '今天到这里',
+  sub: '这一天记在它的小本子上',
+  exp: '共鸣',
+  furniture: '家具',
+  visitor: '访客',
+  photo: '照片',
+  tomorrow: '明天它会带回什么？',
+  done: '知道了',
 };
 
 export const NEAT_LABEL = '整洁';

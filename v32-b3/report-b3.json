@@ -1,0 +1,137 @@
+{
+  "bootAt": 1797748406181,
+  "decay": {
+    "needs": {
+      "fullness": 75.99830555555558,
+      "mood": 85.5989833333333,
+      "neat": 90.39932222222227
+    },
+    "needsAt": 1797748409400
+  },
+  "returnCard": {
+    "text": "回访卡 | 你不在的时候 | 门口堆着它自己拖回来的木片和纤维。 | 有访客来过，在门口留了一小包食材。 | 今日目标 还差 100 共鸣值 | 今日来客 50% | 门口包裹 0 · 干粮 4 | 明日预告：明天它会带回什么？ | 开始今天",
+    "buttons": [
+      "开始今天"
+    ]
+  },
+  "returnTap": {
+    "x": 106.0078125,
+    "y": 557.96875,
+    "text": "开始今天",
+    "hitClass": "btn btn-primary"
+  },
+  "daily": {
+    "study": "+20~45 共鸣 · 聪慧 · 不限次数",
+    "play": "0 或 +15~40 共鸣 · 活力 · 不限次数",
+    "status": [
+      "今日共鸣 0/180 · 来客 50%",
+      "食物剩余 6 份 · 干粮 4",
+      "远行木牌 0/2"
+    ],
+    "orderLabel": "连续 0 天 · 未完成"
+  },
+  "outletFullness": {
+    "factor": 0.75,
+    "requested": 15,
+    "gained": 15,
+    "dailyExpBefore": 0,
+    "after": 15
+  },
+  "outletNeat": {
+    "factor": 0.7,
+    "mood": 1,
+    "bond": 1
+  },
+  "outletMood": {
+    "high": 50,
+    "low": 40
+  },
+  "runningDecay": {
+    "before": {
+      "fullness": 9.999777777777776,
+      "mood": 20,
+      "neat": 30
+    },
+    "after": {
+      "fullness": 7.999777777777776,
+      "mood": 18.8,
+      "neat": 29.2
+    }
+  },
+  "dryBefore": 4,
+  "dryLabel": [
+    "干粮 4",
+    "干粮优先消耗，不触发喂食加成"
+  ],
+  "afterDispatch": {
+    "dry": 3,
+    "moss": 2,
+    "tier": "AD-T0"
+  },
+  "funnel": {
+    "levels": [
+      2
+    ],
+    "feed": {
+      "ok": true,
+      "feedCountBefore": 0,
+      "feedCountAfter": 1
+    },
+    "counts": {
+      "open": 1,
+      "shop": 1,
+      "feed": 1,
+      "minigame": 2,
+      "adventure": 1,
+      "level": 1,
+      "touch": 0,
+      "action": 0,
+      "order": 0
+    },
+    "days": {
+      "2026-12-20": 8
+    },
+    "summary": {
+      "days": [
+        "2026-12-20"
+      ],
+      "d1": false,
+      "d7": false
+    }
+  },
+  "summary": "今天到这里 | 这一天记在它的小本子上 | 共鸣 100 | 家具 0 | 访客 1 | 照片 0 | 明天它会带回什么？ | 知道了",
+  "summaryTap": {
+    "x": 94.0078125,
+    "y": 538.28125,
+    "text": "知道了",
+    "hitClass": "btn btn-primary"
+  },
+  "orderOptions": {
+    "ids": [
+      "DG-7",
+      "DG-4",
+      "DG-2"
+    ],
+    "coins": 220
+  },
+  "orderSetup": {
+    "picked": "DG-7",
+    "progress": 1,
+    "target": 1
+  },
+  "orderLabel": "连续 2 天 · 领取 40 绒币",
+  "orderCoins": {
+    "before": 220,
+    "rect": {
+      "x": 195,
+      "y": 472.390625
+    },
+    "picked": "DG-7",
+    "disabled": false
+  },
+  "orderAfter": {
+    "coins": 260,
+    "streak": 3,
+    "done": true
+  }
+}

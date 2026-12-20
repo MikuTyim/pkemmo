@@ -14,10 +14,12 @@ import {
   HOME,
   LEVELUP,
   RESULT,
+  RETURN,
   REWARDS,
   SAVE_STATE,
   SETTINGS,
   STATUS,
+  SUMMARY,
   TOAST,
   TOUCH,
   UNLOCKS,
@@ -44,6 +46,25 @@ interface ModalOptions {
   closable?: boolean;
   className?: string;
   onClose?: () => void;
+}
+
+/** W2-11 回访卡：离线小事 + 今日三件新事 + 明日预告 */
+export interface ReturnCardInfo {
+  lines: string[];
+  goalLeft: number;
+  goalReady: boolean;
+  chance: number;
+  gifts: number;
+  dryFood: number;
+  hungry: boolean;
+}
+
+/** W2-11 今日小结：4 个数字 + 明日预告 */
+export interface DaySummaryInfo {
+  exp: number;
+  furniture: number;
+  visitors: number;
+  photos: number;
 }
 
 export class OverlayHost {
@@ -222,6 +243,9 @@ export class OverlayHost {
         panel.appendChild(h('div', 'result-amount', `+${reward.gained}`));
         panel.appendChild(h('div', 'result-caption', RESULT.exp));
         if (reward.capped) panel.appendChild(h('div', 'result-cap', RESULT.capped));
+        if (reward.factor !== undefined && reward.factor < 1) {
+          panel.appendChild(h('div', 'result-cap', `${RESULT.appetite} ×${reward.factor}`));
+        }
         const deltas = this.statDeltas(reward);
         if (deltas.childElementCount > 0) panel.appendChild(deltas);
         const ok = h('button', 'btn btn-primary', RESULT.more);
@@ -746,6 +770,80 @@ export class OverlayHost {
       panel.appendChild(codexBtn);
       return panel;
     });
+  }
+
+  /** W2-11 回访卡：离线小事 1–2 条 + 今日三件新事（目标／来客／包裹）+ 明日预告 */
+  showReturnCard(info: ReturnCardInfo, onDone: () => void): void {
+    this.openModal(
+      (close) => {
+        const panel = h('div', 'panel offline-panel');
+        panel.appendChild(h('div', 'panel-kicker', RETURN.title));
+        panel.appendChild(h('p', 'panel-sub', RETURN.sub));
+        const list = h('div', 'offline-list');
+        const addRow = (text: string) => {
+          const item = h('div', 'offline-row');
+          item.appendChild(h('span', 'offline-dot'));
+          item.appendChild(h('span', 'offline-text', text));
+          list.appendChild(item);
+        };
+        const lines = (info.lines.length > 0 ? info.lines : [RETURN.quiet]).slice(0, 2);
+        if (info.hungry) lines.push(RETURN.hungry);
+        for (const text of lines) addRow(text);
+        addRow(
+          `${RETURN.goal} ${
+            info.goalReady ? RETURN.goalReady : `${RETURN.goalLeft} ${info.goalLeft} ${HOME.expLabel}`
+          }`
+        );
+        addRow(`${RETURN.chance} ${info.chance}%`);
+        addRow(`${RETURN.gift} ${info.gifts} · ${RETURN.dryFood} ${info.dryFood}`);
+        panel.appendChild(list);
+        panel.appendChild(h('p', 'panel-sub', `${RETURN.tomorrow}：${RETURN.tomorrowLine}`));
+        const ok = h('button', 'btn btn-primary', RETURN.start);
+        ok.type = 'button';
+        ok.addEventListener('click', () => {
+          emit('ui.tap');
+          close();
+          onDone();
+        });
+        panel.appendChild(ok);
+        return panel;
+      },
+      { closable: false }
+    );
+  }
+
+  /** W2-11 今日小结：共鸣／家具／访客／照片 + 明日预告 */
+  showDaySummary(info: DaySummaryInfo, onDone: () => void): void {
+    this.openModal(
+      (close) => {
+        const panel = h('div', 'panel offline-panel');
+        panel.appendChild(h('div', 'panel-kicker', SUMMARY.title));
+        panel.appendChild(h('p', 'panel-sub', SUMMARY.sub));
+        const list = h('div', 'offline-list');
+        const rows: Array<[string, number]> = [
+          [SUMMARY.exp, info.exp],
+          [SUMMARY.furniture, info.furniture],
+          [SUMMARY.visitor, info.visitors],
+          [SUMMARY.photo, info.photos],
+        ];
+        for (const [label, value] of rows) {
+          const item = h('div', 'offline-row');
+          item.appendChild(h('span', 'offline-text', `${label} ${value}`));
+          list.appendChild(item);
+        }
+        panel.appendChild(list);
+        panel.appendChild(h('p', 'panel-sub', SUMMARY.tomorrow));
+        const ok = h('button', 'btn btn-primary', SUMMARY.done);
+        ok.type = 'button';
+        ok.addEventListener('click', () => {
+          close();
+          onDone();
+        });
+        panel.appendChild(ok);
+        return panel;
+      },
+      { closable: false }
+    );
   }
 }
 

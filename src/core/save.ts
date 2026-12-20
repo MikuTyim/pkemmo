@@ -1,5 +1,7 @@
 import {
   COINS_INITIAL,
+  DRY_FOOD_DAILY,
+  DRY_FOOD_MAX,
   FOOD_IDS,
   FOOD_STOCK_START,
   FULLNESS_MAX,
@@ -91,6 +93,8 @@ export interface CreatureState {
   bond: number;
   prefs: CreaturePrefs;
   needs: Needs;
+  /** W2-01：上次结算属性衰减的时刻；旧档缺省按 lastSeenAt */
+  needsAt: number;
   idle: { id: string; since: number };
 }
 
@@ -263,6 +267,8 @@ export interface UiState {
   guide: GuideState;
   /** 已展示过的回归提示 ID，最多 3 条 */
   tips: string[];
+  /** W2-11：今日小结已展示的逻辑日，避免同日重复弹 */
+  summaryDay: string;
 }
 
 /** 成就：已入账 ID，幂等防重复发币 */
@@ -410,6 +416,8 @@ export interface AdventureSave {
   pendingResult: AdventurePending | null;
   totalCompleted: number;
   lastResultAt: number;
+  /** W2-02 干粮：独立路粮库存，远行优先扣，不参与正餐喂食 */
+  dryFood: number;
 }
 
 export interface SaveData {
@@ -556,6 +564,7 @@ function defaultCreature(
       mood: clamp(needs.mood, 0, 100),
       neat: clamp(needs.neat, 0, 100),
     },
+    needsAt: now,
     idle: { id: 'nap', since: now },
   };
 }
@@ -655,6 +664,7 @@ function defaultAdventure(now: number): AdventureSave {
     pendingResult: null,
     totalCompleted: 0,
     lastResultAt: 0,
+    dryFood: DRY_FOOD_DAILY,
   };
 }
 
@@ -735,6 +745,7 @@ export function newSave(input: {
       motion: true,
       guide: { step: 1, done: false, bought: false, viewed: false },
       tips: [],
+      summaryDay: '',
     },
     offline: { lastLeftAt: input.now, events: [] },
     touch: defaultTouch(input.now),
@@ -817,6 +828,7 @@ function normalizeCreature(
       yardTag: str(prefs.yardTag, base.prefs.yardTag),
     },
     needs: normalizeNeeds(raw, legacyMood, legacyFullness),
+    needsAt: Math.max(0, Math.round(num(raw.needsAt, now))),
     idle: {
       id: str(idle.id, base.idle.id),
       since: Math.max(0, Math.round(num(idle.since, now))),
@@ -1061,6 +1073,7 @@ function normalizeUi(p: Record<string, unknown>): UiState {
         }
       : { step: 4, done: true, bought: false, viewed: false },
     tips: stringList(raw.tips).slice(0, 3),
+    summaryDay: typeof raw.summaryDay === 'string' ? raw.summaryDay : '',
   };
 }
 
@@ -1371,6 +1384,7 @@ function normalizeAdventure(p: Record<string, unknown>, now: number): AdventureS
     pendingResult: normalizePending(raw.pendingResult),
     totalCompleted: Math.max(0, Math.round(num(raw.totalCompleted, 0))),
     lastResultAt: Math.max(0, Math.round(num(raw.lastResultAt, 0))),
+    dryFood: roundInt(num(raw.dryFood, DRY_FOOD_DAILY), 0, DRY_FOOD_MAX),
   };
 }
 
@@ -1412,7 +1426,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     dayKey: typeof p.dayKey === 'string' && p.dayKey ? p.dayKey : dayKey(now),
     lastSeenAt,
     createdAt,
-    creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, now),
+    creature: normalizeCreature(p, core.appearance.seed, legacyMood, legacyFullness, core.stats.bond, lastSeenAt),
     homestead,
     album: normalizeAlbum(p),
     wardrobe: normalizeWardrobe(p, core.colorIndex),

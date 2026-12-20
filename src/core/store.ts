@@ -4,6 +4,8 @@ import {
   COINS_GOAL_REWARD,
   COINS_VISITOR_FIRST,
   COINS_VISITOR_FRIEND,
+  DRY_FOOD_DAILY,
+  DRY_FOOD_MAX,
   FEED_DAILY_LIMIT,
   FOOD_IDS,
   FOOD_STOCK_DAILY,
@@ -13,6 +15,7 @@ import {
   INVENTORY_QUOTA_MAX,
   LEVEL_REWARD_BOND,
   LEVEL_REWARD_FULLNESS,
+  OFFLINE_CAP_MS,
   TOUCH_ANTISPAM_LIMIT,
   TOUCH_ANTISPAM_MS,
   TOUCH_ANTISPAM_WINDOW_MS,
@@ -53,9 +56,12 @@ import {
 import {
   addMood,
   addStat,
+  decayNeeds,
+  fullnessFactor,
   goalCandidates,
   grantExp,
   isGoalReady,
+  neatFactor,
   playExp,
   playVigor,
   studyExp,
@@ -84,8 +90,9 @@ import {
   type PlacementReject,
 } from './placement.ts';
 import { dayIndex, dayKey, periodOf } from './time.ts';
+import { track } from './telemetry.ts';
 import {
-  ORDER_COINS,
+  orderCoinsFor,
   orderDef,
   orderOptions,
   orderProgress,
@@ -139,6 +146,11 @@ function randomLine(ids: string[]): string {
   return ids[Math.floor(Math.random() * ids.length)];
 }
 
+/** W2-01 倍率取整：正收益至少 1，0 保持 0 */
+function scale(base: number, factor: number): number {
+  return base <= 0 ? 0 : Math.max(1, Math.round(base * factor));
+}
+
 export type TouchReason = 'ok' | 'cooldown' | 'exhausted' | 'antispam' | 'away' | 'locked';
 
 export interface TouchResult {
@@ -153,6 +165,8 @@ export interface TouchResult {
   resonance: number;
   levels: number[];
   capped: boolean;
+  /** W2-01 出口三：整洁倍率；<1 时点触提示注明 */
+  factor?: number;
 }
 
 export interface DispatchCheck {
@@ -275,9 +289,10 @@ export class Store {
     this.locked = now < data.lastSeenAt - CLOCK_ROLLBACK_TOLERANCE_MS;
     if (!this.locked) {
       const rolled = this.rolloverIfNeeded(now);
+      const decayed = this.decayTo(now);
       this.syncYardTags();
       this.lastSaveAt = now;
-      if (rolled) this.persist(now);
+      if (rolled || decayed) this.persist(now);
     }
   }
 
@@ -359,6 +374,8 @@ export class Store {
       adventure.dailyCount = 0;
       adventure.remoteTouchDayKey = key;
       adventure.remoteTouchUsed = false;
+      // W2-02：干粮独立补给，每日 +2、上限 6
+      adventure.dryFood = Math.min(DRY_FOOD_MAX, adventure.dryFood + DRY_FOOD_DAILY);
       changed = true;
     }
 
@@ -373,12 +390,25 @@ export class Store {
     }
 
     if (changed) {
+      const empty = this.foodTotal() <= 0;
       for (const id of FOOD_IDS) {
         const current = this.data.inventory[id] ?? 0;
         if (current < FOOD_STOCK_DAILY) this.data.inventory[id] = FOOD_STOCK_DAILY;
       }
+      // W2-02：正餐清零时门口包裹兜底 1 份
+      if (empty) this.queueFoodFallback(key);
     }
     return changed;
+  }
+
+  /** 断粮兜底：同一逻辑日只塞 1 份正餐进门口包裹队列 */
+  private queueFoodFallback(key: string): void {
+    const queue = this.data.visitors.doorQueue;
+    if (queue.some((gift) => gift.dayKey === key && (FOOD_IDS as readonly string[]).includes(gift.itemId))) {
+      return;
+    }
+    queue.push({ from: '门口', itemId: FOOD_IDS[0], dayKey: key });
+    if (queue.length > 8) queue.splice(0, queue.length - 8);
   }
 
   tick(now = Date.now()): void {
@@ -394,13 +424,26 @@ export class Store {
       this.locked = false;
       this.emit();
     }
+    const decayed = this.decayTo(now);
     if (this.rolloverIfNeeded(now)) {
       this.persist(now);
       this.emit();
     } else if (now - this.lastSaveAt > 5000) {
       this.persist(now);
+      if (decayed) this.emit();
     }
     this.showcaseTick(now);
+  }
+
+  /** W2-01：按 needsAt→now 的小时差衰减，离线按 12h 封顶；只到 0 不锁玩法 */
+  private decayTo(now: number): boolean {
+    const elapsed = now - this.data.creature.needsAt;
+    if (elapsed <= 0) {
+      this.data.creature.needsAt = Math.max(now, this.data.creature.needsAt);
+      return false;
+    }
+    this.data.creature.needsAt = now;
+    return decayNeeds(this.data.creature.needs, Math.min(elapsed, OFFLINE_CAP_MS));
   }
 
   /** 200ms 心跳：单槽调度，只有新开共处才立即落盘 */
@@ -438,6 +481,11 @@ export class Store {
 
   foodCount(id: string): number {
     return Math.max(0, this.data.inventory[id] ?? 0);
+  }
+
+  /** W2-02 干粮库存：只作路粮，不参与喂食 */
+  dryFoodCount(): number {
+    return Math.max(0, this.data.adventure.dryFood);
   }
 
   /** 挑一份数量最多、并列时优先非最爱的食物作为默认路粮 */
@@ -488,10 +536,12 @@ export class Store {
     raw: number,
     statGains: Partial<Record<keyof Stats, number>>,
     moodDelta: number,
-    now: number
+    now: number,
+    factor = 1
   ): ActionReward {
     const grant = grantExp(this.data, raw);
     const levelReward = this.grantLevelReward(grant.levels);
+    if (grant.levels.length > 0) track('level', undefined, now);
     const statDeltas: Partial<Stats> = {};
     (Object.keys(statGains) as (keyof Stats)[]).forEach((key) => {
       const actual = addStat(this.data, key, statGains[key] ?? 0);
@@ -511,22 +561,27 @@ export class Store {
       moodDelta: moodActual,
       fullnessDelta: levelReward.fullnessDelta,
       bondDelta: levelReward.bondDelta,
+      factor,
       goalJustReached,
     };
   }
 
   finishStudy(pairs: number, remainMs: number, now = Date.now()): ActionReward {
     const safePairs = Math.max(0, Math.min(4, Math.round(pairs)));
-    const raw = studyExp(safePairs, remainMs);
+    const factor = fullnessFactor(this.data.creature.needs.fullness);
+    const raw = Math.round(studyExp(safePairs, remainMs) * factor);
     if (safePairs > 0) this.writeJournal('它把今天翻开的卡片都记住了。', 'study', now);
-    return this.award(raw, { wit: studyWit(safePairs) }, 5, now);
+    track('minigame', undefined, now);
+    return this.award(raw, { wit: studyWit(safePairs) }, 5, now, factor);
   }
 
   finishPlay(hits: number, now = Date.now()): ActionReward {
     const safeHits = Math.max(0, Math.round(hits));
-    const raw = playExp(safeHits, this.data.level);
+    const factor = fullnessFactor(this.data.creature.needs.fullness);
+    const raw = Math.round(playExp(safeHits, this.data.level) * factor);
     this.writeJournal('它跳得很高，落地时晃了一下。', 'play', now);
-    return this.award(raw, { vigor: playVigor(safeHits) }, 10, now);
+    track('minigame', undefined, now);
+    return this.award(raw, { vigor: playVigor(safeHits) }, 10, now, factor);
   }
 
   finishFeed(foodId: string, now = Date.now()): ActionReward | null {
@@ -552,6 +607,8 @@ export class Store {
 
     const grant = grantExp(this.data, TOUCH_FEED_RESONANCE);
     const levelReward = this.grantLevelReward(grant.levels);
+    if (grant.levels.length > 0) track('level', undefined, now);
+    track('feed', undefined, now);
     const goalJustReached = isGoalReady(this.data);
     this.persistImmediate(now);
     this.emit();
@@ -649,24 +706,27 @@ export class Store {
       return result;
     }
 
+    const factor = neatFactor(this.data.creature.needs.neat);
+    result.factor = factor;
     if (kind === 'head') {
-      result.mood = addMood(this.data, TOUCH_HEAD_MOOD);
-      result.bond = this.addBond(TOUCH_HEAD_BOND);
+      result.mood = addMood(this.data, scale(TOUCH_HEAD_MOOD, factor));
+      result.bond = this.addBond(scale(TOUCH_HEAD_BOND, factor));
     } else if (kind === 'tease') {
-      result.mood = addMood(this.data, TOUCH_TEASE_MOOD);
-      const grant = grantExp(this.data, TOUCH_TEASE_RESONANCE);
+      result.mood = addMood(this.data, scale(TOUCH_TEASE_MOOD, factor));
+      const grant = grantExp(this.data, scale(TOUCH_TEASE_RESONANCE, factor));
       result.resonance = grant.gained;
       result.capped = grant.capped;
       result.levels = grant.levels;
+      if (grant.levels.length > 0) track('level', undefined, now);
       const levelReward = this.grantLevelReward(grant.levels);
       result.fullness = levelReward.fullnessDelta;
       result.bond = levelReward.bondDelta;
     } else {
       const needs = this.data.creature.needs;
       const before = needs.neat;
-      needs.neat = Math.min(100, before + TOUCH_BRUSH_NEAT);
+      needs.neat = Math.min(100, before + scale(TOUCH_BRUSH_NEAT, factor));
       result.neat = needs.neat - before;
-      result.mood = addMood(this.data, TOUCH_BRUSH_MOOD);
+      result.mood = addMood(this.data, scale(TOUCH_BRUSH_MOOD, factor));
     }
 
     touch.counts[kind] += 1;
@@ -720,7 +780,7 @@ export class Store {
     return true;
   }
 
-  /** 结算：单笔 15 绒币，每日最多 1 单；legacy 30 + 委托 15 = 日总 45 上限 */
+  /** 结算：基础 30，连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
   claimOrder(now = Date.now()): boolean {
     if (this.locked) return false;
     const today = dayKey(now);
@@ -733,7 +793,7 @@ export class Store {
     this.data.orderDone = true;
     this.data.orderStreak += 1;
     this.writeJournal('委托完成', 'order', now);
-    this.grantCoins(ORDER_COINS);
+    this.grantCoins(orderCoinsFor(this.data.orderStreak));
     this.persistImmediate(now);
     this.emit();
     return true;
@@ -744,6 +804,7 @@ export class Store {
     if (!this.locked) return false;
     this.locked = false;
     this.data.lastSeenAt = now;
+    this.data.creature.needsAt = now;
     this.rolloverIfNeeded(now);
     this.syncYardTags();
     this.persistImmediate(now);
@@ -764,11 +825,11 @@ export class Store {
     }
     const tier = findTier(tierId);
     if (!tier || !tierLock(tier, this.data).ok) return { ok: false, reason: 'tier' };
-    if (this.foodTotal() <= 0) return { ok: false, reason: 'noFood' };
+    if (this.foodTotal() + this.data.adventure.dryFood <= 0) return { ok: false, reason: 'noFood' };
     return { ok: true };
   }
 
-  /** 派遣：扣 1 份路粮，生成 eventSeed 与风险快照，立即写档 */
+  /** 派遣：优先扣干粮（每日 +2），没有再扣 1 份正餐路粮；立即写档 */
   dispatchAdventure(
     tierId: string,
     foodId: string,
@@ -778,9 +839,14 @@ export class Store {
     const check = this.canDispatch(tierId, now);
     if (!check.ok) return null;
     const tier = findTier(tierId);
-    if (!tier || this.foodCount(foodId) <= 0) return null;
-
-    this.data.inventory[foodId] = this.foodCount(foodId) - 1;
+    if (!tier) return null;
+    if (this.data.adventure.dryFood > 0) {
+      this.data.adventure.dryFood -= 1;
+    } else if (this.foodCount(foodId) > 0) {
+      this.data.inventory[foodId] = this.foodCount(foodId) - 1;
+    } else {
+      return null;
+    }
     const eventSeed = Math.max(1, seed >>> 0);
     const riskSnapshot = adventureRisk(tier);
     const events = rollAdventureEvents(tier, eventSeed, riskSnapshot);
@@ -797,6 +863,7 @@ export class Store {
     };
     this.data.adventure.active = active;
     if (tier.id !== 'AD-T0') this.data.adventure.dailyCount += 1;
+    track('adventure', undefined, now);
     this.persistImmediate(now);
     this.emit();
     return active;
@@ -845,6 +912,7 @@ export class Store {
     const totalResonance = pending.base.resonance + pending.bonus.resonance;
     const grant = grantExp(this.data, totalResonance);
     this.grantLevelReward(grant.levels);
+    if (grant.levels.length > 0) track('level', undefined, now);
     if (pending.rareId) {
       if (!this.data.collection.includes(pending.rareId)) this.data.collection.push(pending.rareId);
       if (!this.data.codex.mementos.includes(pending.rareId)) {
@@ -1386,12 +1454,26 @@ export class Store {
     }
     const guarantee = visitors.missStreak >= VISITOR_GUARANTEE_DAYS;
     const roll = visitorRoll(key, this.data.appearance.seed);
-    if (!guarantee && roll >= visitorChance(candidate, this.yardTags())) {
+    if (!guarantee && roll >= visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood)) {
       visitors.missStreak += 1;
       this.persist(now);
       return;
     }
     this.arriveVisitor(candidate, now);
+  }
+
+  /** W2-01 出口二可观测值：当前时段候选的到访概率（0–100） */
+  visitorChanceToday(now = Date.now()): number {
+    const candidate = pickVisitor(
+      dayKey(now),
+      this.data.appearance.seed,
+      periodOf(now),
+      this.data.visitors.affinity
+    );
+    if (!candidate) return 0;
+    return Math.round(
+      visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood) * 100
+    );
   }
 
   /** 到访：写图鉴、手帐、绒币与朋友礼；只加字段不改存档 key */
@@ -1833,6 +1915,7 @@ export class Store {
       this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
     }
     this.data.codex.creatures.push(id);
+    track('shop', undefined, now);
     this.persistImmediate(now);
     this.emit();
     return { ok: true, free: false };
@@ -1897,6 +1980,7 @@ export class Store {
       }
     }
     this.data.wardrobe.owned.push(id);
+    track('shop', undefined, now);
     this.persistImmediate(now);
     this.emit();
     return { ok: true, free };
@@ -1969,6 +2053,7 @@ export class Store {
       this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
     }
     this.data.wardrobe.owned.push(id);
+    track('shop', undefined, now);
     this.persistImmediate(now);
     this.emit();
     return { ok: true, free: false };
@@ -2026,6 +2111,7 @@ export class Store {
       this.data.wallet.purchases.splice(0, this.data.wallet.purchases.length - PURCHASE_LOG_LIMIT);
     }
     this.data.wardrobe.owned.push(id);
+    track('shop', undefined, now);
     this.persistImmediate(now);
     this.emit();
     return { ok: true, free: false };

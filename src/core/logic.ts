@@ -4,6 +4,7 @@ import {
   EXP_CURVE,
   GOAL_PICK_COUNT,
   MOOD_MAX,
+  NEEDS_DECAY_HOURLY,
   REWARD_POOL,
   RHYTHM_HIT_CAP_BASE,
   RHYTHM_HIT_CAP_LV2,
@@ -11,7 +12,7 @@ import {
   STAT_CAP_PER_LEVEL,
 } from './constants.ts';
 import { hashString, pickN } from './rng.ts';
-import type { SaveData, Stats } from './save.ts';
+import type { Needs, SaveData, Stats } from './save.ts';
 
 export interface ExpGrant {
   requested: number;
@@ -33,6 +34,8 @@ export interface ActionReward {
   fullnessDelta: number;
   /** P-07：喂食加的羁绊（与 stats.bond 亲和不同） */
   bondDelta?: number;
+  /** W2-01 出口一：饱食倍率；<1 时结果面板注明 */
+  factor?: number;
   goalJustReached: boolean;
 }
 
@@ -55,13 +58,39 @@ export function rhythmHitCap(level: number): number {
 }
 
 export function studyExp(pairs: number, remainMs: number): number {
-  // 0 对不发奖；时间奖励只在凑齐四对且提前完成时给
+  // W2-06：0 对不发奖；完成 1~4 对落在 20~45，满对且剩 >10s 再 +10
   if (pairs <= 0) return 0;
-  return 20 + 5 * pairs + (pairs >= 4 && remainMs > 10000 ? 5 : 0);
+  return 20 + 5 * (pairs - 1) + (pairs >= 4 && remainMs > 10000 ? 10 : 0);
 }
 
-export function playExp(hits: number, level: number): number {
-  return 15 + Math.min(hits, rhythmHitCap(level));
+export function playExp(hits: number, _level: number): number {
+  // W2-06：0 命中不发奖；有命中 15 起，封顶 40
+  return hits <= 0 ? 0 : Math.min(40, 15 + hits);
+}
+
+/** W2-01 属性衰减：按小时线性递减，只到 0 不锁玩法；返回是否有变化 */
+export function decayNeeds(needs: Needs, ms: number): boolean {
+  const hours = Math.max(0, ms) / 3_600_000;
+  if (hours <= 0) return false;
+  let changed = false;
+  for (const key of ['fullness', 'mood', 'neat'] as const) {
+    const next = Math.max(0, needs[key] - NEEDS_DECAY_HOURLY[key] * hours);
+    if (next !== needs[key]) {
+      needs[key] = next;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/** W2-01 出口一：饱食→小游戏共鸣倍率（≥50 全额，20–49 九折，<20 七五折） */
+export function fullnessFactor(fullness: number): number {
+  return fullness >= 50 ? 1 : fullness >= 20 ? 0.9 : 0.75;
+}
+
+/** W2-01 出口三：整洁→互动收益倍率（≥70 全额，40–69 八五折，<40 七折） */
+export function neatFactor(neat: number): number {
+  return neat >= 70 ? 1 : neat >= 40 ? 0.85 : 0.7;
 }
 
 export function feedExp(fullness: number): number {

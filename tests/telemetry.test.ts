@@ -9,6 +9,7 @@ import {
   track,
 } from '../src/core/telemetry.ts';
 import { newSave } from '../src/core/save.ts';
+import { dayKey } from '../src/core/time.ts';
 
 const NOW = new Date(2026, 11, 18, 12, 0, 0).getTime();
 const DAY = 86_400_000;
@@ -39,10 +40,21 @@ function seedSave() {
 
 const EMPTY = {
   funnel: {},
-  counts: { open: 0, touch: 0, action: 0, order: 0 },
+  counts: {
+    open: 0,
+    shop: 0,
+    feed: 0,
+    minigame: 0,
+    adventure: 0,
+    level: 0,
+    touch: 0,
+    action: 0,
+    order: 0,
+  },
+  days: {},
 };
 
-test('空档：5 步漏斗全未达成、4 计数为 0、n=0 不出百分比', () => {
+test('空档：10 步漏斗全未达成、9 计数为 0、n=0 不出百分比', () => {
   const storage = new MemStorage();
   assert.deepEqual(readTelemetry(storage), EMPTY);
   const summary = telemetrySummary(storage);
@@ -52,11 +64,14 @@ test('空档：5 步漏斗全未达成、4 计数为 0、n=0 不出百分比', (
     [...FUNNEL]
   );
   assert.ok(summary.funnel.every((row) => row.at === null));
-  assert.deepEqual(summary.counts, { open: 0, touch: 0, action: 0, order: 0 });
+  assert.deepEqual(summary.counts, EMPTY.counts);
+  assert.deepEqual(summary.days, []);
+  assert.equal(summary.d1, false);
+  assert.equal(summary.d7, false);
   assert.equal(summary.pct, null);
 });
 
-test('首次时间只记一次；4 个计数逐次累加；n=1 不出百分比', () => {
+test('首次时间只记一次；计数逐次累加；n=1 不出百分比', () => {
   const storage = new MemStorage();
   track('open', storage, NOW);
   const first = readTelemetry(storage).funnel.open;
@@ -72,12 +87,40 @@ test('首次时间只记一次；4 个计数逐次累加；n=1 不出百分比',
 
   const summary = telemetrySummary(storage);
   assert.equal(summary.n, 1);
-  assert.deepEqual(summary.counts, { open: 2, touch: 2, action: 1, order: 1 });
+  assert.equal(summary.counts.open, 2);
+  assert.equal(summary.counts.touch, 2);
+  assert.equal(summary.counts.action, 1);
+  assert.equal(summary.counts.order, 1);
+  assert.equal(summary.counts.shop, 0);
   assert.equal(summary.pct, null);
   assert.deepEqual(
     summary.funnel.filter((row) => row.at !== null).map((row) => row.step),
     ['open', 'create', 'touch', 'action', 'order']
   );
+});
+
+test('W2-08 六条漏斗齐备，活跃日可算 D1/D7', () => {
+  const storage = new MemStorage();
+  for (const step of ['create', 'shop', 'feed', 'minigame', 'adventure', 'level'] as const) {
+    track(step, storage, NOW);
+  }
+  let summary = telemetrySummary(storage);
+  for (const step of ['create', 'shop', 'feed', 'minigame', 'adventure', 'level'] as const) {
+    assert.equal(summary.counts[step as keyof typeof summary.counts] ?? 0, step === 'create' ? 0 : 1);
+    assert.equal(summary.funnel.some((row) => row.step === step && row.at === NOW), true);
+  }
+  assert.deepEqual(summary.days, [dayKey(NOW)]);
+  assert.equal(summary.d1, false);
+  assert.equal(summary.d7, false);
+
+  track('open', storage, NOW + DAY);
+  summary = telemetrySummary(storage);
+  assert.equal(summary.d1, true);
+  assert.equal(summary.d7, false);
+
+  track('open', storage, NOW + 6 * DAY);
+  summary = telemetrySummary(storage);
+  assert.equal(summary.d7, true);
 });
 
 test('坏数据按空档处理，不抛错', () => {

@@ -1,6 +1,6 @@
 import { DAILY_EXP_CAP, DAILY_GOAL_EXP, FEED_DAILY_LIMIT } from '../../core/constants.ts';
 import { isGoalReady } from '../../core/logic.ts';
-import { ORDER_COINS, orderDef } from '../../core/orders.ts';
+import { orderCoinsFor, orderDef } from '../../core/orders.ts';
 import type { ActionId } from '../../core/save.ts';
 import type { Store } from '../../core/store.ts';
 import { ADVENTURE, DAILY, HOME, TOPBAR } from '../../core/strings.ts';
@@ -220,8 +220,10 @@ export class DailyPage implements PageView {
     this.statusExp.textContent = `${DAILY.statusExp} ${Math.min(
       data.dailyExp,
       DAILY_EXP_CAP
-    )}/${DAILY_EXP_CAP}`;
-    this.statusFood.textContent = `${DAILY.statusFood} ${this.store.foodTotal()} ${DAILY.statusFoodUnit}`;
+    )}/${DAILY_EXP_CAP} · 来客 ${this.store.visitorChanceToday()}%`;
+    this.statusFood.textContent = `${DAILY.statusFood} ${this.store.foodTotal()} ${
+      DAILY.statusFoodUnit
+    } · ${ADVENTURE.dryFood} ${this.store.dryFoodCount()}`;
     if (data.adventure.pendingResult) {
       this.statusAway.textContent = ADVENTURE.pending;
     } else if (away) {
@@ -265,7 +267,13 @@ export class DailyPage implements PageView {
     this.lab.textContent = off
       ? DAILY.activityOff
       : `连续 ${data.orderStreak} 天 · ${
-          done ? '已领取' : !picked ? '选择' : ok ? `领取 ${ORDER_COINS} ${TOPBAR.coins}` : '未完成'
+          done
+            ? '已领取'
+            : !picked
+              ? '选择'
+              : ok
+                ? `领取 ${orderCoinsFor(data.orderStreak + 1)} ${TOPBAR.coins}`
+                : '未完成'
         }`;
     // G-6：禁用态补视觉，并保留点按以给出拒绝提示
     this.btn.disabled = false;

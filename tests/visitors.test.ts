@@ -35,9 +35,9 @@ test('P09-VS-01 新档首日不判定，只写判定标记', () => {
   assert.equal(data.visitors.judgeDay, dayKey(NOW));
 });
 
-test('P09-VS-02 连续 3 天无客后第 4 天保底到访', () => {
+test('W2-05 连续 2 天无客后第 3 天保底到访', () => {
   const data = fresh();
-  data.visitors.missStreak = 3;
+  data.visitors.missStreak = 2;
   const store = new Store(data, NOW);
   store.visitorTick(NOW, true);
   assert.ok(data.visitors.current);
@@ -46,13 +46,16 @@ test('P09-VS-02 连续 3 天无客后第 4 天保底到访', () => {
   assert.equal(data.visitors.lastVisitDay, dayKey(NOW));
 });
 
-test('P09-VS-02 概率：基础 35%，偏爱匹配 45%', () => {
-  assert.equal(VISITOR_BASE_CHANCE, 0.35);
-  assert.equal(VISITOR_FAVOR_CHANCE, 0.45);
+test('W2-01 概率：基础 45%，偏爱匹配 65%，心情 ±5%', () => {
+  assert.equal(VISITOR_BASE_CHANCE, 0.45);
+  assert.equal(VISITOR_FAVOR_CHANCE, 0.65);
   const paper = visitorById('VS-04');
   assert.ok(paper);
   assert.equal(visitorChance(paper, ['安静', '温暖']), VISITOR_FAVOR_CHANCE);
   assert.equal(visitorChance(paper, ['花香']), VISITOR_BASE_CHANCE);
+  assert.equal(visitorChance(paper, ['花香'], 80), VISITOR_BASE_CHANCE + 0.05);
+  assert.equal(visitorChance(paper, ['花香'], 20), VISITOR_BASE_CHANCE - 0.05);
+  assert.equal(visitorChance(paper, ['安静'], 80), Math.min(1, VISITOR_FAVOR_CHANCE + 0.05));
 });
 
 test('P09-VS-03 同一天只来一位，离开后不重复判定', () => {

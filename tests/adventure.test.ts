@@ -86,10 +86,13 @@ test('T1 派遣扣 1 份路粮，归来领取只发一次奖', () => {
   const tier = findTier('AD-T1');
   assert.ok(tier);
   const foodBefore = store.foodCount('moss');
+  const dryBefore = store.dryFoodCount();
   const active = store.dispatchAdventure('AD-T1', 'moss', NOW, 12345);
   assert.ok(active);
   if (!active) return;
-  assert.equal(store.foodCount('moss'), foodBefore - 1);
+  // W2-02：干粮优先，正餐不被路粮占用
+  assert.equal(store.dryFoodCount(), dryBefore - 1);
+  assert.equal(store.foodCount('moss'), foodBefore);
   assert.equal(active.returnAt - NOW, tierDurationMs(tier));
   assert.equal(store.data.adventure.dailyCount, 1);
 

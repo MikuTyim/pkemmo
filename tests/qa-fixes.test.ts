@@ -15,12 +15,12 @@ function save(now: number) {
   });
 }
 
-test('学习共鸣：0 对不发奖，提前结束不再拿满', () => {
+test('学习共鸣：0 对不发奖，完成 1~4 对落在 20~45', () => {
   assert.equal(studyExp(0, 60000), 0);
   assert.equal(studyExp(0, 0), 0);
-  assert.equal(studyExp(1, 60000), 25);
+  assert.equal(studyExp(1, 60000), 20);
   assert.equal(studyExp(4, 60000), 45);
-  assert.equal(studyExp(4, 0), 40);
+  assert.equal(studyExp(4, 0), 35);
 });
 
 test('学习 0 对不写手帐；完成学习与进食后手帐有记录', () => {
