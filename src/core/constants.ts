@@ -105,6 +105,16 @@ export const FOOD_STOCK_DAILY = 2;
 export const FOOD_IDS = ['moss', 'candy', 'jelly'] as const;
 export type FoodId = (typeof FOOD_IDS)[number];
 
+/* ---------------- V3.3-A 食谱与见闻 ---------------- */
+
+/** 本批开放的 6 道菜：选料 → 开火 → 收下，最多 3 步；不产出绒币 */
+export const COOK_RECIPE_IDS = ['RC-01', 'RC-02', 'RC-03', 'RC-04', 'RC-05', 'RC-06'] as const;
+/** 每日厨房配给：四种食材各补到 8，跨日补齐一次 */
+export const PANTRY_STOCK = 8;
+/** 出锅心情加成 1~3，不碰绒币日总 80 的口径 */
+export const COOK_MOOD_MIN = 1;
+export const COOK_MOOD_MAX = 3;
+
 /* ---------------- P-07 远行冒险 ---------------- */
 
 /** 每日总派遣次数上限 */

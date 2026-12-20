@@ -1,0 +1,281 @@
+{
+  "viewports": [
+    {
+      "width": 360,
+      "height": 780,
+      "rows": [
+        {
+          "name": "yard",
+          "page": "yard",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -2,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "daily",
+          "page": "daily",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "codex",
+          "page": "codex",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "dress",
+          "page": "dress",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "shop",
+          "page": "shop",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "journal",
+          "page": "journal",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "album",
+          "page": "album",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -272,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "decor",
+          "page": "decor",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -4,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "rows": [
+        {
+          "name": "yard",
+          "page": "yard",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -2,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "daily",
+          "page": "daily",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "codex",
+          "page": "codex",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "dress",
+          "page": "dress",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "shop",
+          "page": "shop",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "journal",
+          "page": "journal",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "album",
+          "page": "album",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -336,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "decor",
+          "page": "decor",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -4,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "rows": [
+        {
+          "name": "yard",
+          "page": "yard",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -2,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "daily",
+          "page": "daily",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "codex",
+          "page": "codex",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "dress",
+          "page": "dress",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "shop",
+          "page": "shop",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "journal",
+          "page": "journal",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": 0,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "album",
+          "page": "album",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -463,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        },
+        {
+          "name": "decor",
+          "page": "decor",
+          "hScroll": false,
+          "bottomAboveDock": true,
+          "maxBottom": -4,
+          "smallCount": 0,
+          "nineCritical": 0,
+          "minFont": 11
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "errors": []
+  },
+  "recipes": {
+    "cards": 6,
+    "cookBtn": true,
+    "resultText": "心情 +3"
+  },
+  "tales": {
+    "total": 38,
+    "text": "它把每一片新叶都数过，才肯挪到水盆边。"
+  },
+  "touch": {
+    "before": "#yard",
+    "after": "#yard",
+    "modal": false,
+    "page": "yard",
+    "toast": 2
+  }
+}

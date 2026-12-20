@@ -1,0 +1,1401 @@
+diff --git a/src/app.ts b/src/app.ts
+index abde041..2e6452d 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -9,7 +9,6 @@ import { logEvent, telemetrySummary, track } from './core/telemetry.ts';
+ import {
+   ADVENTURE,
+   ALBUM,
+-  BEAST,
+   CREATE,
+   ERROR,
+   FEED,
+@@ -184,14 +183,14 @@ export class App {
+       store.visitorTick(Date.now(), this.router.currentPage === 'yard');
+       const arrived = store.currentVisitor();
+       if (arrived && arrived.id !== beforeVisitor) {
+-        this.overlays.toast(`${arrived.name}${VISITOR.event}`);
++        this.overlays.toast(`${arrived.name}：${store.arrivalLine('visitor')}`);
+       }
+       // 兽客心跳：独立判定与停留，门口只给人客
+       const beforeBeast = store.currentBeast();
+       store.beastTick(Date.now(), this.router.currentPage === 'yard');
+       const beast = store.currentBeastCard();
+       if (beast && beast.id !== beforeBeast) {
+-        this.overlays.toast(`${beast.name}${BEAST.event}`);
++        this.overlays.toast(`${beast.name}：${store.arrivalLine('beast')}`);
+       }
+       const returned = store.checkAdventureReturn();
+       if (returned) {
+diff --git a/src/core/constants.ts b/src/core/constants.ts
+index eb1b6eb..79097c6 100644
+--- a/src/core/constants.ts
++++ b/src/core/constants.ts
+@@ -105,6 +105,16 @@ export const FOOD_STOCK_DAILY = 2;
+ export const FOOD_IDS = ['moss', 'candy', 'jelly'] as const;
+ export type FoodId = (typeof FOOD_IDS)[number];
+ 
++/* ---------------- V3.3-A 食谱与见闻 ---------------- */
++
++/** 本批开放的 6 道菜：选料 → 开火 → 收下，最多 3 步；不产出绒币 */
++export const COOK_RECIPE_IDS = ['RC-01', 'RC-02', 'RC-03', 'RC-04', 'RC-05', 'RC-06'] as const;
++/** 每日厨房配给：四种食材各补到 8，跨日补齐一次 */
++export const PANTRY_STOCK = 8;
++/** 出锅心情加成 1~3，不碰绒币日总 80 的口径 */
++export const COOK_MOOD_MIN = 1;
++export const COOK_MOOD_MAX = 3;
++
+ /* ---------------- P-07 远行冒险 ---------------- */
+ 
+ /** 每日总派遣次数上限 */
+diff --git a/src/core/save.ts b/src/core/save.ts
+index 8accc86..333f56c 100644
+--- a/src/core/save.ts
++++ b/src/core/save.ts
+@@ -30,6 +30,7 @@ import {
+ import { recomputeYardTags, type YardTagCounts } from './homestead.ts';
+ import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
+ import { beastTraits } from '../data/arrival.ts';
++import { isTaleId } from '../data/tales.ts';
+ import type { BeastReason } from './beast.ts';
+ import { CROWN_ART } from '../data/identityArt.ts';
+ import {
+@@ -464,6 +465,12 @@ export interface SaveData {
+   cozy: Record<string, string>;
+   codex: CodexState;
+   journal: JournalEntry[];
++  /** V3.3-A 见闻/小传：30 契兽 + 8 访客的已解锁 id，幂等 */
++  tales: string[];
++  /** 见闻短语最近 5 条，保证同一行为 5 次内不重复 */
++  taleLines: string[];
++  /** 食谱食材配给最近补齐的逻辑日 */
++  pantryDay: string;
+   visitors: VisitorState;
+   /** P-11 兽客：与人客独立判定、独立停留 */
+   beast: BeastState;
+@@ -739,6 +746,9 @@ export function newSave(input: {
+     cozy: defaultCozy(),
+     codex: defaultCodex(input.species, []),
+     journal: [],
++    tales: [],
++    taleLines: [],
++    pantryDay: '',
+     visitors: defaultVisitors(),
+     beast: defaultBeast(),
+     achievements: { claimed: [] },
+@@ -1081,6 +1091,20 @@ function normalizeUi(p: Record<string, unknown>): UiState {
+   };
+ }
+ 
++/** 见闻解锁集：只留 38 条白名单 id，顺序按存档写入顺序，重复自动去重 */
++function normalizeTales(p: Record<string, unknown>): string[] {
++  const out: string[] = [];
++  for (const id of stringList(p.tales)) {
++    if (isTaleId(id) && !out.includes(id)) out.push(id);
++  }
++  return out;
++}
++
++/** 见闻短语最近 5 条：只用于去重，不参与展示顺序 */
++function normalizeTaleLines(p: Record<string, unknown>): string[] {
++  return stringList(p.taleLines).filter((line) => line.length > 0).slice(-5);
++}
++
+ function normalizeJournal(p: Record<string, unknown>): JournalEntry[] {
+   const raw = Array.isArray(p.journal) ? p.journal : [];
+   const entries: JournalEntry[] = [];
+@@ -1452,6 +1476,9 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
+     cozy: normalizeCozy(p),
+     codex,
+     journal: normalizeJournal(p),
++    tales: normalizeTales(p),
++    taleLines: normalizeTaleLines(p),
++    pantryDay: typeof p.pantryDay === 'string' ? p.pantryDay : '',
+     visitors,
+     beast: normalizeBeast(p),
+     achievements: normalizeAchievements(p),
+diff --git a/src/core/store.ts b/src/core/store.ts
+index 5771079..60c3313 100644
+--- a/src/core/store.ts
++++ b/src/core/store.ts
+@@ -1,6 +1,9 @@
+ import {
+   ADVENTURE_DAILY_LIMIT,
+   CLOCK_ROLLBACK_TOLERANCE_MS,
++  COOK_MOOD_MAX,
++  COOK_MOOD_MIN,
++  COOK_RECIPE_IDS,
+   COINS_GOAL_REWARD,
+   COINS_VISITOR_FIRST,
+   COINS_VISITOR_FRIEND,
+@@ -16,6 +19,7 @@ import {
+   LEVEL_REWARD_BOND,
+   LEVEL_REWARD_FULLNESS,
+   OFFLINE_CAP_MS,
++  PANTRY_STOCK,
+   TOUCH_ANTISPAM_LIMIT,
+   TOUCH_ANTISPAM_MS,
+   TOUCH_ANTISPAM_WINDOW_MS,
+@@ -79,7 +83,7 @@ import type {
+   Stats,
+   TouchKind,
+ } from './save.ts';
+-import { isInventoryItem, normalizeOwnedFurniture } from './save.ts';
++import { clamp, isInventoryItem, normalizeOwnedFurniture } from './save.ts';
+ import { createSeed, hashString } from './rng.ts';
+ import { recomputeYardTags, yardTagLabels, type YardTagCounts } from './homestead.ts';
+ import {
+@@ -107,7 +111,6 @@ import {
+   VISITOR_INTERACT_LIMIT,
+   VISITOR_STAY_MS,
+   pickVisitor,
+-  visitorArrivalLine,
+   visitorById,
+   visitorChance,
+   visitorPackageItem,
+@@ -127,7 +130,20 @@ import { beastPoolReport, pickBeast, type BeastPick, type BeastPoolReport, type
+ import { beastLine, beastMaterial, beastReasonLine, beastFeatureLine } from './beastArrival.ts';
+ import { CROWN_ART } from '../data/identityArt.ts';
+ import { observationUnlocked } from '../data/observations.ts';
+-import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG, JOURNAL_CATALOG } from '../data/content.ts';
++import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG, JOURNAL_CATALOG, RECIPE_CATALOG } from '../data/content.ts';
++import { TALE_LINES, isTaleId } from '../data/tales.ts';
++import type { RecipeDef } from '../data/types.ts';
++
++/** 厨房配给食材：与 6 道开放菜的用料同源 */
++const PANTRY_IDS = ['ing-dew', 'ing-prism', 'ing-bubble', 'ing-chestnut'];
++
++export interface CookResult {
++  ok: boolean;
++  name: string;
++  reaction: string;
++  mood: number;
++  missing: Array<{ itemId: string; qty: number; have: number }>;
++}
+ 
+ export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
+ export interface ActionCheck {
+@@ -277,6 +293,8 @@ export class Store {
+     forcedId: null,
+     dayKey: null,
+   };
++  /** 最近一次到访句：app 心跳只读，避免重复取句 */
++  private lastArrivalLine: { visitor: string; beast: string } = { visitor: '', beast: '' };
+ 
+   constructor(
+     data: SaveData,
+@@ -1031,6 +1049,104 @@ export class Store {
+     }
+   }
+ 
++  /** 见闻/出锅句：最近 5 条用过的不再取，池不足时整池兜底 */
++  private freshLine(pool: readonly string[], salt: string): string {
++    if (pool.length === 0) return '';
++    const recent = this.data.taleLines.slice(-5);
++    const fresh = pool.filter((line) => !recent.includes(line));
++    const list = fresh.length > 0 ? fresh : pool;
++    const line = list[hashString(`${this.data.dayKey}|${this.data.appearance.seed}|${salt}`) % list.length];
++    this.data.taleLines.push(line);
++    if (this.data.taleLines.length > 5) {
++      this.data.taleLines.splice(0, this.data.taleLines.length - 5);
++    }
++    return line;
++  }
++
++  /** 见闻解锁：幂等，已解锁返回 false；重复到访不重复写 */
++  unlockTale(id: string, now = Date.now()): boolean {
++    if (!isTaleId(id) || this.data.tales.includes(id)) return false;
++    this.data.tales.push(id);
++    this.persist(now);
++    return true;
++  }
++
++  taleUnlocked(id: string): boolean {
++    return this.data.tales.includes(id);
++  }
++
++  /** 最近一次到访句：同一行为 5 次内不重复 */
++  arrivalLine(kind: 'visitor' | 'beast'): string {
++    return this.lastArrivalLine[kind];
++  }
++
++  /* ---------------- V3.3-A 食谱（6 道开放，0 绒币，心情 +1~3） ---------------- */
++
++  recipeDef(id: string): RecipeDef | null {
++    if (!(COOK_RECIPE_IDS as readonly string[]).includes(id)) return null;
++    return RECIPE_CATALOG.find((row) => row.id === id) ?? null;
++  }
++
++  /** 今日配给：四种食材各补到 8，跨日只补一次；老档首次打开也会补齐 */
++  ensurePantry(now = Date.now()): boolean {
++    const key = dayKey(now);
++    if (this.data.pantryDay === key) return false;
++    this.data.pantryDay = key;
++    for (const id of PANTRY_IDS) {
++      this.data.inventory[id] = Math.max(this.data.inventory[id] ?? 0, PANTRY_STOCK);
++    }
++    this.persistImmediate(now);
++    this.emit();
++    return true;
++  }
++
++  /** 食材核对：不写档，给卡片与按钮共用 */
++  cookCheck(id: string): { ok: boolean; missing: Array<{ itemId: string; qty: number; have: number }> } {
++    const recipe = this.recipeDef(id);
++    if (!recipe) return { ok: false, missing: [] };
++    const missing = recipe.ingredients
++      .map((item) => ({ ...item, have: this.data.inventory[item.itemId] ?? 0 }))
++      .filter((item) => item.have < item.qty);
++    return { ok: missing.length === 0, missing };
++  }
++
++  /** 开火：扣食材 → 记食谱 → 心情 +1~3 → 手帐一句；不产出绒币 */
++  cookRecipe(id: string, now = Date.now()): CookResult | null {
++    if (this.locked) return null;
++    const recipe = this.recipeDef(id);
++    if (!recipe) return null;
++    this.ensurePantry(now);
++    const check = this.cookCheck(id);
++    if (!check.ok) return { ok: false, name: recipe.name, reaction: recipe.reaction, mood: 0, missing: check.missing };
++    for (const item of recipe.ingredients) {
++      this.data.inventory[item.itemId] = Math.max(
++        0,
++        (this.data.inventory[item.itemId] ?? 0) - item.qty
++      );
++    }
++    if (!this.data.codex.recipes.includes(id)) this.data.codex.recipes.push(id);
++    const gain =
++      COOK_MOOD_MIN +
++      (hashString(`${this.data.dayKey}|${this.data.appearance.seed}|cook|${id}`) %
++        (COOK_MOOD_MAX - COOK_MOOD_MIN + 1));
++    const before = this.data.creature.needs.mood;
++    this.data.creature.needs.mood = clamp(before + gain, 0, 100);
++    const mood = Math.round(this.data.creature.needs.mood - before);
++    const dish = recipe.name;
++    this.writeJournal(
++      this.freshLine(
++        TALE_LINES.cook.map((line) => line.replace('{dish}', dish)),
++        `cook:${id}`
++      ),
++      'cook',
++      now
++    );
++    this.persistImmediate(now);
++    this.emit();
++    return { ok: true, name: recipe.name, reaction: recipe.reaction, mood, missing: [] };
++  }
++
++
+   private partDef(id: string) {
+     return PART_CATALOG.find((part) => part.id === id) ?? null;
+   }
+@@ -1391,6 +1507,8 @@ export class Store {
+     beast.visits[target] = (beast.visits[target] ?? 0) + 1;
+     beast.lastVisitDay[target] = key;
+     beast.current = { id: target, arrivedAt: now, interacted: false };
++    this.unlockTale(target, now);
++    this.lastArrivalLine.beast = this.freshLine(TALE_LINES.beast, `beast:${target}`);
+     const entry = rosterById(target);
+     if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(target)) {
+       this.data.codex.creatures.push(target);
+@@ -1511,6 +1629,9 @@ export class Store {
+       headCount: 0,
+     };
+     if (!this.data.codex.visitors.includes(def.id)) this.data.codex.visitors.push(def.id);
++    this.unlockTale(def.id, now);
++    const arrivalLine = this.freshLine(TALE_LINES.visitor, `visitor:${def.id}`);
++    this.lastArrivalLine.visitor = arrivalLine;
+     if (previous === 0) this.grantCoins(def.firstMeetCoins || COINS_VISITOR_FIRST);
+ 
+     const becameFriend =
+@@ -1533,7 +1654,7 @@ export class Store {
+       if (!loggedToday) this.writeJournal(def.friendLine, 'visitor-friend', now, [def.id]);
+     } else if (!loggedToday) {
+       this.writeJournal(
+-        visitorArrivalLine(def, key, this.data.appearance.seed),
++        arrivalLine,
+         alreadyFriend ? 'visitor-friend' : 'visitor',
+         now,
+         [def.id]
+@@ -1773,6 +1894,8 @@ export class Store {
+     beast.visits[pick.id] = (beast.visits[pick.id] ?? 0) + 1;
+     beast.lastVisitDay[pick.id] = key;
+     beast.current = { id: pick.id, arrivedAt: now, interacted: false };
++    this.unlockTale(pick.id, now);
++    this.lastArrivalLine.beast = this.freshLine(TALE_LINES.beast, `beast:${pick.id}`);
+     const entry = rosterById(pick.id);
+     if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(pick.id)) {
+       this.data.codex.creatures.push(pick.id);
+@@ -1803,7 +1926,7 @@ export class Store {
+         exhausted: true,
+         bond: 0,
+         material: null,
+-        line: beastLine(current.id, visits),
++        line: this.lastArrivalLine.beast || beastLine(current.id, visits),
+         reasonLine: beastReasonLine(current.id, this.data.homestead.tags),
+         visits,
+       };
+@@ -1818,7 +1941,7 @@ export class Store {
+     const got = granted[material.itemId] ?? 0;
+     const bond = this.addBond(ARRIVAL.bondMax);
+     const reasonLine = beastReasonLine(current.id, this.data.homestead.tags);
+-    const line = beastLine(current.id, visits);
++    const line = this.freshLine(TALE_LINES.beast, `beast:${current.id}`);
+     current.interacted = true;
+     beast.current = null;
+     this.persistImmediate(now);
+diff --git a/src/core/strings.ts b/src/core/strings.ts
+index 0980515..a4c4c83 100644
+--- a/src/core/strings.ts
++++ b/src/core/strings.ts
+@@ -688,7 +688,7 @@ export const CODEX = {
+   lockSource: {
+     visitors: '把院子收拾好，它们会自己找来',
+     mementos: '完成今天的约定就能记下一件',
+-    recipes: '后续开放',
++    recipes: '把食材备齐就能开火',
+     furniture: '做出来就会记下',
+     achievements: '从日常的小事开始积累',
+   },
+@@ -822,6 +822,37 @@ export const JOURNAL = {
+   collapse: '收起',
+ };
+ 
++/** V3.3-A 食谱：6 道开放，选料 → 开火 → 收下，不产出绒币 */
++export const RECIPE = {
++  title: '食谱',
++  hint: '食材每天补齐一次，选一道菜开火，出锅后它会尝一口。',
++  ready: '可以开火',
++  missing: '食材不够',
++  done: '做过',
++  cook: '开火',
++  close: '关闭',
++  take: '收下',
++  result: '出锅了',
++  mood: '心情',
++  stock: '现有',
++  need: '需要',
++  empty: '今天先歇火，明天食材会补齐。',
++  cooked: '出锅了，它凑过来闻了闻。',
++};
++
++/** V3.3-A 见闻：30 契兽 + 8 访客，共 38 条 */
++export const TALE = {
++  title: '见闻',
++  sub: '院子里来过的人和兽，都会在这里留下一句。',
++  count: '已记录',
++  locked: '未记录',
++  lockedHint: '见过一次，这里就会写下一句。',
++  close: '收起',
++  beast: '契兽',
++  visitor: '访客',
++  empty: '还没有见闻，先在院子里等一等。',
++};
++
+ export const EMPTY = {
+   journalTitle: '还没有写下什么',
+   journalHint: '做完一件小事，这里就会多一行。',
+diff --git a/src/data/index.ts b/src/data/index.ts
+index 992d215..8840077 100644
+--- a/src/data/index.ts
++++ b/src/data/index.ts
+@@ -147,16 +147,17 @@ export function sumCodexTargets(
+   return CODEX_COUNTED_CATEGORIES.reduce((sum, key) => sum + (targets[key] ?? 0), 0);
+ }
+ 
+-/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12 + 家具 24（V3.2 W4-06 开放） */
++/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12 + 家具 24 + 食谱 12（V3.3-A 开放） */
+ export const CODEX_OPEN_CATEGORIES: CodexCategory[] = [
+   'creatures',
+   'visitors',
+   'mementos',
+   'furniture',
++  'recipes',
+ ];
+ 
+ /** 本版未开放：保留页签但标“后续开放”，不计入总分母 */
+-export const CODEX_CLOSED_CATEGORIES: CodexCategory[] = ['recipes'];
++export const CODEX_CLOSED_CATEGORIES: CodexCategory[] = [];
+ 
+ export function isCodexOpen(category: CodexCategory): boolean {
+   return CODEX_OPEN_CATEGORIES.includes(category);
+diff --git a/src/data/tales.ts b/src/data/tales.ts
+new file mode 100644
+index 0000000..6ae6489
+--- /dev/null
++++ b/src/data/tales.ts
+@@ -0,0 +1,98 @@
++/**
++ * V3.3-A 见闻 / 小传：30 契兽 + 8 访客，共 38 条。
++ *
++ * 口径：
++ * - 条目 id 与 roster / visitors 同源（CH-xx / VS-xx），解锁即写存档，幂等不重复弹；
++ * - 文本为一句小传，不复用图鉴观察文，避免同一页出现两段相同内容；
++ * - 玩家可见，禁用词与 copy-words 同源。
++ */
++
++export type TaleGroup = 'beast' | 'visitor';
++
++export interface TaleEntry {
++  id: string;
++  name: string;
++  group: TaleGroup;
++  text: string;
++}
++
++export const TALES: TaleEntry[] = [
++  { id: 'CH-01', name: '苔团', group: 'beast', text: '它把每一片新叶都数过，才肯挪到水盆边。' },
++  { id: 'CH-02', name: '苔球', group: 'beast', text: '墙根那块阴凉是它认下的位置，风也吹不动。' },
++  { id: 'CH-03', name: '芽芽', group: 'beast', text: '进门先问花，出门还要回头再看一眼。' },
++  { id: 'CH-04', name: '露团', group: 'beast', text: '它走过的地方会留下湿印，像一小串脚印。' },
++  { id: 'CH-05', name: '绒尾', group: 'beast', text: '灶台边的余温，是它每天都要去守的。' },
++  { id: 'CH-06', name: '棱晶', group: 'beast', text: '它转棱面的时候，光会在地上碎成几片。' },
++  { id: 'CH-07', name: '碎光', group: 'beast', text: '追不到光斑也不恼，自己把它拨回花丛。' },
++  { id: 'CH-08', name: '霜棱', group: 'beast', text: '听见脚步就把棱角收圆，凉意也藏起来。' },
++  { id: 'CH-09', name: '星簇', group: 'beast', text: '它把夜里的一小块天空带进了院子。' },
++  { id: 'CH-10', name: '镜晶', group: 'beast', text: '水缸里的云，被它一张张收进额前。' },
++  { id: 'CH-11', name: '潮泡', group: 'beast', text: '水膜铺满石沿，气泡就一颗颗浮上来。' },
++  { id: 'CH-12', name: '水母', group: 'beast', text: '它垂着水丝打盹，青苔被压出一小片光。' },
++  { id: 'CH-13', name: '泡芙', group: 'beast', text: '每戳破一个泡泡，它都要原地转半圈。' },
++  { id: 'CH-14', name: '汐汐', group: 'beast', text: '院里静下来，它才敢把小鱼放出来游。' },
++  { id: 'CH-15', name: '浪团', group: 'beast', text: '水球滚进草丛，它找不着，索性坐进水里。' },
++  { id: 'CH-16', name: '焰穗', group: 'beast', text: '最暖的位置它自己不用，先留给别人。' },
++  { id: 'CH-17', name: '小火', group: 'beast', text: '灶里只剩一点红，它也要护着不让灭。' },
++  { id: 'CH-18', name: '炭团', group: 'beast', text: '裂缝里的橘红，只肯在没人时亮起来。' },
++  { id: 'CH-19', name: '暖焰', group: 'beast', text: '怕烤着花瓣，它把火苗压得低低的。' },
++  { id: 'CH-20', name: '余烬', group: 'beast', text: '天亮前，它把最后一点温拨回灶膛。' },
++  { id: 'CH-21', name: '铃羽', group: 'beast', text: '铃子只响一声，怕惊动枝下打盹的虫。' },
++  { id: 'CH-22', name: '风铃', group: 'beast', text: '风停了，它还朝着花丛那一边等。' },
++  { id: 'CH-23', name: '羽铃', group: 'beast', text: '尾端的小铃藏进羽团，连呼吸都放轻。' },
++  { id: 'CH-24', name: '清响', group: 'beast', text: '吹一声，听一会儿，再吹一声更轻的。' },
++  { id: 'CH-25', name: '铃兰', group: 'beast', text: '落在石阶上的花瓣，它一片片摆齐。' },
++  { id: 'CH-26', name: '夜蕈', group: 'beast', text: '有灯的地方它绕开，只贴墙根的湿痕走。' },
++  { id: 'CH-27', name: '菌灯', group: 'beast', text: '冷光不照人，只照脚边一小块青苔。' },
++  { id: 'CH-28', name: '伞伞', group: 'beast', text: '伞往苔藓那边偏，自己半边身子在光里。' },
++  { id: 'CH-29', name: '幽菇', group: 'beast', text: '菌丝铺开又收拢，像一次很轻的呼吸。' },
++  { id: 'CH-30', name: '夜露', group: 'beast', text: '雾散时它还在，只留一小片湿的石阶。' },
++  { id: 'VS-01', name: '苔苔', group: 'visitor', text: '背上一层薄苔，走路像一小块会动的石头。' },
++  { id: 'VS-02', name: '砾砾', group: 'visitor', text: '喜欢什么就往门口堆什么，最圆的石头留给你。' },
++  { id: 'VS-03', name: '铃兰', group: 'visitor', text: '它记得你院子里每一种花的味道。' },
++  { id: 'VS-04', name: '纸灯', group: 'visitor', text: '把灯放在门口，让晚归的人知道这里有光。' },
++  { id: 'VS-05', name: '潮仔', group: 'visitor', text: '一半在光里，一半在影里，被吓到就缩成团。' },
++  { id: 'VS-06', name: '星眠', group: 'visitor', text: '把星星当路标，也记得每个夜里亮灯的院子。' },
++  { id: 'VS-07', name: '蜜栗', group: 'visitor', text: '放下一样，拿走一样，从不白拿。' },
++  { id: 'VS-08', name: '雾生', group: 'visitor', text: '来的时候没有声音，院子里先起一层薄雾。' },
++];
++
++export const TALE_TOTAL = TALES.length;
++
++const TALE_BY_ID = new Map(TALES.map((item) => [item.id, item]));
++
++export function taleById(id: string): TaleEntry | null {
++  return TALE_BY_ID.get(id) ?? null;
++}
++
++export function isTaleId(id: string): boolean {
++  return TALE_BY_ID.has(id);
++}
++
++/** 同一行为 5 次内不重复：到访与出锅各 6 句，句式不撞车。 */
++export const TALE_LINES = {
++  visitor: [
++    '它在门口站了一会儿，才慢慢走进来。',
++    '它先看了看院子，再挑了个位置坐下。',
++    '它把带来的东西放在门边，没有出声。',
++    '它绕着院子走了一圈，回到你面前。',
++    '它抬头看了看天，又低头看了看你。',
++    '它坐得很端正，尾巴却一直轻轻晃。',
++  ],
++  beast: [
++    '它从墙根慢慢挪进来，先闻了闻地面。',
++    '它在院里停了停，挑了个背风的角落。',
++    '它抬头看了看你，又低头整理自己的毛。',
++    '它绕着水盆走了半圈，才坐下来。',
++    '它把爪子收好，安安静静地待着。',
++    '它往门口看了一眼，还是留了下来。',
++  ],
++  cook: [
++    '{dish}出锅了，热气把它的鼻子熏得一动一动。',
++    '{dish}刚盛好，它就凑过来闻了闻。',
++    '{dish}放在它面前，它先看了看你。',
++    '{dish}还温着，它小口小口地吃。',
++    '{dish}的香味飘远，它跟着走了两步。',
++    '{dish}见了底，它把碗推回你手边。',
++  ],
++} as const;
+diff --git a/src/style.css b/src/style.css
+index eb421bf..bc8f890 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -6484,3 +6484,597 @@ body:has(.modal-layer) .morning-scene {
+ /* ================= V3.1 S3b 日常页委托卡 ================= */
+ /* 布局全部复用 kit 与既有修饰类（need-row / touch-chip / goal-claim），本段不新增规则。 */
+ 
++
++/* ================= V3.3-A 全局批处理与 11 项页面观感 ================= */
++/* 口径：正文最小 11px；dock 下方内容 72px + safe-area；主按钮对比 ≥4.6:1；禁用态虚线 + 60%。 */
++
++:root {
++  --page-pad-bottom: calc(72px + var(--safe-bottom));
++  --rail: var(--line-muted);
++}
++
++#app,
++button,
++.btn,
++.kit-btn,
++.kit-chip {
++  touch-action: manipulation;
++}
++
++.page-daily,
++.page-codex,
++.page-dress,
++.page-journal,
++.page-shop,
++.page-album {
++  padding-bottom: var(--page-pad-bottom);
++}
++
++.page-sub,
++.codex-card-sub,
++.tale-sub,
++.recipe-hint {
++  font-size: 11px;
++  line-height: 1.55;
++}
++
++.btn-primary,
++.kit-btn--primary {
++  background: var(--positive-ink);
++  color: var(--surface-raised);
++  border-color: var(--text);
++}
++
++.btn-danger {
++  background: var(--warn);
++  color: var(--surface-raised);
++  border-color: var(--text);
++}
++
++.btn.is-disabled,
++.kit-btn.is-disabled,
++.kit-chip.is-disabled,
++.shop-buy:disabled,
++.decor-tool:disabled {
++  border-style: dashed;
++  opacity: .6;
++  filter: none;
++  box-shadow: none;
++}
++
++.dock {
++  height: calc(54px + var(--safe-bottom));
++  background: var(--surface-raised);
++  border-top: 1px solid var(--rail);
++}
++
++.dock-btn {
++  min-height: 54px;
++  font-size: 11px;
++  letter-spacing: .5px;
++}
++
++.dock-btn.is-current .dock-mark {
++  width: 24px;
++  height: 3px;
++  margin-left: -12px;
++  border-radius: var(--r-sm);
++}
++
++/* CTA 不被 toast 遮挡：提示固定在顶栏下方，避开底部按钮 */
++#ui .toast-layer {
++  top: calc(64px + var(--safe-top));
++  bottom: auto;
++  z-index: 70;
++  padding: 0 20px;
++}
++
++#ui .toast {
++  max-width: 320px;
++  font-size: 13px;
++  line-height: 1.5;
++  border: 1px solid var(--line-muted);
++  box-shadow: var(--shadow-soft);
++}
++
++/* 1 顶栏 */
++.top-bar {
++  gap: 6px;
++  min-height: 56px;
++  padding-top: calc(4px + var(--safe-top));
++}
++
++.coin-chip {
++  height: 34px;
++  border-radius: var(--r-pill);
++  background: var(--surface-raised);
++  box-shadow: var(--shadow-soft);
++}
++
++.top-back,
++.top-settings {
++  border-radius: var(--r-pill);
++  background: var(--surface-raised);
++}
++
++/* 2 小院 */
++.page-yard .yard-top {
++  padding: 8px 10px;
++  border: 1.5px solid var(--rail);
++  border-radius: var(--r-md);
++  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
++  box-shadow: var(--shadow-soft);
++}
++
++.yard-actions {
++  gap: 6px;
++  padding: 8px 8px 6px;
++  border: 1.5px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++  box-shadow: var(--shadow-soft);
++}
++
++.kit-chip.touch-chip,
++.kit-chip.yard-travel {
++  min-height: 56px;
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++.yard-actions .chip-icon {
++  width: 16px;
++  height: 16px;
++  border-width: 2px;
++}
++
++/* 3 日常 */
++.page-daily .need-row {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 6px;
++}
++
++.page-daily .need-row .kit-chip {
++  flex-direction: column;
++  gap: 2px;
++  min-height: 56px;
++  padding: 6px 4px;
++  font-size: 11px;
++  white-space: normal;
++}
++
++.kit-card.goal-card {
++  border-left: 4px solid var(--positive);
++  border-radius: var(--r-md);
++  background: linear-gradient(180deg, var(--surface-raised), var(--surface-sunken));
++}
++
++.activity-list {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++}
++
++.kit-card.activity-card {
++  min-height: 68px;
++  padding: 10px 12px;
++  border-radius: var(--r-md);
++}
++
++.activity-card .activity-name {
++  font-size: 14px;
++}
++
++/* 4 图鉴 */
++.page-codex .codex-grid {
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 10px;
++}
++
++.page-codex .codex-grid.is-wall {
++  grid-template-columns: repeat(6, minmax(0, 1fr));
++}
++
++.page-codex .codex-grid.is-achievements {
++  grid-template-columns: minmax(0, 1fr);
++}
++
++.kit-segmented.codex-tabs {
++  position: sticky;
++  top: 0;
++  z-index: 3;
++  padding: 4px 0;
++  background: var(--surface-raised);
++}
++
++.kit-card.codex-card {
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++.kit-card.creature-card {
++  min-height: 168px;
++}
++
++.creature-card .codex-card-art {
++  width: 84px;
++  height: 104px;
++}
++
++/* 5 装扮 */
++.page-dress .slot-card {
++  min-height: 64px;
++  border: 1.5px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++.preview-card {
++  border-radius: var(--r-md);
++  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
++}
++
++.palette-card {
++  border-radius: var(--r-md);
++}
++
++.palette-card .palette-dot {
++  width: 28px;
++  height: 28px;
++}
++
++/* 6 手帐 + 见闻 */
++.journal-today {
++  padding: 12px 14px;
++  border: 1.5px solid var(--rail);
++  border-radius: var(--r-md);
++  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
++}
++
++.journal-list {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++}
++
++.journal-entry {
++  position: relative;
++  margin-left: 8px;
++  padding: 10px 12px 10px 18px;
++  border-left: 2px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++.journal-entry::before {
++  content: "";
++  position: absolute;
++  left: -5px;
++  top: 14px;
++  width: 8px;
++  height: 8px;
++  border: 2px solid var(--surface);
++  border-radius: var(--r-circle);
++  background: var(--positive);
++}
++
++.journal-entry-text {
++  font-size: 13px;
++}
++
++.journal-album {
++  min-height: 44px;
++  border-radius: var(--r-pill);
++}
++
++.tale-head {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  margin: 14px 0 4px;
++  padding-top: 12px;
++  border-top: 1px dashed var(--line-muted);
++}
++
++.tale-title {
++  margin: 0;
++  font-size: 16px;
++  letter-spacing: 1px;
++}
++
++.tale-count {
++  font-size: 11px;
++  color: var(--text-muted);
++  font-variant-numeric: tabular-nums;
++}
++
++.tale-sub {
++  margin: 0 0 8px;
++  color: var(--text-muted);
++}
++
++.tale-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 6px;
++  padding-bottom: 8px;
++}
++
++.tale-chip {
++  display: flex;
++  flex-direction: column;
++  align-items: flex-start;
++  gap: 2px;
++  min-height: 52px;
++  padding: 6px 10px;
++  border: 1.5px dashed var(--line-muted);
++  border-radius: var(--r-md);
++  background: transparent;
++  color: var(--text-muted);
++  font-family: inherit;
++  font-size: 11px;
++  text-align: left;
++}
++
++.tale-chip.is-open {
++  border-style: solid;
++  border-color: var(--positive-ink);
++  background: var(--surface-raised);
++  color: var(--text);
++  cursor: pointer;
++}
++
++.tale-chip-group {
++  font-size: 11px;
++  opacity: .72;
++}
++
++.tale-chip-name {
++  font-size: 13px;
++  font-weight: 700;
++}
++
++.tale-text {
++  margin: 4px 0 0;
++  font-size: 13px;
++  line-height: 1.8;
++  color: var(--text);
++}
++
++/* 7 商城 */
++.shop-card {
++  padding: 10px;
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++.shop-name {
++  font-size: 13px;
++}
++
++.shop-price {
++  margin-left: auto;
++  padding: 1px 8px;
++  border-radius: var(--r-pill);
++  background: var(--surface-sunken);
++  color: var(--text);
++  font-size: 11px;
++  font-weight: 700;
++}
++
++.shop-buy {
++  min-height: 44px;
++  border-radius: var(--r-md);
++  font-size: 12px;
++}
++
++/* 8 布置 */
++.decor-tools {
++  padding: 2px;
++  border: 1.5px solid var(--rail);
++  border-radius: var(--r-pill);
++  background: var(--surface-raised);
++}
++
++.decor-cell.is-selected {
++  box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px var(--rail);
++}
++
++.decor-panel {
++  height: 72px;
++  padding: 4px 6px;
++  border-top: 1.5px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++/* 9 相册 */
++.album-grid {
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 8px;
++}
++
++.album-card {
++  flex-direction: column;
++  align-items: stretch;
++  gap: 6px;
++  padding: 8px;
++  border: 1px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++  box-shadow: var(--shadow-soft);
++}
++
++.album-thumb {
++  width: 100%;
++  height: auto;
++  aspect-ratio: 3 / 2;
++  border-radius: var(--r-sm);
++  background: var(--surface-sunken);
++}
++
++.album-meta {
++  font-size: 11px;
++}
++
++/* 10 契约流程 */
++.step-track {
++  padding: 10px 0 6px;
++  border-bottom: 1px dashed var(--line-muted);
++}
++
++.step-item.is-active .step-dot {
++  background: var(--positive-ink);
++  border-color: var(--positive-ink);
++  color: var(--surface-raised);
++  transform: scale(1.08);
++}
++
++.create-panel {
++  padding: 14px;
++  border: 1.5px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++.create-foot {
++  gap: 8px;
++}
++
++.create-foot .btn-primary {
++  flex: 1.4;
++}
++
++/* 11 设置与二级详情 */
++.panel {
++  border: 1.5px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface-raised);
++}
++
++.panel-head {
++  margin-bottom: 10px;
++  padding-bottom: 10px;
++  border-bottom: 1px dashed var(--line-muted);
++}
++
++.panel-kicker {
++  font-size: 12px;
++  letter-spacing: 2px;
++  color: var(--text-muted);
++}
++
++.panel-sub {
++  font-size: 12px;
++  line-height: 1.6;
++}
++
++.setting-group {
++  margin-top: 12px;
++  padding-top: 6px;
++  border-top: 1px dashed var(--line-muted);
++  font-size: 12px;
++  font-weight: 700;
++  letter-spacing: 1px;
++  color: var(--text-muted);
++}
++
++.kit-sheet.codex-detail-card {
++  gap: 10px;
++  padding: 18px;
++  border-radius: var(--r-md);
++}
++
++.codex-detail-head {
++  padding-bottom: 8px;
++  border-bottom: 1px dashed var(--line-muted);
++}
++
++.codex-detail-title {
++  font-size: 20px;
++}
++
++.codex-observation {
++  padding: 10px;
++  border: 1px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface);
++}
++
++/* 食谱页签：6 道菜两列排布，食材不足走虚线 */
++.recipe-hint {
++  grid-column: 1 / -1;
++  margin: 0 0 2px;
++  color: var(--text-muted);
++}
++
++.kit-card.recipe-card {
++  align-items: flex-start;
++  min-height: 104px;
++  gap: 3px;
++  padding: 10px;
++  text-align: left;
++}
++
++.recipe-mark {
++  font-size: 14px;
++  color: var(--positive-ink);
++}
++
++.recipe-state {
++  padding: 1px 8px;
++  border-radius: var(--r-pill);
++  background: var(--surface-sunken);
++  color: var(--text-muted);
++  font-size: 11px;
++}
++
++.recipe-state.is-ready {
++  background: var(--surface-sunken);
++  color: var(--positive-ink);
++  font-weight: 700;
++}
++
++.recipe-state.is-done {
++  background: var(--surface-sunken);
++  color: var(--text);
++}
++
++.recipe-sheet {
++  max-height: 82vh;
++  overflow-y: auto;
++}
++
++.recipe-stock {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++}
++
++.recipe-stock-row {
++  display: flex;
++  justify-content: space-between;
++  gap: 8px;
++  padding: 8px 10px;
++  border: 1px solid var(--rail);
++  border-radius: var(--r-md);
++  background: var(--surface);
++  font-size: 12px;
++}
++
++.recipe-stock-row.is-short {
++  border-color: var(--warn);
++  color: var(--warn);
++}
++
++.recipe-mood {
++  margin: 0;
++  font-size: 16px;
++  font-weight: 800;
++  color: var(--positive-ink);
++}
++
++.album-grid .empty-state {
++  grid-column: 1 / -1;
++}
+diff --git a/src/ui/pages/codex.ts b/src/ui/pages/codex.ts
+index 0922051..80aa066 100644
+--- a/src/ui/pages/codex.ts
++++ b/src/ui/pages/codex.ts
+@@ -1,5 +1,7 @@
+ import type { Store } from '../../core/store.ts';
+-import { CODEX, EMPTY } from '../../core/strings.ts';
++import { COOK_RECIPE_IDS } from '../../core/constants.ts';
++import { INGREDIENT_NAMES } from '../../core/adventure.ts';
++import { CODEX, EMPTY, RECIPE } from '../../core/strings.ts';
+ import {
+   CODEX_CATEGORY_IDS,
+   codexTarget,
+@@ -15,6 +17,7 @@ import { onAtlasReady, paintEmblem } from '../../render/guestSign.ts';
+ import { createNameplate, paintCrown } from '../../render/identityMarks.ts';
+ import { observationFor } from '../../data/observations.ts';
+ import type { CrownFamily, CrownStage } from '../../data/identityArt.ts';
++import type { RecipeDef } from '../../data/types.ts';
+ import { h } from '../dom.ts';
+ import { button as kitButton, meter, panel } from '../kit.ts';
+ import type { PageView } from './page.ts';
+@@ -40,6 +43,7 @@ export class CodexPage implements PageView {
+   private progressFill: HTMLDivElement;
+   private signature = '';
+   private achievementSignature = '';
++  private recipeSignature = '';
+   private creatureRefs: CreatureCardRef[] = [];
+   private detail: HTMLDivElement | null = null;
+   private detailRefs: Array<{ canvas: HTMLCanvasElement; entry: RosterEntry; stage: BodyGroup; owned: boolean }> = [];
+@@ -170,6 +174,12 @@ export class CodexPage implements PageView {
+   }
+ 
+   private render(force: boolean): void {
++    if (this.category === 'recipes') {
++      this.grid.classList.remove('is-achievements');
++      this.grid.classList.remove('is-wall');
++      this.renderRecipes(force);
++      return;
++    }
+     if (this.category === 'achievements') {
+       this.grid.classList.add('is-achievements');
+       this.renderAchievements(force);
+@@ -299,7 +309,129 @@ export class CodexPage implements PageView {
+     return row;
+   }
+ 
+-  /* ---------------- 成就：图鉴第 6 分类，不计入 50 分母 ---------------- */
++  /* ---------------- V3.3-A 食谱：6 道开放，选料 → 开火 → 收下 ---------------- */
++
++  private renderRecipes(force: boolean): void {
++    this.store.ensurePantry();
++    const signature = COOK_RECIPE_IDS.map((id) => {
++      const check = this.store.cookCheck(id);
++      return `${id}:${check.ok ? 1 : 0}:${this.store.data.codex.recipes.includes(id) ? 1 : 0}`;
++    }).join(',');
++    if (!force && signature === this.recipeSignature) {
++      this.syncChips();
++      return;
++    }
++    this.recipeSignature = signature;
++    this.syncChips();
++    this.grid.replaceChildren();
++    this.creatureRefs = [];
++    this.grid.appendChild(h('p', 'recipe-hint', RECIPE.hint));
++
++    for (const id of COOK_RECIPE_IDS) {
++      const recipe = this.data.recipes.find((item) => item.id === id);
++      if (!recipe) continue;
++      const check = this.store.cookCheck(id);
++      const done = this.store.data.codex.recipes.includes(id);
++      const card = panel({
++        variant: 'flat',
++        tappable: true,
++        children: [
++          h('span', 'recipe-mark', check.ok ? '◆' : '◇'),
++          h('span', 'codex-card-name', recipe.name),
++          h(
++            'span',
++            'codex-card-sub',
++            recipe.ingredients
++              .map((item) => `${INGREDIENT_NAMES[item.itemId] ?? item.itemId}×${item.qty}`)
++              .join(' · ')
++          ),
++          h(
++            'span',
++            `recipe-state${check.ok ? ' is-ready' : ''}${done ? ' is-done' : ''}`,
++            done ? RECIPE.done : check.ok ? RECIPE.ready : RECIPE.missing
++          ),
++        ],
++        onClick: () => this.openRecipe(recipe),
++      });
++      card.classList.add('codex-card', 'recipe-card');
++      if (done) card.classList.add('is-owned');
++      this.grid.appendChild(card);
++    }
++  }
++
++  private openRecipe(recipe: RecipeDef): void {
++    this.closeDetail();
++    const overlay = h('div', 'codex-detail recipe-detail');
++    const sheet = h('div', 'kit-sheet codex-detail-card recipe-sheet');
++    const close = kitButton({
++      label: RECIPE.close,
++      variant: 'ghost',
++      size: 'sm',
++      onClick: () => this.closeDetail(),
++    });
++    close.classList.add('codex-detail-close');
++    overlay.addEventListener('click', (event) => {
++      if (event.target === overlay) this.closeDetail();
++    });
++    sheet.appendChild(close);
++    sheet.appendChild(h('h2', 'codex-detail-title', recipe.name));
++    sheet.appendChild(h('p', 'codex-detail-sub', recipe.description));
++
++    const list = h('div', 'recipe-stock');
++    for (const item of recipe.ingredients) {
++      const have = this.store.data.inventory[item.itemId] ?? 0;
++      const row = h('div', `recipe-stock-row${have < item.qty ? ' is-short' : ''}`);
++      row.appendChild(h('span', 'recipe-stock-name', INGREDIENT_NAMES[item.itemId] ?? item.itemId));
++      row.appendChild(h('span', 'recipe-stock-num', `${RECIPE.stock} ${have} / ${RECIPE.need} ${item.qty}`));
++      list.appendChild(row);
++    }
++    sheet.appendChild(list);
++
++    const check = this.store.cookCheck(recipe.id);
++    const cook = kitButton({
++      label: RECIPE.cook,
++      size: 'lg',
++      disabled: !check.ok,
++      onClick: () => this.cookNow(recipe, sheet),
++    });
++    sheet.appendChild(cook);
++    overlay.appendChild(sheet);
++    this.el.appendChild(overlay);
++    this.detail = overlay;
++  }
++
++  private cookNow(recipe: RecipeDef, sheet: HTMLDivElement): void {
++    const result = this.store.cookRecipe(recipe.id);
++    if (!result) return;
++    sheet.replaceChildren();
++    const close = kitButton({
++      label: RECIPE.close,
++      variant: 'ghost',
++      size: 'sm',
++      onClick: () => this.closeDetail(),
++    });
++    close.classList.add('codex-detail-close');
++    sheet.appendChild(close);
++    if (!result.ok) {
++      sheet.appendChild(h('h2', 'codex-detail-title', recipe.name));
++      sheet.appendChild(h('p', 'codex-detail-sub', RECIPE.missing));
++      sheet.appendChild(
++        kitButton({ label: RECIPE.close, size: 'lg', onClick: () => this.closeDetail() })
++      );
++      return;
++    }
++    sheet.appendChild(h('h2', 'codex-detail-title', `${recipe.name} · ${RECIPE.result}`));
++    sheet.appendChild(h('p', 'codex-detail-sub', result.reaction));
++    sheet.appendChild(h('p', 'recipe-mood', `${RECIPE.mood} +${result.mood}`));
++    sheet.appendChild(h('p', 'codex-detail-sub', RECIPE.hint));
++    sheet.appendChild(
++      kitButton({ label: RECIPE.take, size: 'lg', onClick: () => this.closeDetail() })
++    );
++    this.recipeSignature = '';
++    this.render(true);
++  }
++
++
+ 
+   private renderAchievements(force: boolean): void {
+     const metrics = this.store.achievementMetrics();
+diff --git a/src/ui/pages/journal.ts b/src/ui/pages/journal.ts
+index 000c564..9ca5d26 100644
+--- a/src/ui/pages/journal.ts
++++ b/src/ui/pages/journal.ts
+@@ -1,6 +1,9 @@
+ import type { Store } from '../../core/store.ts';
+-import { CODEX, EMPTY, JOURNAL } from '../../core/strings.ts';
++import { CODEX, EMPTY, JOURNAL, TALE } from '../../core/strings.ts';
+ import { dayKey, formatDayLabel, periodOf } from '../../core/time.ts';
++import { TALES, TALE_TOTAL, type TaleEntry } from '../../data/tales.ts';
++import { rosterById } from '../../data/roster.ts';
++import { visitorById } from '../../core/visitors.ts';
+ import { emptyState } from '../components.ts';
+ import { h } from '../dom.ts';
+ import type { PageView } from './page.ts';
+@@ -19,6 +22,9 @@ export class JournalPage implements PageView {
+   private days: HTMLElement;
+   private entries: HTMLSpanElement;
+   private list: HTMLDivElement;
++  private taleGrid: HTMLDivElement;
++  private taleCount: HTMLSpanElement;
++  private taleSignature = 'init';
+   private signature = 'init';
+ 
+   constructor(store: Store, cb: JournalCallbacks) {
+@@ -55,6 +61,15 @@ export class JournalPage implements PageView {
+     this.list = h('div', 'journal-list');
+     this.el.appendChild(this.list);
+ 
++    const taleHead = h('div', 'tale-head');
++    taleHead.appendChild(h('h2', 'tale-title', TALE.title));
++    this.taleCount = h('span', 'tale-count', `0/${TALE_TOTAL}`);
++    taleHead.appendChild(this.taleCount);
++    this.el.appendChild(taleHead);
++    this.el.appendChild(h('p', 'tale-sub', TALE.sub));
++    this.taleGrid = h('div', 'tale-grid');
++    this.el.appendChild(this.taleGrid);
++
+     this.update();
+   }
+ 
+@@ -72,6 +87,7 @@ export class JournalPage implements PageView {
+     const uniqueDays = new Set(data.journal.map((entry) => entry.dayKey)).size;
+     this.days.textContent = String(uniqueDays);
+     this.entries.textContent = `${JOURNAL.entriesPrefix} ${data.journal.length} ${JOURNAL.entriesUnit}`;
++    this.renderTales();
+ 
+     const signature = data.journal.map((entry) => `${entry.id}:${entry.note}`).join('|');
+     if (signature === this.signature) return;
+@@ -108,4 +124,51 @@ export class JournalPage implements PageView {
+       this.list.appendChild(card);
+     }
+   }
++
++  /** 见闻 38 条：解锁即亮，未解锁只留空位；不重复弹 */
++  private renderTales(): void {
++    const data = this.store.data;
++    const signature = data.tales.join(',');
++    if (signature === this.taleSignature) return;
++    this.taleSignature = signature;
++    this.taleCount.textContent = `${data.tales.length}/${TALE_TOTAL}`;
++    this.taleGrid.replaceChildren();
++    for (const entry of TALES) {
++      const unlocked = data.tales.includes(entry.id);
++      const chip = h(
++        'button',
++        `tale-chip${unlocked ? ' is-open' : ''}`
++      );
++      chip.type = 'button';
++      chip.disabled = !unlocked;
++      chip.dataset.tale = entry.id;
++      chip.appendChild(h('span', 'tale-chip-group', entry.group === 'beast' ? TALE.beast : TALE.visitor));
++      chip.appendChild(h('span', 'tale-chip-name', unlocked ? entry.name : TALE.locked));
++      if (unlocked) {
++        chip.addEventListener('click', () => this.openTale(entry));
++      }
++      this.taleGrid.appendChild(chip);
++    }
++  }
++
++  private openTale(entry: TaleEntry): void {
++    const overlay = h('div', 'codex-detail tale-detail');
++    const sheet = h('div', 'kit-sheet codex-detail-card tale-sheet');
++    overlay.addEventListener('click', (event) => {
++      if (event.target === overlay) overlay.remove();
++    });
++    const close = h('button', 'codex-detail-close', TALE.close);
++    close.type = 'button';
++    close.addEventListener('click', () => overlay.remove());
++    sheet.appendChild(close);
++    sheet.appendChild(h('h2', 'codex-detail-title', entry.name));
++    const family =
++      entry.group === 'beast'
++        ? rosterById(entry.id)?.familyLabel ?? TALE.beast
++        : visitorById(entry.id)?.intro ?? TALE.visitor;
++    sheet.appendChild(h('p', 'codex-detail-sub', family));
++    sheet.appendChild(h('p', 'tale-text', entry.text));
++    overlay.appendChild(sheet);
++    this.el.appendChild(overlay);
++  }
+ }

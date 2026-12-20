@@ -1,6 +1,9 @@
 import type { Store } from '../../core/store.ts';
-import { CODEX, EMPTY, JOURNAL } from '../../core/strings.ts';
+import { CODEX, EMPTY, JOURNAL, TALE } from '../../core/strings.ts';
 import { dayKey, formatDayLabel, periodOf } from '../../core/time.ts';
+import { TALES, TALE_TOTAL, type TaleEntry } from '../../data/tales.ts';
+import { rosterById } from '../../data/roster.ts';
+import { visitorById } from '../../core/visitors.ts';
 import { emptyState } from '../components.ts';
 import { h } from '../dom.ts';
 import type { PageView } from './page.ts';
@@ -19,6 +22,9 @@ export class JournalPage implements PageView {
   private days: HTMLElement;
   private entries: HTMLSpanElement;
   private list: HTMLDivElement;
+  private taleGrid: HTMLDivElement;
+  private taleCount: HTMLSpanElement;
+  private taleSignature = 'init';
   private signature = 'init';
 
   constructor(store: Store, cb: JournalCallbacks) {
@@ -55,6 +61,15 @@ export class JournalPage implements PageView {
     this.list = h('div', 'journal-list');
     this.el.appendChild(this.list);
 
+    const taleHead = h('div', 'tale-head');
+    taleHead.appendChild(h('h2', 'tale-title', TALE.title));
+    this.taleCount = h('span', 'tale-count', `0/${TALE_TOTAL}`);
+    taleHead.appendChild(this.taleCount);
+    this.el.appendChild(taleHead);
+    this.el.appendChild(h('p', 'tale-sub', TALE.sub));
+    this.taleGrid = h('div', 'tale-grid');
+    this.el.appendChild(this.taleGrid);
+
     this.update();
   }
 
@@ -72,6 +87,7 @@ export class JournalPage implements PageView {
     const uniqueDays = new Set(data.journal.map((entry) => entry.dayKey)).size;
     this.days.textContent = String(uniqueDays);
     this.entries.textContent = `${JOURNAL.entriesPrefix} ${data.journal.length} ${JOURNAL.entriesUnit}`;
+    this.renderTales();
 
     const signature = data.journal.map((entry) => `${entry.id}:${entry.note}`).join('|');
     if (signature === this.signature) return;
@@ -107,5 +123,52 @@ export class JournalPage implements PageView {
       card.appendChild(h('p', 'journal-entry-text', first));
       this.list.appendChild(card);
     }
+  }
+
+  /** 见闻 38 条：解锁即亮，未解锁只留空位；不重复弹 */
+  private renderTales(): void {
+    const data = this.store.data;
+    const signature = data.tales.join(',');
+    if (signature === this.taleSignature) return;
+    this.taleSignature = signature;
+    this.taleCount.textContent = `${data.tales.length}/${TALE_TOTAL}`;
+    this.taleGrid.replaceChildren();
+    for (const entry of TALES) {
+      const unlocked = data.tales.includes(entry.id);
+      const chip = h(
+        'button',
+        `tale-chip${unlocked ? ' is-open' : ''}`
+      );
+      chip.type = 'button';
+      chip.disabled = !unlocked;
+      chip.dataset.tale = entry.id;
+      chip.appendChild(h('span', 'tale-chip-group', entry.group === 'beast' ? TALE.beast : TALE.visitor));
+      chip.appendChild(h('span', 'tale-chip-name', unlocked ? entry.name : TALE.locked));
+      if (unlocked) {
+        chip.addEventListener('click', () => this.openTale(entry));
+      }
+      this.taleGrid.appendChild(chip);
+    }
+  }
+
+  private openTale(entry: TaleEntry): void {
+    const overlay = h('div', 'codex-detail tale-detail');
+    const sheet = h('div', 'kit-sheet codex-detail-card tale-sheet');
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) overlay.remove();
+    });
+    const close = h('button', 'codex-detail-close', TALE.close);
+    close.type = 'button';
+    close.addEventListener('click', () => overlay.remove());
+    sheet.appendChild(close);
+    sheet.appendChild(h('h2', 'codex-detail-title', entry.name));
+    const family =
+      entry.group === 'beast'
+        ? rosterById(entry.id)?.familyLabel ?? TALE.beast
+        : visitorById(entry.id)?.intro ?? TALE.visitor;
+    sheet.appendChild(h('p', 'codex-detail-sub', family));
+    sheet.appendChild(h('p', 'tale-text', entry.text));
+    overlay.appendChild(sheet);
+    this.el.appendChild(overlay);
   }
 }

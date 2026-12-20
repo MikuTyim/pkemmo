@@ -1,6 +1,9 @@
 import {
   ADVENTURE_DAILY_LIMIT,
   CLOCK_ROLLBACK_TOLERANCE_MS,
+  COOK_MOOD_MAX,
+  COOK_MOOD_MIN,
+  COOK_RECIPE_IDS,
   COINS_GOAL_REWARD,
   COINS_VISITOR_FIRST,
   COINS_VISITOR_FRIEND,
@@ -16,6 +19,7 @@ import {
   LEVEL_REWARD_BOND,
   LEVEL_REWARD_FULLNESS,
   OFFLINE_CAP_MS,
+  PANTRY_STOCK,
   TOUCH_ANTISPAM_LIMIT,
   TOUCH_ANTISPAM_MS,
   TOUCH_ANTISPAM_WINDOW_MS,
@@ -79,7 +83,7 @@ import type {
   Stats,
   TouchKind,
 } from './save.ts';
-import { isInventoryItem, normalizeOwnedFurniture } from './save.ts';
+import { clamp, isInventoryItem, normalizeOwnedFurniture } from './save.ts';
 import { createSeed, hashString } from './rng.ts';
 import { recomputeYardTags, yardTagLabels, type YardTagCounts } from './homestead.ts';
 import {
@@ -107,7 +111,6 @@ import {
   VISITOR_INTERACT_LIMIT,
   VISITOR_STAY_MS,
   pickVisitor,
-  visitorArrivalLine,
   visitorById,
   visitorChance,
   visitorPackageItem,
@@ -127,7 +130,20 @@ import { beastPoolReport, pickBeast, type BeastPick, type BeastPoolReport, type 
 import { beastLine, beastMaterial, beastReasonLine, beastFeatureLine } from './beastArrival.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
 import { observationUnlocked } from '../data/observations.ts';
-import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG, JOURNAL_CATALOG } from '../data/content.ts';
+import { ACHIEVEMENT_CATALOG, FURNITURE_CATALOG, JOURNAL_CATALOG, RECIPE_CATALOG } from '../data/content.ts';
+import { TALE_LINES, isTaleId } from '../data/tales.ts';
+import type { RecipeDef } from '../data/types.ts';
+
+/** 厨房配给食材：与 6 道开放菜的用料同源 */
+const PANTRY_IDS = ['ing-dew', 'ing-prism', 'ing-bubble', 'ing-chestnut'];
+
+export interface CookResult {
+  ok: boolean;
+  name: string;
+  reaction: string;
+  mood: number;
+  missing: Array<{ itemId: string; qty: number; have: number }>;
+}
 
 export type BlockReason = 'locked' | 'feedLimit' | 'away' | 'noFood';
 export interface ActionCheck {
@@ -277,6 +293,8 @@ export class Store {
     forcedId: null,
     dayKey: null,
   };
+  /** 最近一次到访句：app 心跳只读，避免重复取句 */
+  private lastArrivalLine: { visitor: string; beast: string } = { visitor: '', beast: '' };
 
   constructor(
     data: SaveData,
@@ -1031,6 +1049,104 @@ export class Store {
     }
   }
 
+  /** 见闻/出锅句：最近 5 条用过的不再取，池不足时整池兜底 */
+  private freshLine(pool: readonly string[], salt: string): string {
+    if (pool.length === 0) return '';
+    const recent = this.data.taleLines.slice(-5);
+    const fresh = pool.filter((line) => !recent.includes(line));
+    const list = fresh.length > 0 ? fresh : pool;
+    const line = list[hashString(`${this.data.dayKey}|${this.data.appearance.seed}|${salt}`) % list.length];
+    this.data.taleLines.push(line);
+    if (this.data.taleLines.length > 5) {
+      this.data.taleLines.splice(0, this.data.taleLines.length - 5);
+    }
+    return line;
+  }
+
+  /** 见闻解锁：幂等，已解锁返回 false；重复到访不重复写 */
+  unlockTale(id: string, now = Date.now()): boolean {
+    if (!isTaleId(id) || this.data.tales.includes(id)) return false;
+    this.data.tales.push(id);
+    this.persist(now);
+    return true;
+  }
+
+  taleUnlocked(id: string): boolean {
+    return this.data.tales.includes(id);
+  }
+
+  /** 最近一次到访句：同一行为 5 次内不重复 */
+  arrivalLine(kind: 'visitor' | 'beast'): string {
+    return this.lastArrivalLine[kind];
+  }
+
+  /* ---------------- V3.3-A 食谱（6 道开放，0 绒币，心情 +1~3） ---------------- */
+
+  recipeDef(id: string): RecipeDef | null {
+    if (!(COOK_RECIPE_IDS as readonly string[]).includes(id)) return null;
+    return RECIPE_CATALOG.find((row) => row.id === id) ?? null;
+  }
+
+  /** 今日配给：四种食材各补到 8，跨日只补一次；老档首次打开也会补齐 */
+  ensurePantry(now = Date.now()): boolean {
+    const key = dayKey(now);
+    if (this.data.pantryDay === key) return false;
+    this.data.pantryDay = key;
+    for (const id of PANTRY_IDS) {
+      this.data.inventory[id] = Math.max(this.data.inventory[id] ?? 0, PANTRY_STOCK);
+    }
+    this.persistImmediate(now);
+    this.emit();
+    return true;
+  }
+
+  /** 食材核对：不写档，给卡片与按钮共用 */
+  cookCheck(id: string): { ok: boolean; missing: Array<{ itemId: string; qty: number; have: number }> } {
+    const recipe = this.recipeDef(id);
+    if (!recipe) return { ok: false, missing: [] };
+    const missing = recipe.ingredients
+      .map((item) => ({ ...item, have: this.data.inventory[item.itemId] ?? 0 }))
+      .filter((item) => item.have < item.qty);
+    return { ok: missing.length === 0, missing };
+  }
+
+  /** 开火：扣食材 → 记食谱 → 心情 +1~3 → 手帐一句；不产出绒币 */
+  cookRecipe(id: string, now = Date.now()): CookResult | null {
+    if (this.locked) return null;
+    const recipe = this.recipeDef(id);
+    if (!recipe) return null;
+    this.ensurePantry(now);
+    const check = this.cookCheck(id);
+    if (!check.ok) return { ok: false, name: recipe.name, reaction: recipe.reaction, mood: 0, missing: check.missing };
+    for (const item of recipe.ingredients) {
+      this.data.inventory[item.itemId] = Math.max(
+        0,
+        (this.data.inventory[item.itemId] ?? 0) - item.qty
+      );
+    }
+    if (!this.data.codex.recipes.includes(id)) this.data.codex.recipes.push(id);
+    const gain =
+      COOK_MOOD_MIN +
+      (hashString(`${this.data.dayKey}|${this.data.appearance.seed}|cook|${id}`) %
+        (COOK_MOOD_MAX - COOK_MOOD_MIN + 1));
+    const before = this.data.creature.needs.mood;
+    this.data.creature.needs.mood = clamp(before + gain, 0, 100);
+    const mood = Math.round(this.data.creature.needs.mood - before);
+    const dish = recipe.name;
+    this.writeJournal(
+      this.freshLine(
+        TALE_LINES.cook.map((line) => line.replace('{dish}', dish)),
+        `cook:${id}`
+      ),
+      'cook',
+      now
+    );
+    this.persistImmediate(now);
+    this.emit();
+    return { ok: true, name: recipe.name, reaction: recipe.reaction, mood, missing: [] };
+  }
+
+
   private partDef(id: string) {
     return PART_CATALOG.find((part) => part.id === id) ?? null;
   }
@@ -1391,6 +1507,8 @@ export class Store {
     beast.visits[target] = (beast.visits[target] ?? 0) + 1;
     beast.lastVisitDay[target] = key;
     beast.current = { id: target, arrivedAt: now, interacted: false };
+    this.unlockTale(target, now);
+    this.lastArrivalLine.beast = this.freshLine(TALE_LINES.beast, `beast:${target}`);
     const entry = rosterById(target);
     if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(target)) {
       this.data.codex.creatures.push(target);
@@ -1511,6 +1629,9 @@ export class Store {
       headCount: 0,
     };
     if (!this.data.codex.visitors.includes(def.id)) this.data.codex.visitors.push(def.id);
+    this.unlockTale(def.id, now);
+    const arrivalLine = this.freshLine(TALE_LINES.visitor, `visitor:${def.id}`);
+    this.lastArrivalLine.visitor = arrivalLine;
     if (previous === 0) this.grantCoins(def.firstMeetCoins || COINS_VISITOR_FIRST);
 
     const becameFriend =
@@ -1533,7 +1654,7 @@ export class Store {
       if (!loggedToday) this.writeJournal(def.friendLine, 'visitor-friend', now, [def.id]);
     } else if (!loggedToday) {
       this.writeJournal(
-        visitorArrivalLine(def, key, this.data.appearance.seed),
+        arrivalLine,
         alreadyFriend ? 'visitor-friend' : 'visitor',
         now,
         [def.id]
@@ -1773,6 +1894,8 @@ export class Store {
     beast.visits[pick.id] = (beast.visits[pick.id] ?? 0) + 1;
     beast.lastVisitDay[pick.id] = key;
     beast.current = { id: pick.id, arrivedAt: now, interacted: false };
+    this.unlockTale(pick.id, now);
+    this.lastArrivalLine.beast = this.freshLine(TALE_LINES.beast, `beast:${pick.id}`);
     const entry = rosterById(pick.id);
     if (entry?.unlock.kind === 'beast' && !this.data.codex.creatures.includes(pick.id)) {
       this.data.codex.creatures.push(pick.id);
@@ -1803,7 +1926,7 @@ export class Store {
         exhausted: true,
         bond: 0,
         material: null,
-        line: beastLine(current.id, visits),
+        line: this.lastArrivalLine.beast || beastLine(current.id, visits),
         reasonLine: beastReasonLine(current.id, this.data.homestead.tags),
         visits,
       };
@@ -1818,7 +1941,7 @@ export class Store {
     const got = granted[material.itemId] ?? 0;
     const bond = this.addBond(ARRIVAL.bondMax);
     const reasonLine = beastReasonLine(current.id, this.data.homestead.tags);
-    const line = beastLine(current.id, visits);
+    const line = this.freshLine(TALE_LINES.beast, `beast:${current.id}`);
     current.interacted = true;
     beast.current = null;
     this.persistImmediate(now);

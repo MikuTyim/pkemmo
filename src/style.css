@@ -6484,3 +6484,597 @@ body:has(.modal-layer) .morning-scene {
 /* ================= V3.1 S3b 日常页委托卡 ================= */
 /* 布局全部复用 kit 与既有修饰类（need-row / touch-chip / goal-claim），本段不新增规则。 */
 
+
+/* ================= V3.3-A 全局批处理与 11 项页面观感 ================= */
+/* 口径：正文最小 11px；dock 下方内容 72px + safe-area；主按钮对比 ≥4.6:1；禁用态虚线 + 60%。 */
+
+:root {
+  --page-pad-bottom: calc(72px + var(--safe-bottom));
+  --rail: var(--line-muted);
+}
+
+#app,
+button,
+.btn,
+.kit-btn,
+.kit-chip {
+  touch-action: manipulation;
+}
+
+.page-daily,
+.page-codex,
+.page-dress,
+.page-journal,
+.page-shop,
+.page-album {
+  padding-bottom: var(--page-pad-bottom);
+}
+
+.page-sub,
+.codex-card-sub,
+.tale-sub,
+.recipe-hint {
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.btn-primary,
+.kit-btn--primary {
+  background: var(--positive-ink);
+  color: var(--surface-raised);
+  border-color: var(--text);
+}
+
+.btn-danger {
+  background: var(--warn);
+  color: var(--surface-raised);
+  border-color: var(--text);
+}
+
+.btn.is-disabled,
+.kit-btn.is-disabled,
+.kit-chip.is-disabled,
+.shop-buy:disabled,
+.decor-tool:disabled {
+  border-style: dashed;
+  opacity: .6;
+  filter: none;
+  box-shadow: none;
+}
+
+.dock {
+  height: calc(54px + var(--safe-bottom));
+  background: var(--surface-raised);
+  border-top: 1px solid var(--rail);
+}
+
+.dock-btn {
+  min-height: 54px;
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+
+.dock-btn.is-current .dock-mark {
+  width: 24px;
+  height: 3px;
+  margin-left: -12px;
+  border-radius: var(--r-sm);
+}
+
+/* CTA 不被 toast 遮挡：提示固定在顶栏下方，避开底部按钮 */
+#ui .toast-layer {
+  top: calc(64px + var(--safe-top));
+  bottom: auto;
+  z-index: 70;
+  padding: 0 20px;
+}
+
+#ui .toast {
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--line-muted);
+  box-shadow: var(--shadow-soft);
+}
+
+/* 1 顶栏 */
+.top-bar {
+  gap: 6px;
+  min-height: 56px;
+  padding-top: calc(4px + var(--safe-top));
+}
+
+.coin-chip {
+  height: 34px;
+  border-radius: var(--r-pill);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+}
+
+.top-back,
+.top-settings {
+  border-radius: var(--r-pill);
+  background: var(--surface-raised);
+}
+
+/* 2 小院 */
+.page-yard .yard-top {
+  padding: 8px 10px;
+  border: 1.5px solid var(--rail);
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+  box-shadow: var(--shadow-soft);
+}
+
+.yard-actions {
+  gap: 6px;
+  padding: 8px 8px 6px;
+  border: 1.5px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+}
+
+.kit-chip.touch-chip,
+.kit-chip.yard-travel {
+  min-height: 56px;
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+.yard-actions .chip-icon {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+/* 3 日常 */
+.page-daily .need-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.page-daily .need-row .kit-chip {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 4px;
+  font-size: 11px;
+  white-space: normal;
+}
+
+.kit-card.goal-card {
+  border-left: 4px solid var(--positive);
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface-sunken));
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kit-card.activity-card {
+  min-height: 68px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+}
+
+.activity-card .activity-name {
+  font-size: 14px;
+}
+
+/* 4 图鉴 */
+.page-codex .codex-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.page-codex .codex-grid.is-wall {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.page-codex .codex-grid.is-achievements {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kit-segmented.codex-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 4px 0;
+  background: var(--surface-raised);
+}
+
+.kit-card.codex-card {
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+.kit-card.creature-card {
+  min-height: 168px;
+}
+
+.creature-card .codex-card-art {
+  width: 84px;
+  height: 104px;
+}
+
+/* 5 装扮 */
+.page-dress .slot-card {
+  min-height: 64px;
+  border: 1.5px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+.preview-card {
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+}
+
+.palette-card {
+  border-radius: var(--r-md);
+}
+
+.palette-card .palette-dot {
+  width: 28px;
+  height: 28px;
+}
+
+/* 6 手帐 + 见闻 */
+.journal-today {
+  padding: 12px 14px;
+  border: 1.5px solid var(--rail);
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+}
+
+.journal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.journal-entry {
+  position: relative;
+  margin-left: 8px;
+  padding: 10px 12px 10px 18px;
+  border-left: 2px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+.journal-entry::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 14px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--surface);
+  border-radius: var(--r-circle);
+  background: var(--positive);
+}
+
+.journal-entry-text {
+  font-size: 13px;
+}
+
+.journal-album {
+  min-height: 44px;
+  border-radius: var(--r-pill);
+}
+
+.tale-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-muted);
+}
+
+.tale-title {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.tale-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tale-sub {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.tale-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.tale-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1.5px dashed var(--line-muted);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  text-align: left;
+}
+
+.tale-chip.is-open {
+  border-style: solid;
+  border-color: var(--positive-ink);
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tale-chip-group {
+  font-size: 11px;
+  opacity: .72;
+}
+
+.tale-chip-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tale-text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+/* 7 商城 */
+.shop-card {
+  padding: 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+.shop-name {
+  font-size: 13px;
+}
+
+.shop-price {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.shop-buy {
+  min-height: 44px;
+  border-radius: var(--r-md);
+  font-size: 12px;
+}
+
+/* 8 布置 */
+.decor-tools {
+  padding: 2px;
+  border: 1.5px solid var(--rail);
+  border-radius: var(--r-pill);
+  background: var(--surface-raised);
+}
+
+.decor-cell.is-selected {
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px var(--rail);
+}
+
+.decor-panel {
+  height: 72px;
+  padding: 4px 6px;
+  border-top: 1.5px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+/* 9 相册 */
+.album-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.album-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+}
+
+.album-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+}
+
+.album-meta {
+  font-size: 11px;
+}
+
+/* 10 契约流程 */
+.step-track {
+  padding: 10px 0 6px;
+  border-bottom: 1px dashed var(--line-muted);
+}
+
+.step-item.is-active .step-dot {
+  background: var(--positive-ink);
+  border-color: var(--positive-ink);
+  color: var(--surface-raised);
+  transform: scale(1.08);
+}
+
+.create-panel {
+  padding: 14px;
+  border: 1.5px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+.create-foot {
+  gap: 8px;
+}
+
+.create-foot .btn-primary {
+  flex: 1.4;
+}
+
+/* 11 设置与二级详情 */
+.panel {
+  border: 1.5px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+}
+
+.panel-head {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line-muted);
+}
+
+.panel-kicker {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.panel-sub {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.setting-group {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.kit-sheet.codex-detail-card {
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--r-md);
+}
+
+.codex-detail-head {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line-muted);
+}
+
+.codex-detail-title {
+  font-size: 20px;
+}
+
+.codex-observation {
+  padding: 10px;
+  border: 1px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+/* 食谱页签：6 道菜两列排布，食材不足走虚线 */
+.recipe-hint {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  color: var(--text-muted);
+}
+
+.kit-card.recipe-card {
+  align-items: flex-start;
+  min-height: 104px;
+  gap: 3px;
+  padding: 10px;
+  text-align: left;
+}
+
+.recipe-mark {
+  font-size: 14px;
+  color: var(--positive-ink);
+}
+
+.recipe-state {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.recipe-state.is-ready {
+  background: var(--surface-sunken);
+  color: var(--positive-ink);
+  font-weight: 700;
+}
+
+.recipe-state.is-done {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.recipe-sheet {
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.recipe-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recipe-stock-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--rail);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.recipe-stock-row.is-short {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.recipe-mood {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--positive-ink);
+}
+
+.album-grid .empty-state {
+  grid-column: 1 / -1;
+}

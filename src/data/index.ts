@@ -147,16 +147,17 @@ export function sumCodexTargets(
   return CODEX_COUNTED_CATEGORIES.reduce((sum, key) => sum + (targets[key] ?? 0), 0);
 }
 
-/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12 + 家具 24（V3.2 W4-06 开放） */
+/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12 + 家具 24 + 食谱 12（V3.3-A 开放） */
 export const CODEX_OPEN_CATEGORIES: CodexCategory[] = [
   'creatures',
   'visitors',
   'mementos',
   'furniture',
+  'recipes',
 ];
 
 /** 本版未开放：保留页签但标“后续开放”，不计入总分母 */
-export const CODEX_CLOSED_CATEGORIES: CodexCategory[] = ['recipes'];
+export const CODEX_CLOSED_CATEGORIES: CodexCategory[] = [];
 
 export function isCodexOpen(category: CodexCategory): boolean {
   return CODEX_OPEN_CATEGORIES.includes(category);

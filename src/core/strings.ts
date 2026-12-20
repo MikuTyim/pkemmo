@@ -688,7 +688,7 @@ export const CODEX = {
   lockSource: {
     visitors: '把院子收拾好，它们会自己找来',
     mementos: '完成今天的约定就能记下一件',
-    recipes: '后续开放',
+    recipes: '把食材备齐就能开火',
     furniture: '做出来就会记下',
     achievements: '从日常的小事开始积累',
   },
@@ -820,6 +820,37 @@ export const JOURNAL = {
   timeLabels: { morning: '清晨', day: '白天', dusk: '黄昏', night: '夜晚' },
   expand: '展开',
   collapse: '收起',
+};
+
+/** V3.3-A 食谱：6 道开放，选料 → 开火 → 收下，不产出绒币 */
+export const RECIPE = {
+  title: '食谱',
+  hint: '食材每天补齐一次，选一道菜开火，出锅后它会尝一口。',
+  ready: '可以开火',
+  missing: '食材不够',
+  done: '做过',
+  cook: '开火',
+  close: '关闭',
+  take: '收下',
+  result: '出锅了',
+  mood: '心情',
+  stock: '现有',
+  need: '需要',
+  empty: '今天先歇火，明天食材会补齐。',
+  cooked: '出锅了，它凑过来闻了闻。',
+};
+
+/** V3.3-A 见闻：30 契兽 + 8 访客，共 38 条 */
+export const TALE = {
+  title: '见闻',
+  sub: '院子里来过的人和兽，都会在这里留下一句。',
+  count: '已记录',
+  locked: '未记录',
+  lockedHint: '见过一次，这里就会写下一句。',
+  close: '收起',
+  beast: '契兽',
+  visitor: '访客',
+  empty: '还没有见闻，先在院子里等一等。',
 };
 
 export const EMPTY = {

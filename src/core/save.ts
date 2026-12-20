@@ -30,6 +30,7 @@ import {
 import { recomputeYardTags, type YardTagCounts } from './homestead.ts';
 import { INITIAL_ROSTER, STARTER_ROSTER, rosterIdForSpecies } from '../data/roster.ts';
 import { beastTraits } from '../data/arrival.ts';
+import { isTaleId } from '../data/tales.ts';
 import type { BeastReason } from './beast.ts';
 import { CROWN_ART } from '../data/identityArt.ts';
 import {
@@ -464,6 +465,12 @@ export interface SaveData {
   cozy: Record<string, string>;
   codex: CodexState;
   journal: JournalEntry[];
+  /** V3.3-A 见闻/小传：30 契兽 + 8 访客的已解锁 id，幂等 */
+  tales: string[];
+  /** 见闻短语最近 5 条，保证同一行为 5 次内不重复 */
+  taleLines: string[];
+  /** 食谱食材配给最近补齐的逻辑日 */
+  pantryDay: string;
   visitors: VisitorState;
   /** P-11 兽客：与人客独立判定、独立停留 */
   beast: BeastState;
@@ -739,6 +746,9 @@ export function newSave(input: {
     cozy: defaultCozy(),
     codex: defaultCodex(input.species, []),
     journal: [],
+    tales: [],
+    taleLines: [],
+    pantryDay: '',
     visitors: defaultVisitors(),
     beast: defaultBeast(),
     achievements: { claimed: [] },
@@ -1079,6 +1089,20 @@ function normalizeUi(p: Record<string, unknown>): UiState {
     tips: stringList(raw.tips).slice(0, 3),
     summaryDay: typeof raw.summaryDay === 'string' ? raw.summaryDay : '',
   };
+}
+
+/** 见闻解锁集：只留 38 条白名单 id，顺序按存档写入顺序，重复自动去重 */
+function normalizeTales(p: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  for (const id of stringList(p.tales)) {
+    if (isTaleId(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/** 见闻短语最近 5 条：只用于去重，不参与展示顺序 */
+function normalizeTaleLines(p: Record<string, unknown>): string[] {
+  return stringList(p.taleLines).filter((line) => line.length > 0).slice(-5);
 }
 
 function normalizeJournal(p: Record<string, unknown>): JournalEntry[] {
@@ -1452,6 +1476,9 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     cozy: normalizeCozy(p),
     codex,
     journal: normalizeJournal(p),
+    tales: normalizeTales(p),
+    taleLines: normalizeTaleLines(p),
+    pantryDay: typeof p.pantryDay === 'string' ? p.pantryDay : '',
     visitors,
     beast: normalizeBeast(p),
     achievements: normalizeAchievements(p),

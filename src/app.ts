@@ -9,7 +9,6 @@ import { logEvent, telemetrySummary, track } from './core/telemetry.ts';
 import {
   ADVENTURE,
   ALBUM,
-  BEAST,
   CREATE,
   ERROR,
   FEED,
@@ -184,14 +183,14 @@ export class App {
       store.visitorTick(Date.now(), this.router.currentPage === 'yard');
       const arrived = store.currentVisitor();
       if (arrived && arrived.id !== beforeVisitor) {
-        this.overlays.toast(`${arrived.name}${VISITOR.event}`);
+        this.overlays.toast(`${arrived.name}：${store.arrivalLine('visitor')}`);
       }
       // 兽客心跳：独立判定与停留，门口只给人客
       const beforeBeast = store.currentBeast();
       store.beastTick(Date.now(), this.router.currentPage === 'yard');
       const beast = store.currentBeastCard();
       if (beast && beast.id !== beforeBeast) {
-        this.overlays.toast(`${beast.name}${BEAST.event}`);
+        this.overlays.toast(`${beast.name}：${store.arrivalLine('beast')}`);
       }
       const returned = store.checkAdventureReturn();
       if (returned) {

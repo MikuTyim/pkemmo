@@ -1,5 +1,7 @@
 import type { Store } from '../../core/store.ts';
-import { CODEX, EMPTY } from '../../core/strings.ts';
+import { COOK_RECIPE_IDS } from '../../core/constants.ts';
+import { INGREDIENT_NAMES } from '../../core/adventure.ts';
+import { CODEX, EMPTY, RECIPE } from '../../core/strings.ts';
 import {
   CODEX_CATEGORY_IDS,
   codexTarget,
@@ -15,6 +17,7 @@ import { onAtlasReady, paintEmblem } from '../../render/guestSign.ts';
 import { createNameplate, paintCrown } from '../../render/identityMarks.ts';
 import { observationFor } from '../../data/observations.ts';
 import type { CrownFamily, CrownStage } from '../../data/identityArt.ts';
+import type { RecipeDef } from '../../data/types.ts';
 import { h } from '../dom.ts';
 import { button as kitButton, meter, panel } from '../kit.ts';
 import type { PageView } from './page.ts';
@@ -40,6 +43,7 @@ export class CodexPage implements PageView {
   private progressFill: HTMLDivElement;
   private signature = '';
   private achievementSignature = '';
+  private recipeSignature = '';
   private creatureRefs: CreatureCardRef[] = [];
   private detail: HTMLDivElement | null = null;
   private detailRefs: Array<{ canvas: HTMLCanvasElement; entry: RosterEntry; stage: BodyGroup; owned: boolean }> = [];
@@ -170,6 +174,12 @@ export class CodexPage implements PageView {
   }
 
   private render(force: boolean): void {
+    if (this.category === 'recipes') {
+      this.grid.classList.remove('is-achievements');
+      this.grid.classList.remove('is-wall');
+      this.renderRecipes(force);
+      return;
+    }
     if (this.category === 'achievements') {
       this.grid.classList.add('is-achievements');
       this.renderAchievements(force);
@@ -299,7 +309,129 @@ export class CodexPage implements PageView {
     return row;
   }
 
-  /* ---------------- 成就：图鉴第 6 分类，不计入 50 分母 ---------------- */
+  /* ---------------- V3.3-A 食谱：6 道开放，选料 → 开火 → 收下 ---------------- */
+
+  private renderRecipes(force: boolean): void {
+    this.store.ensurePantry();
+    const signature = COOK_RECIPE_IDS.map((id) => {
+      const check = this.store.cookCheck(id);
+      return `${id}:${check.ok ? 1 : 0}:${this.store.data.codex.recipes.includes(id) ? 1 : 0}`;
+    }).join(',');
+    if (!force && signature === this.recipeSignature) {
+      this.syncChips();
+      return;
+    }
+    this.recipeSignature = signature;
+    this.syncChips();
+    this.grid.replaceChildren();
+    this.creatureRefs = [];
+    this.grid.appendChild(h('p', 'recipe-hint', RECIPE.hint));
+
+    for (const id of COOK_RECIPE_IDS) {
+      const recipe = this.data.recipes.find((item) => item.id === id);
+      if (!recipe) continue;
+      const check = this.store.cookCheck(id);
+      const done = this.store.data.codex.recipes.includes(id);
+      const card = panel({
+        variant: 'flat',
+        tappable: true,
+        children: [
+          h('span', 'recipe-mark', check.ok ? '◆' : '◇'),
+          h('span', 'codex-card-name', recipe.name),
+          h(
+            'span',
+            'codex-card-sub',
+            recipe.ingredients
+              .map((item) => `${INGREDIENT_NAMES[item.itemId] ?? item.itemId}×${item.qty}`)
+              .join(' · ')
+          ),
+          h(
+            'span',
+            `recipe-state${check.ok ? ' is-ready' : ''}${done ? ' is-done' : ''}`,
+            done ? RECIPE.done : check.ok ? RECIPE.ready : RECIPE.missing
+          ),
+        ],
+        onClick: () => this.openRecipe(recipe),
+      });
+      card.classList.add('codex-card', 'recipe-card');
+      if (done) card.classList.add('is-owned');
+      this.grid.appendChild(card);
+    }
+  }
+
+  private openRecipe(recipe: RecipeDef): void {
+    this.closeDetail();
+    const overlay = h('div', 'codex-detail recipe-detail');
+    const sheet = h('div', 'kit-sheet codex-detail-card recipe-sheet');
+    const close = kitButton({
+      label: RECIPE.close,
+      variant: 'ghost',
+      size: 'sm',
+      onClick: () => this.closeDetail(),
+    });
+    close.classList.add('codex-detail-close');
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) this.closeDetail();
+    });
+    sheet.appendChild(close);
+    sheet.appendChild(h('h2', 'codex-detail-title', recipe.name));
+    sheet.appendChild(h('p', 'codex-detail-sub', recipe.description));
+
+    const list = h('div', 'recipe-stock');
+    for (const item of recipe.ingredients) {
+      const have = this.store.data.inventory[item.itemId] ?? 0;
+      const row = h('div', `recipe-stock-row${have < item.qty ? ' is-short' : ''}`);
+      row.appendChild(h('span', 'recipe-stock-name', INGREDIENT_NAMES[item.itemId] ?? item.itemId));
+      row.appendChild(h('span', 'recipe-stock-num', `${RECIPE.stock} ${have} / ${RECIPE.need} ${item.qty}`));
+      list.appendChild(row);
+    }
+    sheet.appendChild(list);
+
+    const check = this.store.cookCheck(recipe.id);
+    const cook = kitButton({
+      label: RECIPE.cook,
+      size: 'lg',
+      disabled: !check.ok,
+      onClick: () => this.cookNow(recipe, sheet),
+    });
+    sheet.appendChild(cook);
+    overlay.appendChild(sheet);
+    this.el.appendChild(overlay);
+    this.detail = overlay;
+  }
+
+  private cookNow(recipe: RecipeDef, sheet: HTMLDivElement): void {
+    const result = this.store.cookRecipe(recipe.id);
+    if (!result) return;
+    sheet.replaceChildren();
+    const close = kitButton({
+      label: RECIPE.close,
+      variant: 'ghost',
+      size: 'sm',
+      onClick: () => this.closeDetail(),
+    });
+    close.classList.add('codex-detail-close');
+    sheet.appendChild(close);
+    if (!result.ok) {
+      sheet.appendChild(h('h2', 'codex-detail-title', recipe.name));
+      sheet.appendChild(h('p', 'codex-detail-sub', RECIPE.missing));
+      sheet.appendChild(
+        kitButton({ label: RECIPE.close, size: 'lg', onClick: () => this.closeDetail() })
+      );
+      return;
+    }
+    sheet.appendChild(h('h2', 'codex-detail-title', `${recipe.name} · ${RECIPE.result}`));
+    sheet.appendChild(h('p', 'codex-detail-sub', result.reaction));
+    sheet.appendChild(h('p', 'recipe-mood', `${RECIPE.mood} +${result.mood}`));
+    sheet.appendChild(h('p', 'codex-detail-sub', RECIPE.hint));
+    sheet.appendChild(
+      kitButton({ label: RECIPE.take, size: 'lg', onClick: () => this.closeDetail() })
+    );
+    this.recipeSignature = '';
+    this.render(true);
+  }
+
+
 
   private renderAchievements(force: boolean): void {
     const metrics = this.store.achievementMetrics();
