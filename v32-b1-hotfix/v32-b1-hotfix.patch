@@ -1,0 +1,189 @@
+diff --git a/src/app.ts b/src/app.ts
+index df87a0f..3a12035 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -718,7 +718,7 @@ export class App {
+     this.shell.registerPage('codex', new CodexPage(store, this.data));
+     this.shell.registerPage(
+       'dress',
+-      new DressPage(store, this.data, () => this.openShop())
++      new DressPage(store, this.data, () => this.openShop(), (text) => this.overlays.toast(text))
+     );
+     this.shell.registerPage(
+       'shop',
+diff --git a/src/core/strings.ts b/src/core/strings.ts
+index 8a4804d..d1c08c6 100644
+--- a/src/core/strings.ts
++++ b/src/core/strings.ts
+@@ -521,6 +521,8 @@ export const DECOR = {
+   undo: '撤销',
+   rotate: '旋转',
+   remove: '收起',
++  undoEmpty: '还没有可以撤销的布置',
++  selectFirst: '先点选一件家具',
+   save: '保存',
+   saved: '布置已保存',
+   empty: '院子还是空的，从下面拖一件进来',
+@@ -714,6 +716,9 @@ export const DRESS = {
+   presetSave: '保存',
+   presetApply: '穿上',
+   presetClear: '清空',
++  presetNeedSave: '先保存一套搭配，再穿上',
++  presetSame: '这套已经穿在身上了',
++  presetNoClear: '这个位置还没有搭配',
+   presetInUse: '使用中',
+   presetEmpty: '空位',
+   presetHint: '保存当前 8 槽与配色，随时换回来。',
+diff --git a/src/style.css b/src/style.css
+index 0fe4fc1..99f19d7 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -5160,6 +5160,13 @@ body {
+   pointer-events: none;
+ }
+ 
++/* G-6 死控件：禁用态仍要能点出拒绝提示 */
++.kit-btn.is-disabled.is-rejectable,
++.btn.is-disabled.is-rejectable {
++  pointer-events: auto;
++  cursor: not-allowed;
++}
++
+ .kit-btn.is-error,
+ .kit-chip.is-error,
+ .kit-segmented__item.is-error,
+diff --git a/src/ui/pages/daily.ts b/src/ui/pages/daily.ts
+index 1e3710d..4861c1d 100644
+--- a/src/ui/pages/daily.ts
++++ b/src/ui/pages/daily.ts
+@@ -273,6 +273,10 @@ export class DailyPage implements PageView {
+       : `连续 ${data.orderStreak} 天 · ${
+           done ? '已领取' : !picked ? '选择' : ok ? `领取 ${ORDER_COINS} ${TOPBAR.coins}` : '未完成'
+         }`;
+-    this.btn.disabled = !ok;
++    // G-6：禁用态补视觉，并保留点按以给出拒绝提示
++    this.btn.disabled = false;
++    this.btn.classList.add('is-rejectable');
++    this.btn.classList.toggle('is-disabled', !ok);
++    this.btn.setAttribute('aria-disabled', String(!ok));
+   }
+ }
+diff --git a/src/ui/pages/decor.ts b/src/ui/pages/decor.ts
+index e09efa8..bbc4d55 100644
+--- a/src/ui/pages/decor.ts
++++ b/src/ui/pages/decor.ts
+@@ -510,10 +510,19 @@ export class DecorPage implements PageView {
+       card.classList.toggle('is-picked', id === this.pickedId);
+     }
+     this.count.textContent = `${this.draft.length}/${GRID.cells}`;
+-    this.tools.undo.disabled = this.history.length === 0;
++    // G-6：禁用态补视觉，并保留点按以给出拒绝提示
++    const undoOff = this.history.length === 0;
+     const selected = this.draft.find((item) => item.id === this.selectedId) ?? null;
+-    this.tools.rotate.disabled = !selected;
+-    this.tools.remove.disabled = !selected;
++    const selectOff = !selected;
++    for (const [tool, off] of [
++      [this.tools.undo, undoOff],
++      [this.tools.rotate, selectOff],
++      [this.tools.remove, selectOff],
++    ] as Array<[HTMLButtonElement, boolean]>) {
++      tool.classList.add('is-rejectable');
++      tool.classList.toggle('is-disabled', off);
++      tool.setAttribute('aria-disabled', String(off));
++    }
+     this.tools.save.disabled = this.draft.length === 0 && this.store.data.homestead.placed.length === 0;
+     if (this.pickedId) this.hint.textContent = `${this.nameOf(this.pickedId)} · ${DECOR.pickHint}`;
+     else if (this.draft.length === 0) this.hint.textContent = DECOR.empty;
+@@ -606,7 +615,10 @@ export class DecorPage implements PageView {
+ 
+   private rotate(): void {
+     const selected = this.draft.find((item) => item.id === this.selectedId);
+-    if (!selected) return;
++    if (!selected) {
++      this.cb.onToast(DECOR.selectFirst);
++      return;
++    }
+     const def = FURNITURE_CATALOG.find((item) => item.id === selected.furnitureId);
+     if (!def) return;
+     this.pushHistory();
+@@ -618,7 +630,10 @@ export class DecorPage implements PageView {
+ 
+   private remove(): void {
+     const selected = this.draft.find((item) => item.id === this.selectedId);
+-    if (!selected) return;
++    if (!selected) {
++      this.cb.onToast(DECOR.selectFirst);
++      return;
++    }
+     this.pushHistory();
+     this.draft = this.draft.filter((item) => item.id !== selected.id);
+     this.selectedId = null;
+@@ -628,7 +643,10 @@ export class DecorPage implements PageView {
+ 
+   private undo(): void {
+     const previous = this.history.pop();
+-    if (!previous) return;
++    if (!previous) {
++      this.cb.onToast(DECOR.undoEmpty);
++      return;
++    }
+     this.draft = previous;
+     this.selectedId = null;
+     this.pickedId = null;
+diff --git a/src/ui/pages/dress.ts b/src/ui/pages/dress.ts
+index 1971d97..0f976c4 100644
+--- a/src/ui/pages/dress.ts
++++ b/src/ui/pages/dress.ts
+@@ -48,7 +48,12 @@ export class DressPage implements PageView {
+   private stageOverride: BodyGroup | null = null;
+   private presetsBox: HTMLDivElement;
+ 
+-  constructor(store: Store, data: GameData, private readonly onShop: () => void) {
++  constructor(
++    store: Store,
++    data: GameData,
++    private readonly onShop: () => void,
++    private readonly onToast: (text: string) => void
++  ) {
+     this.store = store;
+     this.data = data;
+     this.el = h('div', 'page-dress');
+@@ -257,8 +262,19 @@ export class DressPage implements PageView {
+ 
+       const apply = h('button', 'btn btn-small btn-primary', DRESS.presetApply);
+       apply.type = 'button';
+-      apply.disabled = !preset || same;
++      const applyOff = !preset || same;
++      apply.classList.add('is-rejectable');
++      apply.classList.toggle('is-disabled', applyOff);
++      apply.setAttribute('aria-disabled', String(applyOff));
+       apply.addEventListener('click', () => {
++        if (!preset) {
++          this.onToast(DRESS.presetNeedSave);
++          return;
++        }
++        if (same) {
++          this.onToast(DRESS.presetSame);
++          return;
++        }
+         this.store.applyOutfitPreset(index);
+         this.update();
+       });
+@@ -266,8 +282,15 @@ export class DressPage implements PageView {
+ 
+       const clear = h('button', 'btn btn-small btn-ghost', DRESS.presetClear);
+       clear.type = 'button';
+-      clear.disabled = !preset;
++      const clearOff = !preset;
++      clear.classList.add('is-rejectable');
++      clear.classList.toggle('is-disabled', clearOff);
++      clear.setAttribute('aria-disabled', String(clearOff));
+       clear.addEventListener('click', () => {
++        if (!preset) {
++          this.onToast(DRESS.presetNoClear);
++          return;
++        }
+         this.store.clearOutfitPreset(index);
+         this.update();
+       });
