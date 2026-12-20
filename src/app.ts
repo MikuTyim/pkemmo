@@ -718,7 +718,7 @@ export class App {
     this.shell.registerPage('codex', new CodexPage(store, this.data));
     this.shell.registerPage(
       'dress',
-      new DressPage(store, this.data, () => this.openShop())
+      new DressPage(store, this.data, () => this.openShop(), (text) => this.overlays.toast(text))
     );
     this.shell.registerPage(
       'shop',

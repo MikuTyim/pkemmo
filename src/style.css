@@ -5160,6 +5160,13 @@ body {
   pointer-events: none;
 }
 
+/* G-6 死控件：禁用态仍要能点出拒绝提示 */
+.kit-btn.is-disabled.is-rejectable,
+.btn.is-disabled.is-rejectable {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
 .kit-btn.is-error,
 .kit-chip.is-error,
 .kit-segmented__item.is-error,
