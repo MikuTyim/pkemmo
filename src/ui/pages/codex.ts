@@ -113,6 +113,8 @@ export class CodexPage implements PageView {
 
   private owned(category: CodexCategory): string[] {
     if (category === 'achievements') return [];
+    // W4-06：家具图鉴按已拥有件陈列，不写 codex.furniture（G1 口径）
+    if (category === 'furniture') return this.store.data.homestead.owned;
     return this.store.data.codex[category];
   }
 
@@ -174,6 +176,7 @@ export class CodexPage implements PageView {
       return;
     }
     this.grid.classList.remove('is-achievements');
+    this.grid.classList.toggle('is-wall', this.category === 'mementos');
     const owned = this.owned(this.category);
     const target = codexTarget(this.data, this.category);
     const signature = `${this.category}:${owned.join(',')}:${target}`;
@@ -225,15 +228,24 @@ export class CodexPage implements PageView {
         ],
       });
       card.classList.add('codex-card', 'is-owned');
+      // W4-04 纪念墙：点一下端详，展开一句文案
+      if (this.category === 'mementos') {
+        card.classList.add('is-tappable');
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+        card.addEventListener('click', () => card.classList.toggle('is-muse'));
+      }
       this.grid.appendChild(card);
     });
     if (!isCodexOpen(this.category)) return;
     const source = CODEX.lockSource[this.category];
     const locked = Math.max(0, target - owned.length);
+    // W4-04 纪念墙 6 列：卡内宽只有 30–44px，「？？？」（66px）会撑破格子，锁位改用单字
+    const lockedLabel = this.category === 'mementos' ? '？' : CODEX.lockedName;
     for (let i = 0; i < locked; i++) {
       const card = panel({
         variant: 'flat',
-        children: [h('span', 'codex-card-q', CODEX.lockedName), h('span', 'codex-card-sub', source)],
+        children: [h('span', 'codex-card-q', lockedLabel), h('span', 'codex-card-sub', source)],
       });
       card.classList.add('codex-card', 'is-locked');
       this.grid.appendChild(card);

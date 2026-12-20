@@ -1,0 +1,259 @@
+diff --git a/src/core/save.ts b/src/core/save.ts
+index 1afbac8..8accc86 100644
+--- a/src/core/save.ts
++++ b/src/core/save.ts
+@@ -753,7 +753,7 @@ export function newSave(input: {
+     offline: { lastLeftAt: input.now, events: [] },
+     touch: defaultTouch(input.now),
+     adventure: defaultAdventure(input.now),
+-    week: { key: weekKey(input.now), signed: false },
++    week: { key: weekKey(input.now), signed: false, visits: [] },
+   };
+ }
+ 
+@@ -1395,7 +1395,12 @@ function normalizeAdventure(p: Record<string, unknown>, now: number): AdventureS
+ function normalizeWeek(p: Record<string, unknown>, now: number): WeekState {
+   const key = weekKey(now);
+   const raw = isRecord(p.week) ? p.week : {};
+-  return { key, signed: raw.key === key && bool(raw.signed) };
++  const sameWeek = raw.key === key;
++  return {
++    key,
++    signed: sameWeek && bool(raw.signed),
++    visits: sameWeek ? stringList(raw.visits) : [],
++  };
+ }
+ 
+ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: number | null): SaveData {
+diff --git a/src/core/store.ts b/src/core/store.ts
+index 118cb1d..5771079 100644
+--- a/src/core/store.ts
++++ b/src/core/store.ts
+@@ -345,10 +345,10 @@ export class Store {
+       changed = true;
+     }
+ 
+-    // W4-03 周循环：跨周换两位指定访客并重置周签
++    // W4-03 周循环：跨周换两位指定访客并重置周签与到访进度
+     const thisWeek = weekKey(now);
+     if (this.data.week.key !== thisWeek) {
+-      this.data.week = { key: thisWeek, signed: false };
++      this.data.week = { key: thisWeek, signed: false, visits: [] };
+       changed = true;
+     }
+ 
+@@ -1455,21 +1455,19 @@ export class Store {
+       this.persist(now);
+       return;
+     }
+-    const candidate = pickVisitor(
+-      key,
+-      this.data.appearance.seed,
+-      periodOf(now),
+-      visitors.affinity
+-    );
++    // W4-03：本周指定的 2 位访客必到；优先补还没来过的指定访客，不受时段候选限制
++    const weekly = weeklyGuests(this.data.week.key);
++    const pendingId = weekly.find((id) => !this.data.week.visits.includes(id));
++    const candidate = (pendingId ? visitorById(pendingId) : null) ??
++      pickVisitor(key, this.data.appearance.seed, periodOf(now), visitors.affinity);
+     if (!candidate) {
+       this.persist(now);
+       return;
+     }
+     const guarantee = visitors.missStreak >= VISITOR_GUARANTEE_DAYS;
+-    // W4-03：本周指定的 2 位访客只要轮到候选就必到
+-    const weeklyGuest = weeklyGuests(this.data.week.key).includes(candidate.id);
++    const mustArrive = pendingId === candidate.id;
+     const roll = visitorRoll(key, this.data.appearance.seed);
+-    if (!guarantee && !weeklyGuest && roll >= visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood)) {
++    if (!guarantee && !mustArrive && roll >= visitorChance(candidate, this.yardTags(), this.data.creature.needs.mood)) {
+       visitors.missStreak += 1;
+       this.persist(now);
+       return;
+@@ -1495,6 +1493,12 @@ export class Store {
+   private arriveVisitor(def: VisitorDef, now: number): void {
+     const visitors = this.data.visitors;
+     const key = dayKey(now);
++    if (
++      weeklyGuests(this.data.week.key).includes(def.id) &&
++      !this.data.week.visits.includes(def.id)
++    ) {
++      this.data.week.visits.push(def.id);
++    }
+     const previous = visitors.affinity[def.id] ?? 0;
+     visitors.affinity[def.id] = Math.min(99, previous + 1);
+     if (!visitors.today.includes(def.id)) visitors.today.push(def.id);
+diff --git a/src/core/weekly.ts b/src/core/weekly.ts
+index 6e73da3..35a2cd1 100644
+--- a/src/core/weekly.ts
++++ b/src/core/weekly.ts
+@@ -5,21 +5,27 @@
+ import { VISITOR_CATALOG } from '../data/content.ts';
+ import { PATTERN_CATALOG } from '../data/wardrobe.ts';
+ import { hashString } from './rng.ts';
++import { dayKey } from './time.ts';
+ 
+ export interface WeekState {
+   /** 周键：当周周一的日期（YYYY-MM-DD） */
+   key: string;
+   /** 本周周签是否已领 */
+   signed: boolean;
++  /** 本周已到访的指定访客 id（每周两位必到的进度） */
++  visits: string[];
+ }
+ 
+ export const WEEK_SIGN_COINS = 50;
+ const DAY = 86_400_000;
+ 
+-/** 时间先拨回 6 小时（与每日 06:00 滚动同源），再取当周周一；同一周内刷新结果一致 */
++/**
++ * 先取本地 06:00 逻辑日（与 dayKey / D() 同源），再回推当周周一。
++ * 周一 05:59 仍算上周（逻辑日为周日），06:00 起进入新周。
++ */
+ export function weekKey(now: number): string {
+-  const shifted = new Date(now - 6 * 3_600_000);
+-  const noon = Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate());
++  const [year, month, day] = dayKey(now).split('-').map(Number);
++  const noon = Date.UTC(year, month - 1, day);
+   const weekday = new Date(noon).getUTCDay() || 7;
+   return new Date(noon - (weekday - 1) * DAY).toISOString().slice(0, 10);
+ }
+diff --git a/src/ui/pages/codex.ts b/src/ui/pages/codex.ts
+index 626a273..0922051 100644
+--- a/src/ui/pages/codex.ts
++++ b/src/ui/pages/codex.ts
+@@ -240,10 +240,12 @@ export class CodexPage implements PageView {
+     if (!isCodexOpen(this.category)) return;
+     const source = CODEX.lockSource[this.category];
+     const locked = Math.max(0, target - owned.length);
++    // W4-04 纪念墙 6 列：卡内宽只有 30–44px，「？？？」（66px）会撑破格子，锁位改用单字
++    const lockedLabel = this.category === 'mementos' ? '？' : CODEX.lockedName;
+     for (let i = 0; i < locked; i++) {
+       const card = panel({
+         variant: 'flat',
+-        children: [h('span', 'codex-card-q', CODEX.lockedName), h('span', 'codex-card-sub', source)],
++        children: [h('span', 'codex-card-q', lockedLabel), h('span', 'codex-card-sub', source)],
+       });
+       card.classList.add('codex-card', 'is-locked');
+       this.grid.appendChild(card);
+diff --git a/tests/b6-v32.test.ts b/tests/b6-v32.test.ts
+index 9983170..7886591 100644
+--- a/tests/b6-v32.test.ts
++++ b/tests/b6-v32.test.ts
+@@ -10,6 +10,7 @@ import {
+   telemetryExport,
+ } from '../src/core/telemetry.ts';
+ import { weekKey, weekSign, weeklyGuests } from '../src/core/weekly.ts';
++import { visitorById } from '../src/core/visitors.ts';
+ import { VISITOR_CATALOG } from '../src/data/content.ts';
+ import { PATTERN_CATALOG } from '../src/data/wardrobe.ts';
+ import { CODEX_CLOSED_CATEGORIES, codexTarget, isCodexOpen, GAME_DATA } from '../src/data/index.ts';
+@@ -46,14 +47,39 @@ function seed(now = NOW) {
+ 
+ /* ---------------- W4-03 周循环 ---------------- */
+ 
+-test('W4-03 周键：周一 06:00 换周，周日深夜仍属本周', () => {
+-  // 2026-12-21 是周一；UTC 下 05:59 仍算上周，06:00 进新周
+-  const sundayLate = weekKey(Date.UTC(2026, 11, 20, 23, 0));
+-  const mondayBefore = weekKey(Date.UTC(2026, 11, 21, 5, 59));
+-  const mondayAfter = weekKey(Date.UTC(2026, 11, 21, 6, 0));
+-  assert.equal(sundayLate, mondayBefore);
+-  assert.notEqual(mondayBefore, mondayAfter);
+-  assert.equal(new Date(`${mondayAfter}T00:00:00Z`).getUTCDay(), 1);
++test('W4-03 周键：本地 06:00 换周，周一凌晨仍属上周', () => {
++  // 2026-12-21 是周一；以下时间戳均按 Asia/Shanghai（UTC+8）构造
++  const bj = (day: number, hour: number, minute: number): number =>
++    Date.UTC(2026, 11, day, hour - 8, minute);
++  const sundayLate = weekKey(bj(20, 23, 0));
++  const mondayBefore = weekKey(bj(21, 5, 59));
++  const mondayAt = weekKey(bj(21, 6, 1));
++  const mondayMorning = weekKey(bj(21, 8, 1));
++  const mondayNoon = weekKey(bj(21, 13, 59));
++  const mondayAfternoon = weekKey(bj(21, 14, 1));
++  assert.equal(sundayLate, '2026-12-14');
++  assert.equal(mondayBefore, '2026-12-14');
++  assert.equal(mondayAt, '2026-12-21');
++  assert.equal(mondayMorning, '2026-12-21');
++  assert.equal(mondayNoon, '2026-12-21');
++  assert.equal(mondayAfternoon, '2026-12-21');
++  assert.equal(new Date(`${mondayAt}T00:00:00Z`).getUTCDay(), 1);
++});
++
++test('W4-03 周一 06:00–13:59 的手帐计入新周周报', () => {
++  const bj = (day: number, hour: number, minute: number): number =>
++    Date.UTC(2026, 11, day, hour - 8, minute);
++  const before = bj(21, 5, 59);
++  const early = bj(21, 6, 30);
++  const late = bj(21, 13, 59);
++  const store = new Store(seed(before), before, () => undefined);
++  assert.equal(store.data.week.key, '2026-12-14');
++  store.rolloverIfNeeded(early);
++  assert.equal(store.data.week.key, '2026-12-21');
++  store.finishStudy(2, 5000, early);
++  store.finishStudy(2, 5000, late);
++  assert.equal(weekKey(late), '2026-12-21');
++  assert.equal(store.weekInfo().journal, 2);
+ });
+ 
+ test('W4-03 每周 2 位指定访客：同周稳定、两位不重复且在访客表内', () => {
+@@ -67,6 +93,31 @@ test('W4-03 每周 2 位指定访客：同周稳定、两位不重复且在访
+   assert.ok(first.every((id) => ids.has(id)));
+ });
+ 
++test('W4-03 每周两位指定访客必到：不受时段与概率影响', () => {
++  const friday = Date.UTC(2026, 11, 18, 4, 0);
++  const [firstId, secondId] = weeklyGuests(weekKey(friday));
++  const firstDef = visitorById(firstId);
++  assert.ok(firstDef);
++  const slots = ['morning', 'day', 'dusk', 'night'] as const;
++  const missing = slots.find((slot) => !firstDef.periods.includes(slot));
++  assert.ok(missing, '每位访客至少缺一个时段');
++  const hourOf = { morning: 8, day: 12, dusk: 18, night: 22 } as const;
++  const start = Date.UTC(2026, 11, 18, hourOf[missing] - 8, 0);
++  assert.equal(weekKey(start), weekKey(friday));
++
++  const save = seed(start);
++  save.createdAt = start - 3 * DAY;
++  const store = new Store(save, start, () => undefined);
++  store.visitorTick(start, true);
++  assert.equal(store.data.visitors.current?.id, firstId);
++  assert.deepEqual(store.data.week.visits, [firstId]);
++
++  store.debugLeaveVisitor(start + 60_000);
++  store.visitorTick(start + DAY, true);
++  assert.equal(store.data.visitors.current?.id, secondId);
++  assert.deepEqual(store.data.week.visits.slice().sort(), [firstId, secondId].sort());
++});
++
+ test('W4-03 周签：同周稳定，绒币与限定花纹都会出现', () => {
+   const key = weekKey(NOW);
+   assert.deepEqual(weekSign(key), weekSign(key));
+@@ -99,7 +150,7 @@ test('W4-03 领周签：每周一次，已领返回 null；周报数字取自存
+ 
+ test('W4-03 跨周刷新：旧周键在 rollover 时换新并重置周签', () => {
+   const save = seed();
+-  save.week = { key: '2026-12-07', signed: true };
++  save.week = { key: '2026-12-07', signed: true, visits: ['VS-01'] };
+   const store = new Store(save, NOW, () => undefined);
+   store.rolloverIfNeeded(NOW);
+   assert.equal(store.data.week.key, weekKey(NOW));
+@@ -114,12 +165,16 @@ test('W4-03 旧档兼容：无 week 字段补当前周，坐标字段不被改
+   if (!parsed.ok) return;
+   assert.equal(parsed.data.week.key, weekKey(NOW));
+   assert.equal(parsed.data.week.signed, false);
++  assert.deepEqual(parsed.data.week.visits, []);
+ 
+   const sameWeek = JSON.parse(JSON.stringify(seed(NOW)));
+-  sameWeek.week = { key: weekKey(NOW), signed: true };
++  sameWeek.week = { key: weekKey(NOW), signed: true, visits: ['VS-04'] };
+   const kept = parseSave(sameWeek, NOW);
+   assert.equal(kept.ok, true);
+-  if (kept.ok) assert.equal(kept.data.week.signed, true);
++  if (kept.ok) {
++    assert.equal(kept.data.week.signed, true);
++    assert.deepEqual(kept.data.week.visits, ['VS-04']);
++  }
+ });
+ 
+ /* ---------------- W4-06 家具图鉴 ---------------- */

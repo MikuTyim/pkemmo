@@ -139,7 +139,7 @@ test('P-05 首发数量：11 类内容全部到位', () => {
     furniture: 24,
     recipes: 12,
     mementos: 12,
-    journal: 30,
+    journal: 60,
     achievements: 12,
     dialogue: 100,
     dailyGoals: 8,
@@ -150,7 +150,7 @@ test('P-05 首发数量：11 类内容全部到位', () => {
   assert.equal(GAME_DATA.recipes[0]?.id, 'RC-01');
   assert.equal(GAME_DATA.recipes.at(-1)?.id, 'RC-12');
   assert.equal(GAME_DATA.journalTemplates[0]?.id, 'JN-01');
-  assert.equal(GAME_DATA.journalTemplates.at(-1)?.id, 'JN-30');
+  assert.equal(GAME_DATA.journalTemplates.at(-1)?.id, 'JN-60');
   assert.equal(GAME_DATA.dialogue[0]?.id, 'A-01');
   assert.equal(GAME_DATA.dialogue.at(-1)?.id, 'G-10');
   assert.equal(GAME_DATA.dailyGoals.at(-1)?.id, 'DG-8');

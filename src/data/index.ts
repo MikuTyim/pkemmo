@@ -26,7 +26,7 @@ export const CONTENT_TARGETS: ContentTargets = {
   furniture: 24,
   recipes: 12,
   mementos: 12,
-  journal: 30,
+  journal: 60,
   achievements: 12,
   dialogue: 100,
   dailyGoals: 8,
@@ -147,11 +147,16 @@ export function sumCodexTargets(
   return CODEX_COUNTED_CATEGORIES.reduce((sum, key) => sum + (targets[key] ?? 0), 0);
 }
 
-/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12（数值来自 codexTargets） */
-export const CODEX_OPEN_CATEGORIES: CodexCategory[] = ['creatures', 'visitors', 'mementos'];
+/** 本版可获得类别：契兽 30 + 访客 8 + 纪念 12 + 家具 24（V3.2 W4-06 开放） */
+export const CODEX_OPEN_CATEGORIES: CodexCategory[] = [
+  'creatures',
+  'visitors',
+  'mementos',
+  'furniture',
+];
 
 /** 本版未开放：保留页签但标“后续开放”，不计入总分母 */
-export const CODEX_CLOSED_CATEGORIES: CodexCategory[] = ['recipes', 'furniture'];
+export const CODEX_CLOSED_CATEGORIES: CodexCategory[] = ['recipes'];
 
 export function isCodexOpen(category: CodexCategory): boolean {
   return CODEX_OPEN_CATEGORIES.includes(category);

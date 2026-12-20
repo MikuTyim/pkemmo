@@ -117,12 +117,6 @@ export const COPY_EXEMPT = [
     reason: 'P-11：食谱解锁备注（unlock.note）是内部说明，不是玩家可见正文',
   },
   {
-    source: 'src/data/content.ts#journal',
-    token: '料理',
-    literal: '料理成功',
-    reason: 'P-11：手帐触发标记（trigger）是内部动作名，界面显示 text 不含禁词',
-  },
-  {
     source: 'src/data/content.ts#dialogue',
     token: '料理',
     literal: '料理前',

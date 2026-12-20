@@ -23,8 +23,10 @@ import {
   TOAST,
   TOUCH,
   UNLOCKS,
+  WEEK,
 } from '../core/strings.ts';
 import { copyText, downloadText } from './download.ts';
+import { telemetryExport } from '../core/telemetry.ts';
 import { h } from './dom.ts';
 import { formName } from './look.ts';
 
@@ -467,6 +469,21 @@ export class OverlayHost {
       saveRow.appendChild(saveActions);
       panel.appendChild(saveRow);
 
+      // W4-07 本地埋点导出：环形缓冲 200 条，纯本地 JSON
+      const telemetryRow = h('div', 'setting-row');
+      const telemetryHead = h('div', 'setting-head');
+      telemetryHead.appendChild(h('span', 'setting-label', SETTINGS.telemetry));
+      telemetryHead.appendChild(h('span', 'setting-value', SETTINGS.telemetryHint));
+      telemetryRow.appendChild(telemetryHead);
+      const telemetryBtn = h('button', 'btn btn-small', SETTINGS.telemetryExport);
+      telemetryBtn.type = 'button';
+      telemetryBtn.addEventListener('click', () => {
+        emit('ui.tap');
+        downloadText('qishou-telemetry.json', telemetryExport());
+      });
+      telemetryRow.appendChild(telemetryBtn);
+      panel.appendChild(telemetryRow);
+
       // 关于
       panel.appendChild(h('div', 'setting-group', SETTINGS.groupAbout));
       const versionRow = h('div', 'setting-row version-row');
@@ -813,6 +830,42 @@ export class OverlayHost {
   }
 
   /** W2-11 今日小结：共鸣／家具／访客／照片 + 明日预告 */
+  /** W4-03 本周：周签与周报同屏，数字全部取自存档 */
+  showWeek(
+    info: {
+      guests: string[];
+      journal: number;
+      coins: number;
+      signed: boolean;
+      sign: string;
+    },
+    onSign: () => void
+  ): void {
+    this.openModal((close) => {
+      const panel = h('div', 'panel offline-panel');
+      panel.appendChild(h('div', 'panel-kicker', WEEK.title));
+      panel.appendChild(
+        h(
+          'p',
+          'panel-sub',
+          `${WEEK.guests} ${info.guests.join('、')} · ${WEEK.journal} ${info.journal} · ${WEEK.coins} ${info.coins}`
+        )
+      );
+      const sign = h('button', 'btn btn-primary', info.signed ? WEEK.signed : `${WEEK.sign} · ${info.sign}`);
+      sign.type = 'button';
+      sign.disabled = info.signed;
+      sign.addEventListener('click', () => {
+        if (sign.disabled) return;
+        onSign();
+        sign.disabled = true;
+        sign.textContent = WEEK.signed;
+        close();
+      });
+      panel.appendChild(sign);
+      return panel;
+    });
+  }
+
   showDaySummary(info: DaySummaryInfo, onDone: () => void): void {
     this.openModal(
       (close) => {

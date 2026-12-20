@@ -385,6 +385,9 @@ export const SETTINGS = {
   aboutAudio: '音频',
   aboutAudioValue: '本版没有音频',
   aboutHint: '单机养成，不联网、不排行。',
+  telemetry: '本地埋点',
+  telemetryHint: '只存本机，可导出查看',
+  telemetryExport: '导出',
 };
 
 /** 首次引导：G1 摸头 → G2 日常 → G3 首购 → 穿上；降级为看一件商品 */
@@ -510,10 +513,10 @@ export const YARD = {
   eventVisitor: '有客人在门口',
   eventAdventure: '远行归来，带回了东西',
   hintPool: {
-    morning: ['它刚醒，正在院子里伸懒腰。', '晨光落在它背上，毛边亮了一圈。', '它在门口闻了闻，又走回来。'],
-    day: ['它正在院子里做自己的事。', '它追着一片叶子跑了两圈。', '它趴在阴影边上，看着你。'],
-    dusk: ['它望着院门口，等天色暗下来。', '它在窗边坐下，尾巴慢慢晃。', '它把今天捡的东西堆在角落。'],
-    night: ['它有点困了，还撑着不肯睡。', '它缩成一团，耳朵还竖着。', '院灯亮着，它安静地待在光里。'],
+    morning: ['雾还没散，它在石径边等光。', '晨光落在草地上，它沿围栏走。', '它在陶罐旁伸懒腰。'],
+    day: ['它正在院子里做自己的事。', '它追着叶子跑到石径尽头。', '它趴在陶罐的阴影边。'],
+    dusk: ['它望着院门口，等天暗下来。', '它靠着围栏坐下，尾巴慢晃。', '石径上的光退到墙根。'],
+    night: ['它有点困了，还撑着不肯睡。', '它缩在陶罐边，耳朵还竖着。', '雾又起了，围栏只剩影子。'],
   },
 };
 
@@ -643,6 +646,18 @@ export const SUMMARY = {
   done: '知道了',
 };
 
+/** W4-03 周循环：周签与周报 */
+export const WEEK = {
+  title: '本周',
+  guests: '本周客人',
+  sign: '领周签',
+  signed: '本周已领',
+  journal: '手帐',
+  coins: '绒币',
+  signDone: '周签已收',
+  signTaken: '本周已领过',
+};
+
 export const NEAT_LABEL = '整洁';
 
 export const CODEX = {
@@ -674,7 +689,7 @@ export const CODEX = {
     visitors: '把院子收拾好，它们会自己找来',
     mementos: '完成今天的约定就能记下一件',
     recipes: '后续开放',
-    furniture: '后续开放',
+    furniture: '做出来就会记下',
     achievements: '从日常的小事开始积累',
   },
   stampFirst: '初见',
@@ -716,6 +731,7 @@ export const ALBUM = {
   slotsUnit: '件家具',
   full: '相册满了，新的一张会换掉最早那张',
   lockedNote: '旧照片没有留下家具记录',
+  exportPng: '导出',
 };
 
 export const DRESS = {

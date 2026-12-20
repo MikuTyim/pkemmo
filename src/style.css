@@ -4159,10 +4159,6 @@ body {
   margin: 8px 0 4px;
 }
 
-.codex-grid.is-achievements {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
 
 .journal-entry-head {
   display: flex;
@@ -6023,6 +6019,23 @@ body {
 .codex-grid.is-achievements {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+}
+
+/* W4-04 纪念墙：12 件按 6×2 陈列，点开一件端详 */
+.codex-grid.is-wall {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.codex-grid.is-wall .codex-card-sub {
+  display: none;
+}
+
+.codex-grid.is-wall .codex-card.is-muse {
+  grid-column: span 6;
+}
+
+.codex-grid.is-wall .codex-card.is-muse .codex-card-sub {
+  display: block;
 }
 
 .kit-card.codex-card {

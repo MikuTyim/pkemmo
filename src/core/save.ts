@@ -39,6 +39,7 @@ import {
   RECIPE_CATALOG,
   VISITOR_CATALOG,
 } from '../data/content.ts';
+import { weekKey, type WeekState } from './weekly.ts';
 
 /** 合法族冠 id：旧档/手改档里的未知值在归一化时丢弃 */
 const CROWN_IDS = new Set(CROWN_ART.map((crown) => crown.artId));
@@ -471,6 +472,8 @@ export interface SaveData {
   offline: OfflineState;
   touch: TouchSave;
   adventure: AdventureSave;
+  /** W4-03 周循环：周键、本周 2 位指定访客、周签是否已领 */
+  week: WeekState;
 }
 
 export type SaveParse =
@@ -750,6 +753,7 @@ export function newSave(input: {
     offline: { lastLeftAt: input.now, events: [] },
     touch: defaultTouch(input.now),
     adventure: defaultAdventure(input.now),
+    week: { key: weekKey(input.now), signed: false, visits: [] },
   };
 }
 
@@ -1388,6 +1392,17 @@ function normalizeAdventure(p: Record<string, unknown>, now: number): AdventureS
   };
 }
 
+function normalizeWeek(p: Record<string, unknown>, now: number): WeekState {
+  const key = weekKey(now);
+  const raw = isRecord(p.week) ? p.week : {};
+  const sameWeek = raw.key === key;
+  return {
+    key,
+    signed: sameWeek && bool(raw.signed),
+    visits: sameWeek ? stringList(raw.visits) : [],
+  };
+}
+
 function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: number | null): SaveData {
   const core = normalizeCore(p);
   if (!core) throw new Error('core');
@@ -1444,6 +1459,7 @@ function normalizeV3(p: Record<string, unknown>, now: number, migratedFrom: numb
     offline: normalizeOffline(p, lastSeenAt),
     touch: normalizeTouch(p, now),
     adventure: normalizeAdventure(p, now),
+    week: normalizeWeek(p, now),
   };
 }
 

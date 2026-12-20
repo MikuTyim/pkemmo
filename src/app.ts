@@ -5,7 +5,7 @@ import { orderDef, orderProgress } from './core/orders.ts';
 import { newSave, type ActionId, type SaveData, type TouchKind } from './core/save.ts';
 import { SaveRepository, type StorageLike } from './core/saveStore.ts';
 import { Store, type BlockReason, type BootSettlement, type TouchResult } from './core/store.ts';
-import { telemetrySummary, track } from './core/telemetry.ts';
+import { logEvent, telemetrySummary, track } from './core/telemetry.ts';
 import {
   ADVENTURE,
   ALBUM,
@@ -21,6 +21,7 @@ import {
   TOAST,
   TOUCH,
   VISITOR,
+  WEEK,
 } from './core/strings.ts';
 import { dayIndex, dayKey, formatDayLabel, formatTimer, weekdayLabel } from './core/time.ts';
 import { MATERIAL_NAMES, type AdventureMaterial } from './core/adventure.ts';
@@ -296,6 +297,7 @@ export class App {
 
   private boot(): void {
     track('open');
+    logEvent('session_start');
     const now = Date.now();
     const loaded = this.repo.load(now);
     if (loaded.status === 'ok') {
@@ -664,6 +666,8 @@ export class App {
       onCoins: () => this.openShop(),
     });
     this.router.subscribe((state) => {
+      // W4-07 §8.8 screen_view：页面路径埋点，只存本机
+      logEvent('screen_view', state.page);
       this.shell?.setActive(state.page);
       this.shell?.setCanBack(this.router.canBack);
       // 刷新后停在当前页：商城仍回装扮
@@ -716,8 +720,7 @@ export class App {
           if (store.data.orderDone) {
             this.overlays.toast('今天已领');
             return;
-          }
-          const picked = store.data.orderPicked ?? store.orderOptions[0]?.id ?? null;
+          }          const picked = store.data.orderPicked ?? store.orderOptions[0]?.id ?? null;
           if (!picked) {
             this.overlays.toast('先选一项');
             return;
@@ -730,6 +733,11 @@ export class App {
           if (!store.data.orderPicked) store.pickOrder(picked);
           if (store.claimOrder()) track('order');
         },
+        onWeek: () =>
+          this.overlays.showWeek(store.weekInfo(), () => {
+            const sign = store.claimWeekSign();
+            this.overlays.toast(sign ? `${WEEK.signDone}：${sign.name}` : WEEK.signTaken);
+          }),
       })
     );
     this.shell.registerPage('codex', new CodexPage(store, this.data));
@@ -1049,6 +1057,7 @@ export class App {
       return;
     }
     this.overlays.toast(result.added ? ALBUM.taken : ALBUM.again);
+    logEvent('guest_photo', result.subjectId);
     emit('album.photo');
   }
 

@@ -1158,321 +1158,99 @@ export const RECIPE_CATALOG: RecipeDef[] = [
   }
 ];
 
-export const JOURNAL_CATALOG: JournalTemplate[] = [
-  {
-    "id": "JN-01",
-    "trigger": "新档第一天",
-    "text": "第一天，院子里只有风和它。",
-    "tags": [
-      "new"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-02",
-    "trigger": "普通·晴",
-    "text": "{name}在院子里追了一会儿蝴蝶，最后什么也没追到。",
-    "tags": [
-      "normal",
-      "sunny"
-    ],
-    "time": "any",
-    "weather": "sunny"
-  },
-  {
-    "id": "JN-03",
-    "trigger": "普通·心情高",
-    "text": "今天没什么事，它把尾巴晒得很暖。",
-    "tags": [
-      "normal",
-      "mood"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-04",
-    "trigger": "有访客",
-    "text": "{visitor}来过，和{name}并排坐了很久。",
-    "tags": [
-      "visitor"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-05",
-    "trigger": "访客成朋友",
-    "text": "{visitor}第三次来了，从此算是朋友。",
-    "tags": [
-      "visitor",
-      "friend"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-06",
-    "trigger": "散步·院外",
-    "text": "你们沿着院外小径走了一圈，带回木片和草籽。",
-    "tags": [
-      "walk",
-      "outside"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-07",
-    "trigger": "散步·溪边",
-    "text": "溪边很安静，{name}盯着水面看了很久。",
-    "tags": [
-      "walk",
-      "stream"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-08",
-    "trigger": "料理成功",
-    "text": "今天做了{dish}，它把碗舔得发亮。",
-    "tags": [
-      "cook"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-09",
-    "trigger": "学习",
-    "text": "它记住了三张卡，第四张靠猜。",
-    "tags": [
-      "study"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-10",
-    "trigger": "陪玩",
-    "text": "它跳得很高，落地时晃了一下。",
-    "tags": [
-      "play"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-11",
-    "trigger": "打理",
-    "text": "梳完毛，它蓬松得像另一只契兽。",
-    "tags": [
-      "groom"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-12",
-    "trigger": "布置",
-    "text": "你把{fu}挪到了窗边，院子看起来不一样了。",
-    "tags": [
-      "homestead"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-13",
-    "trigger": "换装",
-    "text": "今天穿了{dr}，它走路的声音变了。",
-    "tags": [
-      "wardrobe"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-14",
-    "trigger": "商城购买",
-    "text": "你在商城挑了很久，最后买了{dr}。",
-    "tags": [
-      "shop",
-      "wardrobe"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-15",
-    "trigger": "升级",
-    "text": "它长大了一点，影子也长了一点。",
-    "tags": [
-      "level"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-16",
-    "trigger": "形态进阶",
-    "text": "今天它换了形态，站在门口像个新来的。",
-    "tags": [
-      "level",
-      "form"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-17",
-    "trigger": "羁绊升档",
-    "text": "它开始在你进门时先抬头。",
-    "tags": [
-      "bond"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-18",
-    "trigger": "雨天（内部）",
-    "text": "雨下了一天，它躲在屋檐下看水。",
-    "tags": [
-      "weather",
-      "rain"
-    ],
-    "time": "any",
-    "weather": "rainy"
-  },
-  {
-    "id": "JN-19",
-    "trigger": "雾天（内部）",
-    "text": "雾很厚，院子只剩下轮廓。",
-    "tags": [
-      "weather",
-      "fog"
-    ],
-    "time": "any",
-    "weather": "foggy"
-  },
-  {
-    "id": "JN-20",
-    "trigger": "共鸣满",
-    "text": "今天共鸣满了，它在灯下睡着了。",
-    "tags": [
-      "daily",
-      "full"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-21",
-    "trigger": "无访客",
-    "text": "今天没有客人，院子很安静。",
-    "tags": [
-      "quiet"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-22",
-    "trigger": "离线回归",
-    "text": "你不在的时候，它把门口的叶子扫成了一小堆。",
-    "tags": [
-      "offline"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-23",
-    "trigger": "拍照",
-    "text": "今天拍了一张，它的鼻子占了半个画面。",
-    "tags": [
-      "photo"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-24",
-    "trigger": "喂食",
-    "text": "它把最好吃的那口留到了最后。",
-    "tags": [
-      "feed"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-25",
-    "trigger": "新食谱",
-    "text": "第一次做{dish}，火候刚好。",
-    "tags": [
-      "cook",
-      "recipe"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-26",
-    "trigger": "新家具",
-    "text": "小院多了一件{fu}，它绕着看了三圈。",
-    "tags": [
-      "homestead",
-      "furniture"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-27",
-    "trigger": "图鉴点亮",
-    "text": "图鉴又亮了一页。",
-    "tags": [
-      "codex"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-28",
-    "trigger": "手帐满 7 天",
-    "text": "手帐写到第七天，翻回去都是小事。",
-    "tags": [
-      "journal",
-      "milestone"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-29",
-    "trigger": "当月最后一天",
-    "text": "这个月最后一天，院子里多了几样东西。",
-    "tags": [
-      "milestone"
-    ],
-    "time": "any",
-    "weather": "any"
-  },
-  {
-    "id": "JN-30",
-    "trigger": "深夜进入",
-    "text": "很晚了，它还醒着，陪你看了一会儿天。",
-    "tags": [
-      "night"
-    ],
-    "time": "night",
-    "weather": "any"
-  }
+/**
+ * 手帐文案池（V3.2 W4-08：30→60）。
+ * 紧凑元组 [触发, 文案, 标签(空格分隔), 时段, 天气]，id 按序生成 JN-01…JN-60；
+ * 运行时按标签取句，同一行为最近 5 条不重复。
+ */
+/**
+ * 手帐文案池（V3.2 W4-08：30→60）。
+ * 四元组 [文案, 标签(空格分隔), 时段码, 天气码]；id 按序生成 JN-01…JN-60，trigger 取首个标签；
+ * 码表 a=any m=morning d=day n=night / a=any s=sunny r=rainy f=foggy。
+ * 运行时按标签取句，同一行为最近 5 条不重复。
+ */
+const JOURNAL_ROWS: Array<[string, string, string, string]> = [
+  ["第一天，院子里只有风和它。", "new", "a", "a"],
+  ["{name}在院子里追了一会儿蝴蝶，最后什么也没追到。", "normal sunny", "a", "s"],
+  ["今天没什么事，它把尾巴晒得很暖。", "normal mood", "a", "a"],
+  ["{visitor}来过，和{name}并排坐了很久。", "visitor", "a", "a"],
+  ["{visitor}第三次来了，从此算是朋友。", "visitor friend", "a", "a"],
+  ["你们沿着院外小径走了一圈，带回木片和草籽。", "walk outside", "a", "a"],
+  ["溪边很安静，{name}盯着水面看了很久。", "walk stream", "a", "a"],
+  ["今天做了{dish}，它把碗舔得发亮。", "cook", "a", "a"],
+  ["它记住了三张卡，第四张靠猜。", "study", "a", "a"],
+  ["它跳得很高，落地时晃了一下。", "play", "a", "a"],
+  ["梳完毛，它蓬松得像另一只契兽。", "groom", "a", "a"],
+  ["你把{fu}挪到了窗边，院子看起来不一样了。", "homestead", "a", "a"],
+  ["今天穿了{dr}，它走路的声音变了。", "wardrobe", "a", "a"],
+  ["你在商城挑了很久，最后买了{dr}。", "shop wardrobe", "a", "a"],
+  ["它长大了一点，影子也长了一点。", "level", "a", "a"],
+  ["今天它换了形态，站在门口像个新来的。", "level form", "a", "a"],
+  ["它开始在你进门时先抬头。", "bond", "a", "a"],
+  ["雨下了一天，它躲在屋檐下看水。", "weather rain", "a", "r"],
+  ["雾很厚，院子只剩下轮廓。", "weather fog", "a", "f"],
+  ["今天共鸣满了，它在灯下睡着了。", "daily full", "a", "a"],
+  ["今天没有客人，院子很安静。", "quiet", "a", "a"],
+  ["你不在的时候，它把门口的叶子扫成了一小堆。", "offline", "a", "a"],
+  ["今天拍了一张，它的鼻子占了半个画面。", "photo", "a", "a"],
+  ["它把最好吃的那口留到了最后。", "feed", "a", "a"],
+  ["第一次做{dish}，火候刚好。", "cook recipe", "a", "a"],
+  ["小院多了一件{fu}，它绕着看了三圈。", "homestead furniture", "a", "a"],
+  ["图鉴又亮了一页。", "codex", "a", "a"],
+  ["手帐写到第七天，翻回去都是小事。", "journal milestone", "a", "a"],
+  ["这个月最后一天，院子里多了几样东西。", "milestone", "a", "a"],
+  ["很晚了，它还醒着，陪你看了一会儿天。", "night", "n", "a"],
+  ["雾里认卡片。", "study", "m", "f"],
+  ["第六张走神了。", "study", "d", "a"],
+  ["陶罐边记三样。", "study", "d", "a"],
+  ["尾巴打着拍子。", "study", "d", "a"],
+  ["卡片按花纹排好。", "study", "d", "a"],
+  ["绕围栏跑一圈。", "play", "d", "a"],
+  ["追影子到石径。", "play", "d", "a"],
+  ["草地打滚沾草屑。", "play", "d", "a"],
+  ["跳上陶罐又跳下。", "play", "d", "a"],
+  ["撞倒扫帚装没事。", "play", "d", "a"],
+  ["碗底草籽都没剩。", "feed", "a", "a"],
+  ["饭粒拨到陶罐边。", "feed", "a", "a"],
+  ["靠着围栏坐一会。", "feed", "a", "a"],
+  ["吃急了嘴边沾渣。", "feed", "a", "a"],
+  ["先闻一闻再吃完。", "feed", "a", "a"],
+  ["沿石径走到脚边。", "goal", "a", "a"],
+  ["雾散了，事也完了。", "goal", "a", "f"],
+  ["爪子搭上木牌。", "goal", "a", "a"],
+  ["绕院子走了一圈。", "goal", "a", "a"],
+  ["趴在草地边等天黑。", "goal", "a", "a"],
+  ["带一身雾和草籽。", "adventure", "a", "f"],
+  ["东西堆在扫帚旁。", "adventure", "a", "a"],
+  ["从石径那头回来。", "adventure", "a", "a"],
+  ["东西摆到围栏边。", "order", "a", "a"],
+  ["做完蹭了蹭你。", "order", "a", "a"],
+  ["木牌下新爪印。", "order", "a", "a"],
+  ["陪它看雾散。", "visitor", "m", "f"],
+  ["并排趴在草地。", "visitor", "d", "s"],
+  ["送到围栏门口。", "visitor", "a", "a"],
+  ["陶罐边新脚印。", "visitor", "a", "a"],
 ];
+
+const JOURNAL_TIME: Record<string, JournalTemplate['time']> = {
+  a: 'any', m: 'morning', d: 'day', n: 'night',
+};
+const JOURNAL_WEATHER: Record<string, JournalTemplate['weather']> = {
+  a: 'any', s: 'sunny', r: 'rainy', f: 'foggy',
+};
+
+export const JOURNAL_CATALOG: JournalTemplate[] = JOURNAL_ROWS.map(
+  ([text, tags, time, weather], index) => {
+    const tagList = tags ? tags.split(' ') : [];
+    return {
+      id: `JN-${String(index + 1).padStart(2, '0')}`,
+      trigger: tagList[0] ?? '',
+      text,
+      tags: tagList,
+      time: JOURNAL_TIME[time],
+      weather: JOURNAL_WEATHER[weather],
+    };
+  });
 
 export const ACHIEVEMENT_CATALOG: AchievementDef[] = [
   {
