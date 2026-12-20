@@ -148,7 +148,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
       },
       "wear": {
         "head": {
-          "file": "art/v3/actor/bud/s2/wear/head.webp",
+          "file": "art/v3/actor/bud/s1/wear/head.webp",
           "box": [
             184,
             114,
@@ -166,7 +166,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "hand": {
-          "file": "art/v3/actor/bud/s2/wear/hand.webp",
+          "file": "art/v3/actor/bud/s1/wear/hand.webp",
           "box": [
             297,
             364,
@@ -229,7 +229,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
       },
       "wear": {
         "head": {
-          "file": "art/v3/actor/bud/s3/wear/head.webp",
+          "file": "art/v3/actor/bud/s1/wear/head.webp",
           "box": [
             178,
             60,
@@ -247,7 +247,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "hand": {
-          "file": "art/v3/actor/bud/s3/wear/hand.webp",
+          "file": "art/v3/actor/bud/s1/wear/hand.webp",
           "box": [
             339,
             282,
@@ -393,7 +393,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
       },
       "wear": {
         "head": {
-          "file": "art/v3/actor/crystal/s2/wear/head.webp",
+          "file": "art/v3/actor/crystal/s1/wear/head.webp",
           "box": [
             162,
             121,
@@ -411,7 +411,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "hand": {
-          "file": "art/v3/actor/crystal/s2/wear/hand.webp",
+          "file": "art/v3/actor/crystal/s1/wear/hand.webp",
           "box": [
             283,
             438,
@@ -474,7 +474,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
       },
       "wear": {
         "head": {
-          "file": "art/v3/actor/crystal/s3/wear/head.webp",
+          "file": "art/v3/actor/crystal/s1/wear/head.webp",
           "box": [
             168,
             39,
@@ -492,7 +492,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "hand": {
-          "file": "art/v3/actor/crystal/s3/wear/hand.webp",
+          "file": "art/v3/actor/crystal/s1/wear/hand.webp",
           "box": [
             305,
             428,
@@ -638,7 +638,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
       },
       "wear": {
         "head": {
-          "file": "art/v3/actor/tide/s2/wear/head.webp",
+          "file": "art/v3/actor/tide/s1/wear/head.webp",
           "box": [
             151,
             110,
@@ -656,7 +656,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "hand": {
-          "file": "art/v3/actor/tide/s2/wear/hand.webp",
+          "file": "art/v3/actor/tide/s1/wear/hand.webp",
           "box": [
             294,
             458,
@@ -674,7 +674,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "back": {
-          "file": "art/v3/actor/tide/s2/wear/back.webp",
+          "file": "art/v3/actor/tide/s1/wear/back.webp",
           "box": [
             144,
             356,
@@ -719,7 +719,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
       },
       "wear": {
         "head": {
-          "file": "art/v3/actor/tide/s3/wear/head.webp",
+          "file": "art/v3/actor/tide/s1/wear/head.webp",
           "box": [
             147,
             82,
@@ -737,7 +737,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "hand": {
-          "file": "art/v3/actor/tide/s3/wear/hand.webp",
+          "file": "art/v3/actor/tide/s1/wear/hand.webp",
           "box": [
             316,
             434,
@@ -755,7 +755,7 @@ export const BODY_ART: Record<FamilyId, Record<BodyGroup, BodyArtDef>> = {
           ]
         },
         "back": {
-          "file": "art/v3/actor/tide/s3/wear/back.webp",
+          "file": "art/v3/actor/tide/s1/wear/back.webp",
           "box": [
             144,
             322,
@@ -1389,7 +1389,7 @@ export const OUTFIT_ART: Record<string, OutfitArtDef> = {
         ]
       },
       "s2": {
-        "file": "art/v3/outfits/dr-15-s2.webp",
+        "file": "art/v3/outfits/dr-15-s1.webp",
         "box": [
           188,
           537,
@@ -1431,7 +1431,7 @@ export const OUTFIT_ART: Record<string, OutfitArtDef> = {
         ]
       },
       "s2": {
-        "file": "art/v3/outfits/dr-16-s2.webp",
+        "file": "art/v3/outfits/dr-16-s1.webp",
         "box": [
           180,
           530,

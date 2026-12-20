@@ -1,0 +1,106 @@
+{
+ "total": {
+  "files": 385,
+  "before": 1099085,
+  "after": 933331,
+  "saved": 165754
+ },
+ "categories": {
+  "actor/tide": {
+   "files": 63,
+   "before": 173966,
+   "after": 138424,
+   "saved": 35542
+  },
+  "actor/bud": {
+   "files": 63,
+   "before": 156034,
+   "after": 128962,
+   "saved": 27072
+  },
+  "actor/crystal": {
+   "files": 63,
+   "before": 162748,
+   "after": 138198,
+   "saved": 24550
+  },
+  "outfits": {
+   "files": 72,
+   "before": 194272,
+   "after": 173194,
+   "saved": 21078
+  },
+  "thumbs": {
+   "files": 24,
+   "before": 76786,
+   "after": 58170,
+   "saved": 18616
+  },
+  "furniture/icon": {
+   "files": 24,
+   "before": 103366,
+   "after": 93714,
+   "saved": 9652
+  },
+  "a2": {
+   "files": 1,
+   "before": 38794,
+   "after": 29662,
+   "saved": 9132
+  },
+  "identity/crown": {
+   "files": 18,
+   "before": 58486,
+   "after": 50814,
+   "saved": 7672
+  },
+  "identity/nameplate": {
+   "files": 6,
+   "before": 15842,
+   "after": 11530,
+   "saved": 4312
+  },
+  "furniture/plant": {
+   "files": 7,
+   "before": 33040,
+   "after": 30278,
+   "saved": 2762
+  },
+  "furniture/decor": {
+   "files": 6,
+   "before": 24528,
+   "after": 22166,
+   "saved": 2362
+  },
+  "furniture/seat": {
+   "files": 4,
+   "before": 15710,
+   "after": 14330,
+   "saved": 1380
+  },
+  "furniture/table": {
+   "files": 4,
+   "before": 16008,
+   "after": 15174,
+   "saved": 834
+  },
+  "furniture/lamp": {
+   "files": 3,
+   "before": 8934,
+   "after": 8152,
+   "saved": 782
+  },
+  "pattern": {
+   "files": 3,
+   "before": 4328,
+   "after": 4320,
+   "saved": 8
+  },
+  "furniture/shadow": {
+   "files": 24,
+   "before": 16243,
+   "after": 16243,
+   "saved": 0
+  }
+ }
+}
