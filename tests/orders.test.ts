@@ -17,6 +17,7 @@ import {
   ORDER_COINS_STREAK_3,
   ORDER_COINS_STREAK_7,
   ORDER_DAILY_COIN_CAP,
+  ORDER_DAILY_TOTAL_CAP,
   orderCoinsFor,
   orderDef,
   orderOptions,
@@ -202,9 +203,11 @@ test('W1-10 池过滤：Lv<3 无远行单，无家具无摆家具单', () => {
   }
 });
 
-test('结算：基础 30 绒币/单，重复领取 0 币，连签档位可达 50', () => {
+test('结算：基础 30 绒币/单，重复领取 0 币，单日总上限 30+50=80', () => {
   assert.equal(ORDER_COINS, 30);
-  assert.equal(ORDER_DAILY_COIN_CAP, ORDER_COINS_STREAK_7);
+  assert.equal(ORDER_DAILY_COIN_CAP, 50);
+  assert.equal(ORDER_DAILY_TOTAL_CAP, 80);
+  assert.equal(COINS_GOAL_REWARD + ORDER_DAILY_COIN_CAP, 80);
   assert.equal(orderCoinsFor(1), ORDER_COINS);
   assert.equal(orderCoinsFor(3), ORDER_COINS_STREAK_3);
   assert.equal(orderCoinsFor(7), ORDER_COINS_STREAK_7);

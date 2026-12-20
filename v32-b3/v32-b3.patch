@@ -194,22 +194,30 @@ index 27843b5..32b87b4 100644
  
  export function feedExp(fullness: number): number {
 diff --git a/src/core/orders.ts b/src/core/orders.ts
-index e10ee4b..76d337f 100644
+index e10ee4b..afdb299 100644
 --- a/src/core/orders.ts
 +++ b/src/core/orders.ts
-@@ -6,9 +6,17 @@ import type { DailyGoalDef } from '../data/types.ts';
+@@ -1,14 +1,24 @@
+ /** 每日委托：池、可达过滤、进度与结算口径（服务端唯一来源） */
+-import { ADVENTURE_DAILY_LIMIT, FOOD_IDS } from './constants.ts';
++import { ADVENTURE_DAILY_LIMIT, COINS_GOAL_REWARD, FOOD_IDS } from './constants.ts';
+ import { VISITOR_INTERACT_LIMIT } from './visitors.ts';
+ import { DAILY_GOAL_CATALOG } from '../data/content.ts';
+ import type { DailyGoalDef } from '../data/types.ts';
  import type { SaveData } from './save.ts';
  import { hashString, pickN } from './rng.ts';
  
 -/** 单笔委托固定 15 绒币；legacy 保底 30 + 委托 15 = 日总 45 上限 */
 -export const ORDER_COINS = 15;
 -export const ORDER_DAILY_COIN_CAP = 45;
-+/** V3.2 D6：单笔基础 30 绒币；连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
++/** V3.2 D6 / D-A-012：单笔基础 30 绒币；连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
 +export const ORDER_COINS = 30;
 +export const ORDER_COINS_STREAK_3 = 40;
 +export const ORDER_COINS_STREAK_7 = 50;
-+/** 单日委托封顶（连签 7 天），日总上限语义不变：每天 1 单 */
++/** 单日委托封顶（连签 7 天） */
 +export const ORDER_DAILY_COIN_CAP = ORDER_COINS_STREAK_7;
++/** D-A-012：单日绒币总上限 = legacy 纪念 30 + 委托封顶 50；原「日总 45」作废 */
++export const ORDER_DAILY_TOTAL_CAP = COINS_GOAL_REWARD + ORDER_DAILY_COIN_CAP;
 +
 +/** 连签档位：今日完成后 streak 已是含今天的天数 */
 +export function orderCoinsFor(streak: number): number {
@@ -1331,7 +1339,7 @@ index 0000000..beaf6b4
 +  assert.equal(store.doorGiftCount(), 0);
 +});
 diff --git a/tests/orders.test.ts b/tests/orders.test.ts
-index dc16147..cf4715b 100644
+index dc16147..f1cf80c 100644
 --- a/tests/orders.test.ts
 +++ b/tests/orders.test.ts
 @@ -1,7 +1,6 @@
@@ -1343,33 +1351,36 @@ index dc16147..cf4715b 100644
    defaultOrderDay,
    defaultOrderDone,
    defaultOrderPicked,
-@@ -15,7 +14,10 @@ import { dayKey } from '../src/core/time.ts';
+@@ -15,7 +14,11 @@ import { dayKey } from '../src/core/time.ts';
  import { DAILY_GOAL_CATALOG } from '../src/data/content.ts';
  import {
    ORDER_COINS,
 +  ORDER_COINS_STREAK_3,
 +  ORDER_COINS_STREAK_7,
    ORDER_DAILY_COIN_CAP,
++  ORDER_DAILY_TOTAL_CAP,
 +  orderCoinsFor,
    orderDef,
    orderOptions,
    orderProgress,
-@@ -200,8 +202,12 @@ test('W1-10 池过滤：Lv<3 无远行单，无家具无摆家具单', () => {
+@@ -200,8 +203,14 @@ test('W1-10 池过滤：Lv<3 无远行单，无家具无摆家具单', () => {
    }
  });
  
 -test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日总 45', () => {
 -  assert.equal(COINS_GOAL_REWARD + ORDER_COINS, ORDER_DAILY_COIN_CAP);
-+test('结算：基础 30 绒币/单，重复领取 0 币，连签档位可达 50', () => {
++test('结算：基础 30 绒币/单，重复领取 0 币，单日总上限 30+50=80', () => {
 +  assert.equal(ORDER_COINS, 30);
-+  assert.equal(ORDER_DAILY_COIN_CAP, ORDER_COINS_STREAK_7);
++  assert.equal(ORDER_DAILY_COIN_CAP, 50);
++  assert.equal(ORDER_DAILY_TOTAL_CAP, 80);
++  assert.equal(COINS_GOAL_REWARD + ORDER_DAILY_COIN_CAP, 80);
 +  assert.equal(orderCoinsFor(1), ORDER_COINS);
 +  assert.equal(orderCoinsFor(3), ORDER_COINS_STREAK_3);
 +  assert.equal(orderCoinsFor(7), ORDER_COINS_STREAK_7);
    const save = fresh();
    const store = new Store(save, NOW, noop, noop);
    const before = save.wallet.coins;
-@@ -225,10 +231,10 @@ test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日
+@@ -225,10 +234,10 @@ test('结算：15 绒币/单，重复领取 0 币，legacy 30 + 委托 15 = 日
    assert.equal(save.goalPicked, null);
    assert.equal(save.goalClaims, 0);
  
@@ -1382,7 +1393,7 @@ index dc16147..cf4715b 100644
    assert.equal(save.goalClaims, 1);
  });
  
-@@ -264,7 +270,7 @@ test('回拨日：nowDay < orderDay 时不改状态、不发奖、不重置池',
+@@ -264,7 +273,7 @@ test('回拨日：nowDay < orderDay 时不改状态、不发奖、不重置池',
    assert.equal(writes, 0);
  });
  
@@ -1391,7 +1402,7 @@ index dc16147..cf4715b 100644
    const save = fresh();
    const store = new Store(save, NOW, noop, noop);
    const start = save.wallet.coins;
-@@ -282,9 +288,10 @@ test('连击：连续完成 +1，断天归零，连击本身 0 币', () => {
+@@ -282,9 +291,10 @@ test('连击：连续完成 +1，断天归零，连击本身 0 币', () => {
    pickAndClaim(store, NOW + 3 * DAY);
    assert.equal(save.orderStreak, 1);
  

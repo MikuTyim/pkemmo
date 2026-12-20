@@ -3,7 +3,7 @@
 基线：B2-hotfix 单文件包 `1,742,979 B` / `10eac4413d0c45652c2dee661577a46bb53284634065ec4ad6764ddc36938b69`
 最终包体：`1,748,603 B` / `44ed3611841b4f43d6cfef8284a9d10bd3e1bedf06d6866898898ea5387ed8cf`
 净增：**+5,624 B**（帽 6,950 B，余 1,326 B）
-patch：`v32-b3.patch`，59,543 B，SHA-256 `d84f957298dc668ff4851d3ffc5f68213155ab08e8761ac0a21b4ffd0aa412db`，18 文件（11 src + 7 tests）
+patch：`v32-b3.patch`，60,176 B，SHA-256 `3fb4191dc4f4fc1e2bf0635dd3df91bae9b0cf6275f1d3f9d90fa28efbe7c144`，18 文件（11 src + 7 tests）
 只做 W2 八项（PM 口径）；未做音频、付费、后端。
 
 ## 1. 属性衰减（W2-01）
@@ -32,9 +32,11 @@ patch：`v32-b3.patch`，59,543 B，SHA-256 `d84f957298dc668ff4851d3ffc5f6821315
 - 真实派遣 T0：`干粮 4→3`，`moss` 仍为 2；确认面板显示「干粮 4」。
 - 断粮兜底：跨日时正餐为 0 则在门口包裹塞 1 份正餐（同一逻辑日只 1 次），单测覆盖。
 
-## 4. 委托奖励（W2-04）
+## 4. 委托奖励（W2-04 / D-A-012）
 
-- `ORDER_COINS=30`，`orderCoinsFor(streak)`：≥3 天 40、≥7 天 50；每天仍只结算 1 单（`ORDER_DAILY_COIN_CAP=50` 为单日封顶）。
+- `ORDER_COINS=30`，`orderCoinsFor(streak)`：≥3 天 40、≥7 天 50；`claimOrder` 先 `orderStreak += 1` 再按档发币，每天仍只结算 1 单。
+- `ORDER_DAILY_COIN_CAP=50`；`ORDER_DAILY_TOTAL_CAP=COINS_GOAL_REWARD+ORDER_DAILY_COIN_CAP=80`，原「日总 45」作废。
+- `DailyPage` 领取按钮用 `orderCoinsFor(orderStreak+1)` 显示当笔实发，不再是固定 30。
 - 真触摸：streak=2 时按钮显示「领取 40 绒币」，点按后 `220→260`、streak 3、`orderDone=true`。
 
 ## 5. 访客保底（W2-05 / D12）

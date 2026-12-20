@@ -1,17 +1,19 @@
 /** 每日委托：池、可达过滤、进度与结算口径（服务端唯一来源） */
-import { ADVENTURE_DAILY_LIMIT, FOOD_IDS } from './constants.ts';
+import { ADVENTURE_DAILY_LIMIT, COINS_GOAL_REWARD, FOOD_IDS } from './constants.ts';
 import { VISITOR_INTERACT_LIMIT } from './visitors.ts';
 import { DAILY_GOAL_CATALOG } from '../data/content.ts';
 import type { DailyGoalDef } from '../data/types.ts';
 import type { SaveData } from './save.ts';
 import { hashString, pickN } from './rng.ts';
 
-/** V3.2 D6：单笔基础 30 绒币；连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
+/** V3.2 D6 / D-A-012：单笔基础 30 绒币；连签 ≥3 天 40、≥7 天 50；每天仍只结算 1 单 */
 export const ORDER_COINS = 30;
 export const ORDER_COINS_STREAK_3 = 40;
 export const ORDER_COINS_STREAK_7 = 50;
-/** 单日委托封顶（连签 7 天），日总上限语义不变：每天 1 单 */
+/** 单日委托封顶（连签 7 天） */
 export const ORDER_DAILY_COIN_CAP = ORDER_COINS_STREAK_7;
+/** D-A-012：单日绒币总上限 = legacy 纪念 30 + 委托封顶 50；原「日总 45」作废 */
+export const ORDER_DAILY_TOTAL_CAP = COINS_GOAL_REWARD + ORDER_DAILY_COIN_CAP;
 
 /** 连签档位：今日完成后 streak 已是含今天的天数 */
 export function orderCoinsFor(streak: number): number {
