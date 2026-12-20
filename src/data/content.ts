@@ -234,7 +234,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-01-seat",
     "footprint": 1,
     "rot": 4,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.55
   },
   {
     "id": "FU-02",
@@ -263,7 +264,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-02-seat",
     "footprint": 2,
     "rot": 2,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.5
   },
   {
     "id": "FU-03",
@@ -291,7 +293,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-03-seat",
     "footprint": 2,
     "rot": 4,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.55
   },
   {
     "id": "FU-04",
@@ -316,7 +319,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     "artId": "fu-04-seat",
     "footprint": 1,
     "rot": 4,
-    "layer": 0
+    "layer": 0,
+    "seatY": 0.6
   },
   {
     "id": "FU-05",
@@ -664,7 +668,7 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
   },
   {
     "id": "FU-17",
-    "name": "旧木信箱",
+    "name": "旧木门匣",
     "category": "decor",
     "tags": [
       "安静"
@@ -1334,7 +1338,7 @@ export const JOURNAL_CATALOG: JournalTemplate[] = [
   },
   {
     "id": "JN-18",
-    "trigger": "雨天（P1）",
+    "trigger": "雨天（内部）",
     "text": "雨下了一天，它躲在屋檐下看水。",
     "tags": [
       "weather",
@@ -1345,7 +1349,7 @@ export const JOURNAL_CATALOG: JournalTemplate[] = [
   },
   {
     "id": "JN-19",
-    "trigger": "雾天（P1）",
+    "trigger": "雾天（内部）",
     "text": "雾很厚，院子只剩下轮廓。",
     "tags": [
       "weather",
@@ -2187,9 +2191,9 @@ export const DIALOGUE_CATALOG: DialogueLine[] = [
 export const DAILY_GOAL_CATALOG: DailyGoalDef[] = [
   {
     "id": "DG-1",
-    "text": "散步 1 次",
+    "text": "远行 1 次",
     "kind": "always",
-    "metric": "walk",
+    "metric": "adventure",
     "target": 1
   },
   {
@@ -2215,16 +2219,16 @@ export const DAILY_GOAL_CATALOG: DailyGoalDef[] = [
   },
   {
     "id": "DG-5",
-    "text": "做 1 道菜",
+    "text": "摆下 1 件家具",
     "kind": "always",
-    "metric": "cook",
+    "metric": "placed",
     "target": 1
   },
   {
     "id": "DG-6",
     "text": "打理 1 次",
     "kind": "always",
-    "metric": "groom",
+    "metric": "brush",
     "target": 1
   },
   {

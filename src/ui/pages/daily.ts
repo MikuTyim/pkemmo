@@ -1,20 +1,24 @@
 import { DAILY_EXP_CAP, DAILY_GOAL_EXP, FEED_DAILY_LIMIT } from '../../core/constants.ts';
 import { isGoalReady } from '../../core/logic.ts';
+import { ORDER_COINS, orderDef } from '../../core/orders.ts';
 import type { ActionId } from '../../core/save.ts';
 import type { Store } from '../../core/store.ts';
-import { ADVENTURE, DAILY, HOME } from '../../core/strings.ts';
+import { ADVENTURE, DAILY, HOME, TOPBAR } from '../../core/strings.ts';
 import { formatTimer } from '../../core/time.ts';
 import { h } from '../dom.ts';
+import { button as kitButton, chip as kitChip, icon, meter, panel } from '../kit.ts';
 import type { PageView } from './page.ts';
 
 export interface DailyCallbacks {
   onAction(id: ActionId): void;
   onGoal(): void;
   onAdventure(): void;
+  onOrderPick(id: string): void;
+  onOrderClaim(): void;
 }
 
 interface ActivityRef {
-  button: HTMLButtonElement;
+  card: HTMLDivElement;
   badge: HTMLSpanElement;
   meta: HTMLSpanElement;
   reason: HTMLSpanElement;
@@ -30,11 +34,16 @@ export class DailyPage implements PageView {
   private goalValue: HTMLSpanElement;
   private goalNote: HTMLParagraphElement;
   private goalButton: HTMLButtonElement;
+  private goalLabel: HTMLSpanElement;
+  private travelBtn: HTMLButtonElement;
+  private travelLabel: HTMLSpanElement;
   private statusExp: HTMLSpanElement;
   private statusFood: HTMLSpanElement;
   private statusAway: HTMLSpanElement;
-  private travelBtn: HTMLButtonElement;
   private acts: Partial<Record<ActionId, ActivityRef>> = {};
+  declare private btn: HTMLButtonElement;
+  declare private lab: HTMLSpanElement;
+  declare private chips: HTMLButtonElement[];
 
   constructor(store: Store, cb: DailyCallbacks) {
     this.store = store;
@@ -46,48 +55,69 @@ export class DailyPage implements PageView {
     head.appendChild(h('p', 'page-sub', DAILY.sub));
     this.el.appendChild(head);
 
-    // 目标卡：目标名 / 进度 / 奖励预览 / 状态按钮
-    const goal = h('div', 'goal-card');
-    const goalHead = h('div', 'goal-head');
-    goalHead.appendChild(h('span', 'goal-label', DAILY.goal));
-    this.goalValue = h('span', 'goal-value', `0/${DAILY_GOAL_EXP}`);
-    goalHead.appendChild(this.goalValue);
-    goal.appendChild(goalHead);
-    const track = h('div', 'goal-track');
-    this.goalFill = h('div', 'goal-track-fill');
-    track.appendChild(this.goalFill);
-    goal.appendChild(track);
-    const reward = h('div', 'goal-reward');
-    reward.appendChild(h('span', 'goal-reward-seal'));
-    reward.appendChild(h('span', 'goal-reward-text', DAILY.goalReward));
-    goal.appendChild(reward);
+    // 目标卡：目标名 / 进度 / 获得框 / 状态按钮（kit-card + kit-meter + kit-award）
+    const goalMeter = meter({ label: '共鸣', value: 0, max: DAILY_GOAL_EXP });
+    goalMeter.classList.add('goal-meter');
+    this.goalFill = goalMeter.querySelector('.kit-meter__fill') as HTMLDivElement;
+    this.goalValue = goalMeter.querySelector('.kit-meter__value') as HTMLSpanElement;
+
+    const award = h('div', 'kit-award goal-award');
+    award.appendChild(icon('gem', 24));
+    award.appendChild(h('span', 'kit-award__name', DAILY.goalReward));
     this.goalNote = h('p', 'goal-note', DAILY.goalHint);
-    goal.appendChild(this.goalNote);
-    this.goalButton = h('button', 'btn btn-primary goal-claim', DAILY.goalReady);
-    this.goalButton.type = 'button';
-    this.goalButton.addEventListener('click', () => this.cb.onGoal());
-    goal.appendChild(this.goalButton);
+    this.goalButton = kitButton({
+      label: DAILY.goalReady,
+      size: 'lg',
+      onClick: () => this.cb.onGoal(),
+    });
+    this.goalButton.classList.add('goal-claim');
+    this.goalLabel = this.goalButton.querySelector('.kit-btn__label') as HTMLSpanElement;
+
+    const goal = panel({
+      title: DAILY.goal,
+      variant: 'hero',
+      children: [goalMeter, award, this.goalNote, this.goalButton],
+    });
+    goal.classList.add('goal-card');
     this.el.appendChild(goal);
+
+    // 委托卡：三选一（kit-chip，角标即进度）+ 领取（kit-btn）；连击句写在按钮上
+    const row = h('div', 'need-row');
+    this.chips = [0, 1, 2].map(() => {
+      const chip = kitChip({
+        label: '',
+        count: 0,
+        onClick: () => this.cb.onOrderPick(chip.id),
+      });
+      chip.classList.add('touch-chip');
+      row.appendChild(chip);
+      return chip;
+    });
+    this.btn = kitButton({ label: '', onClick: () => this.cb.onOrderClaim() });
+    this.btn.classList.add('goal-claim');
+    this.lab = this.btn.querySelector('.kit-btn__label')!;
+    this.el.appendChild(panel({ title: '委托', children: [row, this.btn] }));
 
     // 活动区标题行 + 远行入口（44px，与卡片右边缘对齐）
     const titleRow = h('div', 'activity-head');
     titleRow.appendChild(h('div', 'section-title activity-title', DAILY.activities));
-    this.travelBtn = h('button', 'daily-travel');
-    this.travelBtn.type = 'button';
-    this.travelBtn.addEventListener('click', () => this.cb.onAdventure());
+    this.travelBtn = kitButton({
+      label: DAILY.travelIdle,
+      variant: 'ghost',
+      size: 'sm',
+      icon: 'shop',
+      onClick: () => this.cb.onAdventure(),
+    });
+    this.travelBtn.classList.add('daily-travel');
+    this.travelLabel = this.travelBtn.querySelector('.kit-btn__label') as HTMLSpanElement;
     titleRow.appendChild(this.travelBtn);
     this.el.appendChild(titleRow);
 
     const list = h('div', 'activity-list');
     for (const id of ACTION_ORDER) {
-      const button = h('button', `activity-card activity-${id}`);
-      button.type = 'button';
-      button.dataset.action = id;
-
       const glyph = h('span', 'act-glyph');
       glyph.appendChild(h('i', 'glyph-ring'));
       glyph.appendChild(h('i', 'glyph-core'));
-      button.appendChild(glyph);
 
       const body = h('span', 'activity-body');
       body.appendChild(h('span', 'activity-name', HOME.actions[id].name));
@@ -96,24 +126,31 @@ export class DailyPage implements PageView {
       body.appendChild(meta);
       const reason = h('span', 'activity-off', '');
       body.appendChild(reason);
-      button.appendChild(body);
 
-      const badge = h('span', 'activity-badge');
-      button.appendChild(badge);
-      button.addEventListener('click', () => this.cb.onAction(id));
-      list.appendChild(button);
-      this.acts[id] = { button, badge, meta, reason };
+      const badge = h('span', 'kit-badge activity-badge');
+
+      const card = panel({
+        variant: 'list',
+        tappable: true,
+        children: [glyph, body, badge],
+        onClick: () => this.cb.onAction(id),
+      });
+      card.classList.add('activity-card', `activity-${id}`);
+      card.dataset.action = id;
+      list.appendChild(card);
+      this.acts[id] = { card, badge, meta, reason };
     }
     this.el.appendChild(list);
 
     // 日常状态条：共鸣 / 食物 / 远行
-    const foot = h('div', 'daily-foot');
     this.statusExp = h('span', 'daily-stat');
     this.statusFood = h('span', 'daily-stat');
     this.statusAway = h('span', 'daily-stat');
-    foot.appendChild(this.statusExp);
-    foot.appendChild(this.statusFood);
-    foot.appendChild(this.statusAway);
+    const foot = panel({
+      variant: 'flat',
+      children: [this.statusExp, this.statusFood, this.statusAway],
+    });
+    foot.classList.add('daily-foot');
     this.el.appendChild(foot);
 
     this.update();
@@ -129,7 +166,7 @@ export class DailyPage implements PageView {
     this.goalValue.textContent = `${Math.min(data.dailyExp, DAILY_GOAL_EXP)}/${DAILY_GOAL_EXP}`;
     this.goalButton.classList.toggle('is-hidden', !ready || claimed);
     this.goalButton.classList.toggle('is-off', this.store.locked);
-    this.goalButton.textContent = DAILY.goalReady;
+    this.goalLabel.textContent = DAILY.goalReady;
     this.el.classList.toggle('goal-is-ready', ready && !claimed);
     this.el.classList.toggle('goal-is-claimed', claimed);
 
@@ -155,8 +192,8 @@ export class DailyPage implements PageView {
       const locked = this.store.locked;
       const expBlocked = (id === 'study' || id === 'play') && capReached;
       const off = locked || !check.ok || expBlocked;
-      ref.button.classList.toggle('is-off', off);
-      ref.button.setAttribute('aria-disabled', String(off));
+      ref.card.classList.toggle('is-off', off);
+      ref.card.setAttribute('aria-disabled', String(off));
 
       let reason = '';
       if (locked) reason = DAILY.activityOff;
@@ -198,19 +235,44 @@ export class DailyPage implements PageView {
     }
 
     if (data.adventure.pendingResult) {
-      this.travelBtn.textContent = ADVENTURE.pending;
+      this.travelLabel.textContent = ADVENTURE.pending;
       this.travelBtn.classList.add('is-ready');
     } else if (away) {
-      this.travelBtn.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
+      this.travelLabel.textContent = `${ADVENTURE.away} ${formatTimer(this.store.adventureRemainingMs())}`;
       this.travelBtn.classList.remove('is-ready');
     } else if (data.level < 3) {
-      this.travelBtn.textContent = DAILY.travelIdle;
+      this.travelLabel.textContent = DAILY.travelIdle;
       this.travelBtn.classList.add('is-locked');
       this.travelBtn.classList.remove('is-ready');
     } else {
-      this.travelBtn.textContent = DAILY.travelIdle;
+      this.travelLabel.textContent = DAILY.travelIdle;
       this.travelBtn.classList.remove('is-locked');
       this.travelBtn.classList.remove('is-ready');
     }
+
+    // 委托：默认选中第一项，未完成前可改选；进度封顶显示，3/3 即可领取
+    const orders = this.store.orderOptions;
+    const picked = data.orderPicked ?? orders[0]?.id ?? null;
+    const done = data.orderDone;
+    const off = this.store.locked;
+    let ok = false;
+
+    this.chips.forEach((chip, i) => {
+      const row = orders[i]!;
+      const def = orderDef(row.id)!;
+      const progress = Math.min(row.progress, def.target);
+      if (row.id === picked) ok = progress >= def.target && !done && !off;
+      chip.id = row.id;
+      chip.disabled = off || done;
+      chip.classList.toggle('is-selected', row.id === picked);
+      chip.firstElementChild!.textContent = def.text;
+      chip.lastElementChild!.textContent = `${progress}/${def.target}`;
+    });
+    this.lab.textContent = off
+      ? DAILY.activityOff
+      : `连续 ${data.orderStreak} 天 · ${
+          done ? '已领取' : !picked ? '选择' : ok ? `领取 ${ORDER_COINS} ${TOPBAR.coins}` : '未完成'
+        }`;
+    this.btn.disabled = !ok;
   }
 }

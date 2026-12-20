@@ -25931,5 +25931,130 @@
     }
    }
   ]
+ },
+ "s0AtlasSlim": {
+  "batch": "S0-01～S0-03（V3.2 定稿 图集瘦身前置批次）",
+  "date": "2026-12-20",
+  "scope": "public/art/v3 运行时图集：385 张（361 WebP + 24 PNG）",
+  "encoder": "Pillow 13.0 WebP quality=78 / method=6 / alpha_quality=100；SSIM<0.98 逐级升至 80/82/84，仍不达标保留原图",
+  "ssim": {
+   "metric": "RGB 三通道 SSIM，7×7 均匀窗，透明区按纸色 #EDE4D3 合成后计算，取三通道均值",
+   "threshold": 0.98,
+   "min": 0.98,
+   "mean": 0.9936,
+   "filesBelowThreshold": 0,
+   "records": "s0/S0-ssim-records.csv"
+  },
+  "files": {
+   "before": 385,
+   "after": 369,
+   "webp": 345,
+   "png": 24,
+   "dedupRemoved": 16
+  },
+  "bytes": {
+   "before": 1099085,
+   "after": 933331,
+   "released": 165754,
+   "releasedKiB": 161.9,
+   "encodeSaved": 128704,
+   "dedupSaved": 37050
+  },
+  "qualityHistogram": {
+   "78": 335,
+   "80": 14,
+   "82": 6,
+   "84": 3,
+   "original": 3
+  },
+  "maxSingleFile": {
+   "path": "a2/atlas-guests-a2@2x.webp",
+   "bytes": 29662
+  },
+  "dedupAliases": [
+   {
+    "from": "actor/bud/s2/wear/hand.webp",
+    "to": "actor/bud/s1/wear/hand.webp",
+    "bytes": 3338
+   },
+   {
+    "from": "actor/bud/s2/wear/head.webp",
+    "to": "actor/bud/s1/wear/head.webp",
+    "bytes": 1254
+   },
+   {
+    "from": "actor/bud/s3/wear/hand.webp",
+    "to": "actor/bud/s1/wear/hand.webp",
+    "bytes": 3338
+   },
+   {
+    "from": "actor/bud/s3/wear/head.webp",
+    "to": "actor/bud/s1/wear/head.webp",
+    "bytes": 1254
+   },
+   {
+    "from": "actor/crystal/s2/wear/hand.webp",
+    "to": "actor/crystal/s1/wear/hand.webp",
+    "bytes": 2200
+   },
+   {
+    "from": "actor/crystal/s2/wear/head.webp",
+    "to": "actor/crystal/s1/wear/head.webp",
+    "bytes": 1910
+   },
+   {
+    "from": "actor/crystal/s3/wear/hand.webp",
+    "to": "actor/crystal/s1/wear/hand.webp",
+    "bytes": 2200
+   },
+   {
+    "from": "actor/crystal/s3/wear/head.webp",
+    "to": "actor/crystal/s1/wear/head.webp",
+    "bytes": 1910
+   },
+   {
+    "from": "actor/tide/s2/wear/back.webp",
+    "to": "actor/tide/s1/wear/back.webp",
+    "bytes": 4256
+   },
+   {
+    "from": "actor/tide/s2/wear/hand.webp",
+    "to": "actor/tide/s1/wear/hand.webp",
+    "bytes": 2080
+   },
+   {
+    "from": "actor/tide/s2/wear/head.webp",
+    "to": "actor/tide/s1/wear/head.webp",
+    "bytes": 1848
+   },
+   {
+    "from": "actor/tide/s3/wear/back.webp",
+    "to": "actor/tide/s1/wear/back.webp",
+    "bytes": 4256
+   },
+   {
+    "from": "actor/tide/s3/wear/hand.webp",
+    "to": "actor/tide/s1/wear/hand.webp",
+    "bytes": 2080
+   },
+   {
+    "from": "actor/tide/s3/wear/head.webp",
+    "to": "actor/tide/s1/wear/head.webp",
+    "bytes": 1848
+   },
+   {
+    "from": "outfits/dr-15-s2.webp",
+    "to": "outfits/dr-15-s1.webp",
+    "bytes": 1492
+   },
+   {
+    "from": "outfits/dr-16-s2.webp",
+    "to": "outfits/dr-16-s1.webp",
+    "bytes": 1786
+   }
+  ],
+  "firstFrame": "390×844 首帧（选族页）与改动前逐像素一致，见 s0/first-before.png / first-after.png",
+  "conclusion": "达标：实测释放 165,754 B（161.9 KiB）≥ 150 KiB，W3 位图方案保留（取消条件未触发）",
+  "report": "S0-ATLAS-SLIM-REPORT.md"
  }
 }

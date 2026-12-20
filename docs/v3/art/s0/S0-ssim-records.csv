@@ -1,0 +1,386 @@
+path,before_bytes,after_bytes,saved_bytes,quality,ssim,action,width,height
+a2/atlas-guests-a2@2x.webp,38794,29662,9132,78,0.99059,encode q78,1024,256
+actor/bud/s1/body.webp,9706,8534,1172,78,0.99389,encode q78,256,320
+actor/bud/s1/face/brow-calm.webp,1140,994,146,78,0.99999,encode q78,256,320
+actor/bud/s1/face/brow-happy.webp,1214,1028,186,78,0.99999,encode q78,256,320
+actor/bud/s1/face/brow-hungry.webp,1224,1036,188,78,0.99999,encode q78,256,320
+actor/bud/s1/face/brow-sleepy.webp,1178,1036,142,78,0.99999,encode q78,256,320
+actor/bud/s1/face/eye-closed.webp,1128,1016,112,78,0.99999,encode q78,256,320
+actor/bud/s1/face/eye-half.webp,2590,2292,298,78,0.99991,encode q78,256,320
+actor/bud/s1/face/eye-happy.webp,1608,1408,200,78,0.99999,encode q78,256,320
+actor/bud/s1/face/eye-hungry.webp,3402,3036,366,78,0.99983,encode q78,256,320
+actor/bud/s1/face/eye-open.webp,3160,2802,358,78,0.9998,encode q78,256,320
+actor/bud/s1/face/eye-sleepy.webp,2638,2376,262,78,0.99987,encode q78,256,320
+actor/bud/s1/face/mouth-calm.webp,428,418,10,78,1.0,encode q78,256,320
+actor/bud/s1/face/mouth-happy.webp,844,774,70,78,0.99997,encode q78,256,320
+actor/bud/s1/face/mouth-hungry.webp,800,724,76,78,0.99998,encode q78,256,320
+actor/bud/s1/face/mouth-sleepy.webp,406,392,14,78,1.0,encode q78,256,320
+actor/bud/s1/wear/acc.webp,722,602,120,78,0.98732,encode q78,28,26
+actor/bud/s1/wear/back.webp,2800,2554,246,78,0.98701,encode q78,108,76
+actor/bud/s1/wear/body.webp,4888,4340,548,78,0.98908,encode q78,134,85
+actor/bud/s1/wear/foot.webp,2044,1854,190,78,0.9896,encode q78,88,55
+actor/bud/s1/wear/hand.webp,3674,3338,336,78,0.99466,merge->actor/bud/s1/wear/hand.webp,72,95
+actor/bud/s1/wear/head.webp,1398,1254,144,78,0.99155,merge->actor/bud/s1/wear/head.webp,42,38
+actor/bud/s2/body.webp,12456,11194,1262,78,0.99342,encode q78,256,320
+actor/bud/s2/face/brow-calm.webp,1292,1114,178,78,0.99999,encode q78,256,320
+actor/bud/s2/face/brow-happy.webp,1272,1098,174,78,0.99999,encode q78,256,320
+actor/bud/s2/face/brow-hungry.webp,1340,1158,182,78,0.99999,encode q78,256,320
+actor/bud/s2/face/brow-sleepy.webp,1316,1146,170,78,0.99999,encode q78,256,320
+actor/bud/s2/face/eye-closed.webp,1388,1190,198,78,0.99999,encode q78,256,320
+actor/bud/s2/face/eye-half.webp,2816,2432,384,78,0.99982,encode q78,256,320
+actor/bud/s2/face/eye-happy.webp,1644,1398,246,78,0.99999,encode q78,256,320
+actor/bud/s2/face/eye-hungry.webp,3720,3308,412,78,0.9997,encode q78,256,320
+actor/bud/s2/face/eye-open.webp,3608,3192,416,78,0.99965,encode q78,256,320
+actor/bud/s2/face/eye-sleepy.webp,2848,2468,380,78,0.99977,encode q78,256,320
+actor/bud/s2/face/mouth-calm.webp,458,442,16,78,1.0,encode q78,256,320
+actor/bud/s2/face/mouth-happy.webp,886,806,80,78,0.99994,encode q78,256,320
+actor/bud/s2/face/mouth-hungry.webp,914,820,94,78,0.99996,encode q78,256,320
+actor/bud/s2/face/mouth-sleepy.webp,444,426,18,78,1.0,encode q78,256,320
+actor/bud/s2/wear/acc.webp,830,710,120,78,0.9811,encode q78,27,37
+actor/bud/s2/wear/back.webp,2810,2582,228,78,0.98622,encode q78,108,76
+actor/bud/s2/wear/body.webp,5790,5054,736,78,0.98,encode q78,150,105
+actor/bud/s2/wear/foot.webp,1602,1468,134,78,0.99102,encode q78,77,37
+actor/bud/s2/wear/hand.webp,3674,0,3674,78,0.99466,merge->actor/bud/s1/wear/hand.webp,72,95
+actor/bud/s2/wear/head.webp,1398,0,1398,78,0.99155,merge->actor/bud/s1/wear/head.webp,42,38
+actor/bud/s3/body.webp,15108,13328,1780,78,0.99268,encode q78,256,320
+actor/bud/s3/face/brow-calm.webp,1200,1014,186,78,0.99999,encode q78,256,320
+actor/bud/s3/face/brow-happy.webp,1216,1034,182,78,0.99999,encode q78,256,320
+actor/bud/s3/face/brow-hungry.webp,1220,1068,152,78,0.99999,encode q78,256,320
+actor/bud/s3/face/brow-sleepy.webp,1202,1042,160,78,0.99999,encode q78,256,320
+actor/bud/s3/face/eye-closed.webp,1196,1052,144,78,0.99999,encode q78,256,320
+actor/bud/s3/face/eye-half.webp,2454,2126,328,78,0.99988,encode q78,256,320
+actor/bud/s3/face/eye-happy.webp,1554,1350,204,78,0.99999,encode q78,256,320
+actor/bud/s3/face/eye-hungry.webp,3266,2858,408,78,0.99981,encode q78,256,320
+actor/bud/s3/face/eye-open.webp,3070,2716,354,78,0.99977,encode q78,256,320
+actor/bud/s3/face/eye-sleepy.webp,2520,2202,318,78,0.99986,encode q78,256,320
+actor/bud/s3/face/mouth-calm.webp,454,432,22,78,1.0,encode q78,256,320
+actor/bud/s3/face/mouth-happy.webp,908,802,106,78,0.99994,encode q78,256,320
+actor/bud/s3/face/mouth-hungry.webp,864,788,76,78,0.99995,encode q78,256,320
+actor/bud/s3/face/mouth-sleepy.webp,448,416,32,78,1.0,encode q78,256,320
+actor/bud/s3/wear/acc.webp,1100,948,152,78,0.99068,encode q78,33,41
+actor/bud/s3/wear/back.webp,2814,2580,234,78,0.98685,encode q78,108,76
+actor/bud/s3/wear/body.webp,9776,8394,1382,78,0.98325,encode q78,174,173
+actor/bud/s3/wear/foot.webp,1094,998,96,78,0.99602,encode q78,65,26
+actor/bud/s3/wear/hand.webp,3674,0,3674,78,0.99466,encode q78,72,95
+actor/bud/s3/wear/head.webp,1398,0,1398,78,0.99155,encode q78,42,38
+actor/crystal/s1/body.webp,8976,8078,898,78,0.99474,encode q78,256,320
+actor/crystal/s1/face/brow-calm.webp,1300,1116,184,78,0.99999,encode q78,256,320
+actor/crystal/s1/face/brow-happy.webp,1354,1134,220,78,0.99999,encode q78,256,320
+actor/crystal/s1/face/brow-hungry.webp,1348,1168,180,78,0.99999,encode q78,256,320
+actor/crystal/s1/face/brow-sleepy.webp,1362,1190,172,78,0.99999,encode q78,256,320
+actor/crystal/s1/face/eye-closed.webp,1260,1118,142,78,0.99999,encode q78,256,320
+actor/crystal/s1/face/eye-half.webp,2964,2646,318,78,0.99986,encode q78,256,320
+actor/crystal/s1/face/eye-happy.webp,1642,1448,194,78,0.99999,encode q78,256,320
+actor/crystal/s1/face/eye-hungry.webp,3972,3560,412,78,0.99976,encode q78,256,320
+actor/crystal/s1/face/eye-open.webp,3706,3346,360,78,0.99972,encode q78,256,320
+actor/crystal/s1/face/eye-sleepy.webp,3070,2744,326,78,0.99983,encode q78,256,320
+actor/crystal/s1/face/mouth-calm.webp,432,418,14,78,1.0,encode q78,256,320
+actor/crystal/s1/face/mouth-happy.webp,916,812,104,78,0.99994,encode q78,256,320
+actor/crystal/s1/face/mouth-hungry.webp,868,780,88,78,0.99998,encode q78,256,320
+actor/crystal/s1/face/mouth-sleepy.webp,442,416,26,78,1.0,encode q78,256,320
+actor/crystal/s1/wear/acc.webp,666,572,94,78,0.98602,encode q78,23,23
+actor/crystal/s1/wear/back.webp,3068,2812,256,78,0.99361,encode q78,94,74
+actor/crystal/s1/wear/body.webp,2550,2214,336,78,0.98055,encode q78,95,68
+actor/crystal/s1/wear/foot.webp,1752,1592,160,78,0.98698,encode q78,82,51
+actor/crystal/s1/wear/hand.webp,2398,2200,198,78,0.99578,merge->actor/crystal/s1/wear/hand.webp,54,62
+actor/crystal/s1/wear/head.webp,2092,1910,182,78,0.99614,merge->actor/crystal/s1/wear/head.webp,45,59
+actor/crystal/s2/body.webp,14066,12678,1388,78,0.99539,encode q78,256,320
+actor/crystal/s2/face/brow-calm.webp,1274,1104,170,78,0.99999,encode q78,256,320
+actor/crystal/s2/face/brow-happy.webp,1288,1094,194,78,0.99999,encode q78,256,320
+actor/crystal/s2/face/brow-hungry.webp,1300,1120,180,78,0.99999,encode q78,256,320
+actor/crystal/s2/face/brow-sleepy.webp,1308,1120,188,78,0.99999,encode q78,256,320
+actor/crystal/s2/face/eye-closed.webp,1206,1086,120,78,0.99999,encode q78,256,320
+actor/crystal/s2/face/eye-half.webp,2986,2682,304,78,0.99987,encode q78,256,320
+actor/crystal/s2/face/eye-happy.webp,1704,1516,188,78,0.99999,encode q78,256,320
+actor/crystal/s2/face/eye-hungry.webp,3872,3508,364,78,0.99978,encode q78,256,320
+actor/crystal/s2/face/eye-open.webp,3670,3268,402,78,0.99974,encode q78,256,320
+actor/crystal/s2/face/eye-sleepy.webp,3020,2714,306,78,0.99985,encode q78,256,320
+actor/crystal/s2/face/mouth-calm.webp,458,440,18,78,1.0,encode q78,256,320
+actor/crystal/s2/face/mouth-happy.webp,932,850,82,78,0.9999,encode q78,256,320
+actor/crystal/s2/face/mouth-hungry.webp,912,830,82,78,0.99997,encode q78,256,320
+actor/crystal/s2/face/mouth-sleepy.webp,442,424,18,78,1.0,encode q78,256,320
+actor/crystal/s2/wear/acc.webp,680,600,80,78,0.99213,encode q78,24,24
+actor/crystal/s2/wear/back.webp,3124,2840,284,78,0.99454,encode q78,94,74
+actor/crystal/s2/wear/body.webp,6256,5654,602,80,0.98382,encode q80,152,91
+actor/crystal/s2/wear/foot.webp,1614,1472,142,78,0.98905,encode q78,74,55
+actor/crystal/s2/wear/hand.webp,2398,0,2398,78,0.99578,merge->actor/crystal/s1/wear/hand.webp,54,62
+actor/crystal/s2/wear/head.webp,2092,0,2092,78,0.99614,merge->actor/crystal/s1/wear/head.webp,45,59
+actor/crystal/s3/body.webp,15530,14088,1442,78,0.99371,encode q78,256,320
+actor/crystal/s3/face/brow-calm.webp,1312,1140,172,78,0.99999,encode q78,256,320
+actor/crystal/s3/face/brow-happy.webp,1248,1110,138,78,0.99999,encode q78,256,320
+actor/crystal/s3/face/brow-hungry.webp,1414,1214,200,78,0.99999,encode q78,256,320
+actor/crystal/s3/face/brow-sleepy.webp,1316,1132,184,78,0.99999,encode q78,256,320
+actor/crystal/s3/face/eye-closed.webp,1274,1138,136,78,0.99999,encode q78,256,320
+actor/crystal/s3/face/eye-half.webp,3080,2772,308,78,0.99986,encode q78,256,320
+actor/crystal/s3/face/eye-happy.webp,1632,1444,188,78,0.99999,encode q78,256,320
+actor/crystal/s3/face/eye-hungry.webp,3914,3540,374,78,0.99975,encode q78,256,320
+actor/crystal/s3/face/eye-open.webp,3662,3284,378,78,0.99971,encode q78,256,320
+actor/crystal/s3/face/eye-sleepy.webp,3134,2810,324,78,0.99983,encode q78,256,320
+actor/crystal/s3/face/mouth-calm.webp,440,422,18,78,1.0,encode q78,256,320
+actor/crystal/s3/face/mouth-happy.webp,836,766,70,78,0.99994,encode q78,256,320
+actor/crystal/s3/face/mouth-hungry.webp,856,768,88,78,0.99997,encode q78,256,320
+actor/crystal/s3/face/mouth-sleepy.webp,444,426,18,78,1.0,encode q78,256,320
+actor/crystal/s3/wear/acc.webp,954,814,140,80,0.98028,encode q80,30,30
+actor/crystal/s3/wear/back.webp,3158,2882,276,78,0.99541,encode q78,94,74
+actor/crystal/s3/wear/body.webp,12874,11768,1106,80,0.98366,encode q80,171,182
+actor/crystal/s3/wear/foot.webp,440,406,34,78,0.99942,encode q78,55,13
+actor/crystal/s3/wear/hand.webp,2398,0,2398,78,0.99578,encode q78,54,62
+actor/crystal/s3/wear/head.webp,2092,0,2092,78,0.99614,encode q78,45,59
+actor/tide/s1/body.webp,9246,8198,1048,78,0.99553,encode q78,256,320
+actor/tide/s1/face/brow-calm.webp,1196,1044,152,78,0.99999,encode q78,256,320
+actor/tide/s1/face/brow-happy.webp,1330,1136,194,78,0.99999,encode q78,256,320
+actor/tide/s1/face/brow-hungry.webp,1348,1142,206,78,0.99999,encode q78,256,320
+actor/tide/s1/face/brow-sleepy.webp,1330,1126,204,78,0.99999,encode q78,256,320
+actor/tide/s1/face/eye-closed.webp,1200,1088,112,78,0.99999,encode q78,256,320
+actor/tide/s1/face/eye-half.webp,2880,2608,272,78,0.99989,encode q78,256,320
+actor/tide/s1/face/eye-happy.webp,1676,1458,218,78,0.99999,encode q78,256,320
+actor/tide/s1/face/eye-hungry.webp,3908,3480,428,78,0.99976,encode q78,256,320
+actor/tide/s1/face/eye-open.webp,3552,3168,384,78,0.99974,encode q78,256,320
+actor/tide/s1/face/eye-sleepy.webp,2988,2676,312,78,0.99985,encode q78,256,320
+actor/tide/s1/face/mouth-calm.webp,448,428,20,78,1.0,encode q78,256,320
+actor/tide/s1/face/mouth-happy.webp,794,722,72,78,0.99996,encode q78,256,320
+actor/tide/s1/face/mouth-hungry.webp,808,754,54,78,0.99999,encode q78,256,320
+actor/tide/s1/face/mouth-sleepy.webp,418,414,4,78,1.0,encode q78,256,320
+actor/tide/s1/wear/acc.webp,984,878,106,78,0.9955,encode q78,33,26
+actor/tide/s1/wear/back.webp,4710,4256,454,78,0.99852,merge->actor/tide/s1/wear/back.webp,112,62
+actor/tide/s1/wear/body.webp,2974,2600,374,78,0.9833,encode q78,104,73
+actor/tide/s1/wear/foot.webp,1770,1586,184,78,0.98354,encode q78,73,51
+actor/tide/s1/wear/hand.webp,2316,2080,236,78,0.98746,merge->actor/tide/s1/wear/hand.webp,56,41
+actor/tide/s1/wear/head.webp,2076,1848,228,78,0.9979,merge->actor/tide/s1/wear/head.webp,57,59
+actor/tide/s2/body.webp,15490,13916,1574,78,0.99275,encode q78,256,320
+actor/tide/s2/face/brow-calm.webp,1244,1096,148,78,0.99999,encode q78,256,320
+actor/tide/s2/face/brow-happy.webp,1296,1122,174,78,0.99999,encode q78,256,320
+actor/tide/s2/face/brow-hungry.webp,1304,1132,172,78,0.99999,encode q78,256,320
+actor/tide/s2/face/brow-sleepy.webp,1230,1084,146,78,0.99999,encode q78,256,320
+actor/tide/s2/face/eye-closed.webp,1218,1074,144,78,0.99999,encode q78,256,320
+actor/tide/s2/face/eye-half.webp,3042,2724,318,78,0.99986,encode q78,256,320
+actor/tide/s2/face/eye-happy.webp,1662,1468,194,78,0.99999,encode q78,256,320
+actor/tide/s2/face/eye-hungry.webp,3986,3546,440,78,0.99975,encode q78,256,320
+actor/tide/s2/face/eye-open.webp,3688,3288,400,78,0.99973,encode q78,256,320
+actor/tide/s2/face/eye-sleepy.webp,3132,2802,330,78,0.99983,encode q78,256,320
+actor/tide/s2/face/mouth-calm.webp,464,440,24,78,1.0,encode q78,256,320
+actor/tide/s2/face/mouth-happy.webp,960,882,78,78,0.99994,encode q78,256,320
+actor/tide/s2/face/mouth-hungry.webp,900,824,76,78,0.99997,encode q78,256,320
+actor/tide/s2/face/mouth-sleepy.webp,448,414,34,78,1.0,encode q78,256,320
+actor/tide/s2/wear/acc.webp,848,728,120,78,0.98624,encode q78,33,29
+actor/tide/s2/wear/back.webp,4710,0,4710,78,0.99852,merge->actor/tide/s1/wear/back.webp,112,62
+actor/tide/s2/wear/body.webp,6878,5900,978,78,0.98616,encode q78,181,120
+actor/tide/s2/wear/foot.webp,1272,1168,104,78,0.98804,encode q78,72,34
+actor/tide/s2/wear/hand.webp,2316,0,2316,78,0.98746,merge->actor/tide/s1/wear/hand.webp,56,41
+actor/tide/s2/wear/head.webp,2076,0,2076,78,0.9979,merge->actor/tide/s1/wear/head.webp,57,59
+actor/tide/s3/body.webp,17976,16106,1870,78,0.9934,encode q78,256,320
+actor/tide/s3/face/brow-calm.webp,1384,1202,182,78,0.99999,encode q78,256,320
+actor/tide/s3/face/brow-happy.webp,1386,1196,190,78,0.99999,encode q78,256,320
+actor/tide/s3/face/brow-hungry.webp,1500,1260,240,78,0.99999,encode q78,256,320
+actor/tide/s3/face/brow-sleepy.webp,1436,1230,206,78,0.99999,encode q78,256,320
+actor/tide/s3/face/eye-closed.webp,1462,1272,190,78,0.99999,encode q78,256,320
+actor/tide/s3/face/eye-half.webp,3650,3206,444,78,0.99976,encode q78,256,320
+actor/tide/s3/face/eye-happy.webp,1876,1692,184,78,0.99999,encode q78,256,320
+actor/tide/s3/face/eye-hungry.webp,4690,4216,474,78,0.99958,encode q78,256,320
+actor/tide/s3/face/eye-open.webp,4404,3896,508,78,0.99953,encode q78,256,320
+actor/tide/s3/face/eye-sleepy.webp,3686,3272,414,78,0.9997,encode q78,256,320
+actor/tide/s3/face/mouth-calm.webp,468,442,26,78,1.0,encode q78,256,320
+actor/tide/s3/face/mouth-happy.webp,966,898,68,78,0.99989,encode q78,256,320
+actor/tide/s3/face/mouth-hungry.webp,958,874,84,78,0.99996,encode q78,256,320
+actor/tide/s3/face/mouth-sleepy.webp,454,432,22,78,1.0,encode q78,256,320
+actor/tide/s3/wear/acc.webp,690,630,60,78,0.99529,encode q78,27,27
+actor/tide/s3/wear/back.webp,4710,0,4710,78,0.99852,encode q78,112,62
+actor/tide/s3/wear/body.webp,11026,9624,1402,78,0.9836,encode q78,213,152
+actor/tide/s3/wear/foot.webp,736,678,58,78,0.99895,encode q78,51,16
+actor/tide/s3/wear/hand.webp,2316,0,2316,78,0.98746,encode q78,56,41
+actor/tide/s3/wear/head.webp,2076,0,2076,78,0.9979,encode q78,57,59
+furniture/decor/fu-17-decor@2x.webp,1846,1662,184,80,0.98255,encode q80,56,70
+furniture/decor/fu-18-decor@2x.webp,3722,3400,322,80,0.9825,encode q80,146,109
+furniture/decor/fu-19-decor@2x.webp,4400,3952,448,78,0.99166,encode q78,93,157
+furniture/decor/fu-20-decor@2x.webp,2478,2212,266,78,0.98196,encode q78,57,69
+furniture/decor/fu-23-decor@2x.webp,3030,2718,312,78,0.99231,encode q78,65,68
+furniture/decor/fu-24-decor@2x.webp,9052,8222,830,78,0.99129,encode q78,113,163
+furniture/icon/fu-01-seat-icon.webp,5688,5284,404,78,0.9865,encode q78,128,128
+furniture/icon/fu-02-seat-icon.webp,5170,4672,498,78,0.99165,encode q78,128,128
+furniture/icon/fu-03-seat-icon.webp,2234,2028,206,78,0.99414,encode q78,128,128
+furniture/icon/fu-04-seat-icon.webp,3682,3422,260,78,0.99006,encode q78,128,128
+furniture/icon/fu-05-table-icon.webp,3510,3300,210,78,0.99025,encode q78,128,128
+furniture/icon/fu-06-table-icon.webp,3562,3100,462,78,0.99477,encode q78,128,128
+furniture/icon/fu-07-table-icon.webp,1988,1824,164,78,0.99756,encode q78,128,128
+furniture/icon/fu-08-table-icon.webp,3728,3236,492,78,0.98875,encode q78,128,128
+furniture/icon/fu-09-plant-icon.webp,4796,4280,516,78,0.9899,encode q78,128,128
+furniture/icon/fu-10-plant-icon.webp,8216,7362,854,78,0.99329,encode q78,128,128
+furniture/icon/fu-11-plant-icon.webp,5054,4470,584,78,0.99784,encode q78,128,128
+furniture/icon/fu-12-plant-icon.webp,5552,5058,494,78,0.99567,encode q78,128,128
+furniture/icon/fu-13-plant-icon.webp,2422,2136,286,78,0.99124,encode q78,128,128
+furniture/icon/fu-14-lamp-icon.webp,4994,4520,474,78,0.99531,encode q78,128,128
+furniture/icon/fu-15-lamp-icon.webp,4304,3902,402,78,0.99481,encode q78,128,128
+furniture/icon/fu-16-lamp-icon.webp,3250,2820,430,78,0.9983,encode q78,128,128
+furniture/icon/fu-17-decor-icon.webp,3492,3144,348,78,0.9923,encode q78,128,128
+furniture/icon/fu-18-decor-icon.webp,2820,2450,370,78,0.99113,encode q78,128,128
+furniture/icon/fu-19-decor-icon.webp,2914,2728,186,78,0.99826,encode q78,128,128
+furniture/icon/fu-20-decor-icon.webp,4858,4486,372,78,0.99028,encode q78,128,128
+furniture/icon/fu-21-plant-icon.webp,6206,5816,390,78,0.99183,encode q78,128,128
+furniture/icon/fu-22-plant-icon.webp,2946,2756,190,78,0.9928,encode q78,128,128
+furniture/icon/fu-23-decor-icon.webp,6024,5618,406,78,0.99431,encode q78,128,128
+furniture/icon/fu-24-decor-icon.webp,5956,5302,654,78,0.99723,encode q78,128,128
+furniture/lamp/fu-14-lamp@2x.webp,2472,2264,208,78,0.99058,encode q78,54,70
+furniture/lamp/fu-15-lamp@2x.webp,1832,1684,148,78,0.98858,encode q78,49,63
+furniture/lamp/fu-16-lamp@2x.webp,4630,4204,426,78,0.98816,encode q78,59,159
+furniture/plant/fu-09-plant@2x.webp,2588,2488,100,84,0.98231,encode q84,53,75
+furniture/plant/fu-10-plant@2x.webp,4828,4258,570,78,0.98514,encode q78,74,80
+furniture/plant/fu-11-plant@2x.webp,9566,8808,758,78,0.99192,encode q78,127,186
+furniture/plant/fu-12-plant@2x.webp,7430,6618,812,78,0.99162,encode q78,133,147
+furniture/plant/fu-13-plant@2x.webp,3670,3670,0,0,0.98281,keep(no-gain),149,66
+furniture/plant/fu-21-plant@2x.webp,3190,2820,370,78,0.98344,encode q78,68,55
+furniture/plant/fu-22-plant@2x.webp,1768,1616,152,80,0.98314,encode q80,73,41
+furniture/seat/fu-01-seat@2x.webp,3402,3192,210,82,0.98348,encode q82,78,72
+furniture/seat/fu-02-seat@2x.webp,7234,6464,770,78,0.98358,encode q78,150,146
+furniture/seat/fu-03-seat@2x.webp,3030,2780,250,78,0.98374,encode q78,159,102
+furniture/seat/fu-04-seat@2x.webp,2044,1894,150,80,0.98429,encode q80,73,53
+furniture/shadow/fu-01-seat-shadow@2x.png,479,479,0,-,1.0,keep(png-shadow),71,24
+furniture/shadow/fu-02-seat-shadow@2x.png,1032,1032,0,-,1.0,keep(png-shadow),141,39
+furniture/shadow/fu-03-seat-shadow@2x.png,997,997,0,-,1.0,keep(png-shadow),155,37
+furniture/shadow/fu-04-seat-shadow@2x.png,524,524,0,-,1.0,keep(png-shadow),75,28
+furniture/shadow/fu-05-table-shadow@2x.png,522,522,0,-,1.0,keep(png-shadow),69,25
+furniture/shadow/fu-06-table-shadow@2x.png,978,978,0,-,1.0,keep(png-shadow),151,37
+furniture/shadow/fu-07-table-shadow@2x.png,1001,1001,0,-,1.0,keep(png-shadow),159,37
+furniture/shadow/fu-08-table-shadow@2x.png,1114,1114,0,-,1.0,keep(png-shadow),151,41
+furniture/shadow/fu-09-plant-shadow@2x.png,458,458,0,-,1.0,keep(png-shadow),63,25
+furniture/shadow/fu-10-plant-shadow@2x.png,413,413,0,-,1.0,keep(png-shadow),52,24
+furniture/shadow/fu-11-plant-shadow@2x.png,867,867,0,-,1.0,keep(png-shadow),129,35
+furniture/shadow/fu-12-plant-shadow@2x.png,925,925,0,-,1.0,keep(png-shadow),143,35
+furniture/shadow/fu-13-plant-shadow@2x.png,879,879,0,-,1.0,keep(png-shadow),141,35
+furniture/shadow/fu-14-lamp-shadow@2x.png,399,399,0,-,1.0,keep(png-shadow),53,23
+furniture/shadow/fu-15-lamp-shadow@2x.png,322,322,0,-,1.0,keep(png-shadow),35,21
+furniture/shadow/fu-16-lamp-shadow@2x.png,706,706,0,-,1.0,keep(png-shadow),73,33
+furniture/shadow/fu-17-decor-shadow@2x.png,399,399,0,-,1.0,keep(png-shadow),53,23
+furniture/shadow/fu-18-decor-shadow@2x.png,1022,1022,0,-,1.0,keep(png-shadow),145,37
+furniture/shadow/fu-19-decor-shadow@2x.png,660,660,0,-,1.0,keep(png-shadow),73,33
+furniture/shadow/fu-20-decor-shadow@2x.png,463,463,0,-,1.0,keep(png-shadow),59,25
+furniture/shadow/fu-21-plant-shadow@2x.png,427,427,0,-,1.0,keep(png-shadow),67,23
+furniture/shadow/fu-22-plant-shadow@2x.png,483,483,0,-,1.0,keep(png-shadow),73,25
+furniture/shadow/fu-23-decor-shadow@2x.png,427,427,0,-,1.0,keep(png-shadow),67,23
+furniture/shadow/fu-24-decor-shadow@2x.png,746,746,0,-,1.0,keep(png-shadow),79,35
+furniture/table/fu-05-table@2x.webp,2080,1950,130,80,0.98325,encode q80,78,62
+furniture/table/fu-06-table@2x.webp,4556,4268,288,78,0.99036,encode q78,154,123
+furniture/table/fu-07-table@2x.webp,2884,2648,236,78,0.99101,encode q78,162,89
+furniture/table/fu-08-table@2x.webp,6488,6308,180,84,0.98536,encode q84,168,135
+identity/crown/crown-bud-s1@2x.webp,3618,3194,424,78,0.99383,encode q78,86,68
+identity/crown/crown-bud-s2@2x.webp,3972,3488,484,78,0.99511,encode q78,93,74
+identity/crown/crown-bud-s3@2x.webp,3126,2744,382,78,0.99425,encode q78,96,50
+identity/crown/crown-chime-s1@2x.webp,3232,2806,426,78,0.99157,encode q78,86,68
+identity/crown/crown-chime-s2@2x.webp,3476,3074,402,78,0.99257,encode q78,93,74
+identity/crown/crown-chime-s3@2x.webp,2828,2488,340,78,0.99123,encode q78,94,54
+identity/crown/crown-crystal-s1@2x.webp,4146,3630,516,78,0.9866,encode q78,86,68
+identity/crown/crown-crystal-s2@2x.webp,4566,3950,616,78,0.98608,encode q78,94,74
+identity/crown/crown-crystal-s3@2x.webp,4402,3746,656,78,0.98578,encode q78,100,64
+identity/crown/crown-ember-s1@2x.webp,3578,3056,522,78,0.98507,encode q78,86,68
+identity/crown/crown-ember-s2@2x.webp,3990,3444,546,78,0.98532,encode q78,93,74
+identity/crown/crown-ember-s3@2x.webp,3230,2742,488,78,0.98139,encode q78,94,52
+identity/crown/crown-gloomcap-s1@2x.webp,2490,2078,412,78,0.99126,encode q78,105,44
+identity/crown/crown-gloomcap-s2@2x.webp,2704,2242,462,78,0.98941,encode q78,112,49
+identity/crown/crown-gloomcap-s3@2x.webp,1732,1434,298,78,0.99136,encode q78,96,26
+identity/crown/crown-tide-s1@2x.webp,2378,2110,268,82,0.98129,encode q82,92,56
+identity/crown/crown-tide-s2@2x.webp,2490,2328,162,84,0.98352,encode q84,99,61
+identity/crown/crown-tide-s3@2x.webp,2528,2260,268,82,0.98196,encode q82,106,53
+identity/nameplate/nameplate-bud@2x.webp,2664,1854,810,80,0.98076,encode q80,320,88
+identity/nameplate/nameplate-chime@2x.webp,2540,1832,708,80,0.98199,encode q80,320,88
+identity/nameplate/nameplate-crystal@2x.webp,2558,1928,630,82,0.98188,encode q82,320,88
+identity/nameplate/nameplate-ember@2x.webp,2624,1954,670,82,0.98267,encode q82,320,88
+identity/nameplate/nameplate-gloomcap@2x.webp,2682,1894,788,80,0.98113,encode q80,320,88
+identity/nameplate/nameplate-tide@2x.webp,2774,2068,706,82,0.983,encode q82,320,88
+outfits/dr-01-s1.webp,1408,1290,118,78,0.98972,encode q78,45,50
+outfits/dr-01-s2.webp,1492,1390,102,78,0.99104,encode q78,49,53
+outfits/dr-01-s3.webp,1582,1446,136,78,0.98945,encode q78,52,57
+outfits/dr-02-s1.webp,5402,5002,400,78,0.99287,encode q78,193,84
+outfits/dr-02-s2.webp,6464,5998,466,78,0.99497,encode q78,230,111
+outfits/dr-02-s3.webp,5646,5206,440,78,0.99356,encode q78,234,88
+outfits/dr-03-s1.webp,2308,2024,284,78,0.99427,encode q78,84,29
+outfits/dr-03-s2.webp,2558,2210,348,78,0.9961,encode q78,105,32
+outfits/dr-03-s3.webp,2614,2276,338,78,0.99365,encode q78,105,34
+outfits/dr-04-s1.webp,3206,2942,264,78,0.98999,encode q78,162,65
+outfits/dr-04-s2.webp,3840,3514,326,78,0.99091,encode q78,202,69
+outfits/dr-04-s3.webp,3206,2920,286,78,0.98987,encode q78,202,53
+outfits/dr-05-s1.webp,2400,2184,216,78,0.99122,encode q78,56,59
+outfits/dr-05-s2.webp,2576,2346,230,78,0.99155,encode q78,60,63
+outfits/dr-05-s3.webp,2762,2524,238,78,0.99008,encode q78,63,67
+outfits/dr-06-s1.webp,4672,4156,516,78,0.98888,encode q78,143,112
+outfits/dr-06-s2.webp,4658,4122,536,78,0.9896,encode q78,150,122
+outfits/dr-06-s3.webp,6242,5594,648,78,0.9905,encode q78,144,190
+outfits/dr-07-s1.webp,5134,4608,526,78,0.98659,encode q78,143,82
+outfits/dr-07-s2.webp,3848,3508,340,78,0.98613,encode q78,150,87
+outfits/dr-07-s3.webp,5158,4614,544,78,0.98988,encode q78,142,126
+outfits/dr-08-s1.webp,3416,3068,348,78,0.98013,encode q78,117,83
+outfits/dr-08-s2.webp,3648,3308,340,78,0.98474,encode q78,126,93
+outfits/dr-08-s3.webp,4728,4330,398,78,0.98786,encode q78,135,134
+outfits/dr-09-s1.webp,2912,2662,250,78,0.98717,encode q78,154,56
+outfits/dr-09-s2.webp,3132,2836,296,78,0.98739,encode q78,166,60
+outfits/dr-09-s3.webp,3048,2744,304,78,0.98743,encode q78,137,63
+outfits/dr-10-s1.webp,1256,1146,110,78,0.99806,encode q78,43,29
+outfits/dr-10-s2.webp,1354,1248,106,78,0.99805,encode q78,45,31
+outfits/dr-10-s3.webp,1440,1310,130,78,0.99788,encode q78,48,32
+outfits/dr-11-s1.webp,1574,1434,140,78,0.99633,encode q78,41,35
+outfits/dr-11-s2.webp,1720,1566,154,78,0.99632,encode q78,43,37
+outfits/dr-11-s3.webp,1868,1724,144,78,0.99587,encode q78,46,39
+outfits/dr-12-s1.webp,1546,1420,126,78,0.98587,encode q78,44,44
+outfits/dr-12-s2.webp,1694,1546,148,78,0.98643,encode q78,48,47
+outfits/dr-12-s3.webp,1772,1610,162,78,0.98315,encode q78,51,50
+outfits/dr-13-s1.webp,1064,968,96,78,0.99864,encode q78,36,25
+outfits/dr-13-s2.webp,1184,1042,142,78,0.99815,encode q78,38,26
+outfits/dr-13-s3.webp,1306,1186,120,78,0.99889,encode q78,41,27
+outfits/dr-14-s1.webp,1464,1354,110,78,0.99014,encode q78,92,73
+outfits/dr-14-s2.webp,1222,1138,84,78,0.98685,encode q78,89,53
+outfits/dr-14-s3.webp,1202,1108,94,78,0.98618,encode q78,74,47
+outfits/dr-15-s1.webp,1642,1492,150,78,0.99187,encode q78,69,27
+outfits/dr-15-s2.webp,1642,0,1642,78,0.99187,merge->outfits/dr-15-s1.webp,69,27
+outfits/dr-15-s3.webp,1742,1564,178,78,0.99137,encode q78,57,27
+outfits/dr-16-s1.webp,2032,1786,246,78,0.99611,encode q78,77,38
+outfits/dr-16-s2.webp,2032,0,2032,78,0.99611,merge->outfits/dr-16-s1.webp,77,38
+outfits/dr-16-s3.webp,1854,1674,180,78,0.99303,encode q78,62,39
+outfits/dr-17-s1.webp,3476,3282,194,80,0.98281,encode q80,135,65
+outfits/dr-17-s2.webp,3786,3606,180,80,0.98347,encode q80,145,70
+outfits/dr-17-s3.webp,3964,3726,238,80,0.98495,encode q80,155,74
+outfits/dr-18-s1.webp,2228,2010,218,78,0.98982,encode q78,90,65
+outfits/dr-18-s2.webp,2378,2166,212,78,0.99036,encode q78,96,70
+outfits/dr-18-s3.webp,2544,2288,256,78,0.98748,encode q78,102,74
+outfits/dr-19-s1.webp,3110,2770,340,78,0.99336,encode q78,94,120
+outfits/dr-19-s2.webp,3342,3008,334,78,0.99225,encode q78,101,130
+outfits/dr-19-s3.webp,3636,3224,412,78,0.99337,encode q78,108,139
+outfits/dr-20-s1.webp,4326,3930,396,78,0.99827,encode q78,133,59
+outfits/dr-20-s2.webp,5252,4854,398,78,0.99823,encode q78,146,68
+outfits/dr-20-s3.webp,5464,5040,424,78,0.9982,encode q78,107,104
+outfits/dr-21-s1.webp,1430,1294,136,78,0.99613,encode q78,49,35
+outfits/dr-21-s2.webp,1526,1404,122,78,0.99709,encode q78,53,38
+outfits/dr-21-s3.webp,1618,1480,138,78,0.99499,encode q78,56,40
+outfits/dr-22-s1.webp,1676,1486,190,78,0.99084,encode q78,33,63
+outfits/dr-22-s2.webp,1796,1580,216,78,0.99049,encode q78,36,69
+outfits/dr-22-s3.webp,1902,1688,214,78,0.99064,encode q78,38,75
+outfits/dr-23-s1.webp,906,826,80,78,0.98809,encode q78,30,36
+outfits/dr-23-s2.webp,1008,904,104,78,0.98318,encode q78,32,38
+outfits/dr-23-s3.webp,994,924,70,78,0.9912,encode q78,33,40
+outfits/dr-24-s1.webp,2130,1944,186,78,0.99383,encode q78,39,63
+outfits/dr-24-s2.webp,2346,2116,230,78,0.99475,encode q78,42,68
+outfits/dr-24-s3.webp,2764,2506,258,78,0.99483,encode q78,44,79
+pattern/bud.webp,1520,1520,0,0,1.0,keep(no-gain),256,256
+pattern/crystal.webp,1440,1432,8,78,1.0,encode q78,256,256
+pattern/tide.webp,1368,1368,0,0,1.0,keep(no-gain),256,256
+thumbs/dr-01.webp,3174,2406,768,78,0.98736,encode q78,160,160
+thumbs/dr-02.webp,3398,2598,800,78,0.98631,encode q78,160,160
+thumbs/dr-03.webp,3198,2444,754,78,0.9873,encode q78,160,160
+thumbs/dr-04.webp,3092,2368,724,78,0.98683,encode q78,160,160
+thumbs/dr-05.webp,3222,2412,810,78,0.98698,encode q78,160,160
+thumbs/dr-06.webp,3086,2340,746,78,0.98674,encode q78,160,160
+thumbs/dr-07.webp,3110,2354,756,78,0.98548,encode q78,160,160
+thumbs/dr-08.webp,2928,2202,726,78,0.98738,encode q78,160,160
+thumbs/dr-09.webp,3276,2482,794,78,0.98704,encode q78,160,160
+thumbs/dr-10.webp,3214,2444,770,78,0.98754,encode q78,160,160
+thumbs/dr-11.webp,3232,2456,776,78,0.98774,encode q78,160,160
+thumbs/dr-12.webp,3180,2410,770,78,0.98718,encode q78,160,160
+thumbs/dr-13.webp,3194,2426,768,78,0.98772,encode q78,160,160
+thumbs/dr-14.webp,3164,2412,752,78,0.98765,encode q78,160,160
+thumbs/dr-15.webp,3202,2390,812,78,0.98752,encode q78,160,160
+thumbs/dr-16.webp,3332,2498,834,78,0.98755,encode q78,160,160
+thumbs/dr-17.webp,3264,2432,832,78,0.98518,encode q78,160,160
+thumbs/dr-18.webp,3296,2500,796,78,0.98647,encode q78,160,160
+thumbs/dr-19.webp,3284,2504,780,78,0.98697,encode q78,160,160
+thumbs/dr-20.webp,3304,2526,778,78,0.98787,encode q78,160,160
+thumbs/dr-21.webp,3180,2420,760,78,0.98793,encode q78,160,160
+thumbs/dr-22.webp,3128,2336,792,78,0.98693,encode q78,160,160
+thumbs/dr-23.webp,3132,2382,750,78,0.98821,encode q78,160,160
+thumbs/dr-24.webp,3196,2428,768,78,0.98721,encode q78,160,160

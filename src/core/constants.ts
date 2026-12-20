@@ -12,6 +12,8 @@ export const SAVE_KEY = 'qishou.save.v3';
 export const V1_SAVE_KEY = 'qishou.save.v1';
 /** 最近 3 天备份 key */
 export const BACKUP_KEY = 'qishou.save.v3.backups';
+/** S5 埋点 key：独立于存档，清档同删 */
+export const TELEMETRY_KEY = 'qishou.telemetry.v1';
 
 /** 逻辑跨天边界：本地时间 06:00 */
 export const DAY_BOUNDARY_HOUR = 6;
@@ -20,6 +22,10 @@ export const CLOCK_ROLLBACK_TOLERANCE_MS = 5 * 60 * 1000;
 
 /** 每日进食次数 */
 export const FEED_DAILY_LIMIT = 3;
+
+/** 升级奖励：独立于喂食链路，只加饱食与羁绊 */
+export const LEVEL_REWARD_FULLNESS = 30;
+export const LEVEL_REWARD_BOND = 2;
 
 /** 每日共鸣值上限 / 每日目标 */
 export const DAILY_EXP_CAP = 180;
@@ -99,6 +105,18 @@ export type FoodId = (typeof FOOD_IDS)[number];
 export const ADVENTURE_DAILY_LIMIT = 2;
 /** 离线结算封顶 */
 export const OFFLINE_CAP_MS = 12 * 3600 * 1000;
+
+/* ---------------- V3.1 G1 工坊与材料配额 ---------------- */
+
+/** 已拥有家具上限：与 24 件家具表同源 */
+export const FURNITURE_OWNED_LIMIT = 24;
+/** 材料配额桶：跨日 +12，桶上限 24；时钟前拨也只 +12 */
+export const INVENTORY_QUOTA_DAILY = 12;
+export const INVENTORY_QUOTA_MAX = 24;
+/** 单种库存上限，防手改档写出天文数字 */
+export const INVENTORY_ITEM_MAX = 999;
+/** 离线材料：至少离开 2 小时才结算，一次性至多 1 批 */
+export const OFFLINE_MATERIAL_MIN_MS = 2 * 3600 * 1000;
 
 /** 绒币口径（P-06 §2）：只从游戏内行为产出，不接真实付费 */
 export const COINS_INITIAL = 60;

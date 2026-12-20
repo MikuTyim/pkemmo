@@ -2,6 +2,7 @@ import {
   BACKUP_DAYS,
   BACKUP_KEY,
   SAVE_KEY,
+  TELEMETRY_KEY,
   V1_SAVE_KEY,
 } from './constants.ts';
 import { parseSave, parseSaveText, type SaveData } from './save.ts';
@@ -139,6 +140,8 @@ export class SaveRepository {
       this.storage.removeItem(SAVE_KEY);
       this.storage.removeItem(V1_SAVE_KEY);
       this.storage.removeItem(BACKUP_KEY);
+      // 埋点独立 key，清档同删
+      this.storage.removeItem(TELEMETRY_KEY);
     } catch {
       // 忽略清理失败
     }
