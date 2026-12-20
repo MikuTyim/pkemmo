@@ -5578,15 +5578,21 @@ body {
 }
 
 .kit-btn.yard-event {
-  width: 100%;
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(56px + var(--safe-bottom));
+  z-index: 5;
+  width: auto;
   min-height: 44px;
-  margin-bottom: 8px;
+  margin: 0;
   justify-content: center;
   border-color: var(--positive-ink);
   background: var(--surface-raised);
   color: var(--positive-ink);
   font-size: 13px;
   letter-spacing: 0.5px;
+  pointer-events: auto;
 }
 
 .kit-btn.yard-event.is-hidden {

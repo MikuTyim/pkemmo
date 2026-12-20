@@ -2,12 +2,20 @@ import { COLORS, INK } from '../core/constants.ts';
 import { dayKey } from '../core/time.ts';
 import { pickMorning } from '../data/morning.ts';
 import { drawCreature, drawShadow, type CreatureLook } from './creature.ts';
+import { artUrl } from './sprite.ts';
 import { drawPuppet, puppetVisibleBounds, type PuppetState } from './sprite.ts';
 import { ART_FRAME } from '../data/outfits.ts';
 import { FURNITURE_CATALOG } from '../data/content.ts';
 import { type CozyScene } from '../core/showcase.ts';
 import type { Viewport } from './viewport.ts';
 import { YardPainter, yardViewportLayout, type YardItem } from './yard.ts';
+import {
+  SCENE_DIR,
+  SCENE_GRID_WIDTH,
+  SCENE_LAYERS,
+  SCENE_STAGE_BOTTOM,
+  type SceneLayerDef,
+} from '../data/scene.ts';
 
 export interface MiniGame {
   update(dt: number): void;
@@ -24,6 +32,22 @@ export type SceneMode = 'create' | 'home' | 'game';
 const BASE_RADIUS = 118;
 /** 定场历史只存逻辑日与最近用过的正文 id */
 const MORNING_KEY = 'qishou.morn';
+/** W3 场景层：11 件 WebP 按 manifest 顺序绘制，加载完成前透明跳过 */
+const SCENE_IMAGES = new Map<string, HTMLImageElement>();
+
+function sceneImage(layer: SceneLayerDef): HTMLImageElement | null {
+  let img = SCENE_IMAGES.get(layer.file);
+  if (!img) {
+    img = new Image();
+    img.decoding = 'async';
+    img.onerror = () => {
+      SCENE_IMAGES.delete(layer.file);
+    };
+    img.src = artUrl(`${SCENE_DIR}${layer.file}`);
+    SCENE_IMAGES.set(layer.file, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
 /** 系统减弱动效：共处只留一帧静态姿态 */
 const REDUCED =
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -205,23 +229,42 @@ export class Scene {
 
     if (this.mode === 'game') {
       this.drawGameBackdrop(ctx);
-    } else {
+    } else if (this.mode === 'create') {
       this.drawAmbient(ctx);
-      if (this.mode === 'create') {
-        this.drawCreateStage(ctx);
-      } else {
-        // 后景（地面层）→ 定场晨光 → 主宠 → 前景（桌面/挂件层）
-        this.yard.draw(ctx, 'back', vp);
-        if (this.mNode) {
-          ctx.fillStyle = 'rgba(255,232,190,.18)';
-          ctx.fillRect(0, 0, vp.width, vp.height);
-        }
-        this.drawHomeStage(ctx);
-        this.yard.draw(ctx, 'front', vp);
+      this.drawCreateStage(ctx);
+    } else {
+      // 场景层（纸纹之后、院子合成层之前）→ 后景家具 → 晨光 → 主宠 → 前景家具
+      this.drawYardScene(ctx);
+      this.yard.draw(ctx, 'back', vp);
+      if (this.mNode) {
+        ctx.fillStyle = 'rgba(255,232,190,.18)';
+        ctx.fillRect(0, 0, vp.width, vp.height);
       }
+      this.drawHomeStage(ctx);
+      this.yard.draw(ctx, 'front', vp);
     }
 
     if (this.game) this.game.draw(ctx);
+  }
+
+  /**
+   * W3 场景层：按 6×6 网格缩放（不按视口拉伸），11 件按 manifest z 序铺在纸纹上。
+   * 角色与家具随后绘制，始终压在场景之上。
+   */
+  private drawYardScene(ctx: CanvasRenderingContext2D): void {
+    const layout = yardViewportLayout(this.viewport);
+    const scale = layout.width / SCENE_GRID_WIDTH;
+    const x = 12 - 12 * scale;
+    // 核心底边按缩放后取整，避免 430 档累计 2px 以上的脚底偏差
+    const y = layout.top + layout.height - Math.round(SCENE_STAGE_BOTTOM * scale);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    for (const layer of SCENE_LAYERS) {
+      const img = sceneImage(layer);
+      if (img) ctx.drawImage(img, layer.x, layer.y, layer.w, layer.h);
+    }
+    ctx.restore();
   }
 
   private drawAmbient(ctx: CanvasRenderingContext2D): void {
@@ -367,19 +410,6 @@ export class Scene {
     const r = this.creatureRadius();
     const ground = Math.min(vp.y(0.71), vp.contentBottom - vp.px(0.06));
     drawShadow(ctx, vp.x(0.5), ground, (r / BASE_RADIUS) * 1.04, 0.16);
-    ctx.save();
-    ctx.strokeStyle = rgba(INK, 0.12);
-    ctx.lineWidth = Math.max(1, vp.px(0.005));
-    ctx.beginPath();
-    ctx.ellipse(vp.x(0.5), ground, vp.px(0.29), vp.px(0.047), 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(vp.x(0.5), ground, vp.px(0.22), vp.px(0.033), 0, 0, Math.PI * 2);
-    ctx.setLineDash([8, 10]);
-    ctx.strokeStyle = rgba(INK, 0.09);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
 
     this.drawCreatureAt(ctx, vp.x(0.5), ground - r * 0.12, r);
     if (this.entrance < 1) this.drawEntranceBurst(ctx, vp.x(0.5), ground - r, r);
